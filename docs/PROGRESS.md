@@ -561,6 +561,22 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 36 - structured logging
+
+- **Rules re-checked:** no change (participants 1,254).
+- **Build (test first):** there was no logging configuration at all. Added
+  `crosscheck.logging` with a `JsonFormatter` (ts, level, logger, msg, optional
+  request_id, tracebacks), a `configure(level, fmt)` that installs exactly one handler,
+  and a request-id context variable bound by the API middleware so any log line emitted
+  during a request is correlatable. `crosscheck serve --log-format json` (or
+  `CROSSCHECK_LOG_FORMAT=json`) switches it on; uvicorn keeps our handler via
+  `log_config=None`.
+- **Verify:** five new logging tests pass; the live check on port 8001 emitted uvicorn's
+  own startup lines as JSON and terminated cleanly; the live server on 8000 was untouched.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

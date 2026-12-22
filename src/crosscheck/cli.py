@@ -183,8 +183,16 @@ def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
     from .api import create_app
+    from .logging import configure
 
-    uvicorn.run(create_app(Settings()), host=args.host, port=args.port, log_level="info")
+    configure("INFO", args.log_format)
+    uvicorn.run(
+        create_app(Settings()),
+        host=args.host,
+        port=args.port,
+        log_level="info",
+        log_config=None,  # keep our handler instead of uvicorn replacing it
+    )
     return 0
 
 
@@ -239,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     serve = sub.add_parser("serve", help="serve the web app and API")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--host", default="0.0.0.0")
+    serve.add_argument("--log-format", choices=["text", "json"], default=Settings().log_format)
     serve.set_defaults(func=_serve)
 
     args = parser.parse_args(argv)

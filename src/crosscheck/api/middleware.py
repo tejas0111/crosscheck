@@ -18,6 +18,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
+from ..logging import request_id_var
+
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -144,37 +146,40 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         started = time.perf_counter()
         path = request.url.path
         method = request.method
-
-        if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
-            if self.api_token:
-                header = request.headers.get("authorization", "")
-                supplied = header.removeprefix("Bearer ").strip() or request.query_params.get(
-                    "token", ""
-                )
-                if supplied != self.api_token:
+        token = request_id_var.set(request_id)
+        try:
+            if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
+                if self.api_token:
+                    header = request.headers.get("authorization", "")
+                    supplied = header.removeprefix("Bearer ").strip() or request.query_params.get(
+                        "token", ""
+                    )
+                    if supplied != self.api_token:
+                        return self._finish(
+                            JSONResponse({"detail": "unauthorized"}, status_code=401),
+                            request_id,
+                            started,
+                            method,
+                            path,
+                        )
+                client = request.client.host if request.client else "unknown"
+                if not self.limiter.allow(client):
                     return self._finish(
-                        JSONResponse({"detail": "unauthorized"}, status_code=401),
+                        JSONResponse(
+                            {"detail": "rate limit exceeded"},
+                            status_code=429,
+                            headers={"Retry-After": "30"},
+                        ),
                         request_id,
                         started,
                         method,
                         path,
                     )
-            client = request.client.host if request.client else "unknown"
-            if not self.limiter.allow(client):
-                return self._finish(
-                    JSONResponse(
-                        {"detail": "rate limit exceeded"},
-                        status_code=429,
-                        headers={"Retry-After": "30"},
-                    ),
-                    request_id,
-                    started,
-                    method,
-                    path,
-                )
 
-        response = await call_next(request)
-        return self._finish(response, request_id, started, method, path)
+            response = await call_next(request)
+            return self._finish(response, request_id, started, method, path)
+        finally:
+            request_id_var.reset(token)
 
     def _finish(
         self, response: Response, request_id: str, started: float, method: str, path: str

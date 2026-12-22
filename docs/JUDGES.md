@@ -435,6 +435,15 @@ the Devpost page.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 36 - observability
+
+What changed: structured JSON logging with request-id correlation, configured through a
+CLI flag or an environment variable, plus the docs. A deployed service with no logging
+configuration is not operable.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
