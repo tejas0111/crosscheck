@@ -192,7 +192,7 @@ def test_the_adjudicator_blames_the_analyst_without_a_multi_refund_order():
     """One refund row still inflates the refund sum; the ruling must not need 2+."""
     from crosscheck.agents.adjudicator import Adjudicator
     from crosscheck.dataset import Dataset
-    from crosscheck.models import Challenge, Proposal
+    from crosscheck.models import Challenge, Proposal, SubQuestion
     from crosscheck.tools.recompute import recompute_metric
 
     dataset = Dataset(
@@ -212,6 +212,38 @@ def test_the_adjudicator_blames_the_analyst_without_a_multi_refund_order():
         claim="naive", value=float(evidence["naive_join_value"]), sql="SELECT 1"
     )
     challenge = Challenge(agrees=False, value=float(evidence["value"]), detail=evidence)
-    ruling = Adjudicator._rule(proposal, challenge)
+    toolbox = Toolbox(dataset, SQLSandbox(dataset), Budget())
+    sub = SubQuestion(id="sq-1", question="What was net revenue?", metric="revenue")
+    ruling = Adjudicator(None, Budget(), toolbox)._rule(proposal, challenge, sub)
     assert ruling.culprit == "analyst"
     assert ruling.actionable
+
+
+def test_the_adjudicator_recomputes_instead_of_trusting_the_verifier_facts():
+    """The judge of a dispute must not decide from one disputant's payload."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.agents.analyst import naive_revenue_sql
+    from crosscheck.models import Challenge, Proposal, SubQuestion
+    from crosscheck.tools.recompute import recompute_metric
+    from crosscheck.tools.sql import SQLSandbox
+
+    dataset = demo_dataset()
+    filters = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
+    sub = SubQuestion(
+        id="sq-1", question="What was net revenue?", metric="revenue", filters=filters
+    )
+    evidence = recompute_metric(dataset, metric="revenue", **filters)
+    sandbox = SQLSandbox(dataset)
+    try:
+        naive = sandbox.execute(naive_revenue_sql(filters))
+    finally:
+        sandbox.close()
+    proposal = Proposal(
+        claim="naive", value=float(naive.scalar() or 0.0), sql=naive_revenue_sql(filters)
+    )
+    # The verifier's payload is lying: it hides the inflation and denies its own value.
+    lying = dict(evidence, naive_join_value=proposal.value, value=0.0)
+    challenge = Challenge(agrees=False, value=float(evidence["value"]), detail=lying)
+    adjudicator = Adjudicator(None, Budget(), Toolbox(dataset, SQLSandbox(dataset), Budget()))
+    ruling = adjudicator._rule(proposal, challenge, sub)
+    assert ruling.culprit == "analyst"

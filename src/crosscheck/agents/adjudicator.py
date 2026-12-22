@@ -11,7 +11,9 @@ from ..llm.base import ModelError
 from ..llm.prompts import adjudicator_system, adjudicator_user
 from ..models import Challenge, Proposal, Ruling, SubQuestion
 from ..protocol import TOLERANCE
-from ..tools.sql import SQLResult
+from ..tools.recompute import recompute_metric
+from ..tools.sql import SQLResult, SQLSandbox
+from .analyst import naive_sql
 from .base import Agent, AgentError
 
 
@@ -34,17 +36,17 @@ class Adjudicator(Agent):
                         sub_question.question, proposal, sql_result.to_dict(), challenge.detail
                     ),
                 )
-                return self._ground(model_ruling, proposal, challenge, sub_question.metric)
+                return self._ground(model_ruling, proposal, challenge, sub_question)
             except (ModelError, AgentError) as exc:
                 if not self._can_fallback(exc):
                     raise
-        return self._rule(proposal, challenge, sub_question.metric)
+        return self._rule(proposal, challenge, sub_question)
 
     def _ground(
-        self, ruling: Ruling, proposal: Proposal, challenge: Challenge, metric: str
+        self, ruling: Ruling, proposal: Proposal, challenge: Challenge, sub_question: SubQuestion
     ) -> Ruling:
         """Cross-check a model's ruling against the numbers before it can drive a retry."""
-        reference = self._rule(proposal, challenge, metric)
+        reference = self._rule(proposal, challenge, sub_question)
         if reference.actionable and ruling.culprit != reference.culprit:
             return ruling.model_copy(
                 update={
@@ -58,13 +60,45 @@ class Adjudicator(Agent):
             )
         return ruling
 
-    @staticmethod
-    def _rule(proposal: Proposal, challenge: Challenge, metric: str = "revenue") -> Ruling:
+    def _own_numbers(self, sub_question: SubQuestion) -> tuple[float | None, float | None]:
+        """Re-derive both sides' numbers here instead of trusting one side's payload."""
+        dataset = self.toolbox.dataset
+        filters = sub_question.filters
+        try:
+            sandbox = SQLSandbox(dataset)
+            try:
+                naive = float(
+                    sandbox.execute(naive_sql(sub_question.metric, filters)).scalar() or 0.0
+                )
+            finally:
+                sandbox.close()
+            row = float(
+                recompute_metric(
+                    dataset,
+                    metric=sub_question.metric,
+                    **{
+                        k: v
+                        for k, v in filters.items()
+                        if k in {"segment", "start", "end", "status"}
+                    },
+                )["value"]
+            )
+            return naive, row
+        except Exception:  # noqa: BLE001 - a ruling must never crash; fall back to the artifact
+            return None, None
+
+    def _rule(self, proposal: Proposal, challenge: Challenge, sub_question: SubQuestion) -> Ruling:
+        metric = sub_question.metric
+        naive_own, row_own = self._own_numbers(sub_question)
         if metric == "mrr":
-            return Adjudicator._rule_mrr(proposal, challenge)
+            return self._rule_mrr(proposal, challenge, naive_own, row_own)
         detail = challenge.detail
-        row_value = detail.get("value")
-        naive_value = detail.get("naive_join_value", detail.get("naive_join_net_value"))
+        row_value = row_own if row_own is not None else detail.get("value")
+        naive_value = (
+            naive_own
+            if naive_own is not None
+            else detail.get("naive_join_value", detail.get("naive_join_net_value"))
+        )
         item_rows = int(detail.get("item_rows", 0))
         naive_rows = int(detail.get("naive_join_rows", 0))
         multi_refund = int(detail.get("orders_with_multiple_refunds", 0))
@@ -146,10 +180,17 @@ class Adjudicator(Agent):
         )
 
     @staticmethod
-    def _rule_mrr(proposal: Proposal, challenge: Challenge) -> Ruling:
+    def _rule_mrr(
+        proposal: Proposal,
+        challenge: Challenge,
+        naive_own: float | None = None,
+        row_own: float | None = None,
+    ) -> Ruling:
         detail = challenge.detail
-        row_value = float(detail.get("value", 0))
-        naive_value = float(detail.get("naive_join_value", 0))
+        row_value = row_own if row_own is not None else float(detail.get("value", 0))
+        naive_value = (
+            naive_own if naive_own is not None else float(detail.get("naive_join_value", 0))
+        )
         rows = int(detail.get("subscription_rows", 0))
         accounts = int(detail.get("accounts_matched", 0))
         multi = int(detail.get("accounts_with_multiple_rows", 0))

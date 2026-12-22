@@ -184,6 +184,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            return self.orchestrator.start_all(\n                question, dataset, pace_ms=pace_ms, run_id=run_id\n            )",
         "            return [\n                self.orchestrator.start(\n                    question, dataset, pace_ms=pace_ms, run_id=run_id\n                )\n            ]",
     ),
+    (
+        "adjudicator-trusts-the-verifier",
+        "src/crosscheck/agents/adjudicator.py",
+        '        row_value = row_own if row_own is not None else detail.get("value")',
+        '        row_value = detail.get("value")',
+    ),
     # -- a status filter applies in both methods ------------------------------
     (
         "status-filter-dropped-from-sql",
