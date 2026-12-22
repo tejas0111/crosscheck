@@ -1558,6 +1558,37 @@ every skill used.
 - **Verify:** tests pass, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 92 - the adjudicator re-derives both numbers
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's finding** that the judge of a dispute rules from one disputant's
+  evidence is fixed: the adjudicator now re-runs both sides itself - the naive query
+  in its own sandbox and the row-level recompute - and decides from those numbers,
+  falling back to the recorded payload only if its own computation fails. The MRR
+  rule uses the same re-derived values.
+- **Test first:** a verifier payload that lies (hides the inflation and denies its own
+  value) still gets the analyst blamed; before the fix it produced a verifier ruling.
+- **Mutation:** the adjudicator trusting the verifier's claimed row value. The first
+  version targeted the naive value and survived - both paths still blamed the analyst -
+  which showed the row value is what can flip the ruling. Retargeted and killed.
+- **Full catalogue: 47/47 killable mutations killed** (48 total, one equivalent).
+- **Verify:** 295 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
+## Loop 93 - the engineering card stops counting
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Found while syncing numbers:** the card generator (`make_cards.py`) is the source of
+  `engineering.html`, so my earlier edits to the generated file were overwritten - the
+  card in the last walkthrough still said "109 tests", and "4 ADRs" while there are 6.
+- **Fixed at the source:** the card now shows `5/5 gate checks` instead of a test count
+  (a number that changes every cycle), and `6 ADRs`. The card was re-rendered and the
+  walkthrough re-rendered and re-captioned (102.2 s).
+- **Verify:** tests pass, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

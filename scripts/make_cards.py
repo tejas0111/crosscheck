@@ -189,10 +189,11 @@ def mcp_card() -> str:
 
 def engineering() -> str:
     stats = [
-        ("109", "tests"),
+        # No test count: it changes every cycle and the video would go stale.
+        ("5/5", "gate checks"),
         ("clean", "ruff + mypy"),
         ("3.11/3.12", "CI matrix"),
-        ("4", "ADRs"),
+        ("6", "ADRs"),
     ]
     grid = "".join(
         f'<div class="stat"><b>{value}</b><span>{label}</span></div>' for value, label in stats

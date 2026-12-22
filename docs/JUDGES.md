@@ -845,6 +845,20 @@ follows the ruling's structured culprit). All fixed with tests; the mutation pas
 also caught a weak extension test that only passed because the retry repaired the
 first attempt. 294 tests, 46/46 killable mutations.
 
+## Iteration 92 - a grounded adjudicator
+
+The adjudicator no longer decides from the verifier's detail payload: it re-executes
+the naive query in its own sandbox and re-derives the row-level total, then rules on
+those numbers (falling back to the payload only on failure). A lying-payload test
+proves the difference, and the corresponding mutation is killed. 295 tests, 47/47
+killable mutations.
+
+## Iteration 93 - a stable engineering card
+
+The card generator was the real source of the "109 tests" the judges kept seeing; the
+generated HTML had been edited instead. The card now shows the stable 5/5 gate checks
+and 6 ADRs, was re-rendered, and the walkthrough was re-rendered with it.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
