@@ -264,7 +264,8 @@ Stated plainly, because an honest demo beats a polished claim:
    is the deterministic policy. Set `CROSSCHECK_MODEL_BASE_URL` to use a real model.
 2. **Both methods were written by the same author.** They are structurally independent
    (SQL engine vs a Python row walk with no joins), but not independently sourced.
-3. **One metric family** (net revenue) and one dataset shape ship in v1.
+3. **Two dataset shapes ship** (warehouse: revenue, order count, AOV; SaaS: MRR from a
+   subscription history) and there are no external database connectors.
 4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
 5. **No auth, multi-tenancy or load testing.** It is a single-user demo deployment.
 

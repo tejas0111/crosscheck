@@ -64,7 +64,8 @@ No API key is needed. The live console is at `/console`; `docs/demo/` has the 71
   any OpenAI-compatible model.
 - The independent method is **same-author** - structurally different (SQL engine vs a plain
   Python row walk), not independently sourced.
-- v1 supports one dataset shape (orders / order_items / refunds) and three metric families.
+- v1 ships two dataset shapes - warehouse (orders / order_items / refunds: net revenue, order
+  count, AOV) and SaaS (accounts / subscription history: MRR) - and no external connectors.
 - The review URL runs while the review sandbox runs; `docker compose` is the durable path.
 
 ## Questions

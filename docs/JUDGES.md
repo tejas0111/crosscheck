@@ -315,6 +315,16 @@ is what the hackathon rules ask for.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 23 - consistency sweep
+
+What changed: a search for stale claims across the docs found three - the README and judge
+pack still described "one dataset shape / one metric family" after the SaaS pack, and the
+landing hero said "3 metrics". All corrected to two packs and four metrics. The video's
+metrics card is now the only stale artifact, and it cannot be re-rendered in this sandbox.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

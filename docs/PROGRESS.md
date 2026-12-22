@@ -357,6 +357,23 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 23 - consistency sweep
+
+- **Rules re-checked:** no change.
+- **Video frames:** not retried this cycle - the Chromium blocker is unchanged and has been
+  reported three times; the existing videos are intact. Next-best path: a consistency sweep,
+  which is the other half of "polish".
+- **Sweep result:** three stale claims found and fixed - the README's known-limitation #3 and
+  the judge pack still said "one dataset shape / one metric family", and the landing hero
+  said "3 metrics". They now say two dataset shapes, four metrics (revenue, orders, AOV,
+  MRR). The video's metrics card still says "three metrics" - it predates the SaaS pack and
+  cannot be re-rendered here (documented, not hidden).
+- **Verify:** ALL CHECKS PASSED (5); link crawl 20 resources, no broken links; secret scan
+  clean.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
