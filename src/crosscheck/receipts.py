@@ -37,6 +37,15 @@ def sql_artifact_content(result_dict: dict) -> dict:
 def _verify_steps(steps, dataset: Dataset, label: str) -> list[Check]:
     checks: list[Check] = []
     sandbox = SQLSandbox(dataset)
+    try:
+        checks.extend(_verify_with(steps, dataset, sandbox, label))
+    finally:
+        sandbox.close()
+    return checks
+
+
+def _verify_with(steps, dataset: Dataset, sandbox: SQLSandbox, label: str) -> list[Check]:
+    checks: list[Check] = []
     for index, step in enumerate(steps):
         name = f"{label}[{index}]"
         if step.method == "sql":

@@ -145,3 +145,39 @@ def test_recompute_filters_actually_filter(dataset):
 
 def test_recompute_is_deterministic(dataset):
     assert recompute_revenue(dataset, **FILTERS) == recompute_revenue(dataset, **FILTERS)
+
+
+def test_the_sandbox_builds_its_database_once_per_run(dataset):
+    """Rebuilding the whole warehouse for every query is pure waste."""
+    sandbox = SQLSandbox(dataset)
+    sandbox.execute("SELECT COUNT(*) FROM orders")
+    builds = sandbox.builds
+    sandbox.execute("SELECT COUNT(*) FROM orders")
+    sandbox.execute("SELECT COUNT(*) FROM refunds")
+    assert sandbox.builds == builds == 1
+    sandbox.close()
+
+
+def test_a_reused_sandbox_is_still_read_only(dataset):
+    sandbox = SQLSandbox(dataset)
+    assert sandbox.execute("SELECT COUNT(*) FROM orders").scalar() > 0
+    with pytest.raises(SQLError):
+        sandbox.execute("DELETE FROM orders")
+    with pytest.raises(SQLError):
+        sandbox.execute("CREATE TABLE sneaky (a INTEGER)")
+    # the data is untouched and the connection still works
+    assert sandbox.execute("SELECT COUNT(*) FROM orders").scalar() == len(dataset.table("orders"))
+    sandbox.close()
+
+
+def test_time_limit_applies_to_each_query_on_a_reused_sandbox(dataset):
+    sandbox = SQLSandbox(dataset, time_limit_s=0.05)
+    sandbox.execute("SELECT 1")
+    with pytest.raises(SQLError):
+        sandbox.execute(
+            "WITH RECURSIVE cnt(x) AS (SELECT 1 UNION ALL "
+            "SELECT x + 1 FROM cnt WHERE x < 100000000) SELECT count(*) FROM cnt"
+        )
+    # the deadline handler must not leak into the next query
+    assert sandbox.execute("SELECT 2").scalar() == 2
+    sandbox.close()

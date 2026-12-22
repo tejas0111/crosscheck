@@ -159,8 +159,8 @@ flowchart LR
   verification and resume. See [`docs/sdk.md`](docs/sdk.md).
 - **Crash-safe runs**: the event log is a write-ahead log, and `crosscheck resume <run_id>`
   continues a killed run from where it stopped (covered by a test that crashes mid-challenge).
-- **Measured, not claimed**: a full disputed run is a median **11 ms** on this 4-vCPU box,
-  and 8 concurrent runs finish in about **0.3 s** (~29 runs/s). An HTTP load test
+- **Measured, not claimed**: a full disputed run is a median **9 ms** on this 4-vCPU box,
+  and 8 concurrent runs finish in about **0.12 s** (~65 runs/s). An HTTP load test
   (20 runs x 3 rounds at concurrency 5) completed and verified all 60 runs at ~8.3 runs/s,
   with a 37 ms median start latency. See [`docs/BENCHMARK.md`](docs/BENCHMARK.md) and
   [`docs/LOADTEST.md`](docs/LOADTEST.md).

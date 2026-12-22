@@ -253,6 +253,8 @@ class Orchestrator:
             )
             self.runs.set_status(ctx.run_id, RunStatus.FAILED)
             raise
+        finally:
+            deps.toolbox.sql.close()
 
     def resume(self, run_id: str) -> RunOutcome:
         """Continue a crashed run from its event log (replay-based).

@@ -1,7 +1,8 @@
 """Read-only SQL execution against an in-memory copy of the dataset.
 
 Guardrails, in order:
-1. a fresh in-memory database per call, so nothing an agent does can persist;
+1. one read-only in-memory database per run, so nothing an agent does can persist
+   (`close()` releases it; the data is rebuilt only if the sandbox is reused after);
 2. statement allowlist (SELECT/WITH only, no DDL/DML/ATTACH/PRAGMA);
 3. `PRAGMA query_only` and a progress handler (time limit);
 4. a row cap, with an explicit `truncated` flag rather than silently losing rows.
@@ -61,6 +62,26 @@ class SQLSandbox:
         self._dataset = dataset
         self._row_limit = row_limit
         self._time_limit_s = time_limit_s
+        self._conn: sqlite3.Connection | None = None
+        self.builds = 0
+
+    def _connection(self) -> sqlite3.Connection:
+        """Build the in-memory database once per run and reuse it read-only."""
+        if self._conn is None:
+            self._conn = self._connect()
+            self.builds += 1
+        return self._conn
+
+    def close(self) -> None:
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None
+
+    def __enter__(self) -> SQLSandbox:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
 
     # -- guardrails ------------------------------------------------------------
     @staticmethod
@@ -110,7 +131,7 @@ class SQLSandbox:
         self._check(sql)
         started = time.monotonic()
         deadline = started + self._time_limit_s
-        conn = self._connect()
+        conn = self._connection()
         try:
             def progress() -> int:
                 return 1 if time.monotonic() > deadline else 0
@@ -124,7 +145,8 @@ class SQLSandbox:
         except sqlite3.Error as exc:
             raise SQLError(f"sqlite: {exc}") from exc
         finally:
-            conn.close()
+            # Never leak this call's deadline into the next query on the same connection.
+            conn.set_progress_handler(None, 0)
         return SQLResult(
             sql=sql,
             columns=columns,
