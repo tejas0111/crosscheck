@@ -135,6 +135,37 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '                ruling=entry.get("ruling"),',
         "                ruling=None,",
     ),
+    # -- the no-data guard and intent parsing: never certify a misread question --
+    (
+        "no-data-guard",
+        "src/crosscheck/orchestrator.py",
+        "        if proposed.sql_result.scalar() is None:",
+        "        if False:",
+    ),
+    (
+        "relative-date-silently-allowed",
+        "src/crosscheck/intent.py",
+        'last quarter|previous quarter|this quarter|"\n    r"next quarter|',
+        '"\n    r"next quarter|',
+    ),
+    (
+        "segment-alias-dropped",
+        "src/crosscheck/intent.py",
+        "SEGMENT_ALIASES.get(s, (s,))",
+        "(s,)",
+    ),
+    (
+        "corrected-claim-hardcoded",
+        "src/crosscheck/orchestrator.py",
+        '                f"{metric_label(metric)} is "',
+        '                "Net revenue is "',
+    ),
+    (
+        "resume-sql-result-ignored",
+        "src/crosscheck/orchestrator.py",
+        "                if artifact is not None:",
+        "                if False:",
+    ),
     # -- the SQLite source: a .db is a database, wherever it is used ----------
     (
         "warehouse-ignores-sqlite-seed",
