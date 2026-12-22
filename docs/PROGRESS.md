@@ -1731,6 +1731,21 @@ every skill used.
 - **Verify:** 312 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 104 - the submission says what the engineering now is
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Why this instead of a UI change:** adding a model-mode badge to the console
+  would make the just-re-rendered video screenshots stale, and a browser-level test
+  is not available here. The submission is the artifact judges read, so it gets the
+  cycle.
+- **`submission/SUBMISSION.md` accomplishments brought up to date**, all verifiable
+  from the repo: optional HMAC receipt signing (with its symmetric limit stated), the
+  metric contract with a construction-known oracle, 52/52 killed mutations, multi-part
+  execution from CLI and API, the metric registry, and CSV/SQLite sources.
+- **Audit:** 17/17 references still resolve.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

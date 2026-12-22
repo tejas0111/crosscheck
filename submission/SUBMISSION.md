@@ -71,7 +71,7 @@ at the join, and the retry lands exactly on the independent total.
   detection and resume possible.
 - **Agent layer** (`agents/`): four roles with pydantic output contracts, one repair
   attempt on invalid JSON, and values always taken from artifacts.
-- **Extension point** (`metrics.py`): a metric is one `MetricDefinition` - SQL for both
+- **Extension point** (`src/crosscheck/metrics.py`): a metric is one `MetricDefinition` - SQL for both
   passes plus the independent method - and `register_metric` wires it into the planner,
   the analyst, the verifier and the receipt verifier without editing the package.
 - **Tool sandbox** (`tools/`): one read-only in-memory SQLite per run, statement allowlist,
@@ -122,7 +122,22 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   (docs/LOADTEST.md).
 - A demo where the system catches its own wrong answer and explains why - with every
   number computed from shipped seed data.
-- A receipt that a third party can re-run.
+- A receipt that a third party can re-run, optionally signed with an operator-held
+  key (HMAC over the receipt hash - symmetric, so it proves key possession, not public
+  identity; stated plainly in `SECURITY.md`).
+- A metric contract that checks both methods against an answer computed from the plan
+  that built the data - a third source of truth - under segment, date and status
+  filters, on MRR ties and orphan rows, on edge cases and through a SQLite source.
+- Mutation testing of the rules that matter: 53 faults injected into the protocol, the
+  receipt verifier, the resume path, the metric registry, the SQLite source, dataset
+  path containment, receipt signing, intent parsing, the no-data guard, the multi-part
+  runners and the auth gate; 52 are killable and all 52 are killed
+  (`scripts/mutate.py`).
+- One claim per run, but every part answered: a multi-part plan runs each part as its
+  own verified run, from the CLI and the API. A declared metric is one
+  `MetricDefinition`, picked up by the planner, both methods and the verifier. A
+  dataset can be a CSV directory, a CSV file or an existing SQLite database, read
+  in place and read-only.
 
 ## What we learned
 
