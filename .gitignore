@@ -26,3 +26,6 @@ assets/video/audio/
 assets/video/video-track.mp4
 assets/video/audio-track.wav
 assets/video/*.txt
+
+# Final video output (copies live in docs/demo and web/assets)
+assets/video/*.mp4

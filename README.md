@@ -1,0 +1,213 @@
+# Crosscheck
+
+**Proof-carrying answers from a multi-agent protocol.**
+
+Ask your data a question. Get an answer with a receipt. If the agents disagree, the
+disagreement is adjudicated before you ever see a number.
+
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
+[![Tests: 55](https://img.shields.io/badge/tests-55%20passing-1E5B45.svg)](#engineering-quality)
+[![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
+
+[![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
+
+**[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (runs while the review sandbox is up) ·
+**[Docs](web/docs/index.html)** · **[90s demo](docs/demo/crosscheck-demo.mp4)** ·
+**[Architecture](docs/ARCHITECTURE.md)**
+
+---
+
+## The problem
+
+AI assistants are fluent and unauditable. Ask for a number and you get total confidence
+with no evidence. Multi-agent systems make it worse: more agents produce more confident
+wrong answers, and "the agents agreed" means nothing when they share the same blind spot.
+
+A number you cannot defend is a liability, not a deliverable.
+
+## What Crosscheck does
+
+Crosscheck is a multi-agent runtime in which **a number is only shown after a second agent
+re-derives it by a different method** - and when the two disagree, a third agent adjudicates
+before anything reaches the user.
+
+1. **Propose.** The analyst writes one read-only SQL query, runs it, and claims the result.
+   The SQL, rows and hash are stored as an artifact. A stated number that does not match the
+   artifact is corrected by the protocol, not trusted from the text.
+2. **Challenge.** The verifier must use a *different* method - raw rows grouped per order in
+   plain Python, no joins. The protocol rejects a verifier that repeats the analyst's method.
+3. **Verdict.** Agreement (within one cent) is `ACCEPTED`; otherwise `DISPUTED`.
+4. **Adjudicate.** The adjudicator rules on the artifacts, names the culprit, and writes a
+   targeted critique. It may decline to be actionable.
+5. **Retry or escalate.** The analyst retries with the critique. When the budget is gone, the
+   run ends `ESCALATED` and **publishes nothing**.
+
+The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## 60-second quick start
+
+```bash
+docker compose up --build     # then open http://localhost:8000
+```
+
+Or without Docker:
+
+```bash
+uv venv .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
+.venv/bin/crosscheck serve --port 8000
+```
+
+Try it from the terminal too:
+
+```bash
+crosscheck run "What was net revenue in Q3 for enterprise customers?"
+crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
+crosscheck verify receipt.json --dataset data/demo
+```
+
+No API key is needed. With `CROSSCHECK_MODEL_BASE_URL` (+ key) set, the same agents use any
+OpenAI-compatible model endpoint instead of the built-in deterministic policy.
+
+## The run you will see
+
+The seed warehouse (620 orders, 1,518 item rows, 160 refunds) contains a classic
+many-to-one join hazard. The first query joins refunds before aggregating:
+
+| | Analyst (SQL, join-first) | Verifier (row-level) |
+| --- | ---: | ---: |
+| Net revenue | **$115,722.63** | **$97,653.58** |
+| Rows produced | 150 | 131 item rows |
+| Orders with multiple refunds | - | 8 |
+
+The adjudicator's ruling, generated from those artifacts:
+
+> Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows
+> from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2
+> refunds). Every refund duplicates every item row of its order, so both the item sum and
+> the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order,
+> then combine.
+
+The retry lands on $97,653.58 and the independent method agrees. These numbers are
+computed from the shipped seed data - nothing in this README is hand-entered.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[Web console] --> API[FastAPI]
+  API --> ORCH[Orchestrator]
+  ORCH --> PROTO[Protocol state machine]
+  ORCH --> AGENTS[Planner / Analyst / Verifier / Adjudicator]
+  AGENTS --> GW[Model gateway: OpenAI-compatible or offline policy]
+  AGENTS --> TOOLS[Tool sandbox: read-only SQL + row-level recompute]
+  PROTO --> EVENTS[(Event log: append-only, hash-chained)]
+  TOOLS --> ART[(Artifacts: content-addressed)]
+  EVENTS --> SSE[SSE stream] --> UI
+  ART --> RECEIPT[Sealed receipt]
+```
+
+- **State is the event log.** Every step is hash-chained; run state and the receipt are
+  projections that can be rebuilt, which is what makes replay and resume possible.
+- **The model is a boundary, not the system.** Any OpenAI-compatible endpoint can power the
+  agents; the protocol, tools and evidence stay identical.
+- **Guardrails are structural.** Read-only in-memory SQL with an allowlist, row and time
+  limits; schema-validated agent output with one repair; per-run model/tool/token/wall
+  budgets with a circuit breaker.
+
+## Why this is not self-consistency (or an LLM judge)
+
+| Common pattern | What it actually does | What Crosscheck does instead |
+| --- | --- | --- |
+| Self-consistency | Samples the *same* model several times and votes | Requires a **different method** (SQL vs row-level Python), enforced by the protocol |
+| LLM-as-judge | A model reads prose and gives an opinion | The adjudicator rules on **artifacts** - row counts, hashes, two computed values |
+| "Agent debate" | Agents chat until they converge | A typed state machine with invariants; convergence is not acceptance |
+| Retry on error | Repeats the same call | Retries with a **targeted critique** derived from the disagreement |
+| Logging/observability | You watch what happened | Acceptance is gated on independent reproduction; the receipt is re-runnable |
+
+## Sponsor technology: Adaption Labs
+
+The prize includes Adaption Labs infrastructure credits for synthetic data and custom model
+deployment. Crosscheck produces exactly the data such a loop needs: every adjudicated
+dispute is a labelled example - question, wrong claim, independent evidence, critique,
+corrected query - with provenance hashes.
+
+`crosscheck export-training --db crosscheck.db --out training.jsonl` emits one JSON row per
+dispute, ready for a later adapter refresh. The loop is: agent fails -> protocol catches it ->
+the failure becomes verified training data -> the model improves where it actually failed.
+Adaption Labs' infrastructure is a prize, not a dependency: no API key is required to run
+anything here, and the model gateway can point at it when one is available.
+
+## The receipt
+
+Every accepted answer is sealed with both methods, both artifact hashes, the dataset hash
+and an event digest. Verification re-executes each method:
+
+```
+[PASS] seal: receipt hash ...
+[PASS] dataset: expected 1c0eb393dea4297e...
+[PASS] step[0].sql.hash: ...
+[PASS] step[0].sql.value: expected 97,653.58, got 97,653.58
+[PASS] step[1].recompute.hash: ...
+[PASS] step[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] answer: answer 97,653.58 vs evidence 97,653.58
+
+RECEIPT VERIFIED
+```
+
+Point it at a different dataset and the `dataset` check fails before any number is trusted.
+
+## Tech stack, and why
+
+| Choice | Reason |
+| --- | --- |
+| Python 3.11+ | The agent/ML ecosystem, and readable protocol code |
+| FastAPI + uvicorn | Small surface, typed, ships OpenAPI, one process serves API + UI |
+| SQLite | Zero-setup durability for the event log and projections; a judge can run it anywhere |
+| Pydantic v2 | Agent outputs are contracts; validation errors are fed back to the model |
+| Vanilla ES modules + CSS | No build step, fast to load, nothing to break in a judge's browser |
+| Docker Compose | One command, one service, no external dependencies |
+
+## Engineering quality
+
+- **55 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
+  fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
+  gateway, the HTTP API, and a full disputed run.
+- `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
+- CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+## Repository layout
+
+```
+src/crosscheck/     protocol, orchestrator, agents, tools, llm, api, cli, receipts
+tests/              unit, integration and end-to-end tests
+web/                console, landing page and docs (no build step)
+data/demo/          the seed warehouse (CSV)
+docs/               brief, product spec, architecture, design, ADRs, research, demo assets
+scripts/            video capture and assembly, card rendering
+submission/         the Devpost write-up draft
+```
+
+## Docs
+
+- `README.md` - this file
+- [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) - problem, user, workflow, scope cut line
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - diagrams, data model, trust boundaries
+- [`docs/DESIGN.md`](docs/DESIGN.md) - visual direction and motion
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the 90-second cut, beat by beat
+- [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
+- [`docs/adr/`](docs/adr) - architecture decision records
+- [`docs/PROGRESS.md`](docs/PROGRESS.md) - build log, decisions, open risks
+- Web docs: `web/docs/` (Overview, Getting started, Concepts, Architecture, Reference, Tutorial)
+
+## Roadmap
+
+- More tool pairs beyond SQL + recompute (HTTP API vs recorded fixtures, code vs differential tests).
+- Connectors: Postgres, DuckDB, CSV upload.
+- Multi-user runs, persistent artifacts in object storage, and receipt sharing.
+- A trained adjudicator adapter using exported dispute data.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
