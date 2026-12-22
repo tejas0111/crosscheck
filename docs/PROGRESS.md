@@ -1746,6 +1746,30 @@ every skill used.
 - **Audit:** 17/17 references still resolve.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 105 - panel round 11, and the real source of the flakes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 11** (three fresh judges): weighted **7.25 / 7.25 / 6.25**, rank
+  **top 5-15%** - flat. Two judges independently reported flaky runs again.
+- **Root cause found, not guessed:** judges run `scripts/mutate.py` to sample
+  mutations, and those processes **outlived the judge sessions** - the working tree
+  was found mutated (`receipts.py`, `orchestrator.py`, `analyst.py`, `verifier.py`)
+  while the suite ran, which is exactly the moving failure set the panels saw. The
+  leftovers were killed and the tree restored.
+- **Harness hardened:**
+  - an exclusive `flock` means only one mutation run can hold the workspace, and the
+    kernel releases it even on SIGKILL;
+  - originals are saved under `.mutation-backup/` and restored at the next start, so a
+    killed run cannot leave mutated source behind;
+  - both are tested (`tests/test_tooling.py`).
+- **The one genuine test race fixed too:** `test_a_second_resume_while_one_is_in_flight`
+  started a real run that finished in milliseconds, so the endpoint sometimes answered
+  "already finished" instead of "already resuming". It now seeds a non-terminal run
+  directly and is deterministic (five clean full runs).
+- **Verify:** 314 tests passed (five consecutive runs), ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

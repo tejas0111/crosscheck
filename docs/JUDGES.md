@@ -866,6 +866,10 @@ validation error fed back, double-invalid output and a hallucinated table and a 
 timeout each fall back to the offline policy, and with the fallback disabled the run
 fails loudly. 304 tests.
 
+## Iteration 105 - panel round 11
+
+Weighted 7.25 / 7.25 / 6.25 (top 5-15%). The panels' repeated "flaky suite" reports were run down: leftover judge mutation processes were editing source during test runs. `scripts/mutate.py` now takes an exclusive lock and restores originals from a backup directory after a kill, and the one real test race (resume while in flight) was made deterministic. 314 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

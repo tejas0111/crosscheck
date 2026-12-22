@@ -13,18 +13,24 @@ Exit status is 1 if any mutation survives.
 
 Do not run the test suite yourself while this runs: each mutation edits the
 working tree briefly (restored afterwards), so a concurrent run can see mutated
-source and report a flake.
+source and report a flake. An exclusive lock stops two mutation runs from
+interleaving, and originals are saved under .mutation-backup/ so a SIGKILLed run
+is restored by the next one.
 """
 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+BACKUP_DIR = ROOT / ".mutation-backup"
+LOCK = ROOT / ".mutation-lock"
 
 # (id, file, old text, new text)
 MUTATIONS: list[tuple[str, str, str, str]] = [
@@ -378,6 +384,34 @@ EQUIVALENT = {
 }
 
 
+def hold_lock(lock_path: Path = LOCK):
+    """One mutation run at a time. The kernel releases it even on SIGKILL."""
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    handle = lock_path.open("w")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
+
+
+def restore_leftovers(backup_dir: Path = BACKUP_DIR, root: Path = ROOT) -> list[Path]:
+    """Put back files an interrupted run left mutated (SIGKILL skips `finally`)."""
+    if not backup_dir.exists():
+        return []
+    restored: list[Path] = []
+    for saved in sorted(backup_dir.rglob("*")):
+        if not saved.is_file():
+            continue
+        target = root / saved.relative_to(backup_dir)
+        target.write_text(saved.read_text())
+        restored.append(target)
+        print(f"[restored] {target.relative_to(root)} from an interrupted run")
+    shutil.rmtree(backup_dir)
+    return restored
+
+
 def run_suite() -> int:
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     proc = subprocess.run(
@@ -395,6 +429,18 @@ def main() -> int:
     parser.add_argument("--only", default="", help="run mutations whose id contains this")
     args = parser.parse_args()
 
+    lock = hold_lock()
+    if lock is None:
+        print("another mutation run is active; not starting")
+        return 2
+    try:
+        return _run(args)
+    finally:
+        lock.close()
+
+
+def _run(args: argparse.Namespace) -> int:
+    restore_leftovers()
     selected = [m for m in MUTATIONS if args.only in m[0]]
     if not selected:
         print(f"no mutation matches {args.only!r}")
@@ -408,11 +454,15 @@ def main() -> int:
             print(f"[?] {name}: pattern matched {original.count(old)} times, skipped")
             survivors.append(name)
             continue
+        backup = BACKUP_DIR / relative
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        backup.write_text(original)
         try:
             path.write_text(original.replace(old, new))
             code = run_suite()
         finally:
             path.write_text(original)
+            backup.unlink(missing_ok=True)
         if code == 0 and name in EQUIVALENT:
             print(f"[equivalent] {name}: {EQUIVALENT[name]}")
         elif code == 0:

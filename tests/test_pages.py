@@ -87,9 +87,10 @@ def test_dataset_error_paths(client):
 
 
 def test_a_second_resume_while_one_is_in_flight_is_a_409(client, monkeypatch):
-    run_id = client.post(
-        "/api/runs", json={"question": "What was net revenue in Q3 for enterprise customers?"}
-    ).json()["run_id"]
+    # A real run finishes in milliseconds, which raced the resume endpoint. Seed a
+    # non-terminal run instead so the in-flight guard is what the test exercises.
+    run_id = "run_inflight"
+    client.app.state.runs.create_run(run_id, "a question", "demo", {})
     monkeypatch.setattr(client.app.state.manager, "submit_resume", lambda _run_id: False)
     response = client.post(f"/api/runs/{run_id}/resume")
     assert response.status_code == 409

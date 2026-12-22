@@ -16,6 +16,8 @@ crosscheck.db-wal
 *.sqlite
 
 # Local artifacts
+.mutation-backup/
+.mutation-lock
 frames/
 *.mp4.tmp
 .env
