@@ -100,7 +100,7 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
             Check(
                 "signature",
                 signed,
-                "HMAC over the receipt hash matches the key"
+                "the signature over the receipt hash matches the key"
                 if signed
                 else "signature missing, or not made with this key",
             )

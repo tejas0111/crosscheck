@@ -293,6 +293,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '    r"largest|smallest|top|bottom|excluding|except|only|more than|less than|at least|"',
         '    r"',
     ),
+    (
+        "ed25519-signature-check-skipped",
+        "src/crosscheck/models.py",
+        '        if self.signature_algorithm == "ed25519":',
+        "        if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

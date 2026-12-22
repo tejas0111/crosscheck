@@ -6,6 +6,7 @@ rejected and retried with the validation error; it is never coerced into shape.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -18,6 +19,39 @@ from pydantic import BaseModel, Field, field_validator
 
 def utcnow() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
+
+
+def _ed25519_private(key: str):
+    """The key as an Ed25519 private key, or None (the `signing` extra may be absent)."""
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        loaded = serialization.load_pem_private_key(key.encode(), password=None)
+        return loaded if isinstance(loaded, Ed25519PrivateKey) else None
+    except Exception:  # noqa: BLE001 - not a PEM private key, or no cryptography installed
+        return None
+
+
+def _ed25519_public(key: str):
+    """The key as an Ed25519 public key (a private key is accepted and reduced)."""
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+            Ed25519PrivateKey,
+            Ed25519PublicKey,
+        )
+
+        try:
+            loaded_public = serialization.load_pem_public_key(key.encode())
+        except Exception:  # noqa: BLE001 - maybe the caller passed the private key
+            loaded_private = serialization.load_pem_private_key(key.encode(), password=None)
+            if isinstance(loaded_private, Ed25519PrivateKey):
+                return loaded_private.public_key()
+            return None
+        return loaded_public if isinstance(loaded_public, Ed25519PublicKey) else None
+    except Exception:  # noqa: BLE001 - not a PEM key, or no cryptography installed
+        return None
 
 
 def canonical_json(value: Any) -> str:
@@ -160,28 +194,48 @@ class Receipt(BaseModel):
     events_hash: str
     receipt_hash: str = ""
     signature: str = ""
+    signature_algorithm: str = ""
+
+    _UNSIGNED = {"receipt_hash", "signature", "signature_algorithm"}
 
     def sealed(self) -> Receipt:
-        body = self.model_dump(exclude={"receipt_hash", "signature"})
+        body = self.model_dump(exclude=self._UNSIGNED)
         return self.model_copy(update={"receipt_hash": sha256_text(canonical_json(body))})
 
     def verify_seal(self) -> bool:
-        body = self.model_dump(exclude={"receipt_hash", "signature"})
+        body = self.model_dump(exclude=self._UNSIGNED)
         return self.receipt_hash == sha256_text(canonical_json(body))
 
     def signed(self, key: str) -> Receipt:
-        """HMAC the receipt hash with a key the run operator holds.
+        """Sign the receipt hash.
 
-        Symmetric: it proves the signer knew the key, not who they are. The hash alone
-        proves nothing against a forger, who can recompute it; this cannot be
-        recomputed without the key.
+        An Ed25519 private key (PEM, needs the `signing` extra) gives a signature
+        anyone with the public key can verify. Anything else is a shared secret,
+        used as HMAC-SHA256: it proves key possession, not identity.
         """
+        private = _ed25519_private(key)
+        if private is not None:
+            signature = base64.b64encode(private.sign(self.receipt_hash.encode())).decode()
+            return self.model_copy(
+                update={"signature": signature, "signature_algorithm": "ed25519"}
+            )
         digest = hmac.new(key.encode("utf-8"), self.receipt_hash.encode("utf-8"), hashlib.sha256)
-        return self.model_copy(update={"signature": digest.hexdigest()})
+        return self.model_copy(
+            update={"signature": digest.hexdigest(), "signature_algorithm": "hmac-sha256"}
+        )
 
     def verify_signature(self, key: str) -> bool:
         if not self.signature or not key:
             return False
+        if self.signature_algorithm == "ed25519":
+            public = _ed25519_public(key)
+            if public is None:
+                return False
+            try:
+                public.verify(base64.b64decode(self.signature), self.receipt_hash.encode())
+            except Exception:  # noqa: BLE001 - an invalid signature is a False, not a crash
+                return False
+            return True
         expected = hmac.new(
             key.encode("utf-8"), self.receipt_hash.encode("utf-8"), hashlib.sha256
         ).hexdigest()

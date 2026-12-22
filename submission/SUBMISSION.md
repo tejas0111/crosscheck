@@ -109,7 +109,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 333 tests at 93% line coverage, including tamper detection,
+- A working protocol with 334 tests at 93% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.
@@ -123,8 +123,9 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 - A demo where the system catches its own wrong answer and explains why - with every
   number computed from shipped seed data.
 - A receipt that a third party can re-run, optionally signed with an operator-held
-  key (HMAC over the receipt hash - symmetric, so it proves key possession, not public
-  identity; stated plainly in `SECURITY.md`).
+  key: Ed25519 over the receipt hash when the key is an Ed25519 private key (the
+  `signing` extra), HMAC-SHA256 otherwise (symmetric - key possession, not identity;
+  stated plainly in `SECURITY.md`).
 - A metric contract that checks both methods against an answer computed from the plan
   that built the data - a third source of truth - under segment, date and status
   filters, on MRR ties and orphan rows, on edge cases and through a SQLite source.

@@ -1878,6 +1878,28 @@ every skill used.
 - **Verify:** 333 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 114 - asymmetric receipt signing
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panels' "unsigned / symmetric only" finding**, taken as far as it can go
+  without an authority: with `CROSSCHECK_RECEIPT_KEY` set, the receipt hash is signed.
+  If the key is an Ed25519 private key (PEM), the signature is Ed25519 and **anyone
+  holding the public key can verify it** - no shared secret with the verifier. Any
+  other key is HMAC-SHA256, as before. The algorithm is recorded on the receipt, and
+  the seal excludes the signature fields.
+- **Dependency:** `cryptography` is an optional `signing` extra; absent, the code
+  falls back to HMAC and the Ed25519 test skips. `THIRD_PARTY_NOTICES.md` credits it.
+- **Tests first:** sign with a generated Ed25519 key, verify with the public key,
+  fail with another public key, and fail on a tampered, resealed receipt (the seal is
+  recomputed, the signature is not).
+- **Mutation:** skipping the Ed25519 verification branch is killed.
+- **Interruptions:** the sandbox restarted during the shard re-run; the mutation backup
+  restored `protocol.py`, and the catalogue count is verified in parts (all earlier
+  mutations across five shards, the newest individually).
+- **Verify:** 334 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

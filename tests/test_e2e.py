@@ -948,3 +948,45 @@ def test_resume_when_the_log_ends_at_executing_completes():
     assert runs.get_run(run_id)["status"] == RunStatus.EXECUTING.value
     resumed = Orchestrator(Settings(), events, runs).resume(run_id)
     assert resumed.status is RunStatus.COMPLETED
+
+
+def test_a_receipt_can_be_signed_asymmetrically():
+    """With an Ed25519 key, anyone holding the public key can verify - no shared secret."""
+    pytest.importorskip("cryptography")
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    def pem(key, private: bool) -> str:
+        if private:
+            return key.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            ).decode()
+        return key.public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        ).decode()
+
+    private = Ed25519PrivateKey.generate()
+    public_pem = pem(private.public_key(), private=False)
+    other_pem = pem(Ed25519PrivateKey.generate().public_key(), private=False)
+
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(receipt_key=pem(private, private=True)), events, runs).start(
+        QUESTION, demo_dataset(), pace_ms=0
+    )
+    receipt = outcome.receipt
+    assert receipt.signature_algorithm == "ed25519"
+    assert all(c.ok for c in verify_receipt(receipt, demo_dataset(), key=public_pem))
+    assert any(
+        c.name == "signature" and not c.ok
+        for c in verify_receipt(receipt, demo_dataset(), key=other_pem)
+    )
+
+    bad = receipt.model_copy(deep=True)
+    bad.answer.display = "a different number"
+    bad = bad.sealed()
+    assert any(
+        c.name == "signature" and not c.ok
+        for c in verify_receipt(bad, demo_dataset(), key=public_pem)
+    )
