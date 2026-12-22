@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 74](https://img.shields.io/badge/tests-74%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 74](https://img.shields.io/badge/tests-85%20passing-1E5B45.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -141,6 +141,15 @@ flowchart LR
 - **History**: every run is listed at `/runs` and can be replayed from its event log.
 - **Zero-setup demo**: Docker Compose, seed data, and a console that shows value in ten
   seconds.
+- **An MCP server**: `crosscheck mcp` exposes `ask_data`, `verify_receipt` and
+  `list_datasets` so other agents can verify a number instead of guessing. See
+  [`docs/mcp.md`](docs/mcp.md).
+- **A Python SDK**: `crosscheck.client.Client` covers runs, datasets, receipts,
+  verification and resume. See [`docs/sdk.md`](docs/sdk.md).
+- **Crash-safe runs**: the event log is a write-ahead log, and `crosscheck resume <run_id>`
+  continues a killed run from where it stopped (covered by a test that crashes mid-challenge).
+- **Measured, not claimed**: a full disputed run is a median **13 ms** on this 4-vCPU box,
+  and 8 concurrent runs sustain **15.6 runs/s**. See [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ## Why this is not self-consistency (or an LLM judge)
 
@@ -199,7 +208,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **74 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
+- **85 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -226,6 +235,9 @@ submission/         the Devpost write-up draft
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the 90-second cut, beat by beat
 - [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
 - [`docs/adr/`](docs/adr) - architecture decision records
+- [`docs/BENCHMARK.md`](docs/BENCHMARK.md) - measured latency and throughput
+- [`docs/mcp.md`](docs/mcp.md) - using Crosscheck as an MCP tool
+- [`docs/sdk.md`](docs/sdk.md) - the Python client
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) - build log, decisions, open risks
 - Web docs: `web/docs/` (Overview, Getting started, Concepts, Architecture, Reference, Tutorial)
 

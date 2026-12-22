@@ -46,6 +46,13 @@ every skill used.
   optional bearer auth, Prometheus and JSON metrics.
 - SEO/404: robots, sitemap, Open Graph with an injected base URL, designed 404.
 
+## Loop 3 - integrations and operability
+
+- MCP server (stdio JSON-RPC) with three tools, tested at the unit and transport level.
+- Python SDK with an integration test against a real in-process uvicorn server.
+- Resume exposed via CLI and API, proven by a simulated process death mid-challenge.
+- Benchmark script with measured latency and throughput, written to `docs/BENCHMARK.md`.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

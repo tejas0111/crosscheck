@@ -24,6 +24,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 - Proof-carrying receipts now include the rejected attempt and the adjudicator's ruling;
   `crosscheck verify` re-executes the wrong method too, so a receipt proves the correction.
 
+- MCP server (`crosscheck mcp`) exposing `ask_data`, `verify_receipt` and `list_datasets`
+  over stdio JSON-RPC, with tests for framing and every tool.
+- Python SDK (`crosscheck.client`) and an integration test against a real uvicorn server.
+- Resume is exposed (`crosscheck resume`, `POST /api/runs/{id}/resume`) and tested by
+  crashing a run mid-challenge and completing it from the event log.
+- A reproducible benchmark (`scripts/bench.py` -> `docs/BENCHMARK.md`): median 13 ms per
+  full disputed run, 15.6 runs/s at concurrency 8.
+
 ## [0.1.0] - 2026-12-22
 
 The first release, built for the Zyrelyx Global AI Hackathon 2026.

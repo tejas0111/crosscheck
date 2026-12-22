@@ -125,6 +125,42 @@ def test_model_failure_degrades_to_the_policy_and_is_recorded():
     assert "model.called" not in kinds
 
 
+def test_resume_after_a_crash_completes_and_verifies():
+    """Kill the run mid-challenge, then resume from the event log."""
+    class Crash(BaseException):
+        """Stands in for the process being killed: no exception handler runs."""
+
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_retries=2), events, runs)
+    original_deps = orchestrator._deps
+    state = {"crashed": False}
+
+    def flaky_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.verifier.challenge
+
+        def challenge(*args, **kwargs):
+            if not state["crashed"]:
+                state["crashed"] = True
+                raise Crash("simulated process death")
+            return real(*args, **kwargs)
+
+        deps.verifier.challenge = challenge
+        return deps
+
+    orchestrator._deps = flaky_deps  # type: ignore[method-assign]
+    with pytest.raises(Crash):
+        orchestrator.start(QUESTION, demo_dataset())
+    run_id = runs.list_runs()[0]["id"]
+    assert runs.get_run(run_id)["status"] not in {"COMPLETED", "FAILED"}
+
+    resumed = Orchestrator(Settings(max_retries=2), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.answer is not None
+    assert resumed.answer.value == pytest.approx(97653.58, abs=0.01)
+    assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))
+
+
 def test_budget_exhaustion_escalates_without_an_answer():
     events, runs = EventStore(), RunStore()
     orchestrator = Orchestrator(Settings(max_tool_calls=1), events, runs)

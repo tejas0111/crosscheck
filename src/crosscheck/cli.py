@@ -92,6 +92,29 @@ def _export_training(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resume(args: argparse.Namespace) -> int:
+    from .warehouse import Warehouse
+
+    settings = Settings(db_path=args.db, dataset_path=args.dataset)
+    seed = Path(args.dataset)
+    warehouse = Warehouse(
+        seed if seed.is_dir() else seed.parent, Path(settings.data_dir) / "datasets"
+    )
+    events, runs = EventStore(args.db), RunStore(args.db)
+    outcome = Orchestrator(settings, events, runs, warehouse=warehouse).resume(args.run_id)
+    if outcome.answer is not None:
+        print(f"Resumed and verified: {outcome.answer.display}")
+        return 0
+    print(f"Resumed: status {outcome.status.value} (no answer published)")
+    return 2
+
+
+def _mcp(args: argparse.Namespace) -> int:
+    from .mcp import serve
+
+    return serve(Settings())
+
+
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -122,6 +145,15 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--out", default="training.jsonl")
     export.add_argument("--limit", type=int, default=100)
     export.set_defaults(func=_export_training)
+
+    resume = sub.add_parser("resume", help="continue a crashed run from its event log")
+    resume.add_argument("run_id")
+    resume.add_argument("--db", default="crosscheck.db")
+    resume.add_argument("--dataset", default="data/demo")
+    resume.set_defaults(func=_resume)
+
+    mcp = sub.add_parser("mcp", help="run the MCP server on stdio")
+    mcp.set_defaults(func=_mcp)
 
     serve = sub.add_parser("serve", help="serve the web app and API")
     serve.add_argument("--port", type=int, default=8000)

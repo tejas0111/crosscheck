@@ -548,6 +548,8 @@ class Orchestrator:
     ) -> _AttemptResult:
         """Resume a partially recorded attempt using the event log."""
         attempt = facts.retries
+        sql_sha = self._last_artifact_sha(events, "sql_result")
+        recompute_sha = self._last_artifact_sha(events, "recompute_result")
         proposal = self._last_proposal(events, attempt)
         if proposal is None:
             raise ProtocolViolation("cannot resume: no recorded proposal for this attempt")
@@ -587,6 +589,7 @@ class Orchestrator:
             facts.challenge_value = challenge.value
             facts.challenge_method = "recompute"
             facts.challenge_artifact = recompute_artifact.id
+            recompute_sha = recompute_artifact.sha256
 
         if challenge is not None and challenge.agrees:
             self._transition(ctx, facts, RunStatus.ACCEPTED)
@@ -602,7 +605,13 @@ class Orchestrator:
                     rationale="Two independent methods agree (resumed).",
                 ).model_dump(),
             )
-            return _AttemptResult(kind="accepted", proposal=proposal, challenge=challenge)
+            return _AttemptResult(
+                kind="accepted",
+                proposal=proposal,
+                challenge=challenge,
+                sql_sha=sql_sha,
+                recompute_sha=recompute_sha,
+            )
 
         if current is RunStatus.CHALLENGING:
             self._transition(ctx, facts, RunStatus.DISPUTED)
@@ -647,6 +656,13 @@ class Orchestrator:
         facts.retries += 1
         facts.no_actionable_ruling = False
         return _AttemptResult(kind="retry", critique=ruling.critique)
+
+    @staticmethod
+    def _last_artifact_sha(events: list[Any], kind: str) -> str:
+        for event in reversed(events):
+            if event.type == "artifact.created" and event.payload.get("kind") == kind:
+                return str(event.payload.get("sha256", ""))
+        return ""
 
     @staticmethod
     def _last_proposal(events: list[Any], attempt: int) -> Proposal | None:

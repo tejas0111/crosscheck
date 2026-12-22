@@ -33,6 +33,9 @@
             <tr><td><code>crosscheck run &lt;question&gt; [--dataset PATH] [--pace-ms N] [--json]</code></td><td>Run the protocol once. <code>--json</code> prints the sealed receipt. Exit 0 verified, 2 escalated, 1 failed.</td></tr>
             <tr><td><code>crosscheck verify &lt;receipt.json&gt; [--dataset PATH]</code></td><td>Re-execute both methods and check hashes and values. Exit 1 if any check fails.</td></tr>
             <tr><td><code>crosscheck serve [--port 8000] [--host 0.0.0.0]</code></td><td>Serve the console, docs and API.</td></tr>
+            <tr><td><code>crosscheck resume &lt;run_id&gt; [--db PATH]</code></td><td>Continue a crashed run from its event log.</td></tr>
+            <tr><td><code>crosscheck export-training --db PATH --out FILE</code></td><td>Export adjudicated disputes as JSONL with provenance.</td></tr>
+            <tr><td><code>crosscheck mcp</code></td><td>Run the MCP server on stdio (<code>ask_data</code>, <code>verify_receipt</code>, <code>list_datasets</code>).</td></tr>
           </tbody>
         </table>
 
@@ -41,12 +44,19 @@
           <thead><tr><th>Method and path</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>GET /api/health</code></td><td>Service, dataset hash and model mode.</td></tr>
+            <tr><td><code>GET /api/datasets</code></td><td>The dataset registry.</td></tr>
+            <tr><td><code>POST /api/datasets</code></td><td>Multipart upload: <code>name</code> + one or more <code>files</code> (CSV). Validated, then stored.</td></tr>
+            <tr><td><code>GET/DELETE /api/datasets/{name}</code></td><td>Inspect or remove an uploaded dataset.</td></tr>
+            <tr><td><code>GET /api/metrics</code> / <code>GET /api/stats</code></td><td>Prometheus text and JSON metrics.</td></tr>
             <tr><td><code>GET /api/demo/dataset</code></td><td>Dataset name, hash, table row counts, sample question.</td></tr>
             <tr><td><code>POST /api/runs</code></td><td>Body <code>{"question": "...", "pace_ms": 0}</code>. Starts a run off-thread; returns <code>run_id</code>.</td></tr>
             <tr><td><code>GET /api/runs</code></td><td>Recent runs.</td></tr>
             <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash and claims.</td></tr>
             <tr><td><code>GET /api/runs/{id}/events</code></td><td>Server-sent events. Frames carry <code>id: &lt;seq&gt;</code>, so reconnects resume via <code>Last-Event-ID</code>.</td></tr>
+            <tr><td><code>GET /api/runs/{id}/events.json</code></td><td>The event log as JSON (used by the console replay).</td></tr>
+            <tr><td><code>POST /api/runs/{id}/resume</code></td><td>Continue a crashed run.</td></tr>
             <tr><td><code>GET /api/runs/{id}/receipt</code></td><td>The receipt as JSON (404 if the run escalated).</td></tr>
+            <tr><td><code>GET /api/runs/{id}/training-example</code></td><td>The dispute as a provenance-carrying training row.</td></tr>
             <tr><td><code>POST /api/runs/{id}/verify</code></td><td>Re-executes the receipt and returns every check.</td></tr>
           </tbody>
         </table>
@@ -74,6 +84,17 @@
           </tbody>
         </table>
 
+        <h2>MCP tools</h2>
+        <p>Run <code>crosscheck mcp</code> to expose Crosscheck to another agent over stdio.</p>
+        <table>
+          <thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>ask_data</code></td><td>question, dataset?</td><td>The verified answer and receipt hash, or an escalation with no answer.</td></tr>
+            <tr><td><code>verify_receipt</code></td><td>receipt</td><td>Every check, including the rejected attempt.</td></tr>
+            <tr><td><code>list_datasets</code></td><td>-</td><td>The registry.</td></tr>
+          </tbody>
+        </table>
+
         <h2>Protocol states</h2>
         <p>
           <code>CREATED</code>, <code>PLANNING</code>, <code>PROPOSING</code>,
@@ -95,7 +116,11 @@ CROSSCHECK_MAX_MODEL_CALLS      24
 CROSSCHECK_MAX_TOOL_CALLS       24
 CROSSCHECK_MAX_TOKENS           60000
 CROSSCHECK_MAX_WALL_SECONDS     120
-CROSSCHECK_PACE_MS             0</code></pre>
+CROSSCHECK_PACE_MS             0
+CROSSCHECK_DATA_DIR            var
+CROSSCHECK_MODEL_FALLBACK      policy   (policy | fail)
+CROSSCHECK_RATE_LIMIT          120      (mutations per client per minute)
+CROSSCHECK_API_TOKEN          ""       (set to require a bearer token for mutations)</code></pre>
 
         <h2>Receipt format</h2>
         <pre><code>{

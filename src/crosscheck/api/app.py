@@ -302,6 +302,20 @@ def create_app(
             "claims": runs.claims_for(run_id),
         }
 
+    @app.post("/api/runs/{run_id}/resume")
+    def resume_run(run_id: str) -> dict[str, Any]:
+        if runs.get_run(run_id) is None:
+            raise HTTPException(status_code=404, detail="run not found")
+        try:
+            outcome = orchestrator.resume(run_id)
+        except Exception as exc:  # noqa: BLE001 - surfaced with the recorded failure
+            raise HTTPException(status_code=409, detail=f"resume failed: {exc}") from exc
+        return {
+            "run_id": run_id,
+            "status": outcome.status.value,
+            "answer": outcome.answer.model_dump() if outcome.answer else None,
+        }
+
     @app.get("/api/runs/{run_id}/events")
     def stream_events(run_id: str, request: Request) -> StreamingResponse:
         if runs.get_run(run_id) is None:
