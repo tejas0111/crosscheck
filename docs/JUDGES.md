@@ -753,6 +753,13 @@ The auth gate now has mutations too: reverting to mutations-only gating or accep
 query token everywhere is caught by the API tests. The catalogue stands at 24/24
 killable mutations killed.
 
+## Iteration 71 - MRR edges
+
+The metric contract now covers MRR segment filters, effective_at ties (broken by
+subscription id, with the higher id carrying the lower MRR so a max-value shortcut
+would fail) and orphan subscriptions. Both methods match the constructed truth in all
+three; 255 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

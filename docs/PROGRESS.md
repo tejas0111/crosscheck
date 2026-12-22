@@ -1188,6 +1188,23 @@ every skill used.
 - **Verify:** 252 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep hardening; the model path still needs a key.
 
+## Loop 71 - MRR edge cases in the contract
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Three MRR edge cases added** to `tests/test_metric_contract.py`, each asserting
+  both the SQL method and the independent recompute against a value known by
+  construction:
+  - a segment filter (only the filtered accounts' latest rows count);
+  - an `effective_at` tie: the higher `subscription_id` wins in both methods - the
+    higher id deliberately carries the *lower* MRR, so neither can be picking the
+    maximum value;
+  - subscriptions whose account does not exist are ignored by both.
+- **No disagreement found:** both methods match the constructed truth in all three, so
+  nothing to fix - the tests now guard these cases.
+- **Verify:** 255 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep hardening; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

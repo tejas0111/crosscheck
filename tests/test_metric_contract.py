@@ -325,3 +325,80 @@ def test_the_independent_method_never_runs_sql(metric: str, monkeypatch):
     evidence = recompute_metric(dataset, metric=metric)
     assert evidence["method"] == "recompute"
     assert evidence["value"] >= 0
+
+
+def _mrr_pair(dataset: Dataset) -> tuple[float, float]:
+    sandbox = SQLSandbox(dataset)
+    try:
+        sql_value = float(sandbox.execute(rigorous_mrr_sql({})).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    return recompute_metric(dataset, metric="mrr")["value"], sql_value
+
+
+def test_mrr_segment_filter_agrees():
+    dataset = Dataset(
+        name="segments",
+        tables={
+            "accounts": [
+                {"account_id": "A-1", "segment": "enterprise"},
+                {"account_id": "A-2", "segment": "smb"},
+            ],
+            "subscriptions": [
+                {"subscription_id": "S-1", "account_id": "A-1", "mrr": 100.0,
+                 "effective_at": "2026-01-01"},
+                {"subscription_id": "S-2", "account_id": "A-1", "mrr": 120.0,
+                 "effective_at": "2026-02-01"},
+                {"subscription_id": "S-3", "account_id": "A-2", "mrr": 40.0,
+                 "effective_at": "2026-01-05"},
+            ],
+        },
+    )
+    assert recompute_metric(dataset, metric="mrr", segment="enterprise")["value"] == 120.0
+    sandbox = SQLSandbox(dataset)
+    try:
+        sql_value = float(
+            sandbox.execute(rigorous_mrr_sql({"segment": "enterprise"})).scalar() or 0.0
+        )
+    finally:
+        sandbox.close()
+    assert sql_value == 120.0
+
+
+def test_mrr_ties_are_broken_the_same_way():
+    """Two rows with the same effective_at: the higher subscription id wins in both."""
+    dataset = Dataset(
+        name="ties",
+        tables={
+            "accounts": [{"account_id": "A-1", "segment": "smb"}],
+            "subscriptions": [
+                # the higher id wins the tie even though it has the lower MRR,
+                # so neither method can be picking the maximum value
+                {"subscription_id": "S-2", "account_id": "A-1", "mrr": 250.0,
+                 "effective_at": "2026-01-01"},
+                {"subscription_id": "S-9", "account_id": "A-1", "mrr": 100.0,
+                 "effective_at": "2026-01-01"},
+            ],
+        },
+    )
+    independent, sql_value = _mrr_pair(dataset)
+    assert independent == 100.0
+    assert sql_value == independent
+
+
+def test_mrr_ignores_subscriptions_for_unknown_accounts():
+    dataset = Dataset(
+        name="orphans",
+        tables={
+            "accounts": [{"account_id": "A-1", "segment": "smb"}],
+            "subscriptions": [
+                {"subscription_id": "S-1", "account_id": "A-1", "mrr": 100.0,
+                 "effective_at": "2026-01-01"},
+                {"subscription_id": "S-2", "account_id": "A-9", "mrr": 999.0,
+                 "effective_at": "2026-02-01"},
+            ],
+        },
+    )
+    independent, sql_value = _mrr_pair(dataset)
+    assert independent == 100.0
+    assert sql_value == independent
