@@ -14,7 +14,7 @@ disagreement is adjudicated before you ever see a number.
 
 **[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (runs while the review sandbox is up) ·
 **[Docs](web/docs/index.html)** · **[90s demo](docs/demo/crosscheck-demo.mp4)** ·
-**[Architecture](docs/ARCHITECTURE.md)**
+**[Architecture](docs/ARCHITECTURE.md)** · **[Judge pack](docs/JUDGE_PACK.md)**
 
 ---
 

@@ -190,6 +190,16 @@ screen-reader heading.
 Scores are unchanged (all criteria 9); the objections remain structural: no hosted-model
 run, same-author verification method, no public repo or durable URL.
 
+## Iteration 10 - judge legibility
+
+What changed: `docs/JUDGE_PACK.md` - a two-minute orientation that maps each rubric
+criterion to where its evidence lives, states the one thing to watch, gives the 60-second
+run command, and repeats the honest limits. Linked from the README.
+
+Scores hold at 9/9/9/9 (code 9, docs 9, reproducibility 9). The product persona's objection
+is softened (there is now a two-minute path), but the structural objections stand: no
+hosted-model run, same-author verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

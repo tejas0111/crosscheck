@@ -1,0 +1,73 @@
+# Judge pack - two minutes
+
+> For judges skimming many submissions. Everything here is verifiable in this repository.
+
+## What it is
+
+**Crosscheck** is a multi-agent protocol for answers that can be checked. An analyst agent
+proposes a number with the SQL that produced it; a verifier agent must re-derive the same
+number by a **different method**; if they disagree, an adjudicator rules on the artifacts
+and the analyst retries - or the run escalates and publishes nothing. Accepted answers ship
+with a sealed, re-runnable receipt.
+
+One sentence to remember: **the model can be wrong, the protocol is what's right.**
+
+## The one thing to watch
+
+The demo dataset contains a real join fan-out. In one run:
+
+| | Analyst (SQL) | Verifier (row-level) |
+| --- | ---: | ---: |
+| Net revenue | $115,722.63 | $97,653.58 |
+| Rows | 150 | 131 item rows |
+| Orders with multiple refunds | - | 8 |
+
+The adjudicator's ruling is generated from those artifacts, names the join as the culprit,
+and the retry lands exactly on $97,653.58. The same rule catches an order count
+(150 joined rows vs 55 orders) and an average order value ($771.48 vs $1,775.52).
+
+## Run it (60 seconds)
+
+```bash
+docker compose up --build      # http://localhost:8000
+# or
+uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+bash scripts/verify.sh         # lint, types, 85 tests, a real run + receipt, MCP
+.venv/bin/crosscheck serve --port 8000
+```
+
+No API key is needed. The live console is at `/console`; `docs/demo/` has the 71-second video.
+
+## Rubric map
+
+| Criterion (weight) | Where the evidence is |
+| --- | --- |
+| **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (4 decisions) · 85 tests, ruff + mypy clean |
+| **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). Differentiated from all 12 surveyed products (`docs/research/competitors.md`). |
+| **Real-World Utility & Scalability (25%)** | A named user in `docs/PRODUCT_SPEC.md`; three verified metric families; dataset uploads with validation; the audit-receipt framing (`docs/research/ai-act-record-keeping.md`, explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in `docs/BENCHMARK.md`. |
+| **Execution & Demo Clarity (15%)** | Landing page, console, six docs pages, a 71-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
+
+## What is genuinely different
+
+| Common pattern | What it actually does | Crosscheck |
+| --- | --- | --- |
+| Self-consistency | Samples the same model and votes | Requires a **different method**, enforced by the protocol |
+| LLM-as-judge | A model gives an opinion on prose | The adjudicator rules on artifacts: row counts, hashes, two computed values |
+| Agent debate | Agents chat until convergence | A typed state machine with invariants; convergence is not acceptance |
+| Logging | You watch what happened | Acceptance is gated on independent reproduction, and the receipt is re-runnable |
+
+## Honest limits
+
+- The recorded demo runs a deterministic **offline policy**, not a hosted LLM. The model
+  path is real and tested (`tests/test_llm_path.py`); set `CROSSCHECK_MODEL_BASE_URL` to use
+  any OpenAI-compatible model.
+- The independent method is **same-author** - structurally different (SQL engine vs a plain
+  Python row walk), not independently sourced.
+- v1 supports one dataset shape (orders / order_items / refunds) and three metric families.
+- The review URL runs while the review sandbox runs; `docker compose` is the durable path.
+
+## Where to look if you have one more minute
+
+1. `src/crosscheck/protocol.py` - the invariants (short).
+2. `tests/test_e2e.py` - the disputed run, the crash-resume, the receipt that proves the correction.
+3. `docs/JUDGES.md` - the three-persona self-assessment and the scorecard.

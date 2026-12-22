@@ -170,6 +170,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules, then polish only (the submission is current).
 
+## Loop 10 - judge pack
+
+- **Rules re-checked:** no change.
+- **Build:** `docs/JUDGE_PACK.md` - a two-minute orientation for judges: what it is, the one
+  thing to watch (the real fan-out table), the 60-second run, a rubric map from each
+  criterion to concrete files and evidence, the "what is genuinely different" table, the
+  honest limits, and where to look next. Linked from the README hero.
+- **Verify:** all 33 markdown files checked for broken relative links - none.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs (GitHub, video, submit).
+- **Next cycle target:** re-check rules; polish only, or refresh the video if a browser
+  becomes stable.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
