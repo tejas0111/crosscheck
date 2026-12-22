@@ -563,6 +563,15 @@ pipeline's inherently long ffmpeg/HTML lines are exempted, with the reason recor
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 51 - the learning loop, visible
+
+What changed: the training-data export is now a button in the console's receipt panel, not
+just an API and CLI feature - the sponsor's continual-learning story is something a judge
+can click.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

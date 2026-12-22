@@ -199,3 +199,11 @@ def test_forms_have_accessible_inputs():
             assert (
                 "aria-label=" in tag or (input_id and input_id.group(1) in labels_for)
             ), (name, tag[:90])
+
+
+def test_console_exposes_the_training_export():
+    """The dispute-to-training-data loop is the sponsor story; it must be reachable in the UI."""
+    html = (ROOT / "web/console.html").read_text()
+    js = (ROOT / "web/assets/console.js").read_text()
+    assert 'id="training"' in html
+    assert "/training-example" in js

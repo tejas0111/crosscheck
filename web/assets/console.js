@@ -304,6 +304,7 @@ function issueReceipt(ev) {
   );
   $("#verify").disabled = false;
   $("#copy").disabled = false;
+  $("#training").disabled = false;
 }
 
 function updateBudget() {
@@ -468,6 +469,7 @@ async function startRun(question) {
   $("#checks").replaceChildren();
   $("#verify").disabled = true;
   $("#copy").disabled = true;
+  $("#training").disabled = true;
   $("#d-question").textContent = question;
   updateBudget();
 
@@ -552,6 +554,30 @@ $("#verify").addEventListener("click", async () => {
     );
   }
   box.append(el("div", { class: result.ok ? "ok" : "bad" }, result.ok ? "RECEIPT VERIFIED" : "RECEIPT INVALID"));
+});
+
+$("#training").addEventListener("click", async () => {
+  // A dispute is a labelled example for a continual-learning loop; export it as JSONL.
+  if (!state.runId) return;
+  const box = $("#checks");
+  const response = await fetch(`/api/runs/${state.runId}/training-example`);
+  if (!response.ok) {
+    box.replaceChildren(
+      el("div", { class: "bad" }, "No adjudicated dispute in this run - nothing to learn from."),
+    );
+    return;
+  }
+  const row = await response.json();
+  const blob = new Blob([`${JSON.stringify(row)}\n`], { type: "application/jsonl" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `training-${state.runId}.jsonl`;
+  link.click();
+  URL.revokeObjectURL(url);
+  box.replaceChildren(
+    el("div", { class: "ok" }, `Exported one training row (culprit: ${row.culprit}, verified: ${row.verified}).`),
+  );
 });
 
 $("#copy").addEventListener("click", async () => {

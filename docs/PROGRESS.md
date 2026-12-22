@@ -785,6 +785,21 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 51 - the learning loop is visible in the product
+
+- **Rules re-checked:** no change.
+- **Build (static test first):** the dispute-to-training-data export - the Adaption Labs
+  story - was only reachable from the API and the CLI. The console's receipt panel now has
+  a **Training example** button: it fetches the row for the run and downloads it as JSONL,
+  and says so plainly when a run had no dispute to learn from.
+- **Live check:** the endpoint returned a row with a culprit, a verified flag, the
+  independent value and four provenance hashes.
+- **Result:** 188 tests; the console still parses cleanly.
+- **Verify:** ruff (src, tests, scripts) and pytest exit 0.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
