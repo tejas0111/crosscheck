@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 275](https://img.shields.io/badge/tests-275%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 276](https://img.shields.io/badge/tests-276%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -233,7 +233,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **275 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **276 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -278,14 +278,14 @@ both. The two methods still have to be written - independence cannot be declared
 implemented - but nothing else in the package changes. `tests/test_metric_extension.py`
 runs a declared metric end to end.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 34 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 35 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, intent parsing, the no-data guard, the multi-part runner and the API
 auth gate (dropped invariants, always-true checks, swapped method mapping, a registry
 the consumers ignore, a database seed ignored, a relative date allowed, only the first
-part run, reads left open) and requires the suite to fail for each. 33 are killable and
-all 33 are killed; the 34th is equivalent because the transition table already forbids
-the path it guards.
+part run, a later part skipped after an escalation, reads left open) and requires the
+suite to fail for each. 34 are killable and all 34 are killed; the 35th is equivalent
+because the transition table already forbids the path it guards.
 
 ## Repository layout
 

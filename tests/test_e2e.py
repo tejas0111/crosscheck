@@ -708,3 +708,42 @@ def test_a_multi_part_question_runs_every_part():
         assert outcome.status is RunStatus.COMPLETED
         assert outcome.receipt is not None
         assert all(c.ok for c in verify_receipt(outcome.receipt, demo_dataset()))
+
+
+def test_an_unverifiable_part_does_not_suppress_the_rest():
+    """Part 2 cannot be checked on this dataset; part 3 must still run."""
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    original_deps = orchestrator._deps
+
+    def three_part_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.planner.plan
+
+        def plan(question):
+            single = real(question)
+            first = single.sub_questions[0]
+            impossible = first.model_copy(
+                update={"id": "sq-2", "question": "What was MRR?", "metric": "mrr"}
+            )
+            last = first.model_copy(
+                update={
+                    "id": "sq-3",
+                    "question": "How many orders were there in Q3 for enterprise customers?",
+                    "metric": "order_count",
+                }
+            )
+            return single.model_copy(update={"sub_questions": [first, impossible, last]})
+
+        deps.planner.plan = plan
+        return deps
+
+    orchestrator._deps = three_part_deps  # type: ignore[method-assign]
+    outcomes = orchestrator.start_all(QUESTION, demo_dataset(), pace_ms=0)
+
+    assert len(outcomes) == 3
+    assert outcomes[0].status is RunStatus.COMPLETED
+    assert outcomes[1].status is RunStatus.ESCALATED
+    assert outcomes[1].answer is None
+    assert outcomes[2].status is RunStatus.COMPLETED
+    assert outcomes[2].answer is not None and outcomes[2].answer.value == 55

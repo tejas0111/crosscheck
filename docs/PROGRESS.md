@@ -1343,6 +1343,20 @@ every skill used.
 - **Verify:** 275 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 80 - an escalated part does not stop the rest
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Test added:** a three-part plan where the middle part asks for MRR on the
+  warehouse dataset (unverifiable there). The first and third parts still complete
+  with answers, the middle one escalates with no answer, and the third part's answer is
+  55 orders. The behaviour already held; the test now guards it.
+- **Mutation added:** stop the `start_all` loop once a part has no answer. **Killed**
+  by that test (the two-part happy-path test cannot see it).
+- **Full catalogue: 34/34 killable mutations killed** (35 total, one equivalent).
+- **Verify:** 276 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -167,6 +167,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                if False:",
     ),
     (
+        "multi-part-stops-after-escalation",
+        "src/crosscheck/orchestrator.py",
+        "        while remaining:\n            outcomes.append(self.start_part(remaining.pop(0), dataset, pace_ms=pace_ms))",
+        "        while remaining and outcomes[-1].answer is not None:\n            outcomes.append(self.start_part(remaining.pop(0), dataset, pace_ms=pace_ms))",
+    ),
+    (
         "multi-part-drops-the-rest",
         "src/crosscheck/orchestrator.py",
         "                _remaining.extend(plan.sub_questions[1:])",
