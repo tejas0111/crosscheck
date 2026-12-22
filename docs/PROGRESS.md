@@ -1390,6 +1390,18 @@ every skill used.
 - **Verify:** 280 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 82 - mutations for the path containment
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Two mutations added** for the traversal fix: the containment helper reduced to
+  `return self._runtime_path(name)`, and delete skipping the `meta.json` check.
+- **Both killed** by the traversal tests (a `..` path and a plain directory that must
+  survive). **Full catalogue: 36/36 killable mutations killed** (37 total, one
+  equivalent).
+- **Verify:** 280 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

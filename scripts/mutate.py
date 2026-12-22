@@ -178,6 +178,30 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                _remaining.extend(plan.sub_questions[1:])",
         "                pass  # mutation: only the first part runs",
     ),
+    # -- dataset paths stay inside their directory, and only real datasets go --
+    (
+        "dataset-path-containment-removed",
+        "src/crosscheck/warehouse.py",
+        '''        if not NAME_RE.match(name or ""):
+            raise DatasetError(f"invalid dataset name {name!r}")
+        path = self._runtime_path(name)
+        if path.is_symlink():
+            raise DatasetError(f"dataset {name!r} is a symlink; refusing to follow it")
+        if path.resolve().parent != self.runtime_dir.resolve():
+            raise DatasetError(f"dataset {name!r} escapes the dataset directory")
+        return path''',
+        '''        return self._runtime_path(name)''',
+    ),
+    (
+        "delete-skips-the-metadata-check",
+        "src/crosscheck/warehouse.py",
+        '''        path = self._checked_runtime_path(name)
+        if not (path / "meta.json").exists():
+            return False
+        shutil.rmtree(path)''',
+        '''        path = self._checked_runtime_path(name)
+        shutil.rmtree(path)''',
+    ),
     # -- the SQLite source: a .db is a database, wherever it is used ----------
     (
         "warehouse-ignores-sqlite-seed",
