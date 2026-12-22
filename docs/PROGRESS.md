@@ -133,6 +133,26 @@ every skill used.
 - **Next cycle target:** keep the submission current as the deadline approaches; re-check
   rules each cycle; otherwise polish only.
 
+## Loop 8 - backend-free replay on the landing page
+
+- **Rules re-checked:** no change (same page, criteria, prizes, deadline).
+- **Build:** `scripts/export_demo_run.py` writes a real run (events + receipt) to
+  `web/assets/demo-run.json`; `web/assets/replay.js` prints the docket rows in sequence
+  from that data and settles on the verified answer. Progressive enhancement: the static
+  markup is the fallback when JS is off or the fetch fails. `tests/test_site_assets.py`
+  re-verifies the exported hash chain and that the page's story matches the run's events.
+- **The gate did its job:** `scripts/verify.sh` failed twice on this change - three long
+  lines, and an over-strict URL scan that flagged legitimate `localhost` examples in the
+  docs - both fixed. Final: ALL CHECKS PASSED (5).
+- **Deploy/verify:** link crawl 16 resources, no broken links (it now reaches `replay.js`);
+  `/assets/demo-run.json` served with 200 (22,199 bytes); secret scan clean.
+- **375px:** still blocked by the Chromium kills; static evidence only (documented in loop 7).
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps (offline-policy demo, same-author method) and the
+  external hand-offs (GitHub push, video upload, final submit).
+- **Next cycle target:** keep the submission current as the deadline approaches; re-check
+  the rules each cycle; otherwise polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

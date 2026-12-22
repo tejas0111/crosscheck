@@ -1309,3 +1309,14 @@ label.inline {
   text-transform: uppercase;
   color: var(--ink-2);
 }
+
+/* landing replay: rows print in sequence, then settle */
+.mini [data-step] {
+  transition: opacity 0.3s var(--ease);
+}
+.mini.replaying [data-step] {
+  opacity: 0.12;
+}
+.mini.replaying [data-step].on {
+  opacity: 1;
+}

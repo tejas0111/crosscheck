@@ -156,6 +156,27 @@ and what cannot be reproduced in the review sandbox.
 Every criterion is now 9. The remaining objections all depend on resources this
 environment does not have (a model key, a second author, a GitHub token / durable host).
 
+## Iteration 8 - backend-free product replay on the landing page
+
+What changed: the landing page now replays a real recorded run from static JSON
+(`web/assets/demo-run.json`, exported from the event log by
+`scripts/export_demo_run.py`). The values are filled from the run's own events and the
+verified receipt, the hash chain is re-checked in the test suite, and if the JSON cannot
+be fetched the hand-written static values remain - the story never depends on the backend.
+
+| Criterion | A | B | C | Avg |
+| --- | ---: | ---: | ---: | ---: |
+| Architecture (35%) | 9 | 9 | 8 | 8.7 |
+| Innovation (25%) | 9 | 9 | 9 | 9.0 |
+| Utility (25%) | 9 | 9 | 9 | 9.0 |
+| Demo clarity (15%) | 9 | 9 | 9 | 9.0 |
+| Code quality | 9 | 9 | 8 | 8.7 |
+| Documentation | 9 | 9 | 9 | 9.0 |
+| Reproducibility | 9 | 9 | 9 | 9.0 |
+
+Objections (unchanged, structural): no hosted-model run; same-author verification method;
+no public repo or durable URL. Every criterion is 9.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

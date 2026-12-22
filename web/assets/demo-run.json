@@ -1,0 +1,664 @@
+{
+ "events": [
+  {
+   "actor": "system",
+   "hash": "29974a50e6a87d11e4f4450cd766ab15a4d1efdf8c20bee934a7f6801290dc17",
+   "payload": {
+    "dataset": "demo",
+    "dataset_sha256": "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a",
+    "model": "offline-policy",
+    "question": "What was net revenue in Q3 for enterprise customers?"
+   },
+   "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "run_id": "run_58c4675da83f",
+   "seq": 1,
+   "ts": "2026-12-22T08:26:49.820+00:00",
+   "type": "run.created"
+  },
+  {
+   "actor": "protocol",
+   "hash": "a08792715a35de3e26ca35327e53fb827ebd5ae9307031faab95d2d8f7d52147",
+   "payload": {
+    "status": "PLANNING"
+   },
+   "prev_hash": "29974a50e6a87d11e4f4450cd766ab15a4d1efdf8c20bee934a7f6801290dc17",
+   "run_id": "run_58c4675da83f",
+   "seq": 2,
+   "ts": "2026-12-22T08:26:49.822+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "planner",
+   "hash": "d2a7706639bc169456f2dc5d9e0d7cd61a82e92ff0ba417c526db724818a2a7f",
+   "payload": {
+    "plan": {
+     "sub_questions": [
+      {
+       "filters": {
+        "end": "2026-09-30",
+        "segment": "enterprise",
+        "start": "2026-07-01"
+       },
+       "id": "sq-1",
+       "metric": "revenue",
+       "question": "What was net revenue in Q3 for enterprise customers?"
+      }
+     ],
+     "success_criteria": "The metric must be reproduced by a second, independent method before any number is shown."
+    }
+   },
+   "prev_hash": "a08792715a35de3e26ca35327e53fb827ebd5ae9307031faab95d2d8f7d52147",
+   "run_id": "run_58c4675da83f",
+   "seq": 3,
+   "ts": "2026-12-22T08:26:49.826+00:00",
+   "type": "plan.created"
+  },
+  {
+   "actor": "protocol",
+   "hash": "7907d54bea64131980a4c29899ffd0c04a7d3ced143c73d3dd951ce06ae08c74",
+   "payload": {
+    "status": "PROPOSING"
+   },
+   "prev_hash": "d2a7706639bc169456f2dc5d9e0d7cd61a82e92ff0ba417c526db724818a2a7f",
+   "run_id": "run_58c4675da83f",
+   "seq": 4,
+   "ts": "2026-12-22T08:26:49.829+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "analyst",
+   "hash": "26baa4e1d38d95dadd2b7a17980aaf3ec56b2551e6033fcc0e2b6a1c4b200537",
+   "payload": {
+    "attempt": 0,
+    "claim": "Net revenue is $115,722.63",
+    "method": "sql",
+    "reasoning": "First-pass query: joined the detail tables before aggregating.",
+    "sql": "SELECT ROUND(SUM(oi.qty * oi.unit_price) - SUM(COALESCE(r.amount, 0)), 2) AS net_revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nLEFT JOIN refunds r ON r.order_id = oi.order_id\nWHERE o.segment = 'enterprise' AND o.created_at >= '2026-07-01' AND o.created_at <= '2026-09-30'\n",
+    "unit": "USD",
+    "value": 115722.63
+   },
+   "prev_hash": "7907d54bea64131980a4c29899ffd0c04a7d3ced143c73d3dd951ce06ae08c74",
+   "run_id": "run_58c4675da83f",
+   "seq": 5,
+   "ts": "2026-12-22T08:26:49.837+00:00",
+   "type": "claim.proposed"
+  },
+  {
+   "actor": "tool:sql",
+   "hash": "2f3513648acf79e2026cb4cc3003ee715f3d30232b44f73a587863fa6b69fafb",
+   "payload": {
+    "artifact_id": "art_2023805a6169",
+    "elapsed_ms": 3.86,
+    "kind": "sql_result",
+    "row_count": 1,
+    "sha256": "2023805a616978d4bde48cf9e5e814e360c1ade81dd6f8be11c68fdb0f7d3534"
+   },
+   "prev_hash": "26baa4e1d38d95dadd2b7a17980aaf3ec56b2551e6033fcc0e2b6a1c4b200537",
+   "run_id": "run_58c4675da83f",
+   "seq": 6,
+   "ts": "2026-12-22T08:26:49.838+00:00",
+   "type": "artifact.created"
+  },
+  {
+   "actor": "protocol",
+   "hash": "e9ce8bde1ff8987a0a30ee0886fe9c8dd0573246d454ae911e93f9011cc36328",
+   "payload": {
+    "status": "EXECUTING"
+   },
+   "prev_hash": "2f3513648acf79e2026cb4cc3003ee715f3d30232b44f73a587863fa6b69fafb",
+   "run_id": "run_58c4675da83f",
+   "seq": 7,
+   "ts": "2026-12-22T08:26:49.840+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "protocol",
+   "hash": "b57dc51f93a282dbb791c80a07f0265542316898ed6fb56678d7285f45059d72",
+   "payload": {
+    "status": "CHALLENGING"
+   },
+   "prev_hash": "e9ce8bde1ff8987a0a30ee0886fe9c8dd0573246d454ae911e93f9011cc36328",
+   "run_id": "run_58c4675da83f",
+   "seq": 8,
+   "ts": "2026-12-22T08:26:49.842+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "verifier",
+   "hash": "3270667dbdacea6a0c3f1feac170b318ab6f97179025f4a12681fabaa06c7d3a",
+   "payload": {
+    "agrees": false,
+    "attempt": 0,
+    "detail": {
+     "duplicated_rows": 19,
+     "item_rows": 131,
+     "items_total": 101426.0,
+     "method": "recompute",
+     "method_detail": "row-level Python aggregation, grouped per order, no joins",
+     "metric": "revenue",
+     "naive_join_net_value": 115722.63,
+     "naive_join_rows": 150,
+     "naive_join_value": 115722.63,
+     "net_total": 97653.58,
+     "orders_matched": 55,
+     "orders_with_multiple_refunds": 8,
+     "refund_rows": 20,
+     "refunds_total": 3772.42,
+     "value": 97653.58,
+     "worst_orders": [
+      {
+       "inflated_by": 6373.0,
+       "item_rows": 4,
+       "item_total": 6373.0,
+       "order_id": "O-1137",
+       "refund_rows": 2,
+       "refund_total": 307.3
+      },
+      {
+       "inflated_by": 5650.0,
+       "item_rows": 2,
+       "item_total": 5650.0,
+       "order_id": "O-1530",
+       "refund_rows": 2,
+       "refund_total": 444.84
+      },
+      {
+       "inflated_by": 3560.0,
+       "item_rows": 1,
+       "item_total": 3560.0,
+       "order_id": "O-1320",
+       "refund_rows": 2,
+       "refund_total": 329.58
+      }
+     ]
+    },
+    "method": "recompute",
+    "reasoning": "Independent row-level recompute gives $97,653.58 but the analyst claims $115,722.63 (delta $-18,069.05). Evidence: 55 orders, 131 item rows, 20 refund rows; the naive join would have produced 150 rows.",
+    "value": 97653.58
+   },
+   "prev_hash": "b57dc51f93a282dbb791c80a07f0265542316898ed6fb56678d7285f45059d72",
+   "run_id": "run_58c4675da83f",
+   "seq": 9,
+   "ts": "2026-12-22T08:26:49.845+00:00",
+   "type": "challenge.issued"
+  },
+  {
+   "actor": "tool:recompute",
+   "hash": "6727d60527e8ed821feb36bbe9bce11cacb3729689e1b252bb80832ccece9013",
+   "payload": {
+    "artifact_id": "art_e86c44a1b6cd",
+    "kind": "recompute_result",
+    "sha256": "e86c44a1b6cdebdeaad164196deb44ed850255be95cf36e901a17972e553f51b"
+   },
+   "prev_hash": "3270667dbdacea6a0c3f1feac170b318ab6f97179025f4a12681fabaa06c7d3a",
+   "run_id": "run_58c4675da83f",
+   "seq": 10,
+   "ts": "2026-12-22T08:26:49.846+00:00",
+   "type": "artifact.created"
+  },
+  {
+   "actor": "protocol",
+   "hash": "67490fa3f95e9096e48419396f678b24c382dd7d499d54a7d5fe22e3e89b59d2",
+   "payload": {
+    "status": "DISPUTED"
+   },
+   "prev_hash": "6727d60527e8ed821feb36bbe9bce11cacb3729689e1b252bb80832ccece9013",
+   "run_id": "run_58c4675da83f",
+   "seq": 11,
+   "ts": "2026-12-22T08:26:49.847+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "protocol",
+   "hash": "809f82ca0967e289d395eca7e201139ab0581ff5c479666af7d9ec82ac1b770d",
+   "payload": {
+    "challenge_value": 97653.58,
+    "delta": -18069.05,
+    "kind": "DISPUTED",
+    "proposal_value": 115722.63,
+    "rationale": "The two methods disagree; adjudication is required."
+   },
+   "prev_hash": "67490fa3f95e9096e48419396f678b24c382dd7d499d54a7d5fe22e3e89b59d2",
+   "run_id": "run_58c4675da83f",
+   "seq": 12,
+   "ts": "2026-12-22T08:26:49.850+00:00",
+   "type": "verdict.rendered"
+  },
+  {
+   "actor": "protocol",
+   "hash": "5cdd7c056a1a2662dc624ea84cfe049fe8133a2b6800bb4a71f4ac9344986481",
+   "payload": {
+    "status": "ADJUDICATING"
+   },
+   "prev_hash": "809f82ca0967e289d395eca7e201139ab0581ff5c479666af7d9ec82ac1b770d",
+   "run_id": "run_58c4675da83f",
+   "seq": 13,
+   "ts": "2026-12-22T08:26:49.857+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "adjudicator",
+   "hash": "45d86e30f2d1eabb6a83021867b448c1f65d5f4d58905ea947f10b37d60713d7",
+   "payload": {
+    "actionable": true,
+    "critique": "Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2 refunds). Every refund duplicates every item row of its order, so both the item sum and the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order, then combine.",
+    "culprit": "analyst"
+   },
+   "prev_hash": "5cdd7c056a1a2662dc624ea84cfe049fe8133a2b6800bb4a71f4ac9344986481",
+   "run_id": "run_58c4675da83f",
+   "seq": 14,
+   "ts": "2026-12-22T08:26:49.861+00:00",
+   "type": "adjudication.ruled"
+  },
+  {
+   "actor": "protocol",
+   "hash": "874247abfd03053fe7d378328fc1e2bdf475c216e43064a53a1e7c875ddbc9cb",
+   "payload": {
+    "status": "RETRYING"
+   },
+   "prev_hash": "45d86e30f2d1eabb6a83021867b448c1f65d5f4d58905ea947f10b37d60713d7",
+   "run_id": "run_58c4675da83f",
+   "seq": 15,
+   "ts": "2026-12-22T08:26:49.863+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "protocol",
+   "hash": "72af5702567a3ffc1fb3e4918e70c10b1ba03c109cf80fd3073878b594391dbc",
+   "payload": {
+    "attempt": 1,
+    "critique": "Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2 refunds). Every refund duplicates every item row of its order, so both the item sum and the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order, then combine."
+   },
+   "prev_hash": "874247abfd03053fe7d378328fc1e2bdf475c216e43064a53a1e7c875ddbc9cb",
+   "run_id": "run_58c4675da83f",
+   "seq": 16,
+   "ts": "2026-12-22T08:26:49.868+00:00",
+   "type": "retry.requested"
+  },
+  {
+   "actor": "protocol",
+   "hash": "0cd3cd2a6dc94598ae0d4f876af509b9926332870ea8c724a3a3551a33702394",
+   "payload": {
+    "status": "PROPOSING"
+   },
+   "prev_hash": "72af5702567a3ffc1fb3e4918e70c10b1ba03c109cf80fd3073878b594391dbc",
+   "run_id": "run_58c4675da83f",
+   "seq": 17,
+   "ts": "2026-12-22T08:26:49.869+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "analyst",
+   "hash": "30d779bad522321f52b1235f569d47a5335109ed40b5594efa2bd8b2bdd2cf6b",
+   "payload": {
+    "attempt": 1,
+    "claim": "Net revenue is $97,653.58",
+    "method": "sql",
+    "reasoning": "Revised query: aggregated each table to one row per order first.",
+    "sql": "WITH item_totals AS (\n  SELECT order_id, SUM(qty * unit_price) AS items\n  FROM order_items GROUP BY order_id\n),\nrefund_totals AS (\n  SELECT order_id, SUM(amount) AS refunds\n  FROM refunds GROUP BY order_id\n)\nSELECT ROUND(SUM(i.items) - SUM(COALESCE(rf.refunds, 0)), 2) AS net_revenue\nFROM item_totals i\nJOIN orders o ON o.order_id = i.order_id\nLEFT JOIN refund_totals rf ON rf.order_id = i.order_id\nWHERE o.segment = 'enterprise' AND o.created_at >= '2026-07-01' AND o.created_at <= '2026-09-30'\n",
+    "unit": "USD",
+    "value": 97653.58
+   },
+   "prev_hash": "0cd3cd2a6dc94598ae0d4f876af509b9926332870ea8c724a3a3551a33702394",
+   "run_id": "run_58c4675da83f",
+   "seq": 18,
+   "ts": "2026-12-22T08:26:49.875+00:00",
+   "type": "claim.proposed"
+  },
+  {
+   "actor": "tool:sql",
+   "hash": "cbca0e444243e40289bc64d7bd6c878b6115dcac23d828f7135eb9162c4cd191",
+   "payload": {
+    "artifact_id": "art_ecc0d2346fe5",
+    "elapsed_ms": 3.67,
+    "kind": "sql_result",
+    "row_count": 1,
+    "sha256": "ecc0d2346fe51f65ecf081cc5ef47a1f7c552e89de4ecc8411e19b94aa5489dc"
+   },
+   "prev_hash": "30d779bad522321f52b1235f569d47a5335109ed40b5594efa2bd8b2bdd2cf6b",
+   "run_id": "run_58c4675da83f",
+   "seq": 19,
+   "ts": "2026-12-22T08:26:49.876+00:00",
+   "type": "artifact.created"
+  },
+  {
+   "actor": "protocol",
+   "hash": "13b92ca83a221412fc11389e15ac8d1cfdd9ce0b3f9828fe226f26d120450719",
+   "payload": {
+    "status": "EXECUTING"
+   },
+   "prev_hash": "cbca0e444243e40289bc64d7bd6c878b6115dcac23d828f7135eb9162c4cd191",
+   "run_id": "run_58c4675da83f",
+   "seq": 20,
+   "ts": "2026-12-22T08:26:49.880+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "protocol",
+   "hash": "d43737dd6c521ba20354eea657b61eac6ef91172165413e80dbabde5b51c8502",
+   "payload": {
+    "status": "CHALLENGING"
+   },
+   "prev_hash": "13b92ca83a221412fc11389e15ac8d1cfdd9ce0b3f9828fe226f26d120450719",
+   "run_id": "run_58c4675da83f",
+   "seq": 21,
+   "ts": "2026-12-22T08:26:49.884+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "verifier",
+   "hash": "30d9f3d79bb90be7a5ea9079e1eee29a10958c7bd0d5717b9f3536c217eec2d3",
+   "payload": {
+    "agrees": true,
+    "attempt": 1,
+    "detail": {
+     "duplicated_rows": 19,
+     "item_rows": 131,
+     "items_total": 101426.0,
+     "method": "recompute",
+     "method_detail": "row-level Python aggregation, grouped per order, no joins",
+     "metric": "revenue",
+     "naive_join_net_value": 115722.63,
+     "naive_join_rows": 150,
+     "naive_join_value": 115722.63,
+     "net_total": 97653.58,
+     "orders_matched": 55,
+     "orders_with_multiple_refunds": 8,
+     "refund_rows": 20,
+     "refunds_total": 3772.42,
+     "value": 97653.58,
+     "worst_orders": [
+      {
+       "inflated_by": 6373.0,
+       "item_rows": 4,
+       "item_total": 6373.0,
+       "order_id": "O-1137",
+       "refund_rows": 2,
+       "refund_total": 307.3
+      },
+      {
+       "inflated_by": 5650.0,
+       "item_rows": 2,
+       "item_total": 5650.0,
+       "order_id": "O-1530",
+       "refund_rows": 2,
+       "refund_total": 444.84
+      },
+      {
+       "inflated_by": 3560.0,
+       "item_rows": 1,
+       "item_total": 3560.0,
+       "order_id": "O-1320",
+       "refund_rows": 2,
+       "refund_total": 329.58
+      }
+     ]
+    },
+    "method": "recompute",
+    "reasoning": "Independent row-level recompute gives $97,653.58; the analyst's $97,653.58 agrees within 0.01.",
+    "value": 97653.58
+   },
+   "prev_hash": "d43737dd6c521ba20354eea657b61eac6ef91172165413e80dbabde5b51c8502",
+   "run_id": "run_58c4675da83f",
+   "seq": 22,
+   "ts": "2026-12-22T08:26:49.887+00:00",
+   "type": "challenge.issued"
+  },
+  {
+   "actor": "tool:recompute",
+   "hash": "7a83b3351c21b6514bd2a2b9ab3ecd950502677ebfed44c1fdde6ea8a5b3b553",
+   "payload": {
+    "artifact_id": "art_e86c44a1b6cd",
+    "kind": "recompute_result",
+    "sha256": "e86c44a1b6cdebdeaad164196deb44ed850255be95cf36e901a17972e553f51b"
+   },
+   "prev_hash": "30d9f3d79bb90be7a5ea9079e1eee29a10958c7bd0d5717b9f3536c217eec2d3",
+   "run_id": "run_58c4675da83f",
+   "seq": 23,
+   "ts": "2026-12-22T08:26:49.888+00:00",
+   "type": "artifact.created"
+  },
+  {
+   "actor": "protocol",
+   "hash": "a4f97329e1d1f85d25450ffd3b21a98cf805de73733a29a31e2eda737e534a03",
+   "payload": {
+    "status": "ACCEPTED"
+   },
+   "prev_hash": "7a83b3351c21b6514bd2a2b9ab3ecd950502677ebfed44c1fdde6ea8a5b3b553",
+   "run_id": "run_58c4675da83f",
+   "seq": 24,
+   "ts": "2026-12-22T08:26:49.891+00:00",
+   "type": "run.status"
+  },
+  {
+   "actor": "protocol",
+   "hash": "b623a571be308c19d0691be50d358191e5079b0ff5499c5ac66fcf9dc63f15ba",
+   "payload": {
+    "challenge_value": 97653.58,
+    "delta": 0.0,
+    "kind": "ACCEPTED",
+    "proposal_value": 97653.58,
+    "rationale": "Two independent methods agree."
+   },
+   "prev_hash": "a4f97329e1d1f85d25450ffd3b21a98cf805de73733a29a31e2eda737e534a03",
+   "run_id": "run_58c4675da83f",
+   "seq": 25,
+   "ts": "2026-12-22T08:26:49.892+00:00",
+   "type": "verdict.rendered"
+  },
+  {
+   "actor": "system",
+   "hash": "91e3b910cdc238ea0e0196255462a688b512187f6b52908b1797ec85ad4b4191",
+   "payload": {
+    "answer": {
+     "attempts": 2,
+     "confidence": "verified",
+     "display": "$97,653.58",
+     "unit": "USD",
+     "value": 97653.58
+    },
+    "outcome": "verified"
+   },
+   "prev_hash": "b623a571be308c19d0691be50d358191e5079b0ff5499c5ac66fcf9dc63f15ba",
+   "run_id": "run_58c4675da83f",
+   "seq": 26,
+   "ts": "2026-12-22T08:26:49.894+00:00",
+   "type": "run.completed"
+  },
+  {
+   "actor": "system",
+   "hash": "4823ac485eabb7e0fa272523ed121aec80685a96951caa0ce9dff271ba3e17fb",
+   "payload": {
+    "answer": {
+     "attempts": 2,
+     "confidence": "verified",
+     "display": "$97,653.58",
+     "unit": "USD",
+     "value": 97653.58
+    },
+    "receipt_hash": "04b8839b3b53701e47fae0fe327a70e5bb80acc970d2c6e827583344f69a858b"
+   },
+   "prev_hash": "91e3b910cdc238ea0e0196255462a688b512187f6b52908b1797ec85ad4b4191",
+   "run_id": "run_58c4675da83f",
+   "seq": 27,
+   "ts": "2026-12-22T08:26:49.898+00:00",
+   "type": "receipt.issued"
+  },
+  {
+   "actor": "protocol",
+   "hash": "f42b1ca50001ba351e414d6619b54b46f6b097db953dab755d464a35719fe312",
+   "payload": {
+    "status": "COMPLETED"
+   },
+   "prev_hash": "4823ac485eabb7e0fa272523ed121aec80685a96951caa0ce9dff271ba3e17fb",
+   "run_id": "run_58c4675da83f",
+   "seq": 28,
+   "ts": "2026-12-22T08:26:49.899+00:00",
+   "type": "run.status"
+  }
+ ],
+ "receipt": {
+  "answer": {
+   "attempts": 2,
+   "confidence": "verified",
+   "display": "$97,653.58",
+   "unit": "USD",
+   "value": 97653.58
+  },
+  "dataset": "demo",
+  "dataset_sha256": "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a",
+  "events_hash": "ad659e90bf31426b504eea036b0643f31e90e529f8efdbd9b7fbf69b9578348c",
+  "question": "What was net revenue in Q3 for enterprise customers?",
+  "receipt_hash": "04b8839b3b53701e47fae0fe327a70e5bb80acc970d2c6e827583344f69a858b",
+  "rejected_steps": [
+   {
+    "artifact_sha256": "2023805a616978d4bde48cf9e5e814e360c1ade81dd6f8be11c68fdb0f7d3534",
+    "claim": "Net revenue is $115,722.63",
+    "detail": {},
+    "inputs": {
+     "sql": "SELECT ROUND(SUM(oi.qty * oi.unit_price) - SUM(COALESCE(r.amount, 0)), 2) AS net_revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nLEFT JOIN refunds r ON r.order_id = oi.order_id\nWHERE o.segment = 'enterprise' AND o.created_at >= '2026-07-01' AND o.created_at <= '2026-09-30'\n"
+    },
+    "method": "sql",
+    "value": 115722.63
+   },
+   {
+    "artifact_sha256": "e86c44a1b6cdebdeaad164196deb44ed850255be95cf36e901a17972e553f51b",
+    "claim": "Independent row-level recompute gives $97,653.58 but the analyst claims $115,722.63 (delta $-18,069.05). Evidence: 55 orders, 131 item rows, 20 refund rows; the naive join would have produced 150 rows.",
+    "detail": {
+     "duplicated_rows": 19,
+     "item_rows": 131,
+     "items_total": 101426.0,
+     "method": "recompute",
+     "method_detail": "row-level Python aggregation, grouped per order, no joins",
+     "metric": "revenue",
+     "naive_join_net_value": 115722.63,
+     "naive_join_rows": 150,
+     "naive_join_value": 115722.63,
+     "net_total": 97653.58,
+     "orders_matched": 55,
+     "orders_with_multiple_refunds": 8,
+     "refund_rows": 20,
+     "refunds_total": 3772.42,
+     "value": 97653.58,
+     "worst_orders": [
+      {
+       "inflated_by": 6373.0,
+       "item_rows": 4,
+       "item_total": 6373.0,
+       "order_id": "O-1137",
+       "refund_rows": 2,
+       "refund_total": 307.3
+      },
+      {
+       "inflated_by": 5650.0,
+       "item_rows": 2,
+       "item_total": 5650.0,
+       "order_id": "O-1530",
+       "refund_rows": 2,
+       "refund_total": 444.84
+      },
+      {
+       "inflated_by": 3560.0,
+       "item_rows": 1,
+       "item_total": 3560.0,
+       "order_id": "O-1320",
+       "refund_rows": 2,
+       "refund_total": 329.58
+      }
+     ]
+    },
+    "inputs": {
+     "end": "2026-09-30",
+     "metric": "revenue",
+     "segment": "enterprise",
+     "start": "2026-07-01"
+    },
+    "method": "recompute",
+    "value": 97653.58
+   }
+  ],
+  "rulings": [
+   {
+    "actionable": true,
+    "critique": "Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2 refunds). Every refund duplicates every item row of its order, so both the item sum and the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order, then combine.",
+    "culprit": "analyst"
+   }
+  ],
+  "run_id": "run_58c4675da83f",
+  "steps": [
+   {
+    "artifact_sha256": "ecc0d2346fe51f65ecf081cc5ef47a1f7c552e89de4ecc8411e19b94aa5489dc",
+    "claim": "Net revenue is $97,653.58",
+    "detail": {},
+    "inputs": {
+     "sql": "WITH item_totals AS (\n  SELECT order_id, SUM(qty * unit_price) AS items\n  FROM order_items GROUP BY order_id\n),\nrefund_totals AS (\n  SELECT order_id, SUM(amount) AS refunds\n  FROM refunds GROUP BY order_id\n)\nSELECT ROUND(SUM(i.items) - SUM(COALESCE(rf.refunds, 0)), 2) AS net_revenue\nFROM item_totals i\nJOIN orders o ON o.order_id = i.order_id\nLEFT JOIN refund_totals rf ON rf.order_id = i.order_id\nWHERE o.segment = 'enterprise' AND o.created_at >= '2026-07-01' AND o.created_at <= '2026-09-30'\n"
+    },
+    "method": "sql",
+    "value": 97653.58
+   },
+   {
+    "artifact_sha256": "e86c44a1b6cdebdeaad164196deb44ed850255be95cf36e901a17972e553f51b",
+    "claim": "Independent row-level recompute gives $97,653.58; the analyst's $97,653.58 agrees within 0.01.",
+    "detail": {
+     "duplicated_rows": 19,
+     "item_rows": 131,
+     "items_total": 101426.0,
+     "method": "recompute",
+     "method_detail": "row-level Python aggregation, grouped per order, no joins",
+     "metric": "revenue",
+     "naive_join_net_value": 115722.63,
+     "naive_join_rows": 150,
+     "naive_join_value": 115722.63,
+     "net_total": 97653.58,
+     "orders_matched": 55,
+     "orders_with_multiple_refunds": 8,
+     "refund_rows": 20,
+     "refunds_total": 3772.42,
+     "value": 97653.58,
+     "worst_orders": [
+      {
+       "inflated_by": 6373.0,
+       "item_rows": 4,
+       "item_total": 6373.0,
+       "order_id": "O-1137",
+       "refund_rows": 2,
+       "refund_total": 307.3
+      },
+      {
+       "inflated_by": 5650.0,
+       "item_rows": 2,
+       "item_total": 5650.0,
+       "order_id": "O-1530",
+       "refund_rows": 2,
+       "refund_total": 444.84
+      },
+      {
+       "inflated_by": 3560.0,
+       "item_rows": 1,
+       "item_total": 3560.0,
+       "order_id": "O-1320",
+       "refund_rows": 2,
+       "refund_total": 329.58
+      }
+     ]
+    },
+    "inputs": {
+     "end": "2026-09-30",
+     "metric": "revenue",
+     "segment": "enterprise",
+     "start": "2026-07-01"
+    },
+    "method": "recompute",
+    "value": 97653.58
+   }
+  ],
+  "version": 1
+ },
+ "run": {
+  "created_at": "2026-12-22T08:26:49.817+00:00",
+  "dataset": "demo",
+  "id": "run_58c4675da83f",
+  "question": "What was net revenue in Q3 for enterprise customers?",
+  "status": "COMPLETED"
+ }
+}
