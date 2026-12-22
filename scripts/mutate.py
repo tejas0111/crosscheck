@@ -299,6 +299,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '        if self.signature_algorithm == "ed25519":',
         "        if False:",
     ),
+    (
+        "grouping-not-expanded",
+        "src/crosscheck/agents/planner.py",
+        "        if grouped:",
+        "        if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

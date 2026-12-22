@@ -1945,6 +1945,25 @@ every skill used.
 - **Verify:** 338 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 119 - grouped questions run as verified parts
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panels' repeated "grouping is refused" finding**, addressed for the one
+  dimension the protocol can filter: "net revenue by segment in Q3" now expands into
+  one sub-question per segment present in the data, each with the metric and the
+  common filters, and the multi-part runner verifies each in its own run.
+- **Why this is honest:** each segment is still a single verified claim; the grouping
+  is not claimed to be verified, but the parts reconcile to the total because they are
+  the same metric partitioned by one filter. Other groupings (by region, top N,
+  trends) are still refused.
+- **Test first:** three parts for the demo warehouse, all completed, and their sum
+  equals the unfiltered Q3 total within a cent.
+- **Mutation:** not expanding the grouping (which would fall back to a refusal) is
+  killed.
+- **Verify:** 339 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

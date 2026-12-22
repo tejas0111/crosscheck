@@ -990,3 +990,19 @@ def test_a_receipt_can_be_signed_asymmetrically():
         c.name == "signature" and not c.ok
         for c in verify_receipt(bad, demo_dataset(), key=public_pem)
     )
+
+
+def test_a_question_grouped_by_segment_runs_one_verified_part_per_segment():
+    """'by segment' becomes one verified run per segment, and the parts reconcile."""
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    outcomes = orchestrator.start_all(
+        "What was net revenue by segment in Q3?", demo_dataset(), pace_ms=0
+    )
+    assert len(outcomes) == 3
+    assert all(o.status is RunStatus.COMPLETED for o in outcomes)
+    per_segment = sum(o.answer.value for o in outcomes if o.answer is not None)
+
+    total = orchestrator.start("What was net revenue in Q3?", demo_dataset(), pace_ms=0)
+    assert total.answer is not None
+    assert per_segment == pytest.approx(total.answer.value, abs=0.02)

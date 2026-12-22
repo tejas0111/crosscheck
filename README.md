@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 338](https://img.shields.io/badge/tests-338%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 339](https://img.shields.io/badge/tests-339%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -52,6 +52,8 @@ before anything reaches the user.
 7. **One claim per run, every part answered.** A run ends in `ACCEPTED`, so a multi-part plan
    runs each part as its own verified run, in order (`start_all`, used by the CLI and the API;
    part runs are `{run_id}-p1`, `-p2` ...) - never a silent truncation to the first part.
+   A question grouped **by segment** expands into one part per segment; because each part is
+   the same metric with one filter, the parts reconcile to the unfiltered total.
 
 The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -235,7 +237,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **338 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **339 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -280,7 +282,7 @@ both. The two methods still have to be written - independence cannot be declared
 implemented - but nothing else in the package changes. `tests/test_metric_extension.py`
 runs a declared metric end to end.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 57 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 58 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -288,8 +290,8 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 56 are killable
-and all 56 are killed; the 57th is equivalent because the transition table already
+one method, reads left open) and requires the suite to fail for each. 57 are killable
+and all 57 are killed; the 58th is equivalent because the transition table already
 forbids the path it guards.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against

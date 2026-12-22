@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
-from ..intent import check_supported, named_metrics, parse_filters, parse_intent
+import re
+
+from ..dataset import SEGMENTS
+from ..intent import (
+    UnsupportedQuestion,
+    check_supported,
+    named_metrics,
+    parse_filters,
+    parse_intent,
+)
 from ..llm.base import ModelError
 from ..llm.prompts import planner_system, planner_user
 from ..metrics import UnsupportedDataset, pack_for
@@ -37,6 +46,44 @@ class Planner(Agent):
         # Offline policy: a transparent, rule-based decomposition. It is a policy, not a
         # model - the same Plan schema and the same downstream protocol are used either way.
         pack = pack_for(self.toolbox.dataset.table_names)
+        # "by segment" is answerable as one verified run per segment - the parts
+        # reconcile to the total because each is the same metric with one filter.
+        grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", question.lower())
+        if grouped:
+            stripped = question[: grouped.start()] + question[grouped.end() :]
+            check_supported(stripped, pack.metrics)
+            named = named_metrics(question, pack.metrics)
+            if len(named) != 1:
+                raise UnsupportedQuestion(
+                    "A grouped question must name exactly one metric: "
+                    f"{', '.join(pack.metrics)}."
+                )
+            filters = parse_filters(stripped)
+            if pack.name != "warehouse":
+                filters.pop("start", None)
+                filters.pop("end", None)
+            table = "orders" if pack.name == "warehouse" else "accounts"
+            present = {
+                str(row.get("segment"))
+                for row in self.toolbox.dataset.table(table)
+                if row.get("segment")
+            }
+            segments = [s for s in SEGMENTS if s in present] or list(SEGMENTS)
+            return Plan(
+                sub_questions=[
+                    SubQuestion(
+                        id=f"sq-{index + 1}",
+                        question=question,
+                        metric=named[0],
+                        filters={**filters, "segment": segment},
+                    )
+                    for index, segment in enumerate(segments)
+                ],
+                success_criteria=(
+                    "Every segment must be reproduced by a second, independent "
+                    "method; the parts reconcile to the unfiltered total."
+                ),
+            )
         named = named_metrics(question, pack.metrics)
         if len(named) > 1:
             # A compound question becomes one verified part per metric, never just
