@@ -275,6 +275,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            repeats = max(1, refund_rows.get(oid, 0))",
         "            repeats = 1",
     ),
+    (
+        "intent-drops-a-named-region",
+        "src/crosscheck/intent.py",
+        '    if UNSUPPORTED_REGIONS.search(q):',
+        "    if False:",
+    ),
+    (
+        "intent-substitutes-another-metric",
+        "src/crosscheck/intent.py",
+        '        if asked:\n            raise UnsupportedQuestion(',
+        '        if False:\n            raise UnsupportedQuestion(',
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

@@ -1770,6 +1770,28 @@ every skill used.
 - **Verify:** 314 tests passed (five consecutive runs), ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 106 - never certify a question it silently changed
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The skeptical judge's demonstration** - a *verified* receipt for an MRR answer to a
+  revenue question - was real and is fixed. Tests first, all failing before:
+  - **spelled-out quarters** ("the third quarter") were ignored and became all time;
+    they are parsed now;
+  - **a bare year** ("in 2025") was ignored; it is now the whole year;
+  - **a named region** (EMEA, APAC, NA) or an unsupported status (pending, shipped,
+    ...) was silently dropped; both are refused with the supported dimensions named;
+  - **metric substitution**: on the SaaS pack, "net revenue" fell back to the only
+    metric and was stamped as a verified MRR answer. A metric the dataset cannot
+    verify is now refused, never replaced.
+- **Mutations:** dropping the region guard and bypassing the substitution guard are both killed.
+- **Interrupted runs:** two full mutation runs were cut off by sandbox restarts. The
+  backup recovery restored `receipts.py` and `protocol.py` each time - the mechanism
+  added last cycle working as intended. The last completed full run was 52/52; the two
+  newest mutations were verified individually, so the catalogue is 54/54 by parts.
+- **Verify:** 320 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

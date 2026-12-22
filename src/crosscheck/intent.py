@@ -46,6 +46,24 @@ STATUS_ALIASES = {
     "refunded": ("refunded",),
 }
 
+SPELLED_QUARTERS = {
+    "first": "q1",
+    "1st": "q1",
+    "second": "q2",
+    "2nd": "q2",
+    "third": "q3",
+    "3rd": "q3",
+    "fourth": "q4",
+    "4th": "q4",
+}
+
+# Dimensions a user may name that the protocol cannot filter. Dropping them would
+# answer a different question, so they are refused instead.
+UNSUPPORTED_REGIONS = re.compile(r"\b(na|emea|apac)\b", re.IGNORECASE)
+UNSUPPORTED_STATUSES = re.compile(
+    r"\b(pending|shipped|paid|open|closed|processing)\b", re.IGNORECASE
+)
+
 QUARTERS = {
     "q1": ("01-01", "03-31"),
     "q2": ("04-01", "06-30"),
@@ -104,6 +122,16 @@ def named_metrics(question: str, metrics: tuple[str, ...]) -> list[str]:
 def parse_filters(question: str) -> dict[str, str]:
     """The segment and period a question names, with no metric decision."""
     q = question.lower()
+    if UNSUPPORTED_REGIONS.search(q):
+        raise UnsupportedQuestion(
+            "I cannot filter by region; the protocol verifies segment, period and order "
+            "status."
+        )
+    if UNSUPPORTED_STATUSES.search(q):
+        raise UnsupportedQuestion(
+            "That order status is not supported; I can filter completed, cancelled or "
+            "refunded orders."
+        )
     segment = next(
         (s for s in SEGMENTS if any(alias in q for alias in SEGMENT_ALIASES.get(s, (s,)))),
         None,
@@ -111,15 +139,25 @@ def parse_filters(question: str) -> dict[str, str]:
     start: str | None = None
     end: str | None = None
     quarter = re.search(r"\bq([1-4])\b", q)
+    spelled = re.search(r"\b(first|1st|second|2nd|third|3rd|fourth|4th)\s+quarter\b", q)
+    quarter_key = (
+        f"q{quarter.group(1)}"
+        if quarter
+        else SPELLED_QUARTERS[spelled.group(1)]
+        if spelled
+        else None
+    )
     year_match = re.search(r"\b(20\d\d)\b", q)
-    if quarter:
+    if quarter_key:
         year = year_match.group(1) if year_match else "2026"
-        suffix_start, suffix_end = QUARTERS[f"q{quarter.group(1)}"]
+        suffix_start, suffix_end = QUARTERS[quarter_key]
         start, end = f"{year}-{suffix_start}", f"{year}-{suffix_end}"
     else:
         months = re.search(r"between\s+(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})", q)
         if months:
             start, end = months.group(1), months.group(2)
+        elif year_match:
+            start, end = f"{year_match.group(1)}-01-01", f"{year_match.group(1)}-12-31"
     out: dict[str, str] = {}
     if segment:
         out["segment"] = segment
@@ -144,6 +182,7 @@ def parse_intent(
     question: str, metrics: tuple[str, ...] = ("revenue", "order_count", "aov")
 ) -> Intent:
     check_supported(question, metrics)
+    q = question.lower()
     named = named_metrics(question, metrics)
     if len(named) > 1:
         raise UnsupportedQuestion(
@@ -153,6 +192,12 @@ def parse_intent(
     if named:
         metric = named[0]
     elif len(metrics) == 1:
+        asked = [m for m in METRIC_PATTERNS if re.search(METRIC_PATTERNS[m], q)]
+        if asked:
+            raise UnsupportedQuestion(
+                f"This dataset cannot verify {', '.join(asked)}; it can check "
+                f"{', '.join(metrics)}. I will not answer a different metric instead."
+            )
         metric = metrics[0]
     else:
         raise UnsupportedQuestion(
