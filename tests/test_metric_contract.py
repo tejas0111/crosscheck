@@ -1,0 +1,163 @@
+"""The metric contract: both methods must match an answer known by construction.
+
+The protocol accepts when two methods agree, but agreement alone cannot catch a
+shared wrong definition. These datasets are built from a plan, so the expected
+answer is computed from the plan - a third source of truth - and both the SQL
+method and the independent recompute are checked against it.
+"""
+
+from __future__ import annotations
+
+import random
+
+import pytest
+
+from crosscheck.agents.analyst import (
+    rigorous_aov_sql,
+    rigorous_mrr_sql,
+    rigorous_order_count_sql,
+    rigorous_revenue_sql,
+)
+from crosscheck.dataset import Dataset
+from crosscheck.tools.recompute import recompute_metric
+from crosscheck.tools.sql import SQLSandbox
+
+PRICES = (10.0, 25.5, 99.99, 240.0)
+
+
+def build_warehouse(seed: int, n_orders: int = 30) -> tuple[Dataset, dict[str, float]]:
+    """Build orders/items/refunds from a plan and return the plan's own totals."""
+    rng = random.Random(seed)
+    orders, items, refunds = [], [], []
+    revenue = 0.0
+    counted = 0
+    for i in range(n_orders):
+        oid = f"O-{i:04d}"
+        segment = rng.choice(["enterprise", "midmarket", "smb"])
+        created = f"2026-{rng.randint(1, 6):02d}-{rng.randint(1, 28):02d}"
+        orders.append(
+            {
+                "order_id": oid,
+                "segment": segment,
+                "created_at": created,
+                "status": "completed",
+            }
+        )
+        item_total = 0.0
+        for _ in range(rng.randint(0, 3)):
+            qty = rng.randint(1, 4)
+            price = rng.choice(PRICES)
+            items.append(
+                {"order_id": oid, "qty": qty, "unit_price": price, "product_id": "P"}
+            )
+            item_total += qty * price
+        refund_total = 0.0
+        # Refunds only attach to real (item-bearing) orders, plus one anomaly below.
+        if item_total and rng.random() < 0.5:
+            for _ in range(rng.randint(1, 3)):
+                amount = round(rng.uniform(5, 60), 2)
+                refunds.append({"order_id": oid, "amount": amount, "reason": "damaged"})
+                refund_total += amount
+        if item_total:
+            counted += 1
+            revenue += item_total - refund_total
+    return (
+        Dataset(
+            name=f"contract-{seed}",
+            tables={"orders": orders, "order_items": items, "refunds": refunds},
+        ),
+        {
+            "revenue": revenue,
+            "order_count": float(counted),
+            "aov": revenue / counted if counted else 0.0,
+        },
+    )
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3, 7, 11])
+def test_both_methods_match_the_constructed_truth(seed: int):
+    dataset, truth = build_warehouse(seed)
+    methods = {
+        "revenue": rigorous_revenue_sql,
+        "order_count": rigorous_order_count_sql,
+        "aov": rigorous_aov_sql,
+    }
+    sandbox = SQLSandbox(dataset)
+    try:
+        for metric, sql in methods.items():
+            independent = recompute_metric(dataset, metric=metric)["value"]
+            assert independent == pytest.approx(truth[metric], abs=0.01), metric
+            sql_value = float(sandbox.execute(sql({})).scalar() or 0.0)
+            assert sql_value == pytest.approx(truth[metric], abs=0.01), metric
+    finally:
+        sandbox.close()
+
+
+def test_a_refund_without_items_is_visible_and_handled_the_same_way():
+    """A malformed refund must not make the two methods disagree silently."""
+    dataset = Dataset(
+        name="anomaly",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "enterprise", "created_at": "2026-01-01"},
+                {"order_id": "O-2", "segment": "enterprise", "created_at": "2026-01-02"},
+            ],
+            "order_items": [{"order_id": "O-1", "qty": 2, "unit_price": 10.0}],
+            "refunds": [
+                {"order_id": "O-1", "amount": 5.0},
+                {"order_id": "O-2", "amount": 7.0},  # no items: anomalous
+            ],
+        },
+    )
+    independent = recompute_metric(dataset, metric="revenue")
+    sandbox = SQLSandbox(dataset)
+    try:
+        sql_value = float(sandbox.execute(rigorous_revenue_sql({})).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    assert independent["refunds_without_items"] == 1
+    assert independent["value"] == pytest.approx(15.0, abs=0.01)  # 20 - 5
+    assert sql_value == pytest.approx(independent["value"], abs=0.01)
+
+
+def build_saas(seed: int) -> tuple[Dataset, float]:
+    rng = random.Random(seed)
+    accounts, subscriptions = [], []
+    expected = 0.0
+    for i in range(15):
+        aid = f"A-{i:03d}"
+        accounts.append({"account_id": aid, "segment": rng.choice(["enterprise", "smb"])})
+        latest_key = ("", "")
+        latest_mrr = 0.0
+        for k in range(rng.randint(1, 4)):
+            sid = f"S-{i}-{k}"
+            effective = f"2026-0{rng.randint(1, 9)}-{rng.randint(1, 28):02d}"
+            mrr = round(rng.uniform(10, 500), 2)
+            subscriptions.append(
+                {
+                    "subscription_id": sid,
+                    "account_id": aid,
+                    "mrr": mrr,
+                    "effective_at": effective,
+                }
+            )
+            if (effective, sid) > latest_key:
+                latest_key, latest_mrr = (effective, sid), mrr
+        expected += latest_mrr
+    return (
+        Dataset(name=f"saas-{seed}", tables={"accounts": accounts, "subscriptions": subscriptions}),
+        expected,
+    )
+
+
+@pytest.mark.parametrize("seed", [3, 5, 8])
+def test_mrr_methods_match_the_constructed_truth(seed: int):
+    dataset, expected = build_saas(seed)
+    independent = recompute_metric(dataset, metric="mrr")["value"]
+    assert independent == pytest.approx(expected, abs=0.01)
+    sandbox = SQLSandbox(dataset)
+    try:
+        sql_value = float(sandbox.execute(rigorous_mrr_sql({})).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    assert sql_value == pytest.approx(expected, abs=0.01)

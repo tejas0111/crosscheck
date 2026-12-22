@@ -679,6 +679,17 @@ and the packaging fixes (CI branch, stale counts and latency).
 The shared objection is unchanged and is the next target: two same-author methods
 can agree on the same wrong definition, and no run a judge can see calls a real model.
 
+## Iteration 61 - a contract, not just agreement
+
+Added `tests/test_metric_contract.py`: synthetic datasets built from a plan whose
+answer is known by construction, asserted against both the SQL method and the Python
+recompute (five warehouse seeds, three SaaS seeds). The contract immediately found a
+real shared-semantics gap - refunds on orders without items were counted by one method
+and not the other - now handled identically and reported in the evidence.
+
+This is the concrete answer to "agreement is not correctness": the expected value is a
+third source of truth, not a second implementation of the same idea.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

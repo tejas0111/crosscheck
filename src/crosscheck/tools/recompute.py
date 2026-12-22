@@ -72,11 +72,18 @@ def recompute_metric(
 
     refunds_by_order: dict[str, float] = defaultdict(float)
     refund_rows_by_order: dict[str, int] = defaultdict(int)
+    refunds_without_items = 0
     for refund in dataset.table("refunds"):
         oid = str(refund["order_id"])
-        if oid in orders:
-            refunds_by_order[oid] += float(refund["amount"])
-            refund_rows_by_order[oid] += 1
+        if oid not in orders:
+            continue
+        if item_rows_by_order.get(oid, 0) == 0:
+            # An order is a row with items. A refund on a phantom order cannot be
+            # netted by either method, so both ignore it and the evidence says so.
+            refunds_without_items += 1
+            continue
+        refunds_by_order[oid] += float(refund["amount"])
+        refund_rows_by_order[oid] += 1
 
     # Only orders that actually appear in the item table can be counted by any method.
     counted_orders = [oid for oid in orders if item_rows_by_order.get(oid, 0) > 0]
@@ -139,6 +146,7 @@ def recompute_metric(
         "naive_join_rows": naive_rows,
         "duplicated_rows": naive_rows - sum(item_rows_by_order.values()),
         "orders_with_multiple_refunds": multi_refund_orders,
+        "refunds_without_items": refunds_without_items,
         "naive_join_net_value": round(naive_net, 2),
         "worst_orders": worst[:3],
     }

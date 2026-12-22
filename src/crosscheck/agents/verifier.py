@@ -54,6 +54,11 @@ class Verifier(Agent):
                 f"{evidence['refund_rows']} refund rows; the naive join would have produced "
                 f"{evidence['naive_join_rows']:,} rows."
             )
+            if evidence.get("refunds_without_items"):
+                evidence_text += (
+                    f" {evidence['refunds_without_items']} refund row(s) had no matching "
+                    "items and were ignored by both methods."
+                )
         if agrees:
             reasoning = (
                 f"Independent row-level recompute gives {format_value(metric, independent)}; "

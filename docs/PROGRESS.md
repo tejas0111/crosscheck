@@ -970,6 +970,29 @@ every skill used.
   independence verifiable (a metric contract both implementations are tested against),
   and keep chipping at the demo/submission.
 
+## Loop 61 - a metric contract and a third source of truth
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The judges' shared objection** - two same-author methods can agree on the same
+  wrong definition - attacked directly with `tests/test_metric_contract.py`:
+  - datasets are built from a plan, so the expected revenue, order count, AOV and MRR
+    are computed from the plan itself: a third source of truth neither method shares;
+  - both the rigorous SQL and the Python recompute are asserted against it over five
+    random warehouse seeds and three SaaS seeds;
+  - the naive SQL is not involved: this checks the *fixes*, not the bug.
+- **A real edge case found by the contract:** a refund attached to an order with no
+  item rows was counted by the Python method but not by SQL, so the two could
+  silently disagree. Both now ignore it (an order is a row with items) and the
+  recompute evidence reports `refunds_without_items`; the verifier says so in its
+  reasoning. The test asserts the anomaly is visible and both methods agree.
+- **Verify:** `bash scripts/verify.sh` -> `ALL CHECKS PASSED (5)`; 228 tests, ruff and
+  mypy clean.
+- **Scorecard:** the panel's 6.85/7.00/7.10 stands; this does not change the
+  no-model-demo or packaging objections.
+- **Next cycle target:** the remaining shared objection - the demo still shows no
+  model, and the repo/video links are still placeholders.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
