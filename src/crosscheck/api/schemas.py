@@ -44,6 +44,7 @@ class DatasetDeletedOut(BaseModel):
 class RunCreatedOut(BaseModel):
     run_id: str
     status: str
+    replayed: bool = False
 
 
 class RunRecordOut(BaseModel):

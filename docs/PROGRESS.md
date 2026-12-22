@@ -482,6 +482,22 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 31 - idempotent run creation
+
+- **Rules re-checked:** no change.
+- **Build:** `POST /api/runs` accepts an `Idempotency-Key`. The claim is an atomic
+  `INSERT OR IGNORE` in the run store's SQLite table, so two concurrent requests with the
+  same key can never start two runs; a repeat returns the original run with
+  `replayed: true`. The SDK exposes `idempotency_key`, and the OpenAPI documents the header.
+- **Also:** the app now shuts its run-worker pool down through a lifespan hook instead of
+  leaving threads behind.
+- **Verify:** ALL CHECKS PASSED (5); 113 tests, including a thread race proving one winner;
+  the live service replayed a duplicate POST correctly; link crawl 20 resources, no broken
+  links.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

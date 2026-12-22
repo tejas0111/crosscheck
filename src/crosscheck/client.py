@@ -115,12 +115,18 @@ class Client:
         self._json(self._http.delete(f"/api/datasets/{name}"))
 
     def create_run(
-        self, question: str, dataset: str = "demo", pace_ms: int = 0
+        self,
+        question: str,
+        dataset: str = "demo",
+        pace_ms: int = 0,
+        idempotency_key: str | None = None,
     ) -> str:
+        headers = {"Idempotency-Key": idempotency_key} if idempotency_key else {}
         body = self._json(
             self._http.post(
                 "/api/runs",
                 json={"question": question, "dataset": dataset, "pace_ms": pace_ms},
+                headers=headers,
             )
         )
         return str(body["run_id"])

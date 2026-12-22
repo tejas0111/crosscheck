@@ -42,6 +42,11 @@ CREATE TABLE IF NOT EXISTS claims (
     verdict     TEXT,
     created_at  TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS idempotency (
+    key        TEXT PRIMARY KEY,
+    run_id     TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS receipts (
     run_id       TEXT PRIMARY KEY,
     body         TEXT NOT NULL,
@@ -203,6 +208,32 @@ class RunStore:
                 "SELECT body FROM receipts WHERE run_id = ?", (run_id,)
             ).fetchone()
         return Receipt.model_validate_json(row["body"]) if row else None
+
+    # -- idempotency -----------------------------------------------------------
+    def claim_idempotency(self, key: str, run_id: str) -> str:
+        """Store key -> run_id, or return the run already stored for the key.
+
+        INSERT OR IGNORE plus the primary key makes this atomic: two concurrent
+        requests with the same key can never start two runs.
+        """
+        with self._lock, self._conn:
+            cursor = self._conn.execute(
+                "INSERT OR IGNORE INTO idempotency (key, run_id, created_at) VALUES (?, ?, ?)",
+                (key, run_id, utcnow()),
+            )
+            if cursor.rowcount == 1:
+                return run_id
+            row = self._conn.execute(
+                "SELECT run_id FROM idempotency WHERE key = ?", (key,)
+            ).fetchone()
+        return str(row["run_id"])
+
+    def lookup_idempotency(self, key: str) -> str | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT run_id FROM idempotency WHERE key = ?", (key,)
+            ).fetchone()
+        return str(row["run_id"]) if row else None
 
     def summary(self) -> dict[str, Any]:
         with self._lock:

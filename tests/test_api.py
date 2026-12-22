@@ -274,3 +274,44 @@ def test_openapi_documents_typed_responses(client):
     assert ref("/api/runs/{run_id}/verify", "post").endswith("VerifyOut")
     assert ref("/api/runs/{run_id}/receipt", "get").endswith("Receipt")
     assert ref("/api/runs/{run_id}/events.json", "get").endswith("Event")
+
+
+# -- idempotency ---------------------------------------------------------------
+
+
+def test_idempotency_key_replays_the_same_run(client):
+    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+    headers = {"Idempotency-Key": "cycle-replay-1"}
+    first = client.post("/api/runs", json=payload, headers=headers).json()
+    second = client.post("/api/runs", json=payload, headers=headers).json()
+    assert first["run_id"] == second["run_id"]
+    assert first["replayed"] is False
+    assert second["replayed"] is True
+    listed = client.get("/api/runs").json()
+    assert sum(1 for run in listed if run["id"] == first["run_id"]) == 1
+
+
+def test_different_idempotency_keys_create_different_runs(client):
+    payload = {"question": "How many orders were there in Q3 for enterprise customers?"}
+    a = client.post("/api/runs", json=payload, headers={"Idempotency-Key": "cycle-a"}).json()
+    b = client.post("/api/runs", json=payload, headers={"Idempotency-Key": "cycle-b"}).json()
+    assert a["run_id"] != b["run_id"]
+
+
+def test_oversized_idempotency_key_is_rejected(client):
+    response = client.post(
+        "/api/runs",
+        json={"question": "What was net revenue in Q3 for enterprise customers?"},
+        headers={"Idempotency-Key": "x" * 129},
+    )
+    assert response.status_code == 422
+
+
+def test_idempotency_claim_is_atomic():
+    from concurrent.futures import ThreadPoolExecutor
+
+    store = RunStore()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        winners = list(pool.map(lambda i: store.claim_idempotency("race", f"run_{i}"), range(8)))
+    assert len(set(winners)) == 1
+    assert store.lookup_idempotency("race") == winners[0]

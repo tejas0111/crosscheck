@@ -391,6 +391,15 @@ venv (ALL CHECKS PASSED (5)), and a sweep confirmed no stale test counts remain 
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 31 - API hardening
+
+What changed: idempotent run creation (an atomic key claim, verified by a thread race),
+an SDK parameter, OpenAPI documentation for the header, and a lifespan shutdown of the
+worker pool.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

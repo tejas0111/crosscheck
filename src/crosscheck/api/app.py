@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import time
 import uuid
+from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import (
     FileResponse,
     JSONResponse,
@@ -65,9 +67,9 @@ class RunManager:
             max_workers=max(1, workers), thread_name_prefix="crosscheck-run"
         )
 
-    def submit(self, request: RunRequest) -> str:
+    def submit(self, request: RunRequest, run_id: str | None = None) -> str:
         dataset = self.warehouse.get(request.dataset)  # raises DatasetError if unknown
-        run_id = f"run_{uuid.uuid4().hex[:12]}"
+        run_id = run_id or f"run_{uuid.uuid4().hex[:12]}"
         # Create the record before dispatching: POST latency must not depend on how busy
         # the worker pool is. The orchestrator sees the record already exists.
         self.orchestrator.runs.create_run(
@@ -110,7 +112,13 @@ def create_app(
     orchestrator = Orchestrator(settings, events, runs, warehouse=warehouse)
     manager = RunManager(orchestrator, warehouse, settings.run_workers)
 
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        yield
+        manager.shutdown()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="Crosscheck",
         version="0.1.0",
         docs_url="/api/docs",
@@ -291,13 +299,25 @@ def create_app(
         }
 
     @app.post("/api/runs", response_model=RunCreatedOut)
-    def create_run(request: RunRequest) -> dict[str, str]:
+    def create_run(
+        request: RunRequest,
+        idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> dict[str, Any]:
         if not warehouse.exists(request.dataset):
             raise HTTPException(
                 status_code=404, detail=f"unknown dataset {request.dataset!r}"
             )
-        run_id = manager.submit(request)
-        return {"run_id": run_id, "status": "started"}
+        if idempotency_key and len(idempotency_key) > 128:
+            raise HTTPException(status_code=422, detail="Idempotency-Key is longer than 128")
+        candidate = f"run_{uuid.uuid4().hex[:12]}"
+        if idempotency_key:
+            run_id = runs.claim_idempotency(idempotency_key, candidate)
+            if run_id != candidate:
+                return {"run_id": run_id, "status": "replayed", "replayed": True}
+        else:
+            run_id = candidate
+        manager.submit(request, run_id=run_id)
+        return {"run_id": run_id, "status": "started", "replayed": False}
 
     @app.get("/api/runs", response_model=list[RunRecordOut])
     def list_runs() -> list[dict[str, Any]]:
