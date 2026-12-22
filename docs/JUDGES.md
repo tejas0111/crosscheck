@@ -239,6 +239,16 @@ without their directory, two module names without their path), now fixed - 13/13
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 15 - clean-room install
+
+What changed: a fresh clone with a brand-new venv, installed only from the README, ran
+`scripts/verify.sh` to ALL CHECKS PASSED (5). The first attempt hit ENOSPC because the uv
+cache sits on the full `/data` disk; with an isolated cache it passes. That is an
+environment constraint, not a repository defect.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

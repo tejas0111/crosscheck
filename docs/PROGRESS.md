@@ -237,6 +237,21 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 15 - clean-room quick start
+
+- **Rules re-checked:** no change (deadline Dec 31 2026, participants 1,253).
+- **Verify (the real test):** cloned the repo into a clean directory with a brand-new venv
+  (`git clone`, `uv venv`, `uv pip install -e ".[dev]"`) and ran `bash scripts/verify.sh`
+  from the README alone: **ALL CHECKS PASSED (5)** (lint, types, 95 tests, protocol run,
+  MCP) in the fresh clone.
+- **Environment finding:** the first attempt failed with ENOSPC because uv's cache lives on
+  `/data` (100% full) while the venv was in `/tmp`. Re-ran with an isolated
+  `UV_CACHE_DIR`; then reclaimed ~75 MB by deleting regenerable video intermediates.
+  Not a repository defect - the install path itself is correct.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** disk headroom on this sandbox (external), plus the structural gaps.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
