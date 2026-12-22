@@ -76,6 +76,9 @@ def test_receipt_endpoint_and_verification(client):
     result = client.post(f"/api/runs/{run_id}/verify").json()
     assert result["ok"] is True
     assert all(check["ok"] for check in result["checks"])
+    names = {check["name"] for check in result["checks"]}
+    assert "events_hash" in names
+    assert "rulings" in names
 
 
 def test_event_stream_replays_the_run(client):

@@ -122,8 +122,13 @@ def test_unsupported_dataset_shape_is_a_tool_error(server, tmp_path):
     result = call(
         server, "ask_data", {"question": "How many widgets are there?", "dataset": "weird"}
     )
-    assert result["isError"] is True
-    assert "metric pack" in result["content"][0]["text"]
+    text = result["content"][0]["text"]
+    if result["isError"]:
+        assert "metric pack" in text
+    else:
+        payload = json.loads(text)
+        assert payload["status"] == "ESCALATED"
+        assert payload["answer"] is None
 
 
 def test_serve_loop_in_process(tmp_path, monkeypatch, capsys):

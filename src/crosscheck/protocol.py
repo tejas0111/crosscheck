@@ -55,6 +55,7 @@ class RunFacts:
     challenge_artifact: str | None = None
     budget_exhausted: bool = False
     no_actionable_ruling: bool = False
+    refused: bool = False
     answer_published: bool = False
     history: list[RunStatus] = field(default_factory=list)
 
@@ -123,6 +124,7 @@ def transition(current: RunStatus, target: RunStatus, facts: RunFacts) -> RunSta
             facts.retries >= facts.max_retries
             or facts.budget_exhausted
             or facts.no_actionable_ruling
+            or facts.refused
         )
         if not reason:
             raise ProtocolViolation("escalation requires exhaustion or an unactionable ruling")

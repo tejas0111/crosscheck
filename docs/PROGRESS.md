@@ -842,6 +842,32 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 56 - three independent judges, and the flaw they found
+
+- **STOP check:** no STOP file in the repo root; the loop continues.
+- **Rules re-checked:** no change.
+- **Independent panel:** three fresh subagents (sponsor engineer, veteran judge, skeptical
+  PM) scored only from the submission and the official criteria. Weighted: 6.70 / 7.25 /
+  6.75; all ranked the entry **top 5% of ~1,250**. My self-assessed 9s were too generous and
+  are corrected in `docs/JUDGES.md`.
+- **The shared critical flaw:** the system would stamp "verified" on a revenue number for a
+  question it had not understood. Fixed:
+  - unsupported questions (no metric keyword, or asking for grouping/ranking/trends/rates/
+    relative dates) now **escalate with no answer**; verified live on both judges' exact
+    examples;
+  - multi-sub-question plans are refused instead of truncated;
+  - API verification checks the receipt's `events_hash` and requires rulings for rejected
+    steps;
+  - recompute failures are FAIL checks, not tracebacks;
+  - the SQL docstring no longer claims an authorizer that is not installed.
+- **Verify:** 207 tests, 92% coverage, ruff and mypy clean.
+- **Scorecard:** the independent panel's ~6.7-7.25 weighted replaces the self-assessed 9.00
+  as the working number.
+- **Top open risk:** structural - no real model in the demo, same-author methods, no public
+  repo/video.
+- **Next cycle target:** re-judge after the fixes, and close the highest-scoring fixable
+  flaw (architecture deductions).
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

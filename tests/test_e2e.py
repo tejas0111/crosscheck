@@ -444,3 +444,62 @@ def test_run_record_is_projected(finished):
     assert record["dataset"] == "demo-warehouse-54"
     assert runs.get_answer(outcome.run_id) is not None
     assert len(runs.claims_for(outcome.run_id)) >= 3
+
+
+def test_an_unsupported_question_escalates_instead_of_guessing():
+    """A question that names no verifiable metric must be refused, not answered as revenue."""
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        "Which customer segment had the highest refund rate last year?", demo_dataset()
+    )
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None
+    assert outcome.receipt is None
+    types = [e.type for e in events.read(outcome.run_id)]
+    assert "run.escalated" in types
+    assert "claim.proposed" not in types  # it never ran a query
+
+
+def test_a_multi_sub_question_plan_is_refused_not_truncated():
+    """_drive would silently verify only the first sub-question; refuse instead."""
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    original_deps = orchestrator._deps
+
+    def two_part_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.planner.plan
+
+        def plan(question):
+            single = real(question)
+            first = single.sub_questions[0]
+            second = first.model_copy(update={"id": "sq-2"})
+            return single.model_copy(update={"sub_questions": [first, second]})
+
+        deps.planner.plan = plan
+        return deps
+
+    orchestrator._deps = two_part_deps  # type: ignore[method-assign]
+    outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    escalated = [e for e in events.read(outcome.run_id) if e.type == "run.escalated"]
+    assert escalated and "one sub-question" in escalated[0].payload["reason"]
+
+
+def test_a_receipt_with_a_bad_recompute_input_fails_cleanly(finished):
+    """A mismatch must be a FAIL check, never a traceback."""
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.steps[1].inputs = {"metric": "mrr"}  # the warehouse has no accounts table
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(not check.ok for check in checks)
+    assert any("recompute failed" in check.detail or "hash" in check.name for check in checks)
+
+
+def test_receipt_with_rejected_steps_must_carry_rulings(finished):
+    _, outcome, _, _ = finished
+    stripped = outcome.receipt.model_copy(deep=True)
+    stripped.rulings = []
+    checks = verify_receipt(stripped.sealed(), demo_dataset())
+    ruling_check = next(check for check in checks if check.name == "rulings")
+    assert ruling_check.ok is False

@@ -48,7 +48,11 @@ def _verify_steps(steps, dataset: Dataset, label: str) -> list[Check]:
             content = sql_artifact_content(result.to_dict())
             value = float(result.scalar() or 0.0)
         elif step.method == "recompute":
-            evidence = recompute_metric(dataset, **step.inputs)
+            try:
+                evidence = recompute_metric(dataset, **step.inputs)
+            except Exception as exc:  # noqa: BLE001 - report, never crash the verifier
+                checks.append(Check(f"{name}.recompute", False, f"recompute failed: {exc}"))
+                continue
             content = evidence
             value = float(evidence["value"])
         else:
@@ -84,6 +88,15 @@ def verify_receipt(receipt: Receipt, dataset: Dataset) -> list[Check]:
     # The rejected attempt is re-executed too: the receipt proves the correction.
     checks.extend(_verify_steps(receipt.rejected_steps, dataset, "rejected"))
     checks.extend(_verify_steps(receipt.steps, dataset, "accepted"))
+    if receipt.rejected_steps:
+        checks.append(
+            Check(
+                "rulings",
+                bool(receipt.rulings) and all(r.critique.strip() for r in receipt.rulings),
+                f"{len(receipt.rulings)} ruling(s) explain "
+                f"{len(receipt.rejected_steps)} rejected step(s)",
+            )
+        )
     if receipt.steps:
         checks.append(
             Check(

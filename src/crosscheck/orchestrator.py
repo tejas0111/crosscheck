@@ -18,8 +18,10 @@ from .budget import Budget, BudgetExceeded
 from .config import Settings
 from .dataset import Dataset
 from .events import EventStore
+from .intent import UnsupportedQuestion
 from .llm.base import ModelGateway
 from .llm.openai_compat import OpenAICompatGateway
+from .metrics import UnsupportedDataset, pack_for
 from .models import (
     Artifact,
     Challenge,
@@ -214,7 +216,29 @@ class Orchestrator:
         facts = RunFacts(max_retries=self.settings.max_retries)
         try:
             self._transition(ctx, facts, RunStatus.PLANNING)
-            plan = deps.planner.plan(question)
+            try:
+                plan = deps.planner.plan(question)
+            except (UnsupportedQuestion, UnsupportedDataset) as exc:
+                return self._refuse(ctx, facts, str(exc))
+            try:
+                pack = pack_for(ctx.dataset.table_names)
+            except UnsupportedDataset as exc:
+                return self._refuse(ctx, facts, str(exc))
+            if len(plan.sub_questions) != 1:
+                return self._refuse(
+                    ctx,
+                    facts,
+                    f"This run verifies one sub-question at a time; the plan produced "
+                    f"{len(plan.sub_questions)}.",
+                )
+            unsupported = sorted({sq.metric for sq in plan.sub_questions} - set(pack.metrics))
+            if unsupported:
+                return self._refuse(
+                    ctx,
+                    facts,
+                    f"Unsupported metric(s) {unsupported}; this dataset can verify "
+                    f"{list(pack.metrics)}.",
+                )
             self._emit(ctx, "plan.created", "planner", {"plan": plan.model_dump()})
             self._transition(ctx, facts, RunStatus.PROPOSING)
             return self._drive(ctx, deps, facts, plan, start_attempt=0, critique=None)
@@ -807,6 +831,13 @@ class Orchestrator:
                 },
             ),
         ]
+
+    def _refuse(self, ctx: _Ctx, facts: RunFacts, reason: str) -> RunOutcome:
+        """End the run without an answer when the question cannot be verified."""
+        facts.refused = True
+        self._transition(ctx, facts, RunStatus.ESCALATED)
+        self._emit(ctx, "run.escalated", "protocol", {"reason": reason, "attempts": 0})
+        return RunOutcome(run_id=ctx.run_id, status=RunStatus.ESCALATED)
 
     def _finish_budget(
         self, ctx: _Ctx, facts: RunFacts, deps: _Deps, reason: str

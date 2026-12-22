@@ -3,7 +3,7 @@
 Guardrails, in order:
 1. a fresh in-memory database per call, so nothing an agent does can persist;
 2. statement allowlist (SELECT/WITH only, no DDL/DML/ATTACH/PRAGMA);
-3. `PRAGMA query_only`, an authorizer and a progress handler (time limit);
+3. `PRAGMA query_only` and a progress handler (time limit);
 4. a row cap, with an explicit `truncated` flag rather than silently losing rows.
 
 The sandbox never touches the filesystem - the dataset is loaded from memory.

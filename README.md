@@ -7,14 +7,14 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 203](https://img.shields.io/badge/tests-203%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 90%](https://img.shields.io/badge/coverage-90%25-A67C2E.svg)](#engineering-quality)
+[![Tests: 207](https://img.shields.io/badge/tests-207%20passing-1E5B45.svg)](#engineering-quality)
+[![Coverage: 92%](https://img.shields.io/badge/coverage-92%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
-[![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
+[![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
 
 **[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (runs while the review sandbox is up) ·
-**[Docs](web/docs/index.html)** · **[90s demo](docs/demo/crosscheck-demo.mp4)** ·
+**[Docs](web/docs/index.html)** · **[demo](docs/demo/crosscheck-demo.mp4)** ·
 **[Architecture](docs/ARCHITECTURE.md)** · **[Technical walkthrough](docs/demo/crosscheck-walkthrough.mp4)** ([captions](docs/demo/crosscheck-demo.srt)) · **[Judge pack](docs/JUDGE_PACK.md)**
 
 ---
@@ -222,7 +222,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **203 tests** and **90% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **207 tests** and **92% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -249,7 +249,7 @@ submission/         the Devpost write-up draft
 - [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) - problem, user, workflow, scope cut line
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - diagrams, data model, trust boundaries
 - [`docs/DESIGN.md`](docs/DESIGN.md) - visual direction and motion
-- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the 90-second cut, beat by beat
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the demo script, beat by beat
 - [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
 - [`docs/adr/`](docs/adr) - architecture decision records
 - [`docs/FAQ.md`](docs/FAQ.md) - the questions a judge would ask, answered
@@ -265,7 +265,7 @@ submission/         the Devpost write-up draft
 
 Stated plainly, because an honest demo beats a polished claim:
 
-1. **The 90-second demo runs the offline policy**, not a hosted LLM. The model path is
+1. **The recorded demo runs the offline policy**, not a hosted LLM. The model path is
    implemented and covered end to end (`tests/test_llm_path.py`), but the video's reasoning
    is the deterministic policy. Set `CROSSCHECK_MODEL_BASE_URL` to use a real model.
 2. **Both methods were written by the same author.** They are structurally independent

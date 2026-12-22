@@ -24,10 +24,10 @@ from pydantic import BaseModel, Field
 from ..config import Settings
 from ..dataset import Dataset
 from ..events import EventStore
-from ..models import Event, Receipt, RunStatus
+from ..models import Event, Receipt, RunStatus, sha256_text
 from ..orchestrator import Orchestrator, RunOutcome
-from ..receipts import verify_receipt
-from ..store import RunStore
+from ..receipts import Check, verify_receipt
+from ..store import RunStore, substantive_events
 from ..warehouse import DatasetError, Warehouse
 from .middleware import GovernanceMiddleware, Metrics, RateLimiter
 from .schemas import (
@@ -434,6 +434,17 @@ def create_app(
                 status_code=409, detail=f"dataset for this run is unavailable: {exc}"
             ) from exc
         checks = verify_receipt(receipt, dataset)
+        # The receipt's event digest ties it to this run's log, not just to the data.
+        expected = sha256_text(
+            "".join(e.hash for e in substantive_events(events.read(run_id)))
+        )
+        checks.append(
+            Check(
+                "events_hash",
+                expected == receipt.events_hash,
+                f"expected {receipt.events_hash[:16]}..., got {expected[:16]}...",
+            )
+        )
         return {
             "ok": all(c.ok for c in checks),
             "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks],

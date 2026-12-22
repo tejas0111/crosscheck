@@ -607,6 +607,40 @@ only a status, so a judge can read the history as outcomes.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 56 - an independent panel (three fresh subagents)
+
+Three judge subagents were given only the submission and the official criteria, never
+this file. They were brutal, started every criterion at 5 and cited evidence.
+
+| Criterion (weight) | Sponsor engineer | Veteran judge | Skeptical PM |
+| --- | ---: | ---: | ---: |
+| Architecture (35%) | 8 | 8 | 8 |
+| Innovation (25%) | 7 | 7 | 7 |
+| Utility (25%) | 5 | 6 | 4 |
+| Demo clarity (15%) | 6 | 8 | 8 |
+| **Weighted** | **6.70** | **7.25** | **6.75** |
+
+All three ranked the submission **top 5% of ~1,250**, and all three converged on one
+critical flaw: it certified a number for a question it had not understood.
+
+**Correction to this log:** the self-assessed 9s above were optimistic. The independent
+panel is the more credible number and the one to plan from.
+
+**Fixes made in response (with tests):**
+- Questions naming no verifiable metric, or asking for grouping/ranking/trends/rates or
+  relative dates, are **refused with no answer** instead of defaulting to revenue. Verified
+  live: "Which customer segment had the highest refund rate last year?" and "How are sales
+  doing lately?" now escalate; the supported question still verifies.
+- A plan with more than one sub-question is refused instead of silently truncating to the
+  first.
+- API receipt verification now also checks the receipt's `events_hash` against the run log,
+  and receipts with rejected steps must carry rulings.
+- A recompute failure during verification is a FAIL check, not a traceback.
+- The SQL sandbox docstring no longer claims an authorizer that is not installed.
+
+Remaining objections are structural: no real model in the recorded demo, same-author
+methods, no public repo or uploaded video.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

@@ -7,6 +7,18 @@ from dataclasses import dataclass
 
 from .dataset import SEGMENTS
 
+# Questions that ask for analysis the single-metric protocol cannot do: grouping,
+# ranking, trends, rates or relative dates. Refusing beats certifying a wrong number.
+_UNSUPPORTED = re.compile(
+    r"\b(which|why|how are|how is|how do|trend|rate|highest|lowest|best|worst|compare|"
+    r"forecast|predict|last year|this year|yesterday|today|lately|recently|per|by)\b"
+)
+
+
+class UnsupportedQuestion(ValueError):
+    """The question does not name a metric the dataset can verify."""
+
+
 QUARTERS = {
     "q1": ("01-01", "03-31"),
     "q2": ("04-01", "06-30"),
@@ -38,6 +50,12 @@ def parse_intent(
     question: str, metrics: tuple[str, ...] = ("revenue", "order_count", "aov")
 ) -> Intent:
     q = question.lower()
+    if _UNSUPPORTED.search(q):
+        raise UnsupportedQuestion(
+            "This question asks for an analysis I cannot verify (grouping, ranking, a "
+            "trend, a rate or a relative date). I can check a single metric: "
+            f"{', '.join(metrics)}."
+        )
     if "mrr" in metrics and re.search(
         r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue", q
     ):
@@ -48,10 +66,15 @@ def parse_intent(
         r"how many orders|order count|number of orders|count of orders|orders were", q
     ):
         metric = "order_count"
-    elif "revenue" in metrics:
+    elif "revenue" in metrics and re.search(r"\brevenue\b|\bsales\b|\bnet\b", q):
         metric = "revenue"
+    elif len(metrics) == 1:
+        metric = metrics[0]
     else:
-        metric = metrics[0] if metrics else "revenue"
+        raise UnsupportedQuestion(
+            "This question does not name something I can verify. On this dataset I can "
+            f"check: {', '.join(metrics)}."
+        )
     segment = next((s for s in SEGMENTS if s in q), None)
 
     start: str | None = None
