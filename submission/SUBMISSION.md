@@ -1,0 +1,137 @@
+# Devpost submission draft
+
+> **Do not submit yet.** This is the package for review. The final publish click is the
+> reviewer's. Fill in the three placeholders marked `[TO CONFIRM]` after the repo is pushed.
+
+## Title
+
+**Crosscheck - proof-carrying answers from a multi-agent protocol**
+
+## Subtitle / elevator pitch
+
+Ask your data a question. Get an answer with a receipt. If the agents disagree, the
+disagreement is adjudicated before you ever see a number.
+
+## Inspiration
+
+AI assistants are fluent and unauditable. A number arrives with total confidence and no
+evidence - and in data work it goes straight into a board deck. Multi-agent systems make
+it worse: more agents produce more confident wrong answers, and "the agents agreed" means
+nothing when they share the same blind spot. We wanted a system where a model can be
+wrong without the system being wrong.
+
+## What it does
+
+Crosscheck is a multi-agent runtime for answers that can be checked.
+
+- A **planner** decomposes the question into a checkable sub-question.
+- An **analyst** writes read-only SQL, runs it in a sandbox, and claims the result. The
+  claim is tied to the artifact - if the stated number does not match what the query
+  returned, the protocol corrects it.
+- A **verifier** must re-derive the number by a *different* method: raw rows grouped per
+  order in plain Python, no joins. The protocol rejects a verifier that repeats the
+  analyst's method.
+- If the two agree, the answer is accepted. If not, the verdict is **DISPUTED** and an
+  **adjudicator** rules on the artifacts - naming the culprit and issuing a targeted
+  critique.
+- The analyst retries with that critique, or the run **escalates to a human with no
+  published answer**.
+- Every accepted answer ships with a **sealed receipt** that re-executes both methods and
+  checks artifact hashes. Point it at different data and it fails loudly.
+
+In the demo, the first query joins refunds before aggregating, so refunds duplicate item
+rows. The two methods land $18,069.05 apart; the adjudicator reads the row counts, points
+at the join, and the retry lands exactly on the independent total.
+
+## How we built it
+
+- **Protocol engine** (`protocol.py`): an explicit state machine with invariants - no
+  acceptance without two artifacts, no acceptance when both methods are the same, no
+  answer from an escalated run.
+- **Event-sourced state** (`events.py`): every step is appended to a hash-chained SQLite
+  log; run state, claims and the receipt are projections, which makes replay, tamper
+  detection and resume possible.
+- **Agent layer** (`agents/`): four roles with pydantic output contracts, one repair
+  attempt on invalid JSON, and values always taken from artifacts.
+- **Tool sandbox** (`tools/`): a fresh in-memory SQLite per call, statement allowlist,
+  `PRAGMA query_only`, row/time limits, plus the independent row-level recompute.
+- **Model boundary** (`llm/`): any OpenAI-compatible endpoint; a deterministic offline
+  policy when no key is configured, so the demo is reproducible.
+- **Interface**: FastAPI + SSE, a vanilla-ES-module console (the docket, the transcript,
+  the receipt) and static docs. No build step.
+
+## Technologies used
+
+Python 3.11+, FastAPI, uvicorn, Pydantic v2, SQLite, vanilla ES modules + CSS, Docker
+Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
+
+## Challenges
+
+- Making "independent" real: enforcing a different method at the protocol level, not in a
+  prompt.
+- Keeping the numbers honest: the artifact is authoritative, so neither the analyst's nor
+  the verifier's prose can move a value.
+- Making a model-free environment still demonstrate the agent architecture honestly
+  (see ADR 0004).
+- Giving the dispute a *reason*, not just a red banner: the adjudicator's critique is
+  derived from the join's row inflation.
+
+## Accomplishments
+
+- A working protocol with 55 tests, including tamper detection, sandbox escapes, the LLM
+  path end to end, and a full disputed run.
+- A demo where the system catches its own wrong answer and explains why - with every
+  number computed from shipped seed data.
+- A receipt that a third party can re-run.
+
+## What we learned
+
+Verification is an architecture problem, not a prompt. Once the acceptance rule lives in a
+protocol with artifacts, you can reason about an agent's output the way you reason about a
+compiler's output - and the model becomes a swappable part instead of the source of truth.
+
+## What's next
+
+More tool pairs beyond SQL + recompute (HTTP vs fixtures, code vs differential tests),
+database connectors, multi-user runs, and a trained adjudicator adapter using exported
+dispute data.
+
+## Built with
+
+`python` `fastapi` `pydantic` `sqlite` `javascript` `css` `docker` `github-actions`
+
+## Links
+
+- **Repository:** [TO CONFIRM - push first] `git bundle` is ready at
+  `submission/crosscheck.bundle`
+- **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
+  (runs while the review sandbox is up; `docker compose up --build` is the durable path)
+- **Video (90s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
+- **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4`
+- **Architecture write-up:** `docs/ARCHITECTURE.md`
+- **Setup:** `README.md` (60-second quick start)
+
+## Required Devpost fields
+
+| Field | Value |
+| --- | --- |
+| Project name | Crosscheck |
+| Tagline | Proof-carrying answers from a multi-agent protocol |
+| Built with | python, fastapi, pydantic, sqlite, javascript, css, docker, github-actions |
+| "Try it out" link | https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console |
+| GitHub repo | [TO CONFIRM] |
+| Video URL | [TO CONFIRM] |
+| Gallery images | `docs/screenshots/landing.png`, `console-dispute.png`, `console-accepted.png`, `receipt.png` |
+
+## Pushing the repo (when a GitHub token is available)
+
+```bash
+# from the project root
+git bundle create submission/crosscheck.bundle --all
+gh repo create crosscheck --public --source=. --remote=origin --push
+# or, without gh:
+#   git remote add origin https://github.com/<owner>/crosscheck.git
+#   git push -u origin main
+```
+
+Never commit the token. The repository has no secrets (`.env` is gitignored).

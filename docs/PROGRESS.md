@@ -1,0 +1,91 @@
+# Progress log
+
+Living record of the build: what is done, what is next, the decisions, the risks, and
+every skill used.
+
+## Done
+
+- [x] **Phase 0 - rules and intelligence.** Devpost pages fetched (overview, rules,
+  resources, updates, discussions, gallery, two forum threads). `docs/challenge-brief.md`
+  written with quoted rules, weights, prizes, deliverables and 9 ambiguities with the
+  assumption chosen for each. No FAQ exists (404).
+- [x] **Research.** `docs/research/past-winners.md` (10 documented winners of comparable
+  AI/agent hackathons + patterns that win/lose) and `docs/research/competitors.md`
+  (12 products, verified pricing, 6-gap map) written by parallel research subagents.
+- [x] **Ideation.** 44 raw ideas from four labelled methods (combination, inversion,
+  constraint, analogy) + pain-point seeds; clustered into 6 themes; top 15 adversarially
+  filtered (2 killed, 3 marked weak, 12 scored); weighted scoring -> winner 8.85,
+  backup 8.15. `docs/research/ideas.md`.
+- [x] **Decision + pre-mortem.** `docs/research/decision.md`, 7 failure modes with a design
+  response each.
+- [x] **Design docs.** `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md` (4 mermaid diagrams),
+  `docs/DESIGN.md` ("The Docket"), `docs/DEMO_SCRIPT.md` (90s + 3min + 60s cut).
+- [x] **Build.** Protocol engine, hash-chained event store, projections, 4 agent roles with
+  schema validation and repair, read-only SQL sandbox, independent recompute, adjudication
+  loop, budgets/circuit breaker, receipts + verifier, resume path, model gateway
+  (OpenAI-compatible + offline policy), training export, FastAPI API with SSE, CLI,
+  console, landing page, six docs pages.
+- [x] **Tests.** 55 tests: protocol invariants, event tampering, sandbox escapes, fan-out
+  reconciliation, agent repair loop, LLM path end to end, API, disputed run.
+- [x] **Quality gates.** `ruff` clean, `mypy` clean, full suite green.
+- [x] **Video.** 63s narrated demo (1920x1080 H.264, -16 LUFS) + 60s social cut, built from
+  real console states and real CLI output. `docs/demo/`.
+- [x] **Live URL.** Port 8000 published: https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech
+- [x] **Judge simulation.** 3 personas, 3 iterations, scorecard in `docs/JUDGES.md`
+  (weighted 8.55/10).
+- [x] **Submission draft.** `submission/SUBMISSION.md`.
+
+## Next
+
+- [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
+  the submit click, as instructed).
+- [ ] Push the repository to GitHub (blocked: no `GITHUB_TOKEN` in this environment; a
+  `git bundle` and exact commands are in `submission/SUBMISSION.md`).
+- [ ] Upload the demo video to YouTube/Vimeo as Public or Unlisted and paste the URL into
+  the Devpost form.
+- [ ] Confirm eligibility with the organizer (see risks).
+
+## Decisions
+
+See `docs/adr/` for the long versions and `docs/research/decision.md` for the idea choice.
+
+1. **Protocol over chat loop.** Multi-agent coordination is a typed state machine with
+   invariants, not free-form conversation.
+2. **The event log is the source of truth.** Append-only, hash-chained; state and receipts
+   are projections.
+3. **Artifacts are authoritative.** A model's stated number is never trusted over the
+   result its own tool produced.
+4. **An honest offline policy.** No model key in this environment; the fallback is a
+   documented deterministic policy, labelled everywhere, never presented as a model.
+5. **Seed 54.** Chosen because it produces a large, genuine join fan-out (+$18,069.05,
+   19 duplicated rows, 8 multi-refund orders) - not because anything is hard-coded.
+6. **"The Docket" design.** Warm paper, ink, Fraunces/Plex Mono/Inter, a rubber stamp as
+   the signature element, motion only on verdict changes.
+
+## Open risks
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Overview reportedly says "students only" while rules do not | Eligibility | Assumed open; confirm with zyrelyx@gmail.com before submitting |
+| No GitHub token here | Cannot publish the repo | Local git repo + bundle; push commands documented |
+| Live URL dies when the sandbox stops | Judges may not reach it | Docker Compose is the durable path; video is self-contained |
+| The demo uses the offline policy, not a hosted LLM | "Is it AI?" | Model gateway is real and tested; the protocol is the point; documented |
+| One metric family | Narrow utility | Documented; tool layer is pluggable |
+| ~1,000+ competing participants | Win probability | Differentiated pattern, polished demo, deep architecture |
+
+## Skills used
+
+| Skill | Where | Outcome |
+| --- | --- | --- |
+| `brainstorming` | Ideation and approach selection | Used; the directive pre-approved the workflow, so approaches were documented instead of waiting on a reply |
+| Subagents (`general`) | Past-winner and competitor research | Two parallel research agents wrote `docs/research/*.md` |
+| Video tooling | Demo production | No Remotion available; used the equivalent: Chromium screenshot states + ffmpeg + edge-tts (`scripts/make_video.py`) |
+| `writing-plans` / TDD | Build | Design and tests written up front for the core; see `docs/adr` and `tests/` |
+
+## Environment notes
+
+- Devpost is Cloudflare-protected; pages were read through the r.jina.ai reader.
+- Disk was 100% full at the start; only stale temp/cache data was removed (never the
+  session database).
+- Chromium in this sandbox is killed when it lingers, so video frames were captured with
+  one-shot `--screenshot` renders of replayed real runs.
