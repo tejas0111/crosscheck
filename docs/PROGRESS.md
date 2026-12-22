@@ -224,6 +224,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 14 - submission package audit
+
+- **Rules re-checked:** no change ($15,000, Dec 31 2026, 35/25/15 weights).
+- **Build:** `scripts/audit_submission.py` - resolves every file and link the submission
+  references and checks the live URL. First run: 8/13 resolved. The five misses were real
+  write-up defects: three gallery images listed without their directory and two module
+  names without their path. Fixed in the submission; now **13/13**.
+- **Verify:** ALL CHECKS PASSED (5); link crawl 17 resources, no broken links; secret scan
+  clean.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

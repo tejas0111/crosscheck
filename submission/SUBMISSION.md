@@ -59,10 +59,10 @@ at the join, and the retry lands exactly on the independent total.
 
 ## How we built it
 
-- **Protocol engine** (`protocol.py`): an explicit state machine with invariants - no
+- **Protocol engine** (`src/crosscheck/protocol.py`): an explicit state machine with invariants - no
   acceptance without two artifacts, no acceptance when both methods are the same, no
   answer from an escalated run.
-- **Event-sourced state** (`events.py`): every step is appended to a hash-chained SQLite
+- **Event-sourced state** (`src/crosscheck/events.py`): every step is appended to a hash-chained SQLite
   log; run state, claims and the receipt are projections, which makes replay, tamper
   detection and resume possible.
 - **Agent layer** (`agents/`): four roles with pydantic output contracts, one repair
@@ -148,7 +148,7 @@ dispute data.
 | "Try it out" link | https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console |
 | GitHub repo | [TO CONFIRM] |
 | Video URL | [TO CONFIRM] |
-| Gallery images | `docs/screenshots/landing.png`, `console-dispute.png`, `console-accepted.png`, `receipt.png` |
+| Gallery images | `docs/screenshots/landing.png`, `docs/screenshots/console-dispute.png`, `docs/screenshots/console-accepted.png`, `docs/screenshots/receipt.png` |
 
 ## Pushing the repo (when a GitHub token is available)
 

@@ -230,6 +230,15 @@ ruling, the retry, the receipt, the MCP server and the engineering surface - the
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author verification
 method, no public repo or durable URL.
 
+## Iteration 14 - package audit
+
+What changed: a package audit script that resolves every path and link in the submission
+and checks the live URL. It found five unresolvable references (three screenshots listed
+without their directory, two module names without their path), now fixed - 13/13 resolve.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
