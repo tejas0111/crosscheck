@@ -59,10 +59,28 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def _verify(args: argparse.Namespace) -> int:
-    receipt = json.loads(Path(args.receipt).read_text())
     from .models import Receipt
 
-    checks = verify_receipt(Receipt.model_validate(receipt), _dataset(args.dataset))
+    receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
+    checks = verify_receipt(receipt, _dataset(args.dataset))
+    if args.db:
+        # Optional: tie the receipt to the run log it came from, not just to the data.
+        from .events import EventStore
+        from .models import sha256_text
+        from .receipts import Check
+        from .store import substantive_events
+
+        events = EventStore(args.db)
+        expected = sha256_text(
+            "".join(e.hash for e in substantive_events(events.read(receipt.run_id)))
+        )
+        checks.append(
+            Check(
+                "events_hash",
+                expected == receipt.events_hash,
+                f"expected {receipt.events_hash[:16]}..., got {expected[:16]}...",
+            )
+        )
     for check in checks:
         print(check.line())
     ok = all(c.ok for c in checks)
@@ -221,6 +239,9 @@ def main(argv: list[str] | None = None) -> int:
     verify = sub.add_parser("verify", help="re-execute a receipt and check it")
     verify.add_argument("receipt")
     verify.add_argument("--dataset", default="data/demo")
+    verify.add_argument(
+        "--db", default="", help="also check the event digest against this run database"
+    )
     verify.set_defaults(func=_verify)
 
     export = sub.add_parser("export-training", help="export adjudicated disputes as JSONL")

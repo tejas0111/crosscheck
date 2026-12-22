@@ -90,7 +90,7 @@ FastAPI ──▶ Orchestrator ──▶ Protocol (state machine + invariants)
 
         <h2>Tool sandbox</h2>
         <ul>
-          <li>A fresh in-memory SQLite copy per call - nothing an agent does can persist.</li>
+          <li>One read-only in-memory SQLite copy per run, reused and closed at the end - nothing an agent does can persist.</li>
           <li>Statement allowlist: <code>SELECT</code>/<code>WITH</code> only; no DDL, DML, <code>ATTACH</code> or <code>PRAGMA</code>.</li>
           <li><code>PRAGMA query_only</code>, extension loading disabled, a progress handler for the time limit.</li>
           <li>A row cap with an explicit <code>truncated</code> flag instead of silently losing rows.</li>

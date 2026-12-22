@@ -416,7 +416,8 @@ async function loadDatasets(selected) {
       const rows = Object.values(d.tables || {}).reduce((a, b) => a + b, 0);
       const option = document.createElement("option");
       option.value = d.name;
-      option.textContent = `${d.name} · ${rows.toLocaleString()} rows`;
+      const metrics = (d.metrics || []).join(", ");
+      option.textContent = `${d.name} · ${rows.toLocaleString()} rows${metrics ? ` · ${metrics}` : ""}`;
       return option;
     }),
   );

@@ -105,6 +105,11 @@ def test_datasets_are_listed(client):
     assert any(d["name"] == "demo" and d["source"] == "seed" for d in datasets)
     # every seed directory next to the primary one is registered too
     assert any(d["name"] == "demo-saas" for d in datasets)
+    # and each dataset says which metrics it can verify
+    demo = next(d for d in datasets if d["name"] == "demo")
+    saas = next(d for d in datasets if d["name"] == "demo-saas")
+    assert set(demo["metrics"]) == {"revenue", "order_count", "aov"}
+    assert saas["metrics"] == ["mrr"]
 
 
 def _csv_upload(dataset_name: str = "uploaded"):

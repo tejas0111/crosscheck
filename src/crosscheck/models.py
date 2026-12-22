@@ -136,7 +136,11 @@ class ReceiptStep(BaseModel):
 
 
 class Receipt(BaseModel):
-    """A sealed proof of an answer *and of the correction that produced it*.
+    """A tamper-evident record of an answer *and of the correction that produced it*.
+
+    The hash is a checksum over the content, not a signature: it detects accidental or
+    unsophisticated tampering, while the real defence is that verification re-executes
+    every recorded method against the dataset.
 
     `rejected_steps` is the attempt that failed verification; `rulings` is why it was
     rejected. Re-verifying the receipt re-executes the wrong method too, so the record

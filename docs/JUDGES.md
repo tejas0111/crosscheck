@@ -641,6 +641,17 @@ panel is the more credible number and the one to plan from.
 Remaining objections are structural: no real model in the recorded demo, same-author
 methods, no public repo or uploaded video.
 
+## Iteration 58 - acting on the panel's citations
+
+What changed, from the second-round panel's concrete criticisms: the dataset list now
+advertises which metrics each dataset can verify; the three stale "fresh SQLite per call"
+claims were corrected to per-run reuse; the receipt hash is explicitly a tamper-evident
+checksum rather than a signature; the test count is 210; and `crosscheck verify --db`
+checks the receipt's event digest against the run log.
+
+The structural objections (no hosted-model demo, same-author methods, no public repo or
+video) are unchanged and need resources this environment does not have.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

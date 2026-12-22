@@ -503,3 +503,21 @@ def test_receipt_with_rejected_steps_must_carry_rulings(finished):
     checks = verify_receipt(stripped.sealed(), demo_dataset())
     ruling_check = next(check for check in checks if check.name == "rulings")
     assert ruling_check.ok is False
+
+
+def test_cli_verify_can_check_the_event_digest(tmp_path, capsys):
+    from crosscheck.cli import main
+
+    db = str(tmp_path / "cli.db")
+    events, runs = EventStore(db), RunStore(db)
+    outcome = Orchestrator(Settings(db_path=db), events, runs).start(QUESTION, demo_dataset())
+    assert outcome.receipt is not None
+    receipt_file = tmp_path / "receipt.json"
+    receipt_file.write_text(outcome.receipt.model_dump_json())
+
+    assert main(["verify", str(receipt_file), "--dataset", "data/demo", "--db", db]) == 0
+    assert "events_hash" in capsys.readouterr().out
+
+    tampered = outcome.receipt.model_copy(update={"events_hash": "0" * 64})
+    receipt_file.write_text(tampered.model_dump_json())
+    assert main(["verify", str(receipt_file), "--dataset", "data/demo", "--db", db]) == 1

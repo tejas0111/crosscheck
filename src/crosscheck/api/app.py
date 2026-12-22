@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from ..config import Settings
 from ..dataset import Dataset
 from ..events import EventStore
+from ..metrics import UnsupportedDataset, pack_for
 from ..models import Event, Receipt, RunStatus, sha256_text
 from ..orchestrator import Orchestrator, RunOutcome
 from ..receipts import Check, verify_receipt
@@ -217,15 +218,22 @@ def create_app(
         return FileResponse(target)
 
     # -- datasets --------------------------------------------------------------
+    def _with_metrics(info: Any) -> dict[str, Any]:
+        try:
+            metrics = list(pack_for(info.tables).metrics)
+        except UnsupportedDataset:
+            metrics = []
+        return {**info.to_dict(), "metrics": metrics}
+
     @app.get("/api/datasets", response_model=list[DatasetOut])
     def list_datasets() -> list[dict[str, Any]]:
-        return [info.to_dict() for info in warehouse.list()]
+        return [_with_metrics(info) for info in warehouse.list()]
 
     @app.get("/api/datasets/{name}", response_model=DatasetOut, responses=NOT_FOUND)
     def get_dataset(name: str) -> dict[str, Any]:
         for info in warehouse.list():
             if info.name == name:
-                return info.to_dict()
+                return _with_metrics(info)
         raise HTTPException(status_code=404, detail=f"unknown dataset {name!r}")
 
     @app.post("/api/datasets", status_code=201, response_model=DatasetOut)

@@ -884,6 +884,27 @@ every skill used.
 - **Top open risk:** structural (model, independence, public links).
 - **Next cycle target:** re-judge on this clean HEAD.
 
+## Loop 58 - the panel's concrete defects
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Live server restarted** (verified by pid) - `/api/datasets` now serves `metrics`:
+  `demo` -> revenue, order_count, aov; `demo-saas` -> mrr.
+- **Claims corrected:**
+  - three stale "fresh in-memory SQLite per call" statements now say one read-only
+    database per run (`submission/SUBMISSION.md`, `SECURITY.md`, `web/docs/architecture.html`);
+  - the receipt hash is described as a **tamper-evident checksum, not a signature**
+    (model docstring, `SECURITY.md`, submission) - re-execution is the real control;
+  - the test count is 210, propagated everywhere.
+- **CLI verifier:** `crosscheck verify receipt.json --db crosscheck.db` now also checks the
+  receipt's `events_hash` against the run log, with a test that passes on a good receipt
+  and fails on a tampered digest.
+- **Verify:** ruff, mypy and pytest all exit 0.
+- **Scorecard:** the panel's ~6.1-6.7 weighted remains the working number; these fixes
+  address its cited defects but not its structural objections.
+- **Top open risk:** no hosted-model demo (no key), same-author methods, no public repo/video.
+- **Next cycle target:** re-check rules; look for another concrete defect the panel named.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

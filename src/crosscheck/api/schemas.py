@@ -34,6 +34,7 @@ class DatasetOut(BaseModel):
     tables: dict[str, int]
     source: str
     created_at: str | None = None
+    metrics: list[str] = Field(default_factory=list)
 
 
 class DemoDatasetOut(BaseModel):

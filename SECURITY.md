@@ -14,14 +14,14 @@ published answer.
 
 | Threat | Mitigation |
 | --- | --- |
-| Malicious SQL from a model (`DROP`, `ATTACH`, writes) | Fresh in-memory DB per call, `SELECT`/`WITH` allowlist, keyword denylist, `PRAGMA query_only`, extension loading disabled |
+| Malicious SQL from a model (`DROP`, `ATTACH`, writes) | Read-only in-memory DB per run, `SELECT`/`WITH` allowlist, keyword denylist, `PRAGMA query_only`, extension loading disabled |
 | Denial of service by a runaway query | Progress-handler time limit, row cap, per-run tool budget |
 | Prompt injection hidden in dataset values | Dataset text is labelled untrusted in every prompt; agents have no filesystem or network tool; SQL results are data, not instructions |
 | Model returns malformed or hostile JSON | Strict pydantic validation, one repair attempt, otherwise the run fails |
 | Model lies about a computed number | The artifact is authoritative: a mismatch is corrected by the protocol, and the verifier's value always comes from its own artifact |
 | Silent agreement between two copies of the same mistake | The verifier's method must differ from the analyst's (protocol invariant) |
 | Tampered run history | Hash-chained event log with `verify_chain` |
-| Tampered receipt | Sealed receipt hash + re-execution of every step |
+| Tampered receipt | Content hash + re-execution of every step. The hash is a checksum, not a signature - a determined forger can recompute it, so re-execution is the actual control |
 | Secret leakage | Keys live in env only, are never logged, and are excluded from events and artifacts |
 
 ## Supported versions

@@ -47,7 +47,7 @@ Crosscheck is a multi-agent runtime for answers that can be checked.
   critique.
 - The analyst retries with that critique, or the run **escalates to a human with no
   published answer**.
-- Every accepted answer ships with a **sealed receipt** that re-executes both methods and
+- Every accepted answer ships with a **receipt** (a content hash - tamper-evident, not a signature) that re-executes both methods and
   checks artifact hashes - including the rejected attempt and the ruling, so the receipt
   proves the correction. Point it at different data and it fails loudly.
 - It runs on three warehouse metrics (net revenue, order count, average order value) and a
@@ -68,7 +68,7 @@ at the join, and the retry lands exactly on the independent total.
   detection and resume possible.
 - **Agent layer** (`agents/`): four roles with pydantic output contracts, one repair
   attempt on invalid JSON, and values always taken from artifacts.
-- **Tool sandbox** (`tools/`): a fresh in-memory SQLite per call, statement allowlist,
+- **Tool sandbox** (`tools/`): one read-only in-memory SQLite per run, statement allowlist,
   `PRAGMA query_only`, row/time limits, plus the independent row-level recompute.
 - **Model boundary** (`llm/`): any OpenAI-compatible endpoint; a deterministic offline
   policy when no key is configured, so the demo is reproducible.
@@ -103,7 +103,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 207 tests at 92% line coverage, including tamper detection,
+- A working protocol with 210 tests at 92% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.
