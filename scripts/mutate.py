@@ -166,6 +166,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                if artifact is not None:",
         "                if False:",
     ),
+    (
+        "multi-part-drops-the-rest",
+        "src/crosscheck/orchestrator.py",
+        "                _remaining.extend(plan.sub_questions[1:])",
+        "                pass  # mutation: only the first part runs",
+    ),
     # -- the SQLite source: a .db is a database, wherever it is used ----------
     (
         "warehouse-ignores-sqlite-seed",

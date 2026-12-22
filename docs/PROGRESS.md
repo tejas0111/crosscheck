@@ -1332,6 +1332,17 @@ every skill used.
 - **Verify:** 275 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 79 - a mutation for the multi-part runner
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Mutation added:** drop `_remaining.extend(...)`, so `start_all` silently runs only
+  the first part. **Killed** by the two-part test (it asserts two outcomes with
+  distinct receipts).
+- **Full catalogue: 33/33 killable mutations killed** (34 total, one equivalent).
+- **Verify:** 275 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

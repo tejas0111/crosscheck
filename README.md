@@ -278,13 +278,14 @@ both. The two methods still have to be written - independence cannot be declared
 implemented - but nothing else in the package changes. `tests/test_metric_extension.py`
 runs a declared metric end to end.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 33 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 34 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
-SQLite source, intent parsing, the no-data guard and the API auth gate (dropped
-invariants, always-true checks, swapped method mapping, a registry the consumers
-ignore, a database seed ignored, a relative date allowed, reads left open) and requires
-the suite to fail for each. 32 are killable and all 32 are killed; the 33rd is
-equivalent because the transition table already forbids the path it guards.
+SQLite source, intent parsing, the no-data guard, the multi-part runner and the API
+auth gate (dropped invariants, always-true checks, swapped method mapping, a registry
+the consumers ignore, a database seed ignored, a relative date allowed, only the first
+part run, reads left open) and requires the suite to fail for each. 33 are killable and
+all 33 are killed; the 34th is equivalent because the transition table already forbids
+the path it guards.
 
 ## Repository layout
 
