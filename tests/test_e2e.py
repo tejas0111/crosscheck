@@ -605,3 +605,32 @@ def test_resume_keeps_the_rejected_attempt_in_the_receipt():
     assert len(resumed.receipt.rejected_steps) == 2
     assert resumed.receipt.rulings
     assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))
+
+
+def test_the_receipt_seal_catches_a_change_no_re_execution_would(finished):
+    """The seal covers fields re-execution cannot see, like the question."""
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.question = "A different question entirely"
+    checks = verify_receipt(bad, demo_dataset())
+    assert any(c.name == "seal" and not c.ok for c in checks)
+    assert all(c.ok for c in checks if c.name != "seal")
+
+
+def test_the_receipt_pins_the_dataset_identity(finished):
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.dataset_sha256 = "0" * 64
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(c.name == "dataset" and not c.ok for c in checks)
+    assert all(c.ok for c in checks if c.name != "dataset")
+
+
+def test_the_receipt_checks_artifact_hashes_not_only_values(finished):
+    """A step can carry the right value and the wrong artifact hash."""
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.steps[0].artifact_sha256 = "0" * 64
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(c.name == "accepted[0].sql.hash" and not c.ok for c in checks)
+    assert all(c.ok for c in checks if not c.name.endswith(".hash"))

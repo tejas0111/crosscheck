@@ -725,6 +725,15 @@ claim was stale (93%), the README contradicted itself about auth/load testing, t
 registry example used identical SQL for both passes, and a new test proves the
 independent method never executes SQL.
 
+## Iteration 67 - mutation testing
+
+`scripts/mutate.py` removes individual protocol and receipt rules and requires the
+suite to notice. First run killed 12/16; the three real gaps (seal-only tampering,
+dataset identity, artifact-hash vs value) got tests, and the fourth mutation is
+equivalent because the transition table already forbids it. Final: 15/15 killable
+mutations killed. This is direct evidence against "the tests only encode the author's
+assumptions" - the suite detects when a promised rule is deleted.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

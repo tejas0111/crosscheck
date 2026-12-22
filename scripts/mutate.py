@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+# ruff: noqa: E501 - the mutations are literal source snippets
+"""Mutation check: does the suite actually defend the protocol and receipt rules?
+
+Each mutation is a small fault injected into a source file. A mutation is *killed*
+when the test suite fails with it applied; a *survivor* is a rule no test protects.
+The file is always restored, even on error.
+
+    python scripts/mutate.py              # all mutations
+    python scripts/mutate.py --only accept
+
+Exit status is 1 if any mutation survives.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# (id, file, old text, new text)
+MUTATIONS: list[tuple[str, str, str, str]] = [
+    # -- protocol: every invariant the state machine promises -----------------
+    (
+        "accept-needs-both-artifacts",
+        "src/crosscheck/protocol.py",
+        "if facts.proposal_artifact is None or facts.challenge_artifact is None:\n            raise ProtocolViolation(\"cannot accept without both artifacts\")",
+        "if False:\n            raise ProtocolViolation(\"cannot accept without both artifacts\")",
+    ),
+    (
+        "accept-needs-different-methods",
+        "src/crosscheck/protocol.py",
+        "if facts.proposal_method == facts.challenge_method:\n            raise ProtocolViolation(\"verifier must use a different method than the analyst\")",
+        "if False:\n            raise ProtocolViolation(\"verifier must use a different method than the analyst\")",
+    ),
+    (
+        "accept-needs-agreement",
+        "src/crosscheck/protocol.py",
+        "if not _agree(facts.proposal_value, facts.challenge_value):\n            raise ProtocolViolation(\"cannot accept: methods disagree\")",
+        "if False:\n            raise ProtocolViolation(\"cannot accept: methods disagree\")",
+    ),
+    (
+        "dispute-needs-disagreement",
+        "src/crosscheck/protocol.py",
+        "if _agree(facts.proposal_value, facts.challenge_value):\n            raise ProtocolViolation(\"cannot dispute: methods already agree\")",
+        "if False:\n            raise ProtocolViolation(\"cannot dispute: methods already agree\")",
+    ),
+    (
+        "retry-budget",
+        "src/crosscheck/protocol.py",
+        "if target is RunStatus.RETRYING and facts.retries >= facts.max_retries:",
+        "if target is RunStatus.RETRYING and False:",
+    ),
+    (
+        "escalation-needs-a-reason",
+        "src/crosscheck/protocol.py",
+        "if not reason:\n            raise ProtocolViolation(\"escalation requires exhaustion or an unactionable ruling\")",
+        "if False:\n            raise ProtocolViolation(\"escalation requires exhaustion or an unactionable ruling\")",
+    ),
+    (
+        "complete-only-after-accept",
+        "src/crosscheck/protocol.py",
+        "if target is RunStatus.COMPLETED and current is not RunStatus.ACCEPTED:",
+        "if target is RunStatus.COMPLETED and False:",
+    ),
+    (
+        "method-map-swapped",
+        "src/crosscheck/protocol.py",
+        'METHOD_BY_ARTIFACT_KIND = {"sql_result": "sql", "recompute_result": "recompute"}',
+        'METHOD_BY_ARTIFACT_KIND = {"sql_result": "recompute", "recompute_result": "sql"}',
+    ),
+    # -- receipts: every check re-verification promises ------------------------
+    (
+        "receipt-seal",
+        "src/crosscheck/receipts.py",
+        'Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),',
+        'Check("seal", True, f"receipt hash {receipt.receipt_hash[:16]}..."),',
+    ),
+    (
+        "receipt-dataset",
+        "src/crosscheck/receipts.py",
+        "dataset.sha256() == receipt.dataset_sha256,",
+        "True,",
+    ),
+    (
+        "receipt-step-hash",
+        "src/crosscheck/receipts.py",
+        "digest == step.artifact_sha256,",
+        "True,",
+    ),
+    (
+        "receipt-step-value",
+        "src/crosscheck/receipts.py",
+        "abs(value - step.value) <= TOLERANCE,",
+        "True,",
+    ),
+    (
+        "receipt-needs-both-methods",
+        "src/crosscheck/receipts.py",
+        '{"sql", "recompute"} <= set(methods),',
+        "True,",
+    ),
+    (
+        "receipt-agreement",
+        "src/crosscheck/receipts.py",
+        "len(values) >= 2 and max(values) - min(values) <= TOLERANCE,",
+        "True,",
+    ),
+    (
+        "receipt-rejected-disagrees",
+        "src/crosscheck/receipts.py",
+        "bool(disagreements),",
+        "True,",
+    ),
+    (
+        "receipt-rulings",
+        "src/crosscheck/receipts.py",
+        "bool(receipt.rejected_steps) == bool(receipt.rulings)\n                and all(r.critique.strip() for r in receipt.rulings),",
+        "True,",
+    ),
+]
+
+
+# Equivalent mutants: the rule is already enforced elsewhere, so no test can tell.
+EQUIVALENT = {
+    "complete-only-after-accept": "ALLOWED only lets ACCEPTED reach COMPLETED",
+}
+
+
+def run_suite() -> int:
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"],
+        cwd=ROOT,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return proc.returncode
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", default="", help="run mutations whose id contains this")
+    args = parser.parse_args()
+
+    selected = [m for m in MUTATIONS if args.only in m[0]]
+    if not selected:
+        print(f"no mutation matches {args.only!r}")
+        return 2
+
+    survivors: list[str] = []
+    for name, relative, old, new in selected:
+        path = ROOT / relative
+        original = path.read_text()
+        if original.count(old) != 1:
+            print(f"[?] {name}: pattern matched {original.count(old)} times, skipped")
+            survivors.append(name)
+            continue
+        try:
+            path.write_text(original.replace(old, new))
+            code = run_suite()
+        finally:
+            path.write_text(original)
+        if code == 0 and name in EQUIVALENT:
+            print(f"[equivalent] {name}: {EQUIVALENT[name]}")
+        elif code == 0:
+            print(f"[SURVIVED] {name}")
+            survivors.append(name)
+        else:
+            print(f"[killed]   {name}")
+
+    killable = len(selected) - len([m for m in selected if m[0] in EQUIVALENT])
+    print(f"\n{killable - len(survivors)}/{killable} killable mutations killed")
+    return 1 if survivors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

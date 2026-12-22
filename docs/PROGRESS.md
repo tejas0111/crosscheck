@@ -1115,6 +1115,32 @@ every skill used.
 - **Next cycle target:** the model path is the only remaining high-weight item; it
   needs an API key.
 
+## Loop 67 - mutation testing the two modules judges distrust
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Why:** the panel's shared objection is that the suite may encode the author's own
+  assumptions. Mutation testing asks the opposite question: can the suite tell when a
+  rule is *removed*?
+- **`scripts/mutate.py`** injects 16 faults into `protocol.py` and `receipts.py` -
+  dropped artifact/agreement/retry/escalation/completion invariants, a swapped method
+  map, an always-true seal/dataset/hash/value check, and disabled receipt invariants -
+  runs the suite for each, restores the file, and fails if any mutation survives.
+- **First run: 12/16 killed.** Three survivors were real test gaps, now closed with
+  tests:
+  - the seal catches a field re-execution cannot see (the question);
+  - a receipt whose dataset hash is wrong but whose steps still verify fails
+    specifically on `dataset`;
+  - a step with the right value but a wrong artifact hash fails specifically on
+    `.hash`.
+  The fourth survivor is an equivalent mutant: `ALLOWED` already only lets ACCEPTED
+  reach COMPLETED, so no test can distinguish removing the redundant guard; the script
+  labels it instead of counting it.
+- **Result:** `15/15 killable mutations killed`.
+- **Verify:** 250 tests passed, ruff clean, mypy clean
+  (`--cache-dir=/dev/null`; the sandbox disk is full).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
