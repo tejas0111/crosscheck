@@ -182,7 +182,7 @@ BEATS_WALKTHROUGH: list[dict] = [
     {
         "id": "w-eng",
         "line": (
-            "And the engineering is checkable: a hundred and nine tests, a CI matrix, Docker, "
+            "And the engineering is checkable: two hundred and ninety-two tests, a CI matrix, Docker, "
             "per-run budgets and crash-resume. One command runs exactly what CI runs."
         ),
         "visual": ("card", "engineering"),

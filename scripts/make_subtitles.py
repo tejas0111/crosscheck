@@ -29,7 +29,7 @@ MAX_WORDS = 11
 # (70.73 s and 101.17 s) and several boundaries were confirmed by scene detection.
 TIMELINES = {
     "demo": [4.57, 10.79, 10.69, 9.37, 10.91, 10.57, 5.55, 2.70, 3.39, 4.86],
-    "walkthrough": [8.43, 14.36, 12.68, 10.14, 7.93, 8.79, 6.25, 9.15, 7.98, 10.83, 4.86],
+    "walkthrough": [8.43, 14.37, 12.67, 10.13, 7.93, 8.80, 6.23, 9.17, 7.97, 10.97, 4.83],
 }
 SOURCES = {"demo": BEATS, "walkthrough": BEATS_WALKTHROUGH}
 FILES = {"demo": "crosscheck-demo.mp4", "walkthrough": "crosscheck-walkthrough.mp4"}

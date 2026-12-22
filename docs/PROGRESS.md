@@ -1496,6 +1496,19 @@ every skill used.
 - **Verify:** 292 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 88 - the walkthrough video is current
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The stale walkthrough**, finally re-rendered: the sandbox had ~57 MB free, so
+  `scripts/make_video.py --script walkthrough` could run. The narration now says "two
+  hundred and ninety-two tests" instead of "a hundred and nine", the engineering card
+  matches, and the captions and transcript were regenerated from the measured beat
+  durations (`scripts/make_subtitles.py walkthrough`, 33 cues, 101.5 s).
+- **Disk afterwards:** beats and audio intermediates deleted; ~55 MB free.
+- **Verify:** 292 tests passed, ruff clean; ffprobe reports 101.5 s for the new video.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -32,7 +32,7 @@ track and exported as `.srt` / `.vtt` next to it.
 | 01:16 | attempt and the ruling. |
 | 01:17 | It is also a tool for other agents: an MCP server |
 | 01:21 | exposing ask data, verify receipt and list datasets. |
-| 01:25 | And the engineering is checkable: a hundred and nine tests, a |
+| 01:25 | And the engineering is checkable: two hundred and ninety-two tests, a |
 | 01:30 | CI matrix, Docker, per-run budgets and crash-resume. |
 | 01:33 | One command runs exactly what CI runs. |
 | 01:36 | Crosscheck. |
