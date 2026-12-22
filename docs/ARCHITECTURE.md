@@ -229,7 +229,7 @@ that can be rebuilt by replaying events - which is what makes crash-resume (`cro
 | Model -> system | JSON-schema validation; invalid output is rejected and retried with the validation error, never coerced |
 | Agent -> database | Read-only SQLite connection, statement allowlist (`SELECT`/`WITH` only), row and time limits, no attachments |
 | Agent -> filesystem | No filesystem tool in v1; SQL runs against an in-memory copy of the dataset |
-| Data -> model | Dataset cells are untrusted text; injection patterns are flagged and escaped in prompts, never executed as instructions |
+| Data -> model | Dataset cells are untrusted text, labelled as data in every prompt and never executed as instructions; agents have no network or filesystem tool |
 | Run -> wallet | Per-run budget (model calls, tool calls, wall clock) with a circuit breaker |
 | Run -> truth | Acceptance requires an independent method; otherwise the run escalates without an answer |
 | Published answer | Hash-chained receipt, re-verified by `crosscheck verify` |

@@ -86,11 +86,11 @@ def test_dataset_error_paths(client):
     assert "only .csv" in bad.json()["detail"]
 
 
-def test_a_second_resume_while_one_is_in_flight_is_a_409(client):
+def test_a_second_resume_while_one_is_in_flight_is_a_409(client, monkeypatch):
     run_id = client.post(
         "/api/runs", json={"question": "What was net revenue in Q3 for enterprise customers?"}
     ).json()["run_id"]
-    client.app.state.manager.submit_resume = lambda _run_id: False
+    monkeypatch.setattr(client.app.state.manager, "submit_resume", lambda _run_id: False)
     response = client.post(f"/api/runs/{run_id}/resume")
     assert response.status_code == 409
     assert "already resuming" in response.json()["detail"]

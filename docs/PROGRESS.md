@@ -1622,6 +1622,26 @@ every skill used.
 - **Verify:** 299 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 97 - panel round 9, and the flake it caught
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 9** (three fresh judges): weighted **7.10 / 7.10 / 7.00**, rank
+  **top 10-15%** - flat again.
+- **Fixed from their reports:**
+  - **A flaky test I introduced last cycle:** the in-flight resume test monkeypatched
+    the module-scoped client's manager without restoring it. It now uses pytest's
+    `monkeypatch` fixture; the full suite passed twice in a row afterwards.
+  - **The push instructions said `main`** while the repository's branch is `master`;
+    corrected (CI runs on both).
+  - **ARCHITECTURE.md overstated prompt-injection handling** ("flagged and escaped")
+    when the code only labels dataset text as untrusted in prompts and gives agents no
+    network or filesystem tool. The row now says exactly that.
+- **Not addressed:** the structural objections (no real-model run, same-author
+  methods, unpublished repo/video).
+- **Verify:** 299 tests passed twice, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

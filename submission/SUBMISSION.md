@@ -183,7 +183,7 @@ git bundle create /data/workspace/crosscheck.bundle --all
 gh repo create crosscheck --public --source=. --remote=origin --push
 # or, without gh:
 #   git remote add origin https://github.com/<owner>/crosscheck.git
-#   git push -u origin main
+#   git push -u origin master
 ```
 
 Never commit the token. The repository has no secrets (`.env` is gitignored).
