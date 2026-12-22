@@ -1268,6 +1268,27 @@ every skill used.
 - **Verify:** 273 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 75 - checkpoint 2
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **`docs/checkpoint-2.md` written**, covering cycles 50-74: the product surface, the
+  evidence (273 tests, 93% coverage, mutation, contract, receipts, live deployment),
+  what changed since checkpoint 1 (panels replacing self-assessment, their fixes, the
+  assurance tools), seven open risks, the panel scorecard, and what the next 50 cycles
+  should target.
+
+## Loop 76 - mutations for the misparse guards
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Five mutations added** for the latest fixes: the no-data guard, the relative-date
+  refusal, segment aliases, the metric-aware corrected claim, and the recorded SQL
+  result rebuilt on resume.
+- **All five killed**, each by the test written for its fix. Full catalogue:
+  **32/32 killable mutations killed** (33 total, one equivalent).
+- **Verify:** 273 tests passed, ruff clean.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
