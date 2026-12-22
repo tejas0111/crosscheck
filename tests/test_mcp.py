@@ -207,7 +207,9 @@ def test_stdio_transport(tmp_path):
         text=True,
         env=env,
         cwd=root,
-        timeout=60,
+        # Generous: three full suites can run at once on the judging box, and the
+        # 60 s limit was hit there. A real hang still fails, just later.
+        timeout=180,
     )
     lines = [json.loads(line) for line in process.stdout.splitlines() if line.strip()]
     assert [m["id"] for m in lines] == [1, 2, None, 3, 4]

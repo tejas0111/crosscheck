@@ -1973,6 +1973,20 @@ every skill used.
 - **Tree restored clean** by the backup recovery; 339 tests pass afterwards.
 - **Next cycle target:** the next cited flaw, or a fresh panel.
 
+## Loop 122 - panel round 15, and the one flake all three judges saw
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 15** (three fresh judges): weighted **7.25 / 7.10 / 6.70**, rank
+  **top 10-15%** - flat.
+- **The one flaw all three independently hit:** `test_mcp.py::test_stdio_transport`
+  timed out in a full-suite run under load. The subprocess limit was 60 s; it is now
+  180 s, with a comment saying why, so a real hang still fails but three concurrent
+  suites do not.
+- **Submission mutation numbers synced again** (58 injected / 57 killed).
+- **Verify:** 339 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
