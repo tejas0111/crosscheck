@@ -70,6 +70,17 @@ def _verify(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _compact(args: argparse.Namespace) -> int:
+    from .store import compact_database
+
+    result = compact_database(args.db)
+    print(
+        f"compacted {args.db}: {result['before']:,} -> {result['after']:,} bytes "
+        f"({result['reclaimed']:,} reclaimed)"
+    )
+    return 0
+
+
 def _list_runs(args: argparse.Namespace) -> int:
     runs = RunStore(args.db)
     records = runs.list_runs(limit=args.limit)
@@ -223,6 +234,10 @@ def main(argv: list[str] | None = None) -> int:
     resume.add_argument("--db", default="crosscheck.db")
     resume.add_argument("--dataset", default="data/demo")
     resume.set_defaults(func=_resume)
+
+    compact = sub.add_parser("compact", help="checkpoint the WAL and vacuum the database")
+    compact.add_argument("--db", default="crosscheck.db")
+    compact.set_defaults(func=_compact)
 
     listing = sub.add_parser("list", help="list stored runs")
     listing.add_argument("--db", default="crosscheck.db")

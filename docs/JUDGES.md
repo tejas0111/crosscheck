@@ -572,6 +572,16 @@ can click.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 52 - operating on a full disk
+
+What changed: `crosscheck compact` (WAL checkpoint + VACUUM) with a test, after a real
+disk-full failure during a coverage run; it reclaimed 5.3 MB on the live database and 86 MB
+in the incident. The last uncovered orchestrator lines were judged not worth contrived
+tests.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

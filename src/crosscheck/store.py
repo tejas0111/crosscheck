@@ -272,6 +272,34 @@ class RunStore:
         return receipt.answer if receipt else None
 
 
+def compact_database(path: str) -> dict[str, int]:
+    """Checkpoint the WAL and rebuild the database file. Returns sizes in bytes.
+
+    Long-lived SQLite databases accumulate a write-ahead log and free pages after
+    deletions (a pruned run store can hold far more than its live rows). Stop the
+    server first: VACUUM needs an exclusive moment.
+    """
+    import os
+    import sqlite3
+
+    def size() -> int:
+        return sum(
+            os.path.getsize(name)
+            for name in (path, f"{path}-wal", f"{path}-shm")
+            if os.path.exists(name)
+        )
+
+    before = size()
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        conn.execute("VACUUM")
+    finally:
+        conn.close()
+    after = size()
+    return {"before": before, "after": after, "reclaimed": max(0, before - after)}
+
+
 def substantive_events(events: list[Event]) -> list[Event]:
     """Events that make up the evidential record (bookkeeping excluded)."""
     kinds = {

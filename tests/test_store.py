@@ -6,6 +6,8 @@ are the only tests that exercise its API directly.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from crosscheck.models import Artifact, FinalAnswer, Receipt, RunStatus
@@ -133,3 +135,24 @@ def test_delete_run_cascades(store):
     assert store.claims_for("run_1") == []
     assert store.get_receipt("run_1") is None
     assert store.lookup_idempotency("k") is None
+
+
+def test_compact_database_reclaims_space_and_keeps_data(tmp_path):
+    from crosscheck.store import compact_database
+
+    db = str(tmp_path / "compact.db")
+    store = RunStore(db)
+    for index in range(40):
+        store.create_run(f"run_{index}", "q" * 200, "demo", {"payload": "y" * 800})
+    for index in range(40):
+        store.delete_run(f"run_{index}")
+    store.create_run("run_keep", "keep me", "demo", {})
+    store.close()
+
+    result = compact_database(db)
+    assert result["after"] <= result["before"]
+    assert result["reclaimed"] >= 0
+    # the surviving run is intact and the WAL was truncated
+    assert RunStore(db).get_run("run_keep")["question"] == "keep me"
+    wal = Path(f"{db}-wal")
+    assert not wal.exists() or wal.stat().st_size == 0

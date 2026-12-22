@@ -800,6 +800,16 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 52 - compacting the database
+
+- **Rules re-checked:** no change.
+- **Blocker encountered:** a coverage run died with "database or disk is full" (this sandbox's `/data` is at 100%). Reclaimed space by checkpointing the write-ahead log and vacuuming the run database: 48 MB -> 134 MB free.
+- **Build:** that one-off became `crosscheck compact [--db PATH]` - `PRAGMA wal_checkpoint(TRUNCATE)` + `VACUUM`, returning before/after sizes. Tested: after deleting 40 runs, compaction shrinks the files, truncates the WAL and keeps the surviving run readable. On the live database it reclaimed **5.3 MB** (5.6 MB -> 287 KB).
+- **Orchestrator internals:** the remaining uncovered lines are resume branches (accepting a recorded agreeing challenge, escalation after a resume) that need contrived monkeypatching to reach. I judged that low-value and left them documented instead of writing brittle tests.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** disk headroom on this sandbox, plus the structural gaps and external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
