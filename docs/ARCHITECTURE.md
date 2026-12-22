@@ -155,7 +155,7 @@ stateDiagram-v2
   ADJUDICATING --> ESCALATED : no budget / unresolved
   RETRYING --> PROPOSING
   ACCEPTED --> COMPLETED
-  ESCALATED --> COMPLETED
+  ESCALATED --> [*] : no answer is published
   COMPLETED --> [*]
 ```
 

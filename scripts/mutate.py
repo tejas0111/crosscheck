@@ -10,6 +10,10 @@ The file is always restored, even on error.
     python scripts/mutate.py --only accept
 
 Exit status is 1 if any mutation survives.
+
+Do not run the test suite yourself while this runs: each mutation edits the
+working tree briefly (restored afterwards), so a concurrent run can see mutated
+source and report a flake.
 """
 
 from __future__ import annotations

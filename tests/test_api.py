@@ -407,9 +407,13 @@ def _wait_for(client, run_id: str) -> dict:
 
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
-        record = client.get(f"/api/runs/{run_id}").json()
-        if record["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
-            return record
+        response = client.get(f"/api/runs/{run_id}")
+        if response.status_code == 200:
+            record = response.json()
+            if record["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
+                return record
+        elif response.status_code != 404:  # 404: a later part run not created yet
+            raise AssertionError(response.text)
         time.sleep(0.05)
     raise AssertionError(f"run {run_id} did not finish")
 

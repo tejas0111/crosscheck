@@ -1691,6 +1691,28 @@ every skill used.
 - **Verify:** 308 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 102 - panel round 10, and the flake behind it
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 10** (three fresh judges): weighted **7.10 / 6.85 / 6.25**, rank
+  **top 5-15%** - flat.
+- **Fixed from their reports:**
+  - **A flaky API test:** the multi-part API test polled the next part run before it
+    existed, so `record["run"]` raised `KeyError: 'run'` on a 404. `_wait_for` now
+    treats a 404 as "not created yet" and only fails on other errors. The full suite
+    ran clean 16 times in a row afterwards.
+  - **A stale state diagram:** `ARCHITECTURE.md` showed `ESCALATED --> COMPLETED`
+    while the code makes ESCALATED terminal; the diagram now says escalations end with
+    no published answer.
+  - **Concurrent mutation runs:** the judges' other flakes are explained by
+    `scripts/mutate.py` editing source files in place while a suite runs. It now says
+    so in its docstring, so a "flaky" run can be told apart from a real one.
+- **Not addressed:** the structural objections (no real-model run, same-author
+  methods, unpublished repo/video).
+- **Verify:** 308 tests passed (16 consecutive runs), ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
