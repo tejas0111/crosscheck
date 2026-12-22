@@ -211,6 +211,15 @@ freezing a number.
 Scores hold at 9/9/9/9 (code 9, docs 9, reproducibility 9). The objections are unchanged:
 no hosted-model run, same-author verification method, no public repo or durable URL.
 
+## Iteration 12 - integrations documentation
+
+What changed: a seventh docs page, `web/docs/integrations.html`, covers the MCP server
+(client configuration, the three tools, a real exchange) and the Python SDK (quickstart,
+method table, error surface), linked from every docs page.
+
+Scores hold at 9/9/9/9 (code 9, docs 9, reproducibility 9). Objections unchanged: no
+hosted-model run, same-author verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

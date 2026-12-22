@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Integrations - Crosscheck</title>
+    <meta name="description" content="Use Crosscheck from another agent over MCP, or from Python with the SDK." />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main"><a href="/console">Console</a><a href="/guide" aria-current="page">Docs</a></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/guide">Overview</a><a href="/guide/getting-started">Getting started</a>
+          <a href="/guide/concepts">Concepts</a><a href="/guide/architecture">Architecture</a>
+          <a href="/guide/reference">Reference</a><a href="/guide/integrations" aria-current="page">Integrations</a>
+          <a href="/guide/tutorial">Tutorial</a>
+        </nav>
+
+        <h1>Integrations</h1>
+        <p class="lede">
+          Crosscheck is a product and a tool. Another agent can call it over MCP, and your
+          code can call it with the Python SDK.
+        </p>
+
+        <h2>MCP - let other agents verify</h2>
+        <p>
+          The <code>crosscheck mcp</code> command starts an MCP server on stdio (JSON-RPC 2.0,
+          one message per line). Any MCP client - Claude Code, Codex, OpenCode, your own
+          harness - can call it.
+        </p>
+        <pre><code>crosscheck mcp</code></pre>
+        <p>A typical client entry:</p>
+        <pre><code>{
+  "mcpServers": {
+    "crosscheck": {
+      "command": "crosscheck",
+      "args": ["mcp"],
+      "env": { "CROSSCHECK_DATASET": "/app/data/demo" }
+    }
+  }
+}</code></pre>
+        <table>
+          <thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>ask_data</code></td><td>question, dataset?</td><td>The verified answer with its receipt hash, or an escalation with no answer.</td></tr>
+            <tr><td><code>verify_receipt</code></td><td>receipt</td><td>Every check, including the rejected attempt.</td></tr>
+            <tr><td><code>list_datasets</code></td><td>-</td><td>The dataset registry.</td></tr>
+          </tbody>
+        </table>
+        <pre><code>// ->
+{"jsonrpc":"2.0","id":2,"method":"tools/call",
+ "params":{"name":"ask_data","arguments":{"question":"What was net revenue in Q3 for enterprise customers?"}}}
+// &lt;-
+{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text",
+ "text":"{ \"status\": \"COMPLETED\", \"answer\": { \"display\": \"$97,653.58\" } }"}],"isError":false}}</code></pre>
+        <div class="callout">
+          The MCP tools inherit every guardrail of the web app: read-only SQL with row and
+          time limits, per-run budgets, schema-validated agent output. Invalid arguments come
+          back as <code>isError: true</code>, never as a crashed server.
+        </div>
+
+        <h2>Python SDK</h2>
+        <p>Same package, no extra dependency (<code>httpx</code> is already required).</p>
+        <pre><code>from crosscheck.client import Client
+
+with Client("http://localhost:8000") as cc:
+    result = cc.ask("What was net revenue in Q3 for enterprise customers?")
+    print(result.answer["display"])        # $97,653.58
+    print(result.verified)                  # True
+    print(cc.verify(result.run_id)["ok"])    # True</code></pre>
+        <table>
+          <thead><tr><th>Method</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>health()</code>, <code>stats()</code></td><td>Service status and metrics.</td></tr>
+            <tr><td><code>datasets()</code>, <code>upload_dataset(name, files)</code></td><td>The registry, or a validated upload.</td></tr>
+            <tr><td><code>create_run(question, dataset, pace_ms)</code></td><td>A <code>run_id</code>.</td></tr>
+            <tr><td><code>get_run(id)</code>, <code>wait(id)</code>, <code>ask(question)</code></td><td><code>RunResult</code>: status, answer, receipt hash, claims.</td></tr>
+            <tr><td><code>receipt(id)</code>, <code>verify(id)</code></td><td>The sealed receipt, or every verification check.</td></tr>
+            <tr><td><code>resume(id)</code></td><td>Continue a crashed run.</td></tr>
+          </tbody>
+        </table>
+        <p>Non-2xx responses raise <code>CrosscheckError</code> with the server's detail and the status code.</p>
+
+        <h2>Full references</h2>
+        <p>
+          The repository has the long versions with the wire details:
+          <code>docs/mcp.md</code> and <code>docs/sdk.md</code>. Both are covered by tests -
+          the MCP transport through a real subprocess, and the SDK against a real uvicorn
+          server.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

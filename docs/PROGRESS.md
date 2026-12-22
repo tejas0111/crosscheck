@@ -195,6 +195,18 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 12 - integrations documentation
+
+- **Rules re-checked:** no change.
+- **Build:** `web/docs/integrations.html` - MCP (configuration, tools, a real JSON-RPC
+  exchange) and the Python SDK (quickstart, methods, errors) - linked into the docs nav of
+  all seven pages.
+- **Verify:** ALL CHECKS PASSED (5); link crawl 17 resources, no broken links, the new page
+  is reached; secret scan clean.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
