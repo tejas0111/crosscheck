@@ -460,6 +460,15 @@ stdio loop, and the project total rose to 88% (136 tests).
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 39 - the upload boundary
+
+What changed: direct unit tests for the dataset registry's validation and lifecycle
+branches (86% -> 96%), including the empty-refunds case that must remain queryable and the
+seed-protection rule.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

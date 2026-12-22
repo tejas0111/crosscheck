@@ -603,6 +603,21 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 39 - warehouse validation covered
+
+- **Rules re-checked:** no change.
+- **Build:** `warehouse.py` is the boundary for untrusted uploads but was only tested
+  through the API (86%). Added a direct unit test file: bad and reserved names, no files,
+  the size cap, non-UTF-8 bytes, the row cap, a missing table, a missing column, a
+  non-numeric value (naming the row and column), a bad date, empty orders, re-upload with a
+  leftover staging directory, seed protection, delete semantics, list filtering, the
+  default fallback, and an empty refunds table that must still be queryable.
+- **Result:** `warehouse.py` 86% -> **96%**; project coverage 88% -> **89%**; 160 tests.
+- **Verify:** make check green.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

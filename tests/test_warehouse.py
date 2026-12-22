@@ -1,0 +1,173 @@
+"""The dataset registry: untrusted uploads are validated before they are stored.
+
+These are direct unit tests of the validation branches - the API tests only reach a
+few of them - because this module is the boundary for user-supplied files.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+from pathlib import Path
+
+import pytest
+
+from crosscheck.dataset import demo_dataset
+from crosscheck.warehouse import DatasetError, Warehouse, validate_name
+
+
+@pytest.fixture()
+def warehouse(tmp_path) -> Warehouse:
+    return Warehouse(Path("data/demo"), tmp_path / "datasets")
+
+
+def csv_files() -> dict[str, bytes]:
+    files = {}
+    for table, rows in demo_dataset().tables.items():
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+        files[f"{table}.csv"] = buffer.getvalue().encode()
+    return files
+
+
+def replace_column(
+    files: dict[str, bytes], table: str, column: str, value: str
+) -> dict[str, bytes]:
+    rows = list(csv.DictReader(io.StringIO(files[f"{table}.csv"].decode())))
+    rows[0][column] = value
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0].keys()))
+    writer.writeheader()
+    writer.writerows(rows)
+    return {**files, f"{table}.csv": buffer.getvalue().encode()}
+
+
+# -- names ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", ["demo", "No Spaces", "x", "-leading", "ümlaut", "a" * 60])
+def test_bad_names_are_rejected(name):
+    with pytest.raises(DatasetError):
+        validate_name(name)
+
+
+@pytest.mark.parametrize("name", ["my-data", "team_1", "ab", "x" * 41])
+def test_good_names_are_accepted(name):
+    assert validate_name(name) == name
+
+
+# -- upload validation ---------------------------------------------------------
+
+
+def test_upload_with_no_files(warehouse):
+    with pytest.raises(DatasetError, match="no CSV"):
+        warehouse.save_upload("empty", {})
+
+
+def test_upload_size_cap(warehouse, monkeypatch):
+    monkeypatch.setattr("crosscheck.warehouse.MAX_UPLOAD_BYTES", 10)
+    with pytest.raises(DatasetError, match="limit"):
+        warehouse.save_upload("big", {"orders.csv": b"order_id\n" + b"x" * 40})
+
+
+def test_upload_must_be_utf8(warehouse):
+    with pytest.raises(DatasetError, match="UTF-8"):
+        warehouse.save_upload("binary", {"orders.csv": b"\xff\xfe\x00\x00"})
+
+
+def test_upload_row_cap(warehouse, monkeypatch):
+    monkeypatch.setattr("crosscheck.warehouse.MAX_ROWS_PER_TABLE", 2)
+    with pytest.raises(DatasetError, match="more than 2"):
+        warehouse.save_upload("huge", csv_files())
+
+
+def test_upload_missing_table(warehouse):
+    files = csv_files()
+    del files["order_items.csv"]
+    with pytest.raises(DatasetError, match="missing order_items.csv"):
+        warehouse.save_upload("partial", files)
+
+
+def test_upload_missing_column(warehouse):
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=["order_id", "created_at"])
+    writer.writeheader()
+    writer.writerow({"order_id": "O-1", "created_at": "2026-07-01"})
+    files = {**csv_files(), "orders.csv": buffer.getvalue().encode()}
+    with pytest.raises(DatasetError, match="missing the column 'segment'"):
+        warehouse.save_upload("columns", files)
+
+
+def test_upload_non_numeric_value_names_the_row_and_column(warehouse):
+    files = replace_column(csv_files(), "order_items", "unit_price", "not-a-number")
+    with pytest.raises(DatasetError, match="order_items.csv row 2: 'unit_price'"):
+        warehouse.save_upload("numeric", files)
+
+
+def test_upload_bad_date(warehouse):
+    files = replace_column(csv_files(), "orders", "created_at", "07/01/2026")
+    with pytest.raises(DatasetError, match="created_at' must be YYYY-MM-DD"):
+        warehouse.save_upload("dates", files)
+
+
+def test_upload_empty_orders(warehouse):
+    files = csv_files()
+    header = files["orders.csv"].decode().splitlines()[0]
+    with pytest.raises(DatasetError, match="orders.csv has no rows"):
+        warehouse.save_upload("no-orders", {**files, "orders.csv": (header + "\n").encode()})
+
+
+# -- lifecycle -----------------------------------------------------------------
+
+
+def test_upload_roundtrip_replaces_and_deletes(warehouse):
+    info = warehouse.save_upload("team-data", csv_files())
+    assert info.name == "team-data" and info.source == "upload"
+    first = warehouse.get("team-data")
+    assert first.sha256() == info.sha256
+
+    # a leftover staging directory must not break a re-upload
+    (warehouse.runtime_dir / ".team-data.tmp").mkdir(parents=True)
+    files = replace_column(csv_files(), "order_items", "qty", "1")
+    second = warehouse.save_upload("team-data", files)
+    assert second.sha256 != info.sha256
+    assert warehouse.get("team-data").sha256() == second.sha256
+
+    assert warehouse.delete("team-data") is True
+    assert warehouse.delete("team-data") is False
+    with pytest.raises(DatasetError, match="unknown dataset"):
+        warehouse.get("team-data")
+
+
+def test_seed_dataset_is_protected(warehouse):
+    with pytest.raises(DatasetError, match="cannot be deleted"):
+        warehouse.delete("demo")
+    assert warehouse.exists("demo")
+
+
+def test_list_ignores_unrelated_directories(warehouse):
+    warehouse.runtime_dir.mkdir(parents=True, exist_ok=True)
+    (warehouse.runtime_dir / "not-a-dataset").mkdir()
+    names = [info.name for info in warehouse.list()]
+    assert "demo" in names
+    assert "not-a-dataset" not in names
+
+
+def test_default_falls_back_to_generated_demo_data(tmp_path):
+    empty = Warehouse(tmp_path / "missing", tmp_path / "datasets")
+    assert set(empty.default().tables) == {"orders", "order_items", "refunds"}
+
+
+def test_empty_refunds_table_is_still_queryable(warehouse):
+    """A valid dataset may have no refunds; the table must exist (empty) for SQL."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    files = csv_files()
+    header = files["refunds.csv"].decode().splitlines()[0]
+    warehouse.save_upload("no-refunds", {**files, "refunds.csv": (header + "\n").encode()})
+    dataset = warehouse.get("no-refunds")
+    assert dataset.table("refunds") == []
+    result = SQLSandbox(dataset).execute("SELECT COUNT(*) FROM refunds")
+    assert result.scalar() == 0
