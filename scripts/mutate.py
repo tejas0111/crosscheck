@@ -178,6 +178,19 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                _remaining.extend(plan.sub_questions[1:])",
         "                pass  # mutation: only the first part runs",
     ),
+    # -- the optional receipt signature --------------------------------------
+    (
+        "receipt-signing-skipped",
+        "src/crosscheck/orchestrator.py",
+        "        if self.settings.receipt_key:\n            receipt = receipt.signed(self.settings.receipt_key)",
+        "        if False:\n            receipt = receipt.signed(self.settings.receipt_key)",
+    ),
+    (
+        "receipt-signature-always-ok",
+        "src/crosscheck/receipts.py",
+        "        signed = receipt.verify_signature(key)",
+        "        signed = True",
+    ),
     # -- dataset paths stay inside their directory, and only real datasets go --
     (
         "dataset-path-containment-removed",

@@ -747,3 +747,37 @@ def test_an_unverifiable_part_does_not_suppress_the_rest():
     assert outcomes[1].answer is None
     assert outcomes[2].status is RunStatus.COMPLETED
     assert outcomes[2].answer is not None and outcomes[2].answer.value == 55
+
+
+def test_a_receipt_can_be_signed_with_a_key():
+    """A receipt signed with a key cannot be resealed by someone without it."""
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(receipt_key="s3cret"), events, runs).start(
+        QUESTION, demo_dataset(), pace_ms=0
+    )
+    receipt = outcome.receipt
+    assert receipt.signature
+    assert receipt.receipt_hash
+
+    good = verify_receipt(receipt, demo_dataset(), key="s3cret")
+    assert any(c.name == "signature" and c.ok for c in good)
+    assert all(c.ok for c in good)
+
+    wrong = verify_receipt(receipt, demo_dataset(), key="not-the-key")
+    assert any(c.name == "signature" and not c.ok for c in wrong)
+
+    no_key = verify_receipt(receipt, demo_dataset())
+    assert any(c.name == "signature" and not c.ok for c in no_key)
+
+    # Tampering and resealing keeps the old signature: the seal passes, the signature does not.
+    bad = receipt.model_copy(deep=True)
+    bad.answer.display = "a different number"
+    bad = bad.sealed()
+    checks = verify_receipt(bad, demo_dataset(), key="s3cret")
+    assert any(c.name == "signature" and not c.ok for c in checks)
+
+
+def test_an_unsigned_receipt_has_no_signature_check(finished):
+    _, outcome, _, _ = finished
+    assert outcome.receipt.signature == ""
+    assert not any(c.name == "signature" for c in verify_receipt(outcome.receipt, demo_dataset()))

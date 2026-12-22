@@ -85,7 +85,7 @@ def _verify_with(steps, dataset: Dataset, sandbox: SQLSandbox, label: str) -> li
     return checks
 
 
-def verify_receipt(receipt: Receipt, dataset: Dataset) -> list[Check]:
+def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
         Check(
@@ -94,6 +94,17 @@ def verify_receipt(receipt: Receipt, dataset: Dataset) -> list[Check]:
             f"expected {receipt.dataset_sha256[:16]}..., got {dataset.sha256()[:16]}...",
         ),
     ]
+    if receipt.signature or key:
+        signed = receipt.verify_signature(key)
+        checks.append(
+            Check(
+                "signature",
+                signed,
+                "HMAC over the receipt hash matches the key"
+                if signed
+                else "signature missing, or not made with this key",
+            )
+        )
     # The rejected attempt is re-executed too: the receipt proves the correction.
     checks.extend(_verify_steps(receipt.rejected_steps, dataset, "rejected"))
     checks.extend(_verify_steps(receipt.steps, dataset, "accepted"))

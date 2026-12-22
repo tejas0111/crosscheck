@@ -443,7 +443,7 @@ def create_app(
             raise HTTPException(
                 status_code=409, detail=f"dataset for this run is unavailable: {exc}"
             ) from exc
-        checks = verify_receipt(receipt, dataset)
+        checks = verify_receipt(receipt, dataset, key=settings.receipt_key)
         # The receipt's event digest ties it to this run's log, not just to the data.
         expected = sha256_text(
             "".join(e.hash for e in substantive_events(events.read(run_id)))

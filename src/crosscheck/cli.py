@@ -68,7 +68,7 @@ def _verify(args: argparse.Namespace) -> int:
     from .models import Receipt
 
     receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
-    checks = verify_receipt(receipt, _dataset(args.dataset))
+    checks = verify_receipt(receipt, _dataset(args.dataset), key=Settings().receipt_key)
     if args.db:
         # Optional: tie the receipt to the run log it came from, not just to the data.
         from .events import EventStore

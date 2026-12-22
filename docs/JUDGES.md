@@ -801,6 +801,15 @@ hardcoded the warehouse schema (SaaS was unusable online), `.coverage` was commi
 architecture diagram overstated the tool registry, and the benchmark claims contradicted
 `docs/BENCHMARK.md` (regenerated). 280 tests.
 
+## Iteration 83 - signed receipts
+
+Receipts can now be signed: with `CROSSCHECK_RECEIPT_KEY` set, an HMAC-SHA256 over the
+receipt hash is attached, and verification checks it when a signature or key is
+present. A tampered-and-resealed receipt fails the signature while the seal passes.
+It is symmetric - key possession, not public identity - and SECURITY.md says so; Ed25519
+would need a package that is not installed and cannot be added safely on a full disk.
+282 tests, 38/38 killable mutations killed.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

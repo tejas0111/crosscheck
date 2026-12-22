@@ -40,6 +40,7 @@ class Settings:
     run_workers: int = _int("CROSSCHECK_RUN_WORKERS", 2)
     log_format: str = os.environ.get("CROSSCHECK_LOG_FORMAT", "text")
     api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
+    receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).

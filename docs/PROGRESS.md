@@ -1402,6 +1402,26 @@ every skill used.
 - **Verify:** 280 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 83 - signed receipts
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's "unkeyed checksum" finding**, addressed as far as this environment
+  allows: with `CROSSCHECK_RECEIPT_KEY` set, a receipt is sealed and then signed with
+  HMAC-SHA256 over its hash. `crosscheck verify` (and the API and MCP verifier) check
+  the signature when the receipt is signed or a key is configured.
+- **Honest limit:** this is symmetric. It proves the signer knew the key, not who they
+  are, and a verifier needs the key; Ed25519 with a published public key would need the
+  `cryptography` package, which is not installed and cannot be added safely at 100%
+  disk. Said plainly in `SECURITY.md`.
+- **Tests first:** a signed receipt verifies with the right key, fails with the wrong
+  key and with no key, and fails after tampering + resealing (the seal is recomputed,
+  the signature is not); an unsigned receipt gets no signature check.
+- **Mutations:** skip signing, or make the signature check always pass - both killed.
+- **Full catalogue: 38/38 killable mutations killed** (39 total, one equivalent).
+- **Verify:** 282 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

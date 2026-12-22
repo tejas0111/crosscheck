@@ -984,6 +984,8 @@ class Orchestrator:
                 "".join(e.hash for e in substantive_events(self.events.read(ctx.run_id)))
             ),
         ).sealed()
+        if self.settings.receipt_key:
+            receipt = receipt.signed(self.settings.receipt_key)
         self.runs.save_receipt(receipt)
         self._emit(
             ctx,

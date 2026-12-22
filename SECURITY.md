@@ -21,7 +21,7 @@ published answer.
 | Model lies about a computed number | The artifact is authoritative: a mismatch is corrected by the protocol, and the verifier's value always comes from its own artifact |
 | Silent agreement between two copies of the same mistake | The verifier's method must differ from the analyst's (protocol invariant) |
 | Tampered run history | Hash-chained event log with `verify_chain` |
-| Tampered receipt | Content hash + re-execution of every step. The hash is a checksum, not a signature - a determined forger can recompute it, so re-execution is the actual control |
+| Tampered receipt | Content hash + re-execution of every step. The hash is a checksum, not a signature - a determined forger can recompute it, so re-execution is the actual control. With `CROSSCHECK_RECEIPT_KEY` set, receipts also carry an HMAC-SHA256 signature over the hash, which a forger without the key cannot recompute (symmetric: it proves key possession, not public identity) |
 | Open API port | Set `CROSSCHECK_API_TOKEN`: every `/api` route then requires `Authorization: Bearer` (health excepted; the SSE stream may use `?token=` because EventSource cannot set headers) |
 | Secret leakage | Keys live in env only, are never logged, and are excluded from events and artifacts |
 

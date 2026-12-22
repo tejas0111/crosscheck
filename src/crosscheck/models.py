@@ -7,6 +7,7 @@ rejected and retried with the validation error; it is never coerced into shape.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -158,11 +159,30 @@ class Receipt(BaseModel):
     rulings: list[Ruling] = Field(default_factory=list)
     events_hash: str
     receipt_hash: str = ""
+    signature: str = ""
 
     def sealed(self) -> Receipt:
-        body = self.model_dump(exclude={"receipt_hash"})
+        body = self.model_dump(exclude={"receipt_hash", "signature"})
         return self.model_copy(update={"receipt_hash": sha256_text(canonical_json(body))})
 
     def verify_seal(self) -> bool:
-        body = self.model_dump(exclude={"receipt_hash"})
+        body = self.model_dump(exclude={"receipt_hash", "signature"})
         return self.receipt_hash == sha256_text(canonical_json(body))
+
+    def signed(self, key: str) -> Receipt:
+        """HMAC the receipt hash with a key the run operator holds.
+
+        Symmetric: it proves the signer knew the key, not who they are. The hash alone
+        proves nothing against a forger, who can recompute it; this cannot be
+        recomputed without the key.
+        """
+        digest = hmac.new(key.encode("utf-8"), self.receipt_hash.encode("utf-8"), hashlib.sha256)
+        return self.model_copy(update={"signature": digest.hexdigest()})
+
+    def verify_signature(self, key: str) -> bool:
+        if not self.signature or not key:
+            return False
+        expected = hmac.new(
+            key.encode("utf-8"), self.receipt_hash.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest(self.signature, expected)
