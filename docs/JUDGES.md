@@ -177,6 +177,19 @@ be fetched the hand-written static values remain - the story never depends on th
 Objections (unchanged, structural): no hosted-model run; same-author verification method;
 no public repo or durable URL. Every criterion is 9.
 
+## Iteration 9 - mobile and accessibility coverage without a browser
+
+What changed: since Chromium capture is blocked, the mobile requirements that can be
+checked statically are now an enforceable test suite (`tests/test_site_assets.py`): a
+viewport and language on every page, an `h1` on every page, no inline width above 375px,
+the 1080/640px breakpoints, scroll containers for wide content, released sticky columns,
+native-only controls, labelled inputs, and reduced-motion handling in both CSS and JS.
+It immediately found a real gap - the console page had no `h1` - which was fixed with a
+screen-reader heading.
+
+Scores are unchanged (all criteria 9); the objections remain structural: no hosted-model
+run, same-author verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

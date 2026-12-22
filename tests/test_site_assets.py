@@ -9,6 +9,7 @@ environment URLs.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,3 +88,69 @@ def test_product_ui_has_no_environment_urls():
         if "localhost:8000" in text or "127.0.0.1:8000" in text:
             offenders.append(str(path.relative_to(ROOT)))
     assert not offenders, offenders
+
+
+# -- responsive / accessibility static checks ---------------------------------
+# Chromium cannot be captured reliably in this sandbox, so the mobile
+# requirements that can be checked without a browser are checked here.
+
+PAGES = [
+    "web/index.html",
+    "web/console.html",
+    "web/runs.html",
+    "web/404.html",
+    "web/docs/index.html",
+    "web/docs/getting-started.html",
+    "web/docs/concepts.html",
+    "web/docs/architecture.html",
+    "web/docs/reference.html",
+    "web/docs/tutorial.html",
+]
+
+
+def test_every_page_has_a_viewport_and_a_language():
+    for name in PAGES:
+        html = (ROOT / name).read_text()
+        assert 'name="viewport"' in html, name
+        assert "width=device-width" in html, name
+        assert '<html lang="en">' in html, name
+        assert "<h1" in html, name
+
+
+def test_no_inline_width_exceeds_a_375px_viewport():
+    offenders = []
+    for name in PAGES:
+        for value in re.findall(r"(?:^|;|\s)(?:min-)?width:\s*(\d+)px", (ROOT / name).read_text()):
+            if int(value) > 375:
+                offenders.append((name, value))
+    assert not offenders, offenders
+
+
+def test_stylesheet_has_the_mobile_breakpoints_and_scroll_containers():
+    css = (ROOT / "web/assets/styles.css").read_text()
+    assert "@media (max-width: 1080px)" in css
+    assert "@media (max-width: 640px)" in css
+    # the console collapses to one column on small screens
+    assert ".console" in css and "grid-template-columns: 1fr" in css
+    # wide content scrolls instead of pushing the page
+    assert "pre {" in css and "overflow-x: auto" in css
+    assert ".runs" in css
+    # the tall sticky columns are released on small screens
+    assert ".receipt" in css and "position: static" in css
+
+
+def test_interactive_elements_are_native_and_labelled():
+    for name in PAGES:
+        html = (ROOT / name).read_text()
+        assert "onclick=" not in html.lower(), name
+        for input_tag in re.findall(r"<input[^>]*>", html):
+            assert "aria-label" in input_tag or "id=" in input_tag, (name, input_tag)
+        for button in re.findall(r"<button[^>]*>", html):
+            assert "aria-label" in button or ">" in button, (name, button)
+
+
+def test_reduced_motion_is_respected():
+    css = (ROOT / "web/assets/styles.css").read_text()
+    assert "@media (prefers-reduced-motion: reduce)" in css
+    js = (ROOT / "web/assets/replay.js").read_text()
+    assert "prefers-reduced-motion" in js

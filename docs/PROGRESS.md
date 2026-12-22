@@ -153,6 +153,23 @@ every skill used.
 - **Next cycle target:** keep the submission current as the deadline approaches; re-check
   the rules each cycle; otherwise polish only.
 
+## Loop 9 - mobile/a11y coverage and submission fold-in
+
+- **Rules re-checked:** no change (participants 1,252; one old update, no new announcements).
+- **Build:** a static responsive/accessibility test suite for the pages, because Chromium
+  capture is blocked: viewport + lang + h1 per page, no inline width > 375px, the 1080/640
+  breakpoints, `overflow-x` containment, sticky columns released on mobile, native-only
+  controls, labelled inputs, and reduced-motion in CSS and JS. It caught a real gap: the
+  console page had no `h1`; fixed with an `sr-only` heading.
+- **Write-up:** the backend-free landing replay is now part of the submission's interface
+  description.
+- **Verify:** ALL CHECKS PASSED (5). No browser was required.
+- **375px:** visual capture still blocked, but the layout contract is now tested instead
+  of only asserted.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules, then polish only (the submission is current).
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

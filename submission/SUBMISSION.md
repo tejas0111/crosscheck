@@ -72,7 +72,9 @@ at the join, and the retry lands exactly on the independent total.
 - **Model boundary** (`llm/`): any OpenAI-compatible endpoint; a deterministic offline
   policy when no key is configured, so the demo is reproducible.
 - **Interface**: FastAPI + SSE, a vanilla-ES-module console (the docket, the transcript,
-  the receipt), a runs history page and static docs. No build step.
+  the receipt), a runs history page and static docs. No build step. The landing page
+  replays a real recorded run from static JSON, so the product is visible even with the
+  backend down.
 - **Operability**: dataset registry with validated uploads, request ids and security
   headers, rate limiting, optional bearer auth, Prometheus/JSON metrics, and a graceful
   fallback to the offline policy when a model endpoint fails.
