@@ -546,6 +546,21 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 35 - submission refreshed
+
+- **Rules re-checked:** no change.
+- **Build:** the submission is the primary judge artifact and had drifted from the product.
+  It now reflects:
+  - the operability surface (idempotent run creation, paginated history, retention);
+  - four metrics across two dataset packs instead of "three metrics";
+  - 85% line coverage;
+  - the HTTP load test (60/60 runs verified at 8.3 runs/s, 37 ms median start latency) in
+    addition to the in-process benchmark.
+- **Verify:** ALL CHECKS PASSED (5); submission audit 17/17 references resolve.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

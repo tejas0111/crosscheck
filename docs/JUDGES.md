@@ -425,6 +425,16 @@ missing `runs()` method in the SDK, built test-first.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 35 - the write-up matches the build
+
+What changed: the submission was brought back in line with the product - the operability
+list, four metrics across two packs, 85% coverage and the HTTP load-test numbers. A
+submission that undersells or misstates the build is a real risk with judges who only read
+the Devpost page.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
