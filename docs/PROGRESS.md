@@ -1964,6 +1964,15 @@ every skill used.
 - **Verify:** 339 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 120 - the full catalogue at the current count
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- The background run completed in one pass: **57/57 killable mutations killed**
+  (58 total, one equivalent). This supersedes loop 115's "verified in parts" note.
+- **Tree restored clean** by the backup recovery; 339 tests pass afterwards.
+- **Next cycle target:** the next cited flaw, or a fresh panel.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
