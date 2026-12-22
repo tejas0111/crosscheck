@@ -529,6 +529,15 @@ wire and checks the verified answer, not just discovery.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 47 - the static half of Lighthouse
+
+What changed: static SEO/accessibility tests for titles, descriptions, image alt text, link
+names, duplicate ids and labelled inputs - the checks Lighthouse would make that do not need
+a browser. One real gap was found and fixed (the 404 page's missing description).
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

@@ -154,3 +154,48 @@ def test_reduced_motion_is_respected():
     assert "@media (prefers-reduced-motion: reduce)" in css
     js = (ROOT / "web/assets/replay.js").read_text()
     assert "prefers-reduced-motion" in js
+
+
+# -- SEO and accessibility properties Lighthouse would check -------------------
+
+
+def test_pages_have_titles_and_descriptions():
+    for name in PAGES:
+        html = (ROOT / name).read_text()
+        title = re.search(r"<title>([^<]+)</title>", html)
+        assert title and title.group(1).strip(), name
+        assert re.search(r'<meta\s+name="description"\s+content="[^"]+"', html), name
+
+
+def test_images_have_alt_text():
+    for name in PAGES:
+        for image in re.findall(r"<img\b[^>]*>", (ROOT / name).read_text()):
+            assert "alt=" in image, (name, image[:80])
+
+
+def test_links_have_accessible_names():
+    for name in PAGES:
+        html = (ROOT / name).read_text()
+        for anchor in re.findall(r"<a\b[^>]*>(.*?)</a>", html, re.S):
+            text = re.sub(r"&[a-z]+;", "", re.sub(r"<[^>]+>", "", anchor)).strip()
+            assert text, (name, anchor[:80])
+
+
+def test_no_duplicate_ids():
+    for name in PAGES:
+        ids = re.findall(r'\sid="([^"]+)"', (ROOT / name).read_text())
+        duplicates = sorted({value for value in ids if ids.count(value) > 1})
+        assert not duplicates, (name, duplicates)
+
+
+def test_forms_have_accessible_inputs():
+    for name in PAGES:
+        html = (ROOT / name).read_text()
+        labels_for = set(re.findall(r'<label[^>]*\sfor="([^"]+)"', html))
+        for tag in re.findall(r"<(?:input|select|textarea)\b[^>]*>", html):
+            if 'type="hidden"' in tag:
+                continue
+            input_id = re.search(r'\sid="([^"]+)"', tag)
+            assert (
+                "aria-label=" in tag or (input_id and input_id.group(1) in labels_for)
+            ), (name, tag[:90])

@@ -728,6 +728,20 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 47 - SEO and accessibility checks Lighthouse would make
+
+- **Rules re-checked:** no change.
+- **Build:** Lighthouse cannot run in this sandbox, but most of what it checks for SEO and
+  accessibility can be checked statically. Added tests for: a non-empty title and meta
+  description on every page, alt text on every image, accessible names on every link,
+  no duplicate ids, and every input labelled (explicit label or aria-label).
+- **It found one real gap:** the 404 page had no meta description. Fixed.
+- **Result:** 184 tests; all 15 site-asset checks pass.
+- **Verify:** ruff, mypy and pytest all exit 0.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
