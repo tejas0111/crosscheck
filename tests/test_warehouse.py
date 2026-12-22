@@ -275,3 +275,33 @@ def test_csv_loading_keeps_leading_zeros_on_identifiers(tmp_path):
     )
     dataset = Dataset.load_csvs(directory)
     assert dataset.table("orders")[0]["order_id"] == "007"
+
+
+def saas_csv_files() -> dict[str, bytes]:
+    from crosscheck.dataset import demo_saas_dataset
+
+    files = {}
+    for table, rows in demo_saas_dataset().tables.items():
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+        files[f"{table}.csv"] = buffer.getvalue().encode()
+    return files
+
+
+def test_a_saas_dataset_can_be_uploaded(warehouse):
+    """The SaaS pack exists, so its shape must be an accepted upload too."""
+    from crosscheck.dataset import demo_saas_dataset
+
+    info = warehouse.save_upload("saas-upload", saas_csv_files())
+    assert info.name == "saas-upload"
+    assert "subscriptions" in info.tables
+    assert warehouse.get("saas-upload").table_names == demo_saas_dataset().table_names
+
+
+def test_a_saas_upload_missing_its_history_is_explained(warehouse):
+    files = saas_csv_files()
+    del files["subscriptions.csv"]
+    with pytest.raises(DatasetError, match="missing subscriptions.csv"):
+        warehouse.save_upload("saas-upload", files)

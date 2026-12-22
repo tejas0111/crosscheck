@@ -35,6 +35,14 @@ NUMERIC: dict[str, list[str]] = {
 }
 DATE_COLUMNS = {"orders": ["created_at"]}
 
+# The SaaS shape the second metric pack verifies.
+SAAS_REQUIRED: dict[str, list[str]] = {
+    "accounts": ["account_id", "segment"],
+    "subscriptions": ["subscription_id", "account_id", "mrr", "effective_at"],
+}
+SAAS_NUMERIC: dict[str, list[str]] = {"subscriptions": ["mrr"]}
+SAAS_DATE_COLUMNS: dict[str, list[str]] = {"subscriptions": ["effective_at"]}
+
 
 class DatasetError(ValueError):
     """An uploaded dataset is invalid. The message is for the user."""
@@ -69,15 +77,20 @@ def validate_name(name: str) -> str:
     return name
 
 
-def validate_dataset(dataset: Dataset) -> None:
-    for table, columns in REQUIRED.items():
+def _validate_tables(
+    dataset: Dataset,
+    required: dict[str, list[str]],
+    numeric: dict[str, list[str]],
+    dates: dict[str, list[str]],
+) -> None:
+    for table, columns in required.items():
         if table not in dataset.tables:
             raise DatasetError(f"missing {table}.csv")
         declared = dataset.columns_for(table)
         for column in columns:
             if column not in declared:
                 raise DatasetError(f"{table}.csv is missing the column '{column}'")
-    for table, columns in NUMERIC.items():
+    for table, columns in numeric.items():
         for column in columns:
             for index, row in enumerate(dataset.tables[table]):
                 try:
@@ -87,7 +100,7 @@ def validate_dataset(dataset: Dataset) -> None:
                         f"{table}.csv row {index + 2}: '{column}' must be a number, "
                         f"got {row.get(column)!r}"
                     ) from None
-    for table, columns in DATE_COLUMNS.items():
+    for table, columns in dates.items():
         for column in columns:
             for index, row in enumerate(dataset.tables[table]):
                 value = str(row.get(column, ""))
@@ -98,6 +111,19 @@ def validate_dataset(dataset: Dataset) -> None:
                         f"{table}.csv row {index + 2}: '{column}' must be YYYY-MM-DD, "
                         f"got {value!r}"
                     ) from None
+
+
+def validate_dataset(dataset: Dataset) -> None:
+    """Accept either verified shape - warehouse or SaaS - and check it fully."""
+    tables = set(dataset.tables)
+    if tables & set(SAAS_REQUIRED) and not tables & set(REQUIRED):
+        _validate_tables(dataset, SAAS_REQUIRED, SAAS_NUMERIC, SAAS_DATE_COLUMNS)
+        if not dataset.tables["accounts"]:
+            raise DatasetError("accounts.csv has no rows")
+        if not dataset.tables["subscriptions"]:
+            raise DatasetError("subscriptions.csv has no rows")
+        return
+    _validate_tables(dataset, REQUIRED, NUMERIC, DATE_COLUMNS)
     if not dataset.tables["orders"]:
         raise DatasetError("orders.csv has no rows")
     if not dataset.tables["order_items"]:

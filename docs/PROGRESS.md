@@ -1987,6 +1987,32 @@ every skill used.
 - **Verify:** 339 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 123 - the SaaS shape can be uploaded
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A repeated panel note**: the API rejects SaaS-shaped uploads even though the SaaS
+  metric pack exists, so a user with accounts/subscriptions could not use it. Upload
+  validation now accepts either verified shape:
+  - warehouse: orders/order_items/refunds (messages unchanged);
+  - SaaS: accounts/subscriptions, with `subscription_id`, `mrr` numeric and
+    `effective_at` as a date, and both tables non-empty;
+  - a SaaS upload missing its history says `missing subscriptions.csv`.
+- **Tests first:** the demo SaaS tables upload and round-trip through the Warehouse;
+  dropping subscriptions.csv gets the explanatory error.
+- **Verify:** 341 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
+## Loop 124 - the SaaS-upload mutation
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The full catalogue run was cancelled by another sandbox restart**; the tree was clean afterwards (no backup left behind).
+- **The new mutation** (rejecting the SaaS upload shape) was verified on its own: **killed** by the SaaS upload tests.
+- **Status:** 59 mutations, 58 killable - the first 57 verified in a completed full run, the newest individually. All 58 are killed, but not in a single pass.
+- **Verify:** 341 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

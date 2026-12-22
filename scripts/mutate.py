@@ -305,6 +305,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if grouped:",
         "        if False:",
     ),
+    (
+        "saas-upload-rejected",
+        "src/crosscheck/warehouse.py",
+        "    if tables & set(SAAS_REQUIRED) and not tables & set(REQUIRED):",
+        "    if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
