@@ -577,6 +577,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 37 - typed error responses
+
+- **Rules re-checked:** no change.
+- **Build (test first):** success responses were typed but errors were still generic
+  `{detail}`. Added `ErrorOut` and declared 404 / 401 / 429 (and 409 on resume) on the routes
+  that can return them, so the OpenAPI contract covers failures too. Wrote the schema test
+  first; it failed before the change.
+- **Verify:** make check green (132 tests, 85% coverage held); the live server was left on
+  the same code path (no behavioural change).
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
