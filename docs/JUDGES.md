@@ -810,6 +810,14 @@ It is symmetric - key possession, not public identity - and SECURITY.md says so;
 would need a package that is not installed and cannot be added safely on a full disk.
 282 tests, 38/38 killable mutations killed.
 
+## Iteration 84 - multi-part in the API
+
+`RunManager` now executes `start_all`, so the API runs every part of a multi-part plan,
+not just the CLI. Part runs are `{run_id}-p1`, `-p2` ..., and the first run's plan event
+lists them. A test drives a two-part plan through `POST /api/runs` and follows both
+runs; the mutation that keeps only the first part is killed. 283 tests, 39/39 killable
+mutations killed.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

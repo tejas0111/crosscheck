@@ -90,9 +90,11 @@ class RunManager:
 
     def _execute(
         self, run_id: str, question: str, pace_ms: int, dataset: Dataset
-    ) -> RunOutcome | None:
+    ) -> list[RunOutcome] | None:
         try:
-            return self.orchestrator.start(
+            # A multi-part plan runs each part as its own verified run, in order; the
+            # parts are {run_id}-p1, -p2 ... and the first run's plan lists them.
+            return self.orchestrator.start_all(
                 question, dataset, pace_ms=pace_ms, run_id=run_id
             )
         except Exception:  # noqa: BLE001 - already recorded as run.failed events

@@ -169,14 +169,20 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "multi-part-stops-after-escalation",
         "src/crosscheck/orchestrator.py",
-        "        while remaining:\n            outcomes.append(self.start_part(remaining.pop(0), dataset, pace_ms=pace_ms))",
-        "        while remaining and outcomes[-1].answer is not None:\n            outcomes.append(self.start_part(remaining.pop(0), dataset, pace_ms=pace_ms))",
+        "        while remaining:\n            part = remaining.pop(0)",
+        "        while remaining and outcomes[-1].answer is not None:\n            part = remaining.pop(0)",
     ),
     (
         "multi-part-drops-the-rest",
         "src/crosscheck/orchestrator.py",
         "                _remaining.extend(plan.sub_questions[1:])",
         "                pass  # mutation: only the first part runs",
+    ),
+    (
+        "api-runs-only-the-first-part",
+        "src/crosscheck/api/app.py",
+        "            return self.orchestrator.start_all(\n                question, dataset, pace_ms=pace_ms, run_id=run_id\n            )",
+        "            return [\n                self.orchestrator.start(\n                    question, dataset, pace_ms=pace_ms, run_id=run_id\n                )\n            ]",
     ),
     # -- the optional receipt signature --------------------------------------
     (

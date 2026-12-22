@@ -340,19 +340,34 @@ class Orchestrator:
         return self._guarded(ctx, deps, facts, body)
 
     def start_all(
-        self, question: str, dataset: Dataset, pace_ms: int | None = None
+        self,
+        question: str,
+        dataset: Dataset,
+        pace_ms: int | None = None,
+        run_id: str | None = None,
     ) -> list[RunOutcome]:
         """Answer every part of a plan, one verified run per part, in order.
 
         The protocol is per-claim: a run ends in ACCEPTED, so parts cannot share one.
         The first part runs in the run created for the question; the rest follow as
-        their own runs. A part that cannot be verified escalates on its own and does
-        not suppress the others.
+        ``{run_id}-p1``, ``{run_id}-p2`` ... A part that cannot be verified escalates
+        on its own and does not suppress the others.
         """
         remaining: list[SubQuestion] = []
-        outcomes = [self.start(question, dataset, pace_ms=pace_ms, _remaining=remaining)]
+        first = self.start(
+            question, dataset, pace_ms=pace_ms, run_id=run_id, _remaining=remaining
+        )
+        outcomes = [first]
         while remaining:
-            outcomes.append(self.start_part(remaining.pop(0), dataset, pace_ms=pace_ms))
+            part = remaining.pop(0)
+            outcomes.append(
+                self.start_part(
+                    part,
+                    dataset,
+                    pace_ms=pace_ms,
+                    run_id=f"{first.run_id}-p{len(outcomes)}",
+                )
+            )
         return outcomes
 
     def resume(self, run_id: str) -> RunOutcome:

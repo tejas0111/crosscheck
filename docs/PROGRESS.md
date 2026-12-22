@@ -1422,6 +1422,23 @@ every skill used.
 - **Verify:** 282 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 84 - multi-part execution in the API
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The judges' "API still refuses multi-part" finding, fixed:** the run manager now
+  executes `start_all`, so a plan with several parts runs each part as its own verified
+  run in the API too. Part runs are named `{run_id}-p1`, `-p2` ... and the first run's
+  `plan.created` event lists the parts.
+- **Test first:** a two-part plan submitted through `POST /api/runs` completes the
+  first run and then `{run_id}-p1` (both COMPLETED), using the app's own orchestrator.
+- **Mutation added:** the API running only the first part. Killed by that test.
+- **One stale mutation repaired:** the multi-part-stop mutation no longer matched after
+  the `start_all` rewrite; it was updated and is killed again.
+- **Full catalogue: 39/39 killable mutations killed** (40 total, one equivalent).
+- **Verify:** 283 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

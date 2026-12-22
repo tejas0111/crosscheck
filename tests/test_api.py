@@ -400,3 +400,48 @@ def test_dataset_delete_cannot_escape_the_dataset_directory(client, tmp_path):
     response = client.delete("/api/datasets/%2E%2E")
     assert response.status_code in {404, 422}
     assert (precious / "keep.txt").exists()
+
+
+def _wait_for(client, run_id: str) -> dict:
+    import time
+
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        record = client.get(f"/api/runs/{run_id}").json()
+        if record["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
+            return record
+        time.sleep(0.05)
+    raise AssertionError(f"run {run_id} did not finish")
+
+
+def test_the_api_runs_every_part_of_a_multi_part_plan(client):
+    orchestrator = client.app.state.manager.orchestrator
+    original_deps = orchestrator._deps
+
+    def two_part_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.planner.plan
+
+        def plan(question):
+            single = real(question)
+            first = single.sub_questions[0]
+            second = first.model_copy(
+                update={
+                    "id": "sq-2",
+                    "question": "How many orders were there in Q3 for enterprise customers?",
+                    "metric": "order_count",
+                }
+            )
+            return single.model_copy(update={"sub_questions": [first, second]})
+
+        deps.planner.plan = plan
+        return deps
+
+    orchestrator._deps = two_part_deps  # type: ignore[method-assign]
+    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+    run_id = client.post("/api/runs", json=payload).json()["run_id"]
+
+    first = _wait_for(client, run_id)
+    assert first["run"]["status"] == "COMPLETED"
+    part = _wait_for(client, f"{run_id}-p1")
+    assert part["run"]["status"] == "COMPLETED"
