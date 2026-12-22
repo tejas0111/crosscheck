@@ -135,6 +135,19 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '                ruling=entry.get("ruling"),',
         "                ruling=None,",
     ),
+    # -- auth: the token covers reads, and only the stream may use the query --
+    (
+        "auth-reads-open",
+        "src/crosscheck/api/middleware.py",
+        'if path.startswith("/api/") and path not in self.PUBLIC_API and self.api_token:',
+        'if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"} and self.api_token:',
+    ),
+    (
+        "auth-query-token-everywhere",
+        "src/crosscheck/api/middleware.py",
+        'if not supplied and path.startswith("/api/runs/") and path.endswith("/events"):\n                    supplied = request.query_params.get("token", "")',
+        'if not supplied:\n                    supplied = request.query_params.get("token", "")',
+    ),
     # -- the metric registry: a declaration must reach every consumer -------
     (
         "registry-not-added-to-pack",

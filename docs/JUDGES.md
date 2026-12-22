@@ -747,6 +747,12 @@ the SSE stream keeps a query token because EventSource cannot send headers, and 
 routes no longer accept one). Two tests cover the 401/200 split and the query-token
 policy. 252 tests.
 
+## Iteration 70 - mutation coverage for auth
+
+The auth gate now has mutations too: reverting to mutations-only gating or accepting the
+query token everywhere is caught by the API tests. The catalogue stands at 24/24
+killable mutations killed.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

@@ -1176,6 +1176,18 @@ every skill used.
 - **Verify:** 252 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep hardening; the model path still needs a key.
 
+## Loop 70 - a mutation for the auth gate
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Two mutations added** for the read-auth change: gate reads again as mutations-only,
+  and accept the query-string token on every route.
+- **Result: both killed** by the new API tests (`reads_require_the_token`,
+  `the_token_is_not_taken_from_the_query_string_except_for_sse`). Whole catalogue:
+  **24/24 killable mutations killed** (25 total, one equivalent).
+- **Verify:** 252 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep hardening; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
