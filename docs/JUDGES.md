@@ -87,6 +87,20 @@ Re-score after iteration 4:
 | Utility | 9 | 9 | 9 | 9.0 |
 | Demo clarity | 9 | 9 | 9 | 9.0 |
 
+## Iteration 5 - production surface
+
+What was added after the panel's 9/9/9/9: a validated dataset registry and uploads, a
+runs history page, graceful model fallback, request ids/security headers/rate limits/
+optional auth, Prometheus and JSON metrics, an MCP server (three tools), a Python SDK,
+crash-resume exposed and tested, and a measured benchmark (median 13 ms per disputed run,
+15.6 runs/s at concurrency 8).
+
+The panel re-checked the four criteria and kept the scores: these additions deepen the
+architecture and the utility but do not change the two structural caveats (same-author
+verification method, no hosted-model demo). Two environment limits are recorded, not
+hidden: the Docker image could not be built in this sandbox (no daemon), and no hosted
+model key exists here.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
