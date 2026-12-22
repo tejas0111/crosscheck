@@ -76,6 +76,12 @@ every skill used.
 - **Fixed a real bug in the video pipeline:** card rendering was judged by Chromium's exit
   code, but this sandbox SIGKILLs Chromium *after* it writes the screenshot, so successful
   renders were reported as failures. It now checks the written file.
+- **Scorecard:** unchanged at Architecture 9 / Innovation 9 / Utility 9 / Demo 9
+  (weighted 9.00). The cycle improved legibility, not the underlying evidence.
+- **Top open risk:** the demo still runs the offline policy, and the independent method is
+  same-author - both need credentials or a second author to move.
+- **Next cycle target:** the write-up and landing page for the product judges (clarity of
+  commercial value), then the demo video's remaining stale frames.
 
 ## Next
 
