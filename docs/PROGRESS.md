@@ -107,6 +107,32 @@ every skill used.
 - **Next cycle target:** a final read-through of the submission write-up and the landing
   page at 375px, plus a secrets/link pass before hand-off.
 
+## Loop 7 - final verification and reproducibility
+
+- **Rules re-checked:** no change (rules page identical, participants 1,250).
+- **Research/refine target:** reproducibility was the lowest score (8). Fixed the causes
+  that are fixable here instead of researching around them.
+- **Build:**
+  - `uv.lock` committed (31 packages resolved) so installs are pinned.
+  - `scripts/verify.sh` - one command: ruff, mypy, pytest, a real protocol run whose
+    receipt is re-verified, and an MCP smoke test. It is also the CI step, so local and CI
+    are the same command.
+  - `docs/REPRODUCE.md` - environment, expected output, hand-run demo numbers, video and
+    benchmark reproduction, and the three things the sandbox cannot do.
+  - `make verify` and README links.
+- **Submission read-through:** fixed the stale "90s" video label (it is 70.7 s), the
+  placeholder count, and added `mcp` to the Built-with list.
+- **375px check - blocked (third cycle):** Chromium is SIGKILLed before rendering; 5 more
+  attempts failed. Next-best path: static verification - every page has a viewport meta and
+  the 1080/640px media queries, the earlier 375px captures of the landing and console
+  passed, and the new elements are block-level inside the same single-column flow.
+- **Scorecard:** Architecture 9 / Innovation 9 / Utility 9 / Demo 9; code 9, docs 9,
+  reproducibility 8 -> 9. Weighted brief score 9.00; every criterion is now 9.
+- **Top open risk:** the structural gaps (offline-policy demo, same-author method) need
+  credentials or a second author - not more code.
+- **Next cycle target:** keep the submission current as the deadline approaches; re-check
+  rules each cycle; otherwise polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -215,6 +215,8 @@ Point it at a different dataset and the `dataset` check fails before any number 
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
+- One command runs the same checks locally and in CI: `bash scripts/verify.sh`
+  (lint, types, tests, a protocol run with receipt verification, and the MCP server).
 - CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 
 ## Repository layout
@@ -238,6 +240,7 @@ submission/         the Devpost write-up draft
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the 90-second cut, beat by beat
 - [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
 - [`docs/adr/`](docs/adr) - architecture decision records
+- [`docs/REPRODUCE.md`](docs/REPRODUCE.md) - how to reproduce every number
 - [`docs/BENCHMARK.md`](docs/BENCHMARK.md) - measured latency and throughput
 - [`docs/mcp.md`](docs/mcp.md) - using Crosscheck as an MCP tool
 - [`docs/sdk.md`](docs/sdk.md) - the Python client

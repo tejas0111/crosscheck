@@ -1,7 +1,7 @@
 # Devpost submission draft
 
 > **Do not submit yet.** This is the package for review. The final publish click is the
-> reviewer's. Fill in the three placeholders marked `[TO CONFIRM]` after the repo is pushed.
+> reviewer's. Fill in the `[TO CONFIRM]` placeholders once the repo and video are published.
 
 ## Title
 
@@ -122,7 +122,7 @@ dispute data.
 
 ## Built with
 
-`python` `fastapi` `pydantic` `sqlite` `javascript` `css` `docker` `github-actions`
+`python` `fastapi` `pydantic` `sqlite` `javascript` `css` `docker` `github-actions` `mcp`
 
 ## Links
 
@@ -130,7 +130,7 @@ dispute data.
   `/data/workspace/crosscheck.bundle`
 - **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (runs while the review sandbox is up; `docker compose up --build` is the durable path)
-- **Video (90s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
+- **Video (main cut, 71s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
 - **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (63s)
 - **Architecture write-up:** `docs/ARCHITECTURE.md`
 - **Setup:** `README.md` (60-second quick start)
@@ -141,7 +141,7 @@ dispute data.
 | --- | --- |
 | Project name | Crosscheck |
 | Tagline | Proof-carrying answers from a multi-agent protocol |
-| Built with | python, fastapi, pydantic, sqlite, javascript, css, docker, github-actions |
+| Built with | python, fastapi, pydantic, sqlite, javascript, css, docker, github-actions, mcp |
 | "Try it out" link | https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console |
 | GitHub repo | [TO CONFIRM] |
 | Video URL | [TO CONFIRM] |

@@ -24,12 +24,8 @@ jobs:
         run: |
           uv venv --python ${{ matrix.python-version }} .venv
           uv pip install --python .venv/bin/python -e ".[dev]"
-      - name: Lint
-        run: .venv/bin/ruff check src tests
-      - name: Typecheck
-        run: .venv/bin/mypy src
-      - name: Test
-        run: .venv/bin/python -m pytest
+      - name: Verify (lint, types, tests, protocol run, MCP)
+        run: bash scripts/verify.sh
 
   docker:
     runs-on: ubuntu-latest

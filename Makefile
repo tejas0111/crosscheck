@@ -1,4 +1,4 @@
-.PHONY: install test lint typecheck check run serve docker
+.PHONY: install test lint typecheck check verify run serve docker
 
 install:
 	uv venv .venv
@@ -14,6 +14,9 @@ typecheck:
 	.venv/bin/mypy src
 
 check: lint typecheck test
+
+verify:
+	bash scripts/verify.sh
 
 run:
 	.venv/bin/crosscheck run "What was net revenue in Q3 for enterprise customers?"
