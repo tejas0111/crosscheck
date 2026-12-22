@@ -277,4 +277,5 @@ Stated plainly, because an honest demo beats a polished claim:
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE). Third-party components (three OFL fonts and the
+Python dependencies) are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

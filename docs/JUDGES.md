@@ -305,6 +305,16 @@ pack with the real numbers. Nothing claims more than it shows.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 22 - licensing and disclosure
+
+What changed: `THIRD_PARTY_NOTICES.md` discloses the bundled OFL fonts (with their exact
+copyright lines and the full license), the Python dependencies and their licenses, and the
+synthetic nature of the demo data. It is referenced by the README and the submission, which
+is what the hackathon rules ask for.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

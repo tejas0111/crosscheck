@@ -342,6 +342,21 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 22 - third-party disclosure
+
+- **Rules re-checked:** no change, but the rules require that "all third-party components
+  and external code are clearly credited and disclosed in your repository and Devpost
+  submission". The repository bundled three Google Fonts and several Python dependencies
+  without their notices - a real compliance gap.
+- **Build:** `THIRD_PARTY_NOTICES.md` - the three fonts with the exact copyright lines read
+  from their metadata, the full SIL OFL 1.1 text, the direct Python dependencies and their
+  licenses, the synthetic-data statement and the video note. Linked from the README and the
+  submission's disclosures section.
+- **Verify:** ALL CHECKS PASSED (5); 38 markdown files checked for broken links - none.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
