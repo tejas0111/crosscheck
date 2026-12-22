@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -208,13 +209,13 @@ class Orchestrator:
         return artifact
 
     # -- public API ------------------------------------------------------------
-    def start(
+    def _new_run(
         self,
         question: str,
         dataset: Dataset,
-        pace_ms: int | None = None,
-        run_id: str | None = None,
-    ) -> RunOutcome:
+        pace_ms: int | None,
+        run_id: str | None,
+    ) -> _Ctx:
         ctx = _Ctx(
             run_id=run_id or f"run_{uuid.uuid4().hex[:12]}",
             question=question,
@@ -222,9 +223,7 @@ class Orchestrator:
             pace_ms=self.settings.pace_ms if pace_ms is None else pace_ms,
         )
         if self.runs.get_run(ctx.run_id) is None:
-            self.runs.create_run(
-                ctx.run_id, question, dataset.name, self.config_for(dataset)
-            )
+            self.runs.create_run(ctx.run_id, question, dataset.name, self.config_for(dataset))
         self._emit(
             ctx,
             "run.created",
@@ -236,42 +235,22 @@ class Orchestrator:
                 "model": "online" if self.settings.online_model else "offline-policy",
             },
         )
+        return ctx
+
+    def _open(self, ctx: _Ctx) -> _Deps:
         budget = Budget(
             max_model_calls=self.settings.max_model_calls,
             max_tool_calls=self.settings.max_tool_calls,
             max_tokens=self.settings.max_tokens,
             max_wall_seconds=self.settings.max_wall_seconds,
         )
-        deps = self._deps(ctx, budget)
-        facts = RunFacts(max_retries=self.settings.max_retries)
+        return self._deps(ctx, budget)
+
+    def _guarded(
+        self, ctx: _Ctx, deps: _Deps, facts: RunFacts, body: Callable[[], RunOutcome]
+    ) -> RunOutcome:
         try:
-            self._transition(ctx, facts, RunStatus.PLANNING)
-            try:
-                plan = deps.planner.plan(question)
-            except (UnsupportedQuestion, UnsupportedDataset) as exc:
-                return self._refuse(ctx, facts, str(exc))
-            try:
-                pack = pack_for(ctx.dataset.table_names)
-            except UnsupportedDataset as exc:
-                return self._refuse(ctx, facts, str(exc))
-            if len(plan.sub_questions) != 1:
-                return self._refuse(
-                    ctx,
-                    facts,
-                    f"This run verifies one sub-question at a time; the plan produced "
-                    f"{len(plan.sub_questions)}.",
-                )
-            unsupported = sorted({sq.metric for sq in plan.sub_questions} - set(pack.metrics))
-            if unsupported:
-                return self._refuse(
-                    ctx,
-                    facts,
-                    f"Unsupported metric(s) {unsupported}; this dataset can verify "
-                    f"{list(pack.metrics)}.",
-                )
-            self._emit(ctx, "plan.created", "planner", {"plan": plan.model_dump()})
-            self._transition(ctx, facts, RunStatus.PROPOSING)
-            return self._drive(ctx, deps, facts, plan, start_attempt=0, critique=None)
+            return body()
         except BudgetExceeded as exc:
             return self._finish_budget(ctx, facts, deps, str(exc))
         except (ProtocolViolation, Exception) as exc:  # noqa: BLE001 - recorded, then re-raised
@@ -285,6 +264,96 @@ class Orchestrator:
             raise
         finally:
             deps.toolbox.sql.close()
+
+    def _execute(self, ctx: _Ctx, deps: _Deps, facts: RunFacts, plan: Plan) -> RunOutcome:
+        try:
+            pack = pack_for(ctx.dataset.table_names)
+        except UnsupportedDataset as exc:
+            return self._refuse(ctx, facts, str(exc))
+        unsupported = sorted({sq.metric for sq in plan.sub_questions} - set(pack.metrics))
+        if unsupported:
+            return self._refuse(
+                ctx,
+                facts,
+                f"Unsupported metric(s) {unsupported}; this dataset can verify "
+                f"{list(pack.metrics)}.",
+            )
+        self._emit(ctx, "plan.created", "planner", {"plan": plan.model_dump()})
+        self._transition(ctx, facts, RunStatus.PROPOSING)
+        return self._drive(ctx, deps, facts, plan, start_attempt=0, critique=None)
+
+    def start(
+        self,
+        question: str,
+        dataset: Dataset,
+        pace_ms: int | None = None,
+        run_id: str | None = None,
+        _remaining: list[SubQuestion] | None = None,
+    ) -> RunOutcome:
+        ctx = self._new_run(question, dataset, pace_ms, run_id)
+        deps = self._open(ctx)
+        facts = RunFacts(max_retries=self.settings.max_retries)
+
+        def body() -> RunOutcome:
+            self._transition(ctx, facts, RunStatus.PLANNING)
+            try:
+                plan = deps.planner.plan(question)
+            except (UnsupportedQuestion, UnsupportedDataset) as exc:
+                return self._refuse(ctx, facts, str(exc))
+            if len(plan.sub_questions) != 1:
+                if _remaining is None:
+                    return self._refuse(
+                        ctx,
+                        facts,
+                        f"This run verifies one sub-question at a time; the plan produced "
+                        f"{len(plan.sub_questions)}.",
+                    )
+                _remaining.extend(plan.sub_questions[1:])
+                plan = plan.model_copy(update={"sub_questions": plan.sub_questions[:1]})
+            return self._execute(ctx, deps, facts, plan)
+
+        return self._guarded(ctx, deps, facts, body)
+
+    def start_part(
+        self,
+        sub_question: SubQuestion,
+        dataset: Dataset,
+        pace_ms: int | None = None,
+        run_id: str | None = None,
+    ) -> RunOutcome:
+        """Run one already-planned part of a larger question as its own verified run."""
+        ctx = self._new_run(sub_question.question, dataset, pace_ms, run_id)
+        deps = self._open(ctx)
+        facts = RunFacts(max_retries=self.settings.max_retries)
+
+        def body() -> RunOutcome:
+            self._transition(ctx, facts, RunStatus.PLANNING)
+            plan = Plan(
+                sub_questions=[sub_question],
+                success_criteria=(
+                    "The metric must be reproduced by a second, independent method "
+                    "before any number is shown."
+                ),
+            )
+            return self._execute(ctx, deps, facts, plan)
+
+        return self._guarded(ctx, deps, facts, body)
+
+    def start_all(
+        self, question: str, dataset: Dataset, pace_ms: int | None = None
+    ) -> list[RunOutcome]:
+        """Answer every part of a plan, one verified run per part, in order.
+
+        The protocol is per-claim: a run ends in ACCEPTED, so parts cannot share one.
+        The first part runs in the run created for the question; the rest follow as
+        their own runs. A part that cannot be verified escalates on its own and does
+        not suppress the others.
+        """
+        remaining: list[SubQuestion] = []
+        outcomes = [self.start(question, dataset, pace_ms=pace_ms, _remaining=remaining)]
+        while remaining:
+            outcomes.append(self.start_part(remaining.pop(0), dataset, pace_ms=pace_ms))
+        return outcomes
 
     def resume(self, run_id: str) -> RunOutcome:
         """Continue a crashed run from its event log (replay-based).

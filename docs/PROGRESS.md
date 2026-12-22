@@ -1310,6 +1310,28 @@ every skill used.
 - **Verify:** 274 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep chipping at cited flaws; the model path still needs a key.
 
+## Loop 78 - multi-part plans run every part
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The cited one-sub-question limit, addressed without breaking the protocol.** A run
+  ends in `ACCEPTED` and the state machine is terminal there, so parts cannot share one
+  run. Instead the parts run sequentially as their own verified runs:
+  - `start` was refactored into `_new_run`, `_open`, `_guarded` and `_execute`, so the
+    new paths reuse the same setup instead of copying it;
+  - `start_part(sub_question, ...)` runs an already-planned part in its own run;
+  - `start_all(question, ...)` plans once, runs the first part in the question's run,
+    then each remaining part in order; a part that cannot be verified escalates on its
+    own and does not suppress the others;
+  - the CLI's `run` uses `start_all`; for a single-part question the output is
+    unchanged.
+- **Tests first:** a two-part plan (revenue then order count) produces two runs, both
+  COMPLETED, with 97,653.58 and 55, distinct run ids and both receipts verifying.
+- **The per-run API still refuses a multi-part plan** rather than truncating; the test
+  for that behavior still passes.
+- **Verify:** 275 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

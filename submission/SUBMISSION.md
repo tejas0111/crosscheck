@@ -36,7 +36,9 @@ built at the protocol level rather than bolted on afterwards.
 
 Crosscheck is a multi-agent runtime for answers that can be checked.
 
-- A **planner** decomposes the question into a checkable sub-question.
+- A **planner** decomposes the question into a checkable sub-question. A run verifies one
+  claim (it ends in `ACCEPTED`); a multi-part plan runs each part as its own verified run,
+  in order, never truncating to the first.
 - An **analyst** writes read-only SQL, runs it in a sandbox, and claims the result. The
   claim is tied to the artifact - if the stated number does not match what the query
   returned, the protocol corrects it.
@@ -107,7 +109,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 274 tests at 93% line coverage, including tamper detection,
+- A working protocol with 275 tests at 93% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.

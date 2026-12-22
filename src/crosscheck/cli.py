@@ -33,29 +33,35 @@ def _run(args: argparse.Namespace) -> int:
     settings = Settings()
     events, runs = EventStore(), RunStore()
     orchestrator = Orchestrator(settings, events, runs)
-    outcome = orchestrator.start(args.question, _dataset(args.dataset), pace_ms=args.pace_ms)
+    outcomes = orchestrator.start_all(
+        args.question, _dataset(args.dataset), pace_ms=args.pace_ms
+    )
 
     if args.json:
-        if outcome.receipt is None:
-            print(json.dumps({"status": outcome.status.value, "answer": None}, indent=2))
+        receipts = [o.receipt.model_dump() for o in outcomes if o.receipt is not None]
+        if not receipts:
+            print(json.dumps({"status": outcomes[-1].status.value, "answer": None}, indent=2))
             return 1
-        print(json.dumps(outcome.receipt.model_dump(), indent=2))
+        print(json.dumps(receipts[0] if len(receipts) == 1 else receipts, indent=2))
         return 0
 
-    for event in events.read(outcome.run_id):
-        if event.type in {"run.status", "verdict.rendered", "adjudication.ruled"}:
-            summary = event.payload.get("status") or event.payload.get("kind") or event.payload.get(
-                "culprit"
-            )
-            print(f"  {event.seq:>2} {event.type:<20} {summary}", file=sys.stderr)
-    if outcome.answer is not None:
-        print(f"\nVerified answer: {outcome.answer.display}")
-        print(f"Attempts: {outcome.answer.attempts}")
-        if outcome.receipt is not None:
-            print(f"Receipt: {outcome.receipt.receipt_hash}")
-        return 0
-    print(f"\nEscalated to a human (status {outcome.status.value}) - no answer published.")
-    return 2
+    for outcome in outcomes:
+        for event in events.read(outcome.run_id):
+            if event.type in {"run.status", "verdict.rendered", "adjudication.ruled"}:
+                summary = (
+                    event.payload.get("status")
+                    or event.payload.get("kind")
+                    or event.payload.get("culprit")
+                )
+                print(f"  {event.seq:>2} {event.type:<20} {summary}", file=sys.stderr)
+        if outcome.answer is not None:
+            print(f"\nVerified answer: {outcome.answer.display}")
+            print(f"Attempts: {outcome.answer.attempts}")
+            if outcome.receipt is not None:
+                print(f"Receipt: {outcome.receipt.receipt_hash}")
+        else:
+            print(f"\nEscalated to a human (status {outcome.status.value}) - no answer published.")
+    return 0 if all(o.answer is not None for o in outcomes) else 2
 
 
 def _verify(args: argparse.Namespace) -> int:

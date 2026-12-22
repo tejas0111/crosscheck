@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 274](https://img.shields.io/badge/tests-274%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 275](https://img.shields.io/badge/tests-275%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -49,6 +49,9 @@ before anything reaches the user.
 6. **Refuse what it cannot check.** A question that names no verifiable metric - or asks for
    a grouping, a ranking, a trend, a rate or a relative date - is refused with an explanation
    instead of being answered as some other number.
+7. **One claim per run, every part answered.** A run ends in `ACCEPTED`, so a multi-part plan
+   runs each part as its own verified run, in order (`start_all`, used by the CLI) - never a
+   silent truncation to the first part.
 
 The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -230,7 +233,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **274 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **275 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

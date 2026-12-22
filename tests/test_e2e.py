@@ -668,3 +668,43 @@ def test_a_resumed_adjudication_gets_the_recorded_sql_result():
     assert recorded.sql.startswith("WITH")  # the retry's pre-aggregated query
     assert recorded.columns and recorded.rows
     assert recorded.row_count == len(recorded.rows)
+
+
+def test_a_multi_part_question_runs_every_part():
+    """Each part of a plan gets its own verified run - never a silent truncation."""
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    original_deps = orchestrator._deps
+
+    def two_part_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.planner.plan
+
+        def plan(question):
+            single = real(question)
+            first = single.sub_questions[0]
+            second = first.model_copy(
+                update={
+                    "id": "sq-2",
+                    "question": "How many orders were there in Q3 for enterprise customers?",
+                    "metric": "order_count",
+                }
+            )
+            return single.model_copy(update={"sub_questions": [first, second]})
+
+        deps.planner.plan = plan
+        return deps
+
+    orchestrator._deps = two_part_deps  # type: ignore[method-assign]
+    outcomes = orchestrator.start_all(QUESTION, demo_dataset(), pace_ms=0)
+
+    assert len(outcomes) == 2
+    assert outcomes[0].run_id != outcomes[1].run_id
+    assert outcomes[0].answer is not None
+    assert outcomes[0].answer.value == pytest.approx(97653.58, abs=0.01)
+    assert outcomes[1].answer is not None
+    assert outcomes[1].answer.value == 55
+    for outcome in outcomes:
+        assert outcome.status is RunStatus.COMPLETED
+        assert outcome.receipt is not None
+        assert all(c.ok for c in verify_receipt(outcome.receipt, demo_dataset()))

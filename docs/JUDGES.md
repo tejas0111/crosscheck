@@ -783,6 +783,15 @@ segments, an empty period as a verified $0.00) and the sponsor found the hardcod
 "Net revenue" correction, an empty SQL result in resumed adjudication, and the
 untested sibling SQLite seed. All are fixed with tests; 273 tests.
 
+## Iteration 78 - multi-part questions
+
+The one-sub-question limit is addressed at the orchestration level: `start_all` runs
+each part of a plan as its own verified run, in order, because a run is terminal after
+ACCEPTED. `start` was refactored into shared helpers (`_new_run`, `_open`, `_guarded`,
+`_execute`), the CLI uses `start_all`, and a two-part test checks two completed runs
+with distinct receipts. The single-run API keeps refusing multi-part plans rather than
+truncating. 275 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
