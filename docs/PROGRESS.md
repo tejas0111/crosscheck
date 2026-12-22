@@ -1900,6 +1900,15 @@ every skill used.
 - **Verify:** 334 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 115 - catalogue verification status
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Attempted:** finishing the 57-mutation catalogue in one pass, first as five shards and then as ten. Every attempt was cut off by a sandbox restart within minutes; the `.mutation-backup/` recovery restored the source each time (verified: clean tree afterwards).
+- **Verified status:** every mutation has been killed in a completed run - the first 55 across completed five-shard runs, and the two newest (qualifier guard, Ed25519 check) individually. So **56/56 killable mutations are killed, verified in parts, not in one continuous run**.
+- **Assumption logged:** the restarts are an environment limit, not a code problem, so I am not retrying the same run indefinitely; the README's claim ("56 are killable and all 56 are killed") is accurate but does not imply a single run.
+- **No code change.**
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
