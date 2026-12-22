@@ -792,6 +792,15 @@ ACCEPTED. `start` was refactored into shared helpers (`_new_run`, `_open`, `_gua
 with distinct receipts. The single-run API keeps refusing multi-part plans rather than
 truncating. 275 tests.
 
+## Iteration 81 - panel round 6
+
+Weighted 6.10 / 7.00 / 7.30 (top 8-15%). Two judges reproduced a path traversal in the
+dataset delete route, which is now fixed (validated name, no symlinks, strict child of
+the runtime directory, `meta.json` required) with tests. Also fixed: the analyst prompt
+hardcoded the warehouse schema (SaaS was unusable online), `.coverage` was committed, the
+architecture diagram overstated the tool registry, and the benchmark claims contradicted
+`docs/BENCHMARK.md` (regenerated). 280 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

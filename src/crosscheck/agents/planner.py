@@ -5,7 +5,7 @@ from __future__ import annotations
 from ..intent import parse_intent
 from ..llm.base import ModelError
 from ..llm.prompts import planner_system, planner_user
-from ..metrics import pack_for
+from ..metrics import UnsupportedDataset, pack_for
 from ..models import Plan, SubQuestion
 from .base import Agent, AgentError
 
@@ -15,8 +15,21 @@ class Planner(Agent):
 
     def plan(self, question: str) -> Plan:
         if self.online:
+            dataset = self.toolbox.dataset
+            schema = ", ".join(
+                f"{table}({', '.join(dataset.columns_for(table))})"
+                for table in dataset.table_names
+            )
             try:
-                return self._ask(Plan, planner_system(), planner_user(question))
+                pack = pack_for(dataset.table_names)
+            except UnsupportedDataset:
+                pack = None
+            try:
+                return self._ask(
+                    Plan,
+                    planner_system(schema, pack.metrics if pack else ()),
+                    planner_user(question),
+                )
             except (ModelError, AgentError) as exc:
                 if not self._can_fallback(exc):
                     raise

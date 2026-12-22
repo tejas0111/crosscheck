@@ -201,6 +201,13 @@ class Proposed:
 class Analyst(Agent):
     role = "analyst"
 
+    def _schema(self) -> str:
+        dataset = self.toolbox.dataset
+        return ", ".join(
+            f"{table}({', '.join(dataset.columns_for(table))})"
+            for table in dataset.table_names
+        )
+
     def propose(
         self, sub_question: SubQuestion, critique: str | None = None, attempt: int = 0
     ) -> Proposed:
@@ -208,7 +215,7 @@ class Analyst(Agent):
             try:
                 proposal = self._ask(
                     Proposal,
-                    analyst_system(),
+                    analyst_system(self._schema()),
                     analyst_user(sub_question.question, sub_question.filters, critique),
                 )
                 result = self.toolbox.run_sql(proposal.sql)

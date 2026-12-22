@@ -34,7 +34,7 @@ flowchart LR
   subgraph Tools["Tool layer (sandboxed)"]
     SQL["SQL tool<br/>read-only, limits, allowlist"]
     REC["Independent recompute<br/>row-level Python"]
-    REG["Tool registry<br/>permissions + audit"]
+    REG["Toolbox<br/>dataset + SQL sandbox + budget"]
   end
 
   subgraph Data

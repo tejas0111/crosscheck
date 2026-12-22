@@ -235,3 +235,30 @@ def test_the_warehouse_finds_a_sibling_sqlite_seed(tmp_path):
     warehouse = Warehouse(seed, tmp_path / "runtime")
     assert warehouse.exists("warehouse")
     assert warehouse.get("warehouse").sha256() == demo_dataset().sha256()
+
+
+def test_a_dataset_name_cannot_escape_the_runtime_directory(tmp_path):
+    """DELETE /api/datasets/.. must never reach shutil.rmtree on a parent."""
+    runtime = tmp_path / "datasets"
+    runtime.mkdir()
+    precious = tmp_path / "precious"
+    precious.mkdir()
+    (precious / "keep.txt").write_text("do not delete me")
+    warehouse = Warehouse(Path("data/demo"), runtime)
+
+    for name in ("..", "../precious", ".", "a/b", "/etc"):
+        with pytest.raises(DatasetError):
+            warehouse.delete(name)
+        with pytest.raises(DatasetError):
+            warehouse.get(name)
+    assert (precious / "keep.txt").read_text() == "do not delete me"
+
+
+def test_delete_only_removes_a_real_stored_dataset(tmp_path):
+    runtime = tmp_path / "datasets"
+    runtime.mkdir()
+    (runtime / "not-a-dataset").mkdir()
+    (runtime / "not-a-dataset" / "keep.txt").write_text("x")
+    warehouse = Warehouse(Path("data/demo"), runtime)
+    assert warehouse.delete("not-a-dataset") is False
+    assert (runtime / "not-a-dataset" / "keep.txt").exists()

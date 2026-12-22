@@ -104,3 +104,44 @@ def test_online_model_path_end_to_end():
     assert challenge.payload["value"] == pytest.approx(97653.58, abs=0.01)
     # and the whole thing is still a valid, verifiable record
     assert events.verify_chain(outcome.run_id)
+
+
+def test_the_analyst_prompt_describes_the_dataset_it_actually_gets():
+    """A SaaS dataset must not be described with the warehouse schema."""
+    from crosscheck.agents.analyst import Analyst
+    from crosscheck.budget import Budget
+    from crosscheck.dataset import demo_saas_dataset
+    from crosscheck.models import SubQuestion
+    from crosscheck.tools.registry import Toolbox
+    from crosscheck.tools.sql import SQLSandbox
+
+    class CapturingGateway:
+        name = "capturing"
+        system = ""
+
+        def complete(self, system: str, user: str) -> ModelResponse:
+            self.system = system
+            return ModelResponse(
+                text=json.dumps(
+                    {
+                        "claim": "MRR",
+                        "value": 1.0,
+                        "unit": "USD",
+                        "sql": "SELECT 1",
+                        "method": "sql",
+                        "reasoning": "x",
+                    }
+                ),
+                model="fake",
+                prompt_tokens=1,
+                completion_tokens=1,
+            )
+
+    gateway = CapturingGateway()
+    dataset = demo_saas_dataset()
+    toolbox = Toolbox(dataset, SQLSandbox(dataset), Budget())
+    Analyst(gateway, Budget(), toolbox).propose(
+        SubQuestion(id="sq-1", question="What is MRR?", metric="mrr")
+    )
+    assert "subscriptions" in gateway.system and "accounts" in gateway.system
+    assert "order_items" not in gateway.system

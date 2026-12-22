@@ -130,6 +130,17 @@ class Warehouse:
     def _runtime_path(self, name: str) -> Path:
         return self.runtime_dir / name
 
+    def _checked_runtime_path(self, name: str) -> Path:
+        """A runtime dataset path that provably stays inside the runtime directory."""
+        if not NAME_RE.match(name or ""):
+            raise DatasetError(f"invalid dataset name {name!r}")
+        path = self._runtime_path(name)
+        if path.is_symlink():
+            raise DatasetError(f"dataset {name!r} is a symlink; refusing to follow it")
+        if path.resolve().parent != self.runtime_dir.resolve():
+            raise DatasetError(f"dataset {name!r} escapes the dataset directory")
+        return path
+
     def _seed_dirs(self) -> dict[str, Path]:
         """The primary seed plus sibling CSV directories or SQLite databases."""
         seeds: dict[str, Path] = {}
@@ -156,7 +167,7 @@ class Warehouse:
         seeds = self._seed_dirs()
         if name in seeds:
             return load_dataset(seeds[name], name=name)
-        path = self._runtime_path(name)
+        path = self._checked_runtime_path(name)
         if not (path / "meta.json").exists():
             raise DatasetError(f"unknown dataset {name!r}")
         return Dataset.load_csvs(path, name=name)
@@ -242,8 +253,8 @@ class Warehouse:
     def delete(self, name: str) -> bool:
         if name == self.seed_name:
             raise DatasetError("the shipped dataset cannot be deleted")
-        path = self._runtime_path(name)
-        if not path.exists():
+        path = self._checked_runtime_path(name)
+        if not (path / "meta.json").exists():
             return False
         shutil.rmtree(path)
         return True

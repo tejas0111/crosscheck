@@ -1357,6 +1357,39 @@ every skill used.
 - **Verify:** 276 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 81 - panel round 6, and a destructive traversal
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 6** (three fresh judges): weighted **6.10 / 7.00 / 7.30**, rank
+  **top 8-15%** - flat again. Two judges independently reproduced the same
+  vulnerability, which is the most useful result of the round.
+- **Fixed, tests first:**
+  - **Path traversal in the dataset API.** `DELETE /api/datasets/%2e%2e` reached
+    `shutil.rmtree(runtime_dir / "..")` with no name validation and deleted the parent
+    directory (auth is off by default). `Warehouse` now validates the name, refuses
+    symlinks, requires the resolved path to be a direct child of the runtime directory,
+    and only deletes a directory that carries a `meta.json`; `get` uses the same check.
+    Tests cover `..`, `../precious`, `.`, `a/b`, `/etc`, a non-dataset directory, and
+    the API route.
+  - **The analyst prompt hardcoded the warehouse schema**, so the SaaS pack was
+    unusable online. The analyst and planner prompts now receive the live dataset's
+    tables and columns (and the planner the verifiable metrics). A test runs the
+    analyst on the SaaS dataset and requires `subscriptions`/`accounts` and no
+    `order_items`.
+  - **`.coverage` was committed**; removed from git and ignored.
+  - **The architecture diagram claimed a tool registry with "permissions + audit"**
+    while it is a plain toolbox dataclass; the label now says what it is.
+  - **Contradictory benchmark numbers:** README/submission said 0.12 s / 65 runs/s
+    while `docs/BENCHMARK.md` said 0.34 s / 23.3. `scripts/bench.py` was re-run
+    (0.24 s / 33 runs/s, medians 8-11 ms), and both documents now give a range and
+    name `docs/BENCHMARK.md` as the source, noting all numbers measure the offline
+    policy.
+- **Not addressed:** no real-model run, same-author independence, repo/video links,
+  and the stale walkthrough video.
+- **Verify:** 280 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

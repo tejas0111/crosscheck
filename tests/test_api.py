@@ -391,3 +391,12 @@ def test_the_token_is_not_taken_from_the_query_string_except_for_sse(guarded):
     assert guarded.get(f"/api/runs/{run_id}?token=secret").status_code == 401
     # EventSource cannot set headers, so the stream is the one documented exception.
     assert guarded.get(f"/api/runs/{run_id}/events?token=secret").status_code == 200
+
+
+def test_dataset_delete_cannot_escape_the_dataset_directory(client, tmp_path):
+    precious = tmp_path / "precious"
+    precious.mkdir()
+    (precious / "keep.txt").write_text("do not delete me")
+    response = client.delete("/api/datasets/%2E%2E")
+    assert response.status_code in {404, 422}
+    assert (precious / "keep.txt").exists()

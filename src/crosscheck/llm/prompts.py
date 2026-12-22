@@ -23,11 +23,18 @@ def _schema(model: type[BaseModel]) -> str:
     return json.dumps(model.model_json_schema(), indent=None)
 
 
-def planner_system() -> str:
+def planner_system(schema: str, metrics: tuple[str, ...] = ()) -> str:
+    verifiable = (
+        f" The dataset can verify these metrics: {', '.join(metrics)}; every "
+        "sub-question must name exactly one of them."
+        if metrics
+        else ""
+    )
     return (
         "You are the Planner in Crosscheck, a verification-first multi-agent system. "
         "Split the user's question into the smallest set of independently checkable "
-        "sub-questions. Do not answer the question. " + SAFETY
+        f"sub-questions. Tables: {schema}.{verifiable} "
+        "Do not answer the question. " + SAFETY
     )
 
 
@@ -38,13 +45,11 @@ def planner_user(question: str) -> str:
     )
 
 
-def analyst_system() -> str:
+def analyst_system(schema: str) -> str:
     return (
         "You are the Analyst in Crosscheck. You write ONE read-only SQLite query that "
         "answers the sub-question, run it, and state the resulting number as a claim. "
-        "Available tables: orders(order_id, customer_id, region, segment, status, "
-        "created_at, channel), order_items(item_id, order_id, product_id, qty, "
-        "unit_price), refunds(refund_id, order_id, amount, reason, status). "
+        f"Available tables: {schema}. "
         "The database is read-only. " + SAFETY
     )
 

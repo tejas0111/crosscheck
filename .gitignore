@@ -32,3 +32,7 @@ assets/video/*.mp4
 
 # Runtime data (uploaded datasets)
 var/
+
+# coverage output
+.coverage
+.coverage.*
