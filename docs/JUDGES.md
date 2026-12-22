@@ -495,6 +495,14 @@ Project coverage reaches 90% with 167 tests.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 43 - persistence covered directly
+
+What changed: a unit suite for the run store (90% -> 96%) covering records, artifacts,
+claims, receipts, pagination, idempotency and the cascading delete.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

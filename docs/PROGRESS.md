@@ -667,6 +667,20 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 43 - the persistence layer covered
+
+- **Rules re-checked:** no change.
+- **Build:** `store.py` had no direct tests - every path reached it through the
+  orchestrator or the API. Added a unit suite for it: run roundtrip and config parsing,
+  status updates, pagination ordering, content-addressed artifacts, claims and verdicts,
+  sealed receipts and answers, the summary counters, atomic idempotency, and the cascading
+  delete.
+- **Result:** `store.py` 90% -> **96%**; 176 tests; project coverage holds at 90%.
+- **Verify:** make check green.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
