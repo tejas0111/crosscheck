@@ -2045,6 +2045,21 @@ every skill used.
 - **Verify:** 345 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 129 - panel round 17, and a number that kept going stale
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 17** (three fresh judges): weighted **7.70 / 7.10 / 6.95**, rank
+  **top 5-10%** - the highest sponsor architecture score so far (9).
+- **The one recurring concrete complaint**, fixed durably: the submission quoted an
+  exact mutation count that went stale every time the catalogue grew (it is a derived
+  artifact). The submission now describes the catalogue and points at `README.md` for
+  the count; the README stays the single source, regenerated each cycle.
+- **Not addressed:** the structural objections (no real-model run, same-author
+  methods, unpublished repo/video).
+- **Verify:** 345 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

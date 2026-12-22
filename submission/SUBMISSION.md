@@ -129,11 +129,11 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 - A metric contract that checks both methods against an answer computed from the plan
   that built the data - a third source of truth - under segment, date and status
   filters, on MRR ties and orphan rows, on edge cases and through a SQLite source.
-- Mutation testing of the rules that matter: 58 faults injected into the protocol, the
-  receipt verifier, the resume path, the metric registry, the SQLite source, dataset
-  path containment, receipt signing, intent parsing, the no-data guard, the multi-part
-  runners and the auth gate; 57 are killable and all 57 are killed
-  (`scripts/mutate.py`).
+- Mutation testing of the rules that matter: a fault-injection catalogue over the
+  protocol, the receipt verifier, the resume path, the metric registry, the SQLite
+  source, dataset path containment, receipt signing, intent parsing, the no-data
+  guard, the multi-part runners and the auth gate; every killable mutation is killed
+  (`scripts/mutate.py`; the current count lives in `README.md`, never here).
 - One claim per run, but every part answered: a multi-part plan runs each part as its
   own verified run, from the CLI and the API. A declared metric is one
   `MetricDefinition`, picked up by the planner, both methods and the verifier. A
