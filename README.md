@@ -46,6 +46,9 @@ before anything reaches the user.
    targeted critique. It may decline to be actionable.
 5. **Retry or escalate.** The analyst retries with the critique. When the budget is gone, the
    run ends `ESCALATED` and **publishes nothing**.
+6. **Refuse what it cannot check.** A question that names no verifiable metric - or asks for
+   a grouping, a ranking, a trend, a rate or a relative date - is refused with an explanation
+   instead of being answered as some other number.
 
 The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

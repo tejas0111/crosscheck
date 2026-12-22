@@ -30,6 +30,16 @@ Three things, together:
 - **A receipt that proves the correction** - verification re-executes the rejected attempt
   and the ruling, not just the final answer.
 
+## 3b. What if I ask something it cannot verify?
+
+It refuses. A question that names no metric the dataset supports, or asks for an analysis
+the protocol does not do (grouping, ranking, a trend, a rate, a relative date like "last
+year"), ends the run as `ESCALATED` with no answer and no receipt - it never falls back to
+"assume they meant revenue". Example:
+
+> "Which customer segment had the highest refund rate last year?" -> escalated, no answer.
+> "What was net revenue in Q3 for enterprise customers?" -> verified.
+
 ## 4. How is this not self-consistency or an LLM judge?
 
 Self-consistency samples the *same* method and votes; Crosscheck requires a *different*
