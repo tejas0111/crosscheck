@@ -37,6 +37,7 @@ class Settings:
     max_retries: int = _int("CROSSCHECK_MAX_RETRIES", 2)
     model_fallback: str = os.environ.get("CROSSCHECK_MODEL_FALLBACK", "policy")
     rate_limit: int = _int("CROSSCHECK_RATE_LIMIT", 120)
+    run_workers: int = _int("CROSSCHECK_RUN_WORKERS", 2)
     api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)

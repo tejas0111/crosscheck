@@ -53,6 +53,12 @@ def test_dataset_info(client):
 
 
 def test_full_run_over_http(client):
+    started = client.post(
+        "/api/runs", json={"question": "What was net revenue in Q3 for enterprise customers?"}
+    )
+    assert started.status_code == 200
+    # The record exists as soon as POST returns - it is created before dispatch.
+    assert client.get(f"/api/runs/{started.json()['run_id']}").status_code == 200
     run_id = _start_and_wait(client)
     record = client.get(f"/api/runs/{run_id}").json()
     assert record["run"]["status"] == "COMPLETED"

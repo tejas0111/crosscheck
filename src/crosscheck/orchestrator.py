@@ -137,6 +137,16 @@ class Orchestrator:
             budget=budget,
         )
 
+    def config_for(self, dataset: Dataset) -> dict[str, Any]:
+        """The run configuration stored with the record (also used by the API)."""
+        return {
+            "dataset_sha256": dataset.sha256(),
+            "model": (
+                self.settings.model_name if self.settings.online_model else "offline-policy"
+            ),
+            "max_retries": self.settings.max_retries,
+        }
+
     # -- recording -------------------------------------------------------------
     def _emit(
         self, ctx: _Ctx, type_: str, actor: str, payload: dict[str, Any] | None = None
@@ -179,20 +189,10 @@ class Orchestrator:
             dataset=dataset,
             pace_ms=self.settings.pace_ms if pace_ms is None else pace_ms,
         )
-        self.runs.create_run(
-            ctx.run_id,
-            question,
-            dataset.name,
-            {
-                "dataset_sha256": dataset.sha256(),
-                "model": (
-                    self.settings.model_name
-                    if self.settings.online_model
-                    else "offline-policy"
-                ),
-                "max_retries": self.settings.max_retries,
-            },
-        )
+        if self.runs.get_run(ctx.run_id) is None:
+            self.runs.create_run(
+                ctx.run_id, question, dataset.name, self.config_for(dataset)
+            )
         self._emit(
             ctx,
             "run.created",

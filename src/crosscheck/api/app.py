@@ -56,21 +56,24 @@ class RunRequest(BaseModel):
 class RunManager:
     """Runs the orchestrator off the request thread so SSE can stream it live."""
 
-    def __init__(self, orchestrator: Orchestrator, warehouse: Warehouse) -> None:
+    def __init__(
+        self, orchestrator: Orchestrator, warehouse: Warehouse, workers: int = 2
+    ) -> None:
         self.orchestrator = orchestrator
         self.warehouse = warehouse
-        self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="crosscheck-run")
+        self.pool = ThreadPoolExecutor(
+            max_workers=max(1, workers), thread_name_prefix="crosscheck-run"
+        )
 
     def submit(self, request: RunRequest) -> str:
         dataset = self.warehouse.get(request.dataset)  # raises DatasetError if unknown
         run_id = f"run_{uuid.uuid4().hex[:12]}"
+        # Create the record before dispatching: POST latency must not depend on how busy
+        # the worker pool is. The orchestrator sees the record already exists.
+        self.orchestrator.runs.create_run(
+            run_id, request.question, dataset.name, self.orchestrator.config_for(dataset)
+        )
         self.pool.submit(self._execute, run_id, request.question, request.pace_ms, dataset)
-        # The worker creates the record; wait briefly so the client can subscribe.
-        deadline = time.monotonic() + 2.0
-        while time.monotonic() < deadline:
-            if self.orchestrator.runs.get_run(run_id) is not None:
-                break
-            time.sleep(0.01)
         return run_id
 
     def _execute(
@@ -105,7 +108,7 @@ def create_app(
     runs = runs or RunStore(settings.db_path)
     warehouse = warehouse or default_warehouse(settings)
     orchestrator = Orchestrator(settings, events, runs, warehouse=warehouse)
-    manager = RunManager(orchestrator, warehouse)
+    manager = RunManager(orchestrator, warehouse, settings.run_workers)
 
     app = FastAPI(
         title="Crosscheck",
