@@ -113,7 +113,8 @@ def _show_run(args: argparse.Namespace) -> int:
         elif event.type == "verdict.rendered":
             print(f"  {event.seq:>2}  verdict           {event.payload['kind']}")
         elif event.type == "adjudication.ruled":
-            print(f"  {event.seq:>2}  adjudicator       {event.payload['culprit']}: {event.payload['critique'][:80]}")
+            critique = event.payload["critique"][:80]
+            print(f"  {event.seq:>2}  adjudicator       {event.payload['culprit']}: {critique}")
     return 0
 
 
