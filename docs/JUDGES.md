@@ -38,7 +38,7 @@ Lowest: **Demo clarity (5.7)**, then Innovation (6.7).
 | Not model-powered | An end-to-end test drives the orchestrator through the real model gateway path with a scripted model, including schema validation and the claim-correction guardrail | `tests/test_llm_path.py` |
 | Just self-consistency | A differentiation table (different method enforced by the protocol, artifact-grounded adjudication, targeted retry) in the README, plus the pattern named in the docs | `README.md`, `docs/adr/0001` |
 | Just a feature | Disputes become a provenance-carrying training set for a continual-learning loop (the Adaption Labs angle), and the receipt is an audit artifact | `src/crosscheck/training.py`, `crosscheck export-training` |
-| No demo | A 63-second narrated demo with a 60-second social cut, and a live review URL | `docs/demo/`, live console |
+| No demo | A 71-second narrated demo with a 60-second social cut, and a live review URL | `docs/demo/`, live console |
 
 ## Iteration 2 - after the video, the live URL and the LLM-path test
 
@@ -108,7 +108,7 @@ model key exists here.
 | Technical Architecture & Engineering Depth | 35% | **9** | Explicit protocol with invariants, event-sourced hash-chained state, read-only sandboxed tools, typed agent contracts with repair, budgets/circuit breaker, resume, 55 tests, ruff/mypy clean, CI, Docker. |
 | Innovation & Originality | 25% | **9** | A named cross-examination pattern: independent method enforced by protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the rejected attempt and the ruling. Three metric families with three distinct hazards. Differentiated from all 12 surveyed products; capped in the panel by the same-author method and the absence of a hosted-model demo. |
 | Real-World Utility & Scalability | 25% | **9** | A named user (a data analyst who must defend a number) gets an auditable answer and a receipt for revenue, counts and AOV; disputes become provenance-carrying training data; the protocol generalises to any verifiable tool pair. v1 still has one dataset shape and no connectors. |
-| Execution & Demo Clarity | 15% | **9** | Live console, landing page and six docs pages; 63s narrated demo + 60s cut; one-command Docker; clear README. |
+| Execution & Demo Clarity | 15% | **9** | Live console, landing page and six docs pages; 71s narrated demo + 60s cut; one-command Docker; clear README. |
 | **Weighted total** | 100% | **9.00 / 10** | |
 
 ## Known weaknesses (stated, not hidden)

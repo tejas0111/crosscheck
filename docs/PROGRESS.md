@@ -31,7 +31,7 @@ every skill used.
 - [x] **Tests.** 62 tests: protocol invariants, event tampering, sandbox escapes, fan-out
   reconciliation, agent repair loop, LLM path end to end, API, disputed run.
 - [x] **Quality gates.** `ruff` clean, `mypy` clean, full suite green.
-- [x] **Video.** 63s narrated demo (1920x1080 H.264, -16 LUFS) + 60s social cut, built from
+- [x] **Video.** 71s narrated demo (1920x1080 H.264, -16 LUFS) + 60s social cut, built from
   real console states and real CLI output. `docs/demo/`.
 - [x] **Live URL.** Port 8000 published: https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech
 - [x] **Judge simulation.** 3 personas, 3 iterations, scorecard in `docs/JUDGES.md`
@@ -60,6 +60,22 @@ every skill used.
 - `docker compose config` validates. The image itself could not be built here: this sandbox
   has the Docker client but no daemon (`/var/run/docker.sock` is absent), so the Dockerfile
   is verified by inspection and by the CI job that builds and smoke-tests it.
+
+## Loop 5 - rules re-check, reliability narrative, refreshed demo
+
+- **Rules re-fetched:** no change to the rules, criteria, weights, prizes, deliverables or
+  deadline. Participants moved from 1,243 to 1,250. The judge list (McKinsey associate
+  partner, AI PM/researcher, AI product leader) was added to the brief because it changes
+  who the write-up is for.
+- **Research:** Devpost's 2026 developer data - the top blockers are API cost (43%),
+  reasoning errors (40%) and unpredictable outputs (32%). Saved with sources in
+  `docs/research/demo-and-writeup.md`; the problem framing in the README, landing page and
+  submission now cites it.
+- **Build:** the demo video was rebuilt to cover the metric families (71 s main cut, 63 s
+  social cut) and the copies in `docs/demo/` and `web/assets/` were refreshed.
+- **Fixed a real bug in the video pipeline:** card rendering was judged by Chromium's exit
+  code, but this sandbox SIGKILLs Chromium *after* it writes the screenshot, so successful
+  renders were reported as failures. It now checks the written file.
 
 ## Next
 

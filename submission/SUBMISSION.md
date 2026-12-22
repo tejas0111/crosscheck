@@ -17,8 +17,10 @@ disagreement is adjudicated before you ever see a number.
 AI assistants are fluent and unauditable. A number arrives with total confidence and no
 evidence - and in data work it goes straight into a board deck. Multi-agent systems make
 it worse: more agents produce more confident wrong answers, and "the agents agreed" means
-nothing when they share the same blind spot. We wanted a system where a model can be
-wrong without the system being wrong.
+nothing when they share the same blind spot. Devpost's 2026 developer data puts reasoning
+errors (40%) and unpredictable outputs (32%) among the top three blockers for teams
+building with AI. We wanted a system where a model can be wrong without the system being
+wrong.
 
 ## What it does
 
@@ -120,7 +122,7 @@ dispute data.
 - **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (runs while the review sandbox is up; `docker compose up --build` is the durable path)
 - **Video (90s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
-- **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4`
+- **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (63s)
 - **Architecture write-up:** `docs/ARCHITECTURE.md`
 - **Setup:** `README.md` (60-second quick start)
 

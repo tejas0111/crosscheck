@@ -24,6 +24,14 @@ body { background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif
 .stamp.gold { color:var(--stamp); }
 .footer { display:flex; justify-content:space-between; align-items:flex-end; font-family:'Plex',monospace; font-size:19px; color:var(--ink-2); letter-spacing:.06em; }
 .num { font-family:'Plex',monospace; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.metric { display:grid; grid-template-columns: 300px 1fr 60px 1fr 320px; align-items:baseline; gap:18px;
+          padding:26px 0; border-bottom:1px solid var(--rule); }
+.metric:first-of-type { border-top:1px solid var(--ink); }
+.metric .label { font-family:'Plex',monospace; font-size:24px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
+.metric .bad { color:var(--dispute); font-size:52px; text-decoration:line-through; text-decoration-thickness:3px; }
+.metric .good { color:var(--verdict); font-size:52px; }
+.metric .arrow { font-family:'Plex',monospace; font-size:34px; color:var(--ink-2); text-align:center; }
+.metric .why { font-size:24px; color:var(--ink-2); text-align:right; }
 </style></head><body>
 <div class="frame">
   <div class="kicker"><span class="sq"></span>Crosscheck &middot; a multi-agent protocol</div>

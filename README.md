@@ -24,7 +24,10 @@ AI assistants are fluent and unauditable. Ask for a number and you get total con
 with no evidence. Multi-agent systems make it worse: more agents produce more confident
 wrong answers, and "the agents agreed" means nothing when they share the same blind spot.
 
-A number you cannot defend is a liability, not a deliverable.
+This is not a niche worry. In Devpost's 2026 developer data, the top blockers for teams
+building with AI are API cost (43%), **reasoning errors (40%)** and **unpredictable
+outputs (32%)** - two of the top three are trust in what the model produced. A number you
+cannot defend is a liability, not a deliverable.
 
 ## What Crosscheck does
 

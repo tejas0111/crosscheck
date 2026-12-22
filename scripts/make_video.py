@@ -73,6 +73,14 @@ BEATS: list[dict] = [
         "visual": ("shot", "state28.png", 700, 1450, "One refund duplicated every item row."),
     },
     {
+        "id": "metrics",
+        "line": (
+            "The same rule catches three different bugs: inflated sums, double-counted "
+            "rows, and an average that inherited both."
+        ),
+        "visual": ("card", "metrics"),
+    },
+    {
         "id": "accepted",
         "line": "Two independent methods, one number. That is the only way an answer gets out.",
         "visual": ("shot", "state25.png", 0, 0, "Accepted only when both methods agree."),
@@ -201,19 +209,30 @@ def concat(paths: list[Path], out: Path, extra: list[str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", default="")
+    parser.add_argument("--exclude", default="", help="comma separated beat ids to drop")
+    parser.add_argument("--out", default="crosscheck-demo-90s.mp4")
+    parser.add_argument("--reuse", action="store_true", help="reuse already rendered beats")
     args = parser.parse_args()
     for directory in (AUDIO, BEATS_DIR):
         directory.mkdir(parents=True, exist_ok=True)
 
-    selected = [b for b in BEATS if not args.only or b["id"] == args.only]
+    excluded = {item for item in args.exclude.split(",") if item}
+    selected = [
+        b
+        for b in BEATS
+        if (not args.only or b["id"] == args.only) and b["id"] not in excluded
+    ]
     videos, audios = [], []
     print("building beats")
     for beat in selected:
-        video = build_beat(beat)
+        video = BEATS_DIR / f"{beat['id']}.mp4"
+        wav = BEATS_DIR / f"{beat['id']}.wav"
+        if not (args.reuse and video.exists() and wav.exists()):
+            video = build_beat(beat)
         videos.append(video)
         audios.append(BEATS_DIR / f"{beat['id']}.wav")
 
-    final = VIDEO / "crosscheck-demo-90s.mp4"
+    final = VIDEO / args.out
     video_track = VIDEO / "video-track.mp4"
     audio_track = VIDEO / "audio-track.wav"
     concat(videos, video_track, ["-c", "copy"])

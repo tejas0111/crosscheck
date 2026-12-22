@@ -41,6 +41,14 @@ body { background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif
 .stamp.gold { color:var(--stamp); }
 .footer { display:flex; justify-content:space-between; align-items:flex-end; font-family:'Plex',monospace; font-size:19px; color:var(--ink-2); letter-spacing:.06em; }
 .num { font-family:'Plex',monospace; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.metric { display:grid; grid-template-columns: 300px 1fr 60px 1fr 320px; align-items:baseline; gap:18px;
+          padding:26px 0; border-bottom:1px solid var(--rule); }
+.metric:first-of-type { border-top:1px solid var(--ink); }
+.metric .label { font-family:'Plex',monospace; font-size:24px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
+.metric .bad { color:var(--dispute); font-size:52px; text-decoration:line-through; text-decoration-thickness:3px; }
+.metric .good { color:var(--verdict); font-size:52px; }
+.metric .arrow { font-family:'Plex',monospace; font-size:34px; color:var(--ink-2); text-align:center; }
+.metric .why { font-size:24px; color:var(--ink-2); text-align:right; }
 """
 
 
@@ -98,6 +106,31 @@ def proof() -> str:
     )
 
 
+def metrics() -> str:
+    rows = [
+        ("net revenue", "$115,722.63", "$97,653.58", "join fan-out"),
+        ("order count", "150", "55", "counted joined rows"),
+        ("average order value", "$771.48", "$1,775.52", "both, at once"),
+    ]
+    body = "".join(
+        f'<div class="metric"><span class="label">{label}</span>'
+        f'<span class="num bad">{bad}</span><span class="arrow">&rarr;</span>'
+        f'<span class="num good">{good}</span><span class="why">{why}</span></div>'
+        for label, bad, good, why in rows
+    )
+    return page(
+        f"""
+<div class="frame">
+  <div class="kicker"><span class="sq"></span>One rule, three metrics</div>
+  <div class="mid">
+    <h1 class="big" style="font-size:62px;margin-bottom:22px">Three metrics. Three classic bugs. One rule.</h1>
+    {body}
+  </div>
+  <div class="footer"><span>a second method must reproduce the number</span><span class="stamp">Verified</span></div>
+</div>"""
+    )
+
+
 def close() -> str:
     return page(
         """
@@ -112,12 +145,15 @@ def close() -> str:
     )
 
 
-CARDS = {"hook": hook, "problem": problem, "proof": proof, "close": close}
+CARDS = {"hook": hook, "problem": problem, "metrics": metrics, "proof": proof, "close": close}
 
 
 def shoot(html: Path, png: Path) -> bool:
+    # This sandbox SIGKILLs Chromium after it renders, so the exit code is not the
+    # signal - the written screenshot is.
     for _ in range(6):
-        result = subprocess.run(
+        png.unlink(missing_ok=True)
+        subprocess.run(
             [
                 "chromium", "--headless=new", "--no-sandbox", "--disable-gpu",
                 "--disable-dev-shm-usage", "--hide-scrollbars",
@@ -127,7 +163,7 @@ def shoot(html: Path, png: Path) -> bool:
             env={"INSTABOX_HEADLESS": "1", "PATH": "/usr/bin:/bin", "HOME": "/tmp"},
             capture_output=True,
         )
-        if result.returncode == 0 and png.exists():
+        if png.exists() and png.stat().st_size > 1000:
             return True
         time.sleep(0.5)
     return False

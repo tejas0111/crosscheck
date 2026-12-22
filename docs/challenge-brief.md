@@ -11,7 +11,7 @@
 | Event | Zyrelyx Global AI Hackathon |
 | Platform | Devpost - <https://zyrelyx-global-ai-hackathon.devpost.com/> |
 | Format | Online, asynchronous judging |
-| Participants | 1,243-1,246 shown on the participant nav (dynamic) |
+| Participants | ~1,250 shown on the participant nav (dynamic; 1,243 -> 1,250 between checks) |
 | Deadline | **Dec 31, 2026 @ 7:15am PST / 10:15am EST** - Devpost prints the deadline in the viewer's timezone ("Dec 31, 2026 @ 7:15am PST" and "10:15am EST" both observed) |
 | Judging | January 1 - January 8, 2027 |
 | Winners announced | January 9, 2027 |
@@ -99,6 +99,13 @@ Weighted analysis (see `docs/research/decision.md` for the full reasoning):
 - Utility needs a named user and a measurable workflow, plus guardrails/security.
 - Only 15% is demo clarity, but a judge cannot award the other 85% if they cannot see the
   system run, so the demo gates everything else.
+
+## 7b. Judges (from the overview page)
+
+Carmen Ragg (Associate Partner, McKinsey & Company), Sai Santhosh (AI Product Manager and
+Researcher), Kobi Tioro (AI Product Leader), plus a Zyrelyx judge. The panel is business and
+product heavy, so the submission must make the value legible without protocol jargon, while
+the repository still satisfies the engineering weight (35%).
 
 ## 8. Ambiguities and the assumptions chosen
 
