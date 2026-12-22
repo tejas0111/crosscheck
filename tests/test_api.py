@@ -496,3 +496,16 @@ def test_resuming_a_finished_run_is_rejected(client):
     run_id = _start_and_wait(client)
     response = client.post(f"/api/runs/{run_id}/resume")
     assert response.status_code == 409
+
+
+def test_run_detail_reports_whether_the_event_chain_is_intact(client):
+    run_id = _start_and_wait(client)
+    assert client.get(f"/api/runs/{run_id}").json()["chain_valid"] is True
+
+    events = client.app.state.events
+    with events._conn:  # noqa: SLF001 - deliberate tamper in a test
+        events._conn.execute(
+            "UPDATE events SET payload = ? WHERE run_id = ? AND seq = 2",
+            ('{"tampered": true}', run_id),
+        )
+    assert client.get(f"/api/runs/{run_id}").json()["chain_valid"] is False

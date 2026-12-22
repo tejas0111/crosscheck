@@ -2013,6 +2013,20 @@ every skill used.
 - **Verify:** 341 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 126 - the chain check in the API
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 16:** only one of the three reports arrived (sponsor engineer, weighted
+  **6.95**, top 10%); the other two were lost to sandbox restarts. Logged as partial.
+- **A cited gap closed:** `GET /api/runs/{id}` now returns `chain_valid`, the event hash
+  chain re-checked on read, so the integrity check is reachable from the API and not
+  only from the CLI. The web reference documents it.
+- **Test first:** a completed run reports `chain_valid: true`; after one event row is
+  tampered with, it reports `false`.
+- **Verify:** 342 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

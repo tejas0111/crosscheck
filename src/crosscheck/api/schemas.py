@@ -82,6 +82,7 @@ class RunDetailOut(BaseModel):
     answer: FinalAnswer | None = None
     receipt_hash: str | None = None
     claims: list[ClaimOut] = Field(default_factory=list)
+    chain_valid: bool = True
 
 
 class CheckOut(BaseModel):

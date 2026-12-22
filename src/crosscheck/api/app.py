@@ -380,6 +380,7 @@ def create_app(
             "answer": receipt.answer.model_dump() if receipt else None,
             "receipt_hash": receipt.receipt_hash if receipt else None,
             "claims": runs.claims_for(run_id),
+            "chain_valid": events.verify_chain(run_id),
         }
 
     @app.post(

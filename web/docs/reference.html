@@ -58,7 +58,7 @@
             <tr><td><code>GET /api/demo/dataset</code></td><td>Dataset name, hash, table row counts, sample question.</td></tr>
             <tr><td><code>POST /api/runs</code></td><td>Body <code>{"question": "...", "dataset": "demo", "pace_ms": 0}</code>. Starts a run off-thread; returns <code>run_id</code>. Send an <code>Idempotency-Key</code> header to make retries safe: the same key returns the same run with <code>replayed: true</code>.</td></tr>
             <tr><td><code>GET /api/runs?limit=20&amp;offset=0</code></td><td>Recent runs (newest first), paginated; <code>X-Total-Count</code> carries the total.</td></tr>
-            <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash and claims.</td></tr>
+            <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash, claims and <code>chain_valid</code> (the event hash chain re-checked).</td></tr>
             <tr><td><code>GET /api/runs/{id}/events</code></td><td>Server-sent events. Frames carry <code>id: &lt;seq&gt;</code>, so reconnects resume via <code>Last-Event-ID</code>.</td></tr>
             <tr><td><code>GET /api/runs/{id}/events.json</code></td><td>The event log as JSON (used by the console replay).</td></tr>
             <tr><td><code>POST /api/runs/{id}/resume</code></td><td>Queue a resume and return 202; poll the run for the result. 409 if the run finished or is already resuming.</td></tr>
