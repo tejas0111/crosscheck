@@ -244,7 +244,13 @@ class Orchestrator:
         facts = RunFacts.from_events(events, max_retries=self.settings.max_retries)
         status = facts.history[-1] if facts.history else RunStatus.CREATED
         if status in {RunStatus.COMPLETED, RunStatus.ESCALATED, RunStatus.FAILED}:
-            return RunOutcome(run_id=run_id, status=status)
+            # A finished run has nothing to redo, but the caller still wants the result.
+            return RunOutcome(
+                run_id=run_id,
+                status=status,
+                answer=self.runs.get_answer(run_id),
+                receipt=self.runs.get_receipt(run_id),
+            )
 
         question = run["question"]
         dataset = self._dataset_for_run(run)

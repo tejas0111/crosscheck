@@ -742,6 +742,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 48 - the SDK's last methods, and an API gap they found
+
+- **Rules re-checked:** no change.
+- **Build:** `Client.resume()` and `Client.stats()` were untested. The new test found a
+  real gap: resuming an already-finished run returned `answer: null` even though the
+  answer was stored. `Orchestrator.resume` now returns the recorded answer and receipt for
+  terminal runs, so a caller that lost its connection can recover the result.
+- **Result:** `client.py` 93% -> **96%**; 185 tests.
+- **Verify:** ruff, mypy and pytest all exit 0.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

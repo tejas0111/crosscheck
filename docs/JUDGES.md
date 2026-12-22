@@ -538,6 +538,15 @@ a browser. One real gap was found and fixed (the 404 page's missing description)
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 48 - the SDK surface
+
+What changed: tests for `Client.resume()` and `Client.stats()`, and the fix they exposed -
+resuming a finished run now returns its recorded answer and receipt instead of null.
+`client.py` is at 96%.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

@@ -92,3 +92,14 @@ def test_upload_run_and_error_surface(live_url, tmp_path):
         with pytest.raises(CrosscheckError) as error:
             cc.ask("What was net revenue in Q3?", "does-not-exist")
         assert error.value.status_code == 404
+
+
+def test_resume_and_stats(live_url):
+    with Client(live_url) as cc:
+        result = cc.ask("What was net revenue in Q3 for enterprise customers?")
+        resumed = cc.resume(result.run_id)
+        assert resumed["status"] == "COMPLETED"
+        assert resumed["answer"]["display"] == "$97,653.58"
+        stats = cc.stats()
+        assert stats["runs"]["receipts"] >= 1
+        assert stats["process"]["requests"]
