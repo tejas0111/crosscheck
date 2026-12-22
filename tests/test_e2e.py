@@ -355,6 +355,74 @@ def test_resume_unknown_run_raises():
         Orchestrator(Settings(), events, runs).resume("run_missing")
 
 
+def test_a_failed_run_is_recorded_and_marked():
+    """An exception must leave a FAILED record and a run.failed event, not a dangling run."""
+    from crosscheck.agents.base import AgentError
+
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    original_deps = orchestrator._deps
+
+    def broken_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+
+        def boom(*args, **kwargs):
+            raise AgentError("no valid output")
+
+        deps.planner.plan = boom
+        return deps
+
+    orchestrator._deps = broken_deps  # type: ignore[method-assign]
+    with pytest.raises(AgentError):
+        orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    assert runs.get_run(run_id)["status"] == "FAILED"
+    assert "run.failed" in [event.type for event in events.read(run_id)]
+
+
+def test_a_failure_during_resume_is_recorded():
+    from crosscheck.agents.base import AgentError
+
+    class Crash(BaseException):
+        pass
+
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_retries=2), events, runs)
+    original_deps = orchestrator._deps
+
+    def crashing_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+
+        def crash(*args, **kwargs):
+            raise Crash("dead")
+
+        deps.adjudicator.adjudicate = crash
+        return deps
+
+    orchestrator._deps = crashing_deps  # type: ignore[method-assign]
+    with pytest.raises(Crash):
+        orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    run_id = runs.list_runs()[0]["id"]
+
+    resumer = Orchestrator(Settings(max_retries=2), events, runs)
+
+    def broken_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+
+        def broken(*args, **kwargs):
+            raise AgentError("still broken")
+
+        deps.adjudicator.adjudicate = broken
+        return deps
+
+    resumer._deps = broken_deps  # type: ignore[method-assign]
+    with pytest.raises(AgentError):
+        resumer.resume(run_id)
+    assert runs.get_run(run_id)["status"] == "FAILED"
+    assert [e.type for e in events.read(run_id)].count("run.failed") == 1
+
+
 def test_budget_exhaustion_escalates_without_an_answer():
     events, runs = EventStore(), RunStore()
     orchestrator = Orchestrator(Settings(max_tool_calls=1), events, runs)

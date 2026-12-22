@@ -547,6 +547,14 @@ resuming a finished run now returns its recorded answer and receipt instead of n
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 49 - failure is recorded, not dangling
+
+What changed: tests proving a run that raises is persisted as FAILED with a `run.failed`
+event, both when started and when resumed.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

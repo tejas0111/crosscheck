@@ -755,6 +755,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 49 - the failure paths
+
+- **Rules re-checked:** no change.
+- **Build:** the orchestrator's failure handling had no test. Added:
+  - a run that raises during `start` leaves a **FAILED** record and a `run.failed` event -
+    not a dangling run;
+  - a run that raises during `resume` is also recorded as failed, exactly once.
+- **Result:** 187 tests; the failure path is now proven in both entry points.
+- **Verify:** ruff, mypy and pytest all exit 0.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
