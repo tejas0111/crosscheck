@@ -315,3 +315,16 @@ def test_idempotency_claim_is_atomic():
         winners = list(pool.map(lambda i: store.claim_idempotency("race", f"run_{i}"), range(8)))
     assert len(set(winners)) == 1
     assert store.lookup_idempotency("race") == winners[0]
+
+
+def test_runs_are_paginated(client):
+    _start_and_wait(client)
+    _start_and_wait(client)
+    page = client.get("/api/runs", params={"limit": 1, "offset": 0})
+    assert page.status_code == 200
+    assert len(page.json()) == 1
+    assert int(page.headers["X-Total-Count"]) >= 2
+    second = client.get("/api/runs", params={"limit": 1, "offset": 1}).json()
+    assert second and second[0]["id"] != page.json()[0]["id"]
+    assert client.get("/api/runs", params={"limit": 0}).status_code == 422
+    assert client.get("/api/runs", params={"offset": -1}).status_code == 422

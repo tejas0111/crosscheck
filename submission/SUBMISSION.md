@@ -102,7 +102,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 125 tests, including tamper detection, sandbox escapes, the LLM
+- A working protocol with 126 tests, including tamper detection, sandbox escapes, the LLM
   path end to end, MCP framing, the SDK against a real server, crash-resume, static
   mobile/accessibility checks, and full disputed runs on three metrics.
 - Measured performance on a 4-vCPU box: a full disputed run is a median 11 ms, and eight

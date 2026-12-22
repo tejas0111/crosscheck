@@ -92,6 +92,9 @@ class Client:
     def stats(self) -> dict[str, Any]:
         return self._json(self._http.get("/api/stats"))
 
+    def runs(self, limit: int = 20, offset: int = 0) -> list[dict[str, Any]]:
+        return self._json(self._http.get("/api/runs", params={"limit": limit, "offset": offset}))
+
     def get_run(self, run_id: str) -> RunResult:
         return RunResult.from_api(self._json(self._http.get(f"/api/runs/{run_id}")))
 

@@ -417,6 +417,14 @@ seeded runs. A production deployment needs a retention story; SQLite had none.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 34 - API completeness
+
+What changed: paginated run history with a total-count header and a stable ordering, and the
+missing `runs()` method in the SDK, built test-first.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

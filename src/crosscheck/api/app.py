@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import (
     FileResponse,
     JSONResponse,
@@ -320,8 +320,13 @@ def create_app(
         return {"run_id": run_id, "status": "started", "replayed": False}
 
     @app.get("/api/runs", response_model=list[RunRecordOut])
-    def list_runs() -> list[dict[str, Any]]:
-        return runs.list_runs()
+    def list_runs(
+        response: Response,
+        limit: int = Query(default=20, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> list[dict[str, Any]]:
+        response.headers["X-Total-Count"] = str(runs.count_runs())
+        return runs.list_runs(limit=limit, offset=offset)
 
     @app.get("/api/runs/{run_id}", response_model=RunDetailOut)
     def get_run(run_id: str) -> dict[str, Any]:

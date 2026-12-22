@@ -533,6 +533,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 34 - run history pagination
+
+- **Rules re-checked:** no change.
+- **Build (test first):** `GET /api/runs` had no pagination and the SDK could not list runs.
+  Wrote the failing test, then added `limit`/`offset` (validated 1-200 / >= 0), an
+  `X-Total-Count` header, `RunStore.count_runs()` and a stable `created_at DESC, id DESC`
+  ordering, plus `Client.runs()` in the SDK and the reference docs.
+- **Verify:** ALL CHECKS PASSED (5); live check: `X-Total-Count: 4`, page 1 and page 2 return
+  different runs, `limit=0` -> 422.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

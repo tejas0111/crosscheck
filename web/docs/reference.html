@@ -55,7 +55,7 @@
             <tr><td><code>GET /api/metrics</code> / <code>GET /api/stats</code></td><td>Prometheus text and JSON metrics.</td></tr>
             <tr><td><code>GET /api/demo/dataset</code></td><td>Dataset name, hash, table row counts, sample question.</td></tr>
             <tr><td><code>POST /api/runs</code></td><td>Body <code>{"question": "...", "dataset": "demo", "pace_ms": 0}</code>. Starts a run off-thread; returns <code>run_id</code>. Send an <code>Idempotency-Key</code> header to make retries safe: the same key returns the same run with <code>replayed: true</code>.</td></tr>
-            <tr><td><code>GET /api/runs</code></td><td>Recent runs.</td></tr>
+            <tr><td><code>GET /api/runs?limit=20&amp;offset=0</code></td><td>Recent runs (newest first), paginated; <code>X-Total-Count</code> carries the total.</td></tr>
             <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash and claims.</td></tr>
             <tr><td><code>GET /api/runs/{id}/events</code></td><td>Server-sent events. Frames carry <code>id: &lt;seq&gt;</code>, so reconnects resume via <code>Last-Event-ID</code>.</td></tr>
             <tr><td><code>GET /api/runs/{id}/events.json</code></td><td>The event log as JSON (used by the console replay).</td></tr>

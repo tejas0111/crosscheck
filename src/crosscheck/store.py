@@ -80,6 +80,10 @@ class RunStore:
                 (run_id, question, dataset, RunStatus.CREATED.value, json.dumps(config), now, now),
             )
 
+    def count_runs(self) -> int:
+        with self._lock:
+            return int(self._conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0])
+
     def set_status(self, run_id: str, status: RunStatus) -> None:
         with self._lock, self._conn:
             self._conn.execute(
@@ -96,10 +100,11 @@ class RunStore:
         out["config"] = json.loads(out["config"])
         return out
 
-    def list_runs(self, limit: int = 20) -> list[dict[str, Any]]:
+    def list_runs(self, limit: int = 20, offset: int = 0) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT * FROM runs ORDER BY created_at DESC LIMIT ?", (limit,)
+                "SELECT * FROM runs ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+                (limit, offset),
             ).fetchall()
         out = []
         for row in rows:

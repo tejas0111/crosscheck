@@ -57,6 +57,7 @@ def test_ask_and_verify(live_url):
         assert result.verified is True
         assert result.answer is not None and result.answer["display"] == "$97,653.58"
         assert result.receipt_hash
+        assert any(run["id"] == result.run_id for run in cc.runs(limit=50))
         checks = cc.verify(result.run_id)
         assert checks["ok"] is True
         receipt = cc.receipt(result.run_id)

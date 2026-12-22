@@ -21,6 +21,7 @@ with Client("http://localhost:8000") as cc:
 | `datasets()` | the dataset registry |
 | `upload_dataset(name, files: dict[str, bytes])` | the stored dataset info |
 | `create_run(question, dataset="demo", pace_ms=0, idempotency_key=None)` | `run_id` (pass a key to make retries safe) |
+| `runs(limit=20, offset=0)` | the paginated run list |
 | `get_run(run_id)` | `RunResult` |
 | `wait(run_id, timeout=30, poll=0.1)` | `RunResult` once terminal |
 | `ask(question, dataset="demo", timeout=30)` | create + wait |
