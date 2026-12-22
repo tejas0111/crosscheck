@@ -590,6 +590,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 38 - MCP coverage
+
+- **Rules re-checked:** no change.
+- **Build:** `mcp.py` was the lowest-covered module (76%). Added tests for ping, an invalid
+  receipt, an unsupported dataset shape (a tool error, not a crash), the internal-error
+  branch, and - the important one - an in-process test of the stdio `serve()` loop, since
+  coverage cannot see subprocess runs.
+- **Result:** `mcp.py` 76% -> **95%**; whole-project line coverage 85% -> **88%**; 136 tests.
+- **Verify:** make check green; link crawl unchanged (no site change).
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

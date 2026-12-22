@@ -452,6 +452,14 @@ return them, completing the OpenAPI contract.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 38 - the last low-coverage module
+
+What changed: `mcp.py` went from 76% to 95% coverage, including an in-process test of the
+stdio loop, and the project total rose to 88% (136 tests).
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

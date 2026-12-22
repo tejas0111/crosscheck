@@ -7,8 +7,8 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 132](https://img.shields.io/badge/tests-132%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 85%](https://img.shields.io/badge/coverage-85%25-A67C2E.svg)](#engineering-quality)
+[![Tests: 136](https://img.shields.io/badge/tests-136%20passing-1E5B45.svg)](#engineering-quality)
+[![Coverage: 88%](https://img.shields.io/badge/coverage-88%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -222,7 +222,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **132 tests** and **85% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **136 tests** and **88% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

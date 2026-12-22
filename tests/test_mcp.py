@@ -100,6 +100,60 @@ def test_bad_arguments_are_tool_errors_not_crashes(server):
     assert unknown["isError"] is True
 
 
+def test_ping(server):
+    response = server.handle({"jsonrpc": "2.0", "id": 9, "method": "ping"})
+    assert response["result"] == {}
+
+
+def test_invalid_receipt_is_a_tool_error(server):
+    result = call(server, "verify_receipt", {"receipt": {"version": 1}})
+    assert result["isError"] is True
+
+
+def test_unsupported_dataset_shape_is_a_tool_error(server, tmp_path):
+    """A dataset that matches no metric pack must fail as a tool error, not kill the server."""
+    import json
+
+    weird = server.warehouse.runtime_dir / "weird"
+    weird.mkdir(parents=True)
+    (weird / "widgets.csv").write_text("id,size\n1,big\n")
+    (weird / "meta.json").write_text(json.dumps({"name": "weird", "sha256": "x", "tables": {}}))
+
+    result = call(
+        server, "ask_data", {"question": "How many widgets are there?", "dataset": "weird"}
+    )
+    assert result["isError"] is True
+    assert "metric pack" in result["content"][0]["text"]
+
+
+def test_serve_loop_in_process(tmp_path, monkeypatch, capsys):
+    """Drive the stdio loop directly so its branches are exercised, not just its happy path."""
+    import io
+    import sys
+
+    from crosscheck.mcp import serve
+
+    settings = Settings(
+        db_path=str(tmp_path / "serve.db"),
+        data_dir=str(tmp_path / "var"),
+        dataset_path="data/demo",
+    )
+    lines = [
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
+        "",
+        "not json",
+        json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+        json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": "nope"}),
+        json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+    ]
+    monkeypatch.setattr(sys, "stdin", io.StringIO("\n".join(lines) + "\n"))
+    assert serve(settings) == 0
+    out = [json.loads(line) for line in capsys.readouterr().out.splitlines() if line.strip()]
+    assert [message.get("id") for message in out] == [1, None, 2, 3]
+    assert out[1]["error"]["code"] == -32700
+    assert out[3]["error"]["code"] == -32603
+
+
 def test_stdio_transport(tmp_path):
     """The real wire: newline-delimited JSON-RPC over stdin/stdout."""
     root = os.getcwd()
@@ -123,6 +177,9 @@ def test_stdio_transport(tmp_path):
             json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
             json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
             "this is not json",
+            json.dumps(
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": "not-an-object"}
+            ),
         ]
     )
     process = subprocess.run(
@@ -135,6 +192,7 @@ def test_stdio_transport(tmp_path):
         timeout=60,
     )
     lines = [json.loads(line) for line in process.stdout.splitlines() if line.strip()]
-    assert [m["id"] for m in lines] == [1, 2, None]
+    assert [m["id"] for m in lines] == [1, 2, None, 3]
     assert lines[1]["result"]["tools"]
     assert lines[2]["error"]["code"] == -32700  # a bad line does not kill the server
+    assert lines[3]["error"]["code"] == -32603  # a bad message is reported, not fatal
