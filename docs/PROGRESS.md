@@ -1909,6 +1909,22 @@ every skill used.
 - **Assumption logged:** the restarts are an environment limit, not a code problem, so I am not retrying the same run indefinitely; the README's claim ("56 are killable and all 56 are killed") is accurate but does not imply a single run.
 - **No code change.**
 
+## Loop 116 - the last error branches that matter
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Four tests added** for branches no run reaches:
+  - `_dataset_for_run` falls back when the warehouse raises;
+  - `_dataset_for_run` reads a file source;
+  - the projection helpers (`_plan_from`, `_last_challenge`, `_sql_result_from`) on an
+    empty log;
+  - resume with no recorded proposal is a `ProtocolViolation`, not a crash.
+- **`orchestrator.py` line coverage: 96% -> 98%.** The ten remaining lines are
+  defensive branches (a failed gateway construction, pacing, a budget-exhausted
+  resume, an unreachable state guard); the module's behaviour is covered.
+- **Verify:** 338 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
