@@ -27,9 +27,13 @@ def test_facts_are_projected_from_events():
 
     store = EventStore()
     store.append("run_1", "claim.proposed", "analyst", {"value": 10.0, "method": "sql"})
-    store.append("run_1", "artifact.created", "tool:sql", {"kind": "sql_result", "artifact_id": "a"})
+    store.append(
+        "run_1", "artifact.created", "tool:sql", {"kind": "sql_result", "artifact_id": "a"}
+    )
     store.append("run_1", "challenge.issued", "verifier", {"value": 9.0, "method": "recompute"})
-    store.append("run_1", "artifact.created", "tool", {"kind": "recompute_result", "artifact_id": "b"})
+    store.append(
+        "run_1", "artifact.created", "tool", {"kind": "recompute_result", "artifact_id": "b"}
+    )
     store.append("run_1", "retry.requested", "protocol", {})
     store.append("run_1", "adjudication.ruled", "adjudicator", {"actionable": False})
     facts = RunFacts.from_events(store.read("run_1"), max_retries=2)

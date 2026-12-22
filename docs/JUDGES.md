@@ -400,6 +400,15 @@ worker pool.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 32 - coverage
+
+What changed: coverage is now measured (`make coverage`) and documented at 85% line
+coverage, up from 83%, after closing the biggest real gap - the OpenAI-compatible gateway
+went from 20% to 98% - and covering `events.tail` and `RunFacts.from_events`.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

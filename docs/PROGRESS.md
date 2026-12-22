@@ -498,6 +498,25 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 32 - coverage measured, not claimed
+
+- **Rules re-checked:** no change.
+- **Build:** the repo had no coverage measurement. Added `pytest-cov` and a `make coverage`
+  target, measured honestly, and closed the biggest gap with tests instead of asserting
+  quality:
+  - `llm/openai_compat.py` was at **20%** - the real provider integration was the least
+    tested code. Seven tests now cover the request payload, header handling, retry on
+    503/500, transport errors, malformed bodies and empty content: **98%**.
+  - `events.tail`, `counts_by_type` and `RunFacts.from_events` were uncovered; now tested.
+  - The MCP transport test now also proves a non-JSON line returns -32700 without killing
+    the server.
+- **Result:** 113 -> **123 tests**, line coverage 83% -> **85%** (mcp.py at 76% is the
+  remaining low module).
+- **Verify:** ALL CHECKS PASSED (5); link crawl 20 resources, no broken links.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
