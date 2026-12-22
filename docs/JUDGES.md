@@ -582,6 +582,14 @@ tests.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 53 - the HTTP layer
+
+What changed: a smoke suite for the web surface and the API's error contract, raising
+`api/app.py` from 80% to 94% and covering the 404/422/409 paths a judge would actually hit.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

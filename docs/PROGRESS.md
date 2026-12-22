@@ -810,6 +810,16 @@ every skill used.
 - **Top open risk:** disk headroom on this sandbox, plus the structural gaps and external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 53 - the HTTP layer covered
+
+- **Rules re-checked:** no change.
+- **Build:** `api/app.py` was at 80% - the HTTP layer is the product's face. Added a smoke suite for the web surface and the error contract: every page renders (including the models and integrations docs), the landing injects an absolute base URL, robots/sitemap use the request host, unknown pages return the designed 404 while `/api/*` stays JSON, every run endpoint returns 404 for a missing run, dataset errors (422 for the seed, 404 for unknown, 422 for a non-CSV file) and a resume failure as 409.
+- **Result:** `api/app.py` 80% -> **94%**, `middleware.py` 99%; 202 tests.
+- **Verify:** ruff, mypy and pytest all exit 0.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
