@@ -409,6 +409,14 @@ went from 20% to 98% - and covering `events.tail` and `RunFacts.from_events`.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 33 - retention
+
+What changed: `crosscheck prune` with a cascading delete and a dry run, tested against
+seeded runs. A production deployment needs a retention story; SQLite had none.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

@@ -147,6 +147,12 @@ class EventStore:
             prev = event.hash
         return True
 
+    def delete_run(self, run_id: str) -> int:
+        """Remove a run's events. Returns the number deleted."""
+        with self._lock, self._conn:
+            cursor = self._conn.execute("DELETE FROM events WHERE run_id = ?", (run_id,))
+        return int(cursor.rowcount)
+
     def counts_by_type(self) -> dict[str, int]:
         with self._lock:
             rows = self._conn.execute(

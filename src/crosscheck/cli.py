@@ -118,6 +118,22 @@ def _show_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _prune(args: argparse.Namespace) -> int:
+    events, runs = EventStore(args.db), RunStore(args.db)
+    records = runs.list_runs(limit=args.limit)
+    keep, drop = records[: args.keep], records[args.keep :]
+    if args.dry_run:
+        for record in drop:
+            print(f"would delete {record['id']}  {record['question'][:60]}")
+        print(f"{len(drop)} run(s) would be deleted, {len(keep)} kept")
+        return 0
+    for record in drop:
+        runs.delete_run(record["id"])
+        events.delete_run(record["id"])
+    print(f"deleted {len(drop)} run(s), kept {len(keep)}")
+    return 0
+
+
 def _export_training(args: argparse.Namespace) -> int:
     import json as _json
 
@@ -209,6 +225,13 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("run_id")
     show.add_argument("--db", default="crosscheck.db")
     show.set_defaults(func=_show_run)
+
+    prune = sub.add_parser("prune", help="delete old runs (events, artifacts, receipts)")
+    prune.add_argument("--db", default="crosscheck.db")
+    prune.add_argument("--keep", type=int, default=20, help="how many of the newest runs to keep")
+    prune.add_argument("--limit", type=int, default=1000, help="how many runs to consider")
+    prune.add_argument("--dry-run", action="store_true")
+    prune.set_defaults(func=_prune)
 
     mcp = sub.add_parser("mcp", help="run the MCP server on stdio")
     mcp.set_defaults(func=_mcp)

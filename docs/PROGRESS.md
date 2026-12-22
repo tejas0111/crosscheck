@@ -517,6 +517,22 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 33 - retention
+
+- **Rules re-checked:** no change.
+- **Build:** the run database grew forever with no retention. Added `crosscheck prune`
+  (`--keep N`, `--limit`, `--dry-run`): it deletes all but the newest runs, cascading to
+  their events, artifacts, claims, receipts and idempotency keys in one transaction each.
+  `EventStore.delete_run` and `RunStore.delete_run` are the primitives.
+- **Tested:** pruning 3 seeded runs with `--keep 1` keeps exactly the newest one and proves
+  the old runs have no events, receipt or record left, while the kept run is intact; a dry
+  run changes nothing.
+- **Verify:** `make check` green (125 tests); the live database dry run lists nothing to
+  delete at the default keep of 20.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

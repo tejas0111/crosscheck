@@ -209,6 +209,18 @@ class RunStore:
             ).fetchone()
         return Receipt.model_validate_json(row["body"]) if row else None
 
+    def delete_run(self, run_id: str) -> int:
+        """Delete a run and everything projected from it. Returns rows removed."""
+        removed = 0
+        with self._lock, self._conn:
+            for table in ("artifacts", "claims", "receipts", "idempotency", "runs"):
+                column = "run_id" if table != "runs" else "id"
+                cursor = self._conn.execute(
+                    f"DELETE FROM {table} WHERE {column} = ?", (run_id,)
+                )
+                removed += int(cursor.rowcount)
+        return removed
+
     # -- idempotency -----------------------------------------------------------
     def claim_idempotency(self, key: str, run_id: str) -> str:
         """Store key -> run_id, or return the run already stored for the key.
