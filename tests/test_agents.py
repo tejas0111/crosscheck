@@ -284,3 +284,34 @@ def test_the_adjudicators_naive_mrr_matches_the_ordinary_query():
     assert Adjudicator._naive_join_value(dataset, "mrr", filters) == pytest.approx(
         expected, abs=0.01
     )
+
+
+@pytest.mark.parametrize("metric", ["revenue", "order_count", "aov"])
+def test_the_adjudicators_row_level_value_matches_the_recompute(metric: str):
+    """Its own SQL computation must agree with the method it no longer calls."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.tools.recompute import recompute_metric
+
+    dataset = demo_dataset()
+    filters = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
+    expected = recompute_metric(dataset, metric=metric, **filters)["value"]
+    toolbox = Toolbox(dataset, SQLSandbox(dataset), Budget())
+    adjudicator = Adjudicator(None, Budget(), toolbox)
+    assert adjudicator._row_level_value(dataset, metric, filters) == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def test_the_adjudicators_row_level_value_matches_for_mrr():
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.dataset import demo_saas_dataset
+    from crosscheck.tools.recompute import recompute_metric
+
+    dataset = demo_saas_dataset()
+    filters = {"segment": "enterprise"}
+    expected = recompute_metric(dataset, metric="mrr", **filters)["value"]
+    toolbox = Toolbox(dataset, SQLSandbox(dataset), Budget())
+    adjudicator = Adjudicator(None, Budget(), toolbox)
+    assert adjudicator._row_level_value(dataset, "mrr", filters) == pytest.approx(
+        expected, abs=0.01
+    )

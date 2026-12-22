@@ -14,8 +14,7 @@ from ..llm.base import ModelError
 from ..llm.prompts import adjudicator_system, adjudicator_user
 from ..models import Challenge, Proposal, Ruling, SubQuestion
 from ..protocol import TOLERANCE
-from ..tools.recompute import recompute_metric
-from ..tools.sql import SQLResult
+from ..tools.sql import SQLResult, SQLSandbox
 from .base import Agent, AgentError
 
 
@@ -143,20 +142,69 @@ class Adjudicator(Agent):
         filters = sub_question.filters
         try:
             naive = self._naive_join_value(dataset, sub_question.metric, filters)
-            row = float(
-                recompute_metric(
-                    dataset,
-                    metric=sub_question.metric,
-                    **{
-                        k: v
-                        for k, v in filters.items()
-                        if k in {"segment", "start", "end", "status"}
-                    },
-                )["value"]
-            )
+            row = self._row_level_value(dataset, sub_question.metric, filters)
             return naive, row
         except Exception:  # noqa: BLE001 - a ruling must never crash; fall back to the artifact
             return None, None
+
+    @staticmethod
+    def _literal(value: str) -> str:
+        return value.replace("'", "''")
+
+    def _row_level_value(
+        self, dataset: Dataset, metric: str, filters: dict[str, str]
+    ) -> float:
+        """The per-order total, computed by the adjudicator's own SQL.
+
+        A different engine from the verifier's Python walk, with its own query text:
+        it does not call the verifier's implementation.
+        """
+        segment = filters.get("segment")
+        clauses: list[str] = []
+        if segment:
+            clauses.append(f"o.segment = '{self._literal(segment)}'")
+        if filters.get("start"):
+            clauses.append(f"o.created_at >= '{self._literal(filters['start'])}'")
+        if filters.get("end"):
+            clauses.append(f"o.created_at <= '{self._literal(filters['end'])}'")
+        if filters.get("status"):
+            clauses.append(f"o.status = '{self._literal(filters['status'])}'")
+        clause = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+
+        if metric == "mrr":
+            account_clause = (
+                f" AND a.segment = '{self._literal(segment)}'" if segment else ""
+            )
+            sql = (
+                "WITH ranked AS (SELECT account_id, mrr, ROW_NUMBER() OVER ("
+                "PARTITION BY account_id ORDER BY effective_at DESC, subscription_id DESC"
+                ") AS rn FROM subscriptions) "
+                "SELECT COALESCE(SUM(r.mrr), 0) FROM ranked r "
+                "JOIN accounts a ON a.account_id = r.account_id "
+                f"WHERE r.rn = 1{account_clause}"
+            )
+        else:
+            base = (
+                "WITH per_order AS (SELECT o.order_id, "
+                "COALESCE(i.items, 0) - COALESCE(rf.refunds, 0) AS net "
+                "FROM orders o "
+                "JOIN (SELECT order_id, SUM(qty * unit_price) AS items "
+                "FROM order_items GROUP BY order_id) i ON i.order_id = o.order_id "
+                "LEFT JOIN (SELECT order_id, SUM(amount) AS refunds "
+                "FROM refunds GROUP BY order_id) rf ON rf.order_id = o.order_id"
+                f"{clause}) "
+            )
+            if metric == "order_count":
+                sql = base + "SELECT COUNT(*) FROM per_order"
+            elif metric == "aov":
+                sql = base + "SELECT COALESCE(ROUND(SUM(net) / COUNT(*), 2), 0) FROM per_order"
+            else:
+                sql = base + "SELECT COALESCE(ROUND(SUM(net), 2), 0) FROM per_order"
+        sandbox = SQLSandbox(dataset)
+        try:
+            return float(sandbox.execute(sql).scalar() or 0.0)
+        finally:
+            sandbox.close()
 
     def _rule(self, proposal: Proposal, challenge: Challenge, sub_question: SubQuestion) -> Ruling:
         metric = sub_question.metric

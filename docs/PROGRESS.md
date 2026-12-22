@@ -2083,6 +2083,23 @@ every skill used.
   hundreds of MB on the 2 GB tmpfs); the code under test was the clone's.
 - **No repo change** beyond this entry.
 
+## Loop 133 - the adjudicator computes the row-level value itself
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panels' repeated finding** that the adjudicator shares the verifier's
+  implementation is fixed: the row-level value now comes from the adjudicator's own
+  SQL (a per-order CTE in the sandbox, plus its own latest-per-account query for MRR),
+  written in `_row_level_value`. It uses a different engine from the verifier's Python
+  walk and calls none of the verifier's code.
+- **Tests first:** differential checks that its SQL equals the recompute for revenue,
+  order count and AOV with filters, and for MRR with a segment - so the independent
+  path is validated against the one it replaces.
+- **Honest limit:** both are still written by one author; what changed is that a bug
+  in the verifier's implementation no longer propagates into the ruling.
+- **Verify:** 352 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
