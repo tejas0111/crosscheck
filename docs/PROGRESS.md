@@ -651,6 +651,22 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 42 - SSE reconnect and the second resume path
+
+- **Rules re-checked:** no change.
+- **Build:** two behaviours were claimed but untested:
+  - **SSE reconnect**: `GET /api/runs/{id}/events` with `Last-Event-ID: 5` now has a test
+    proving it replays from event 6 and not from the start (this is what a browser
+    `EventSource` does automatically on reconnect).
+  - **Resume with a recorded challenge**: a run crashed *after* the verifier's challenge
+    was logged and resumed from `ADJUDICATING`; the test proves the recorded challenge was
+    reused (exactly one attempt-0 challenge) and the run finished verified.
+- **Result:** 167 tests; project coverage **90%**.
+- **Verify:** make check green.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

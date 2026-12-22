@@ -486,6 +486,15 @@ tests for the receipt verifier's unknown-method and failed-query branches (86% -
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 42 - reconnect and resume
+
+What changed: tests for SSE reconnection via `Last-Event-ID` and for resuming a run that
+crashed after the challenge was recorded (the challenge is reused, not recomputed).
+Project coverage reaches 90% with 167 tests.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

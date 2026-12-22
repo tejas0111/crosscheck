@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 
@@ -343,3 +344,15 @@ def test_openapi_documents_typed_errors(client):
     assert error_ref("/api/runs", "post", "404").endswith("ErrorOut")
     assert error_ref("/api/runs", "post", "429").endswith("ErrorOut")
     assert error_ref("/api/runs/{run_id}/receipt", "get", "404").endswith("ErrorOut")
+
+
+def test_event_stream_resumes_from_last_event_id(client):
+    """EventSource reconnects with Last-Event-ID; the server must replay from there."""
+    run_id = _start_and_wait(client)
+    with client.stream(
+        "GET", f"/api/runs/{run_id}/events", headers={"Last-Event-ID": "5"}
+    ) as response:
+        body = "".join(response.iter_text())
+    ids = re.findall(r"^id: (\d+)$", body, re.MULTILINE)
+    assert ids and int(ids[0]) == 6
+    assert "id: 5\n" not in body

@@ -261,6 +261,51 @@ def test_unactionable_ruling_escalates():
     assert outcome.receipt is None
 
 
+def test_resume_reuses_a_recorded_challenge():
+    """Crash after the challenge: resume must reuse it instead of asking again."""
+
+    class Crash(BaseException):
+        pass
+
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_retries=2), events, runs)
+    original_deps = orchestrator._deps
+    state = {"crashed": False}
+
+    def crashing_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.adjudicator.adjudicate
+
+        def adjudicate(*args, **kwargs):
+            if not state["crashed"]:
+                state["crashed"] = True
+                raise Crash("died after the challenge")
+            return real(*args, **kwargs)
+
+        deps.adjudicator.adjudicate = adjudicate
+        return deps
+
+    orchestrator._deps = crashing_deps  # type: ignore[method-assign]
+    with pytest.raises(Crash):
+        orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    assert runs.get_run(run_id)["status"] == "ADJUDICATING"
+
+    resumed = Orchestrator(Settings(max_retries=2), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.answer is not None
+    assert resumed.answer.value == pytest.approx(97653.58, abs=0.01)
+    assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))
+    # the crashed attempt's challenge was reused, not re-run
+    attempt_zero = [
+        event
+        for event in events.read(run_id)
+        if event.type == "challenge.issued" and event.payload.get("attempt") == 0
+    ]
+    assert len(attempt_zero) == 1
+
+
 def test_budget_exhaustion_escalates_without_an_answer():
     events, runs = EventStore(), RunStore()
     orchestrator = Orchestrator(Settings(max_tool_calls=1), events, runs)
