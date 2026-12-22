@@ -77,9 +77,11 @@ class MCPServer:
         self.events = EventStore(self.settings.db_path)
         self.runs = RunStore(self.settings.db_path)
         seed = Path(self.settings.dataset_path)
-        if seed.is_file():
-            seed = seed.parent
-        self.warehouse = Warehouse(seed, Path(self.settings.data_dir) / "datasets")
+        self.warehouse = Warehouse(
+            seed,
+            Path(self.settings.data_dir) / "datasets",
+            seed_name=seed.stem if seed.is_file() else "demo",
+        )
         self.orchestrator = Orchestrator(
             self.settings, self.events, self.runs, warehouse=self.warehouse
         )

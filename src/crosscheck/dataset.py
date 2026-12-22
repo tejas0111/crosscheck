@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 import random
+import sqlite3
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
@@ -63,6 +64,32 @@ class Dataset:
                 writer.writerows(rows)
 
     @classmethod
+    def load_sqlite(cls, path: Path, name: str | None = None) -> Dataset:
+        """Read every table out of a SQLite database, opened read-only."""
+        if not path.is_file():
+            raise FileNotFoundError(f"no SQLite database at {path}")
+        conn = sqlite3.connect(f"file:{path.resolve()}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        try:
+            tables = [
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' "
+                    "AND name NOT LIKE 'sqlite_%' ORDER BY name"
+                )
+            ]
+            rows: dict[str, list[dict[str, Any]]] = {}
+            columns: dict[str, list[str]] = {}
+            for table in tables:
+                quoted = table.replace('"', '""')
+                cursor = conn.execute(f'SELECT * FROM "{quoted}"')
+                columns[table] = [d[0] for d in cursor.description]
+                rows[table] = [dict(row) for row in cursor.fetchall()]
+        finally:
+            conn.close()
+        return cls(name=name or path.stem, tables=rows, columns=columns)
+
+    @classmethod
     def load_csvs(cls, directory: Path, name: str | None = None) -> Dataset:
         tables: dict[str, list[dict[str, Any]]] = {}
         columns: dict[str, list[str]] = {}
@@ -74,6 +101,20 @@ class Dataset:
         if not tables:
             raise FileNotFoundError(f"no CSV files in {directory}")
         return cls(name=name or directory.name, tables=tables, columns=columns)
+
+
+SQLITE_SUFFIXES = {".db", ".sqlite", ".sqlite3"}
+
+
+def load_dataset(path: Path, name: str | None = None) -> Dataset:
+    """Load a dataset from a CSV directory, a CSV file or a SQLite database."""
+    if path.is_dir():
+        return Dataset.load_csvs(path, name=name)
+    if not path.is_file():
+        raise FileNotFoundError(f"no dataset at {path}")
+    if path.suffix.lower() in SQLITE_SUFFIXES:
+        return Dataset.load_sqlite(path, name=name)
+    return Dataset.load_csvs(path.parent, name=name or path.stem)
 
 
 def _coerce(row: dict[str, str]) -> dict[str, Any]:

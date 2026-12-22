@@ -104,9 +104,11 @@ class RunManager:
 
 def default_warehouse(settings: Settings) -> Warehouse:
     seed = Path(settings.dataset_path)
-    if seed.is_file():
-        seed = seed.parent
-    return Warehouse(seed_dir=seed, runtime_dir=Path(settings.data_dir) / "datasets")
+    return Warehouse(
+        seed_dir=seed,
+        runtime_dir=Path(settings.data_dir) / "datasets",
+        seed_name=seed.stem if seed.is_file() else "demo",
+    )
 
 
 def create_app(

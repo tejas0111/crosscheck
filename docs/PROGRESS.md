@@ -1205,6 +1205,28 @@ every skill used.
 - **Verify:** 255 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep hardening; the model path still needs a key.
 
+## Loop 72 - a real database source
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Why not the video:** the sandbox disk is 100% full (~18-38 MB free, 20 GB volume),
+  so a re-render of the walkthrough cannot even write its output. Documented, and the
+  next cited product flaw chosen instead.
+- **A SQLite source** (the one real database that needs no server here):
+  - `Dataset.load_sqlite` opens a database file **read-only** (`mode=ro`), reads every
+    table with its columns and rows;
+  - `load_dataset` routes a CSV directory, a single CSV or a `.db`/`.sqlite`/`.sqlite3`
+    file, and the CLI, the orchestrator's resume path and the Warehouse seed all use it;
+  - a single-file seed is named after its stem, so `crosscheck serve --dataset
+    warehouse.db` serves that database.
+- **Tests first:** a SQLite copy of the demo warehouse loads with the *same dataset
+  identity* as the CSV seed; the CLI reads it; a Warehouse seeded with the file serves
+  it as both `get` and `default`; a missing file raises `FileNotFoundError`.
+- **Honest limit:** this is a SQLite connector. Postgres/DuckDB/Snowflake clients are
+  not installed and no server is reachable from this sandbox, so they are not claimed.
+- **Verify:** 259 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep hardening; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

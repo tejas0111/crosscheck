@@ -53,7 +53,7 @@ Crosscheck is a multi-agent runtime for answers that can be checked.
   explains it, so the receipt proves the correction. Point it at different data and it fails loudly.
 - It runs on three warehouse metrics (net revenue, order count, average order value) and a
   second pack for SaaS MRR from a subscription history, over the shipped seed datasets
-  (warehouse or SaaS) or an uploaded warehouse CSV dataset.
+  (warehouse or SaaS), an uploaded warehouse CSV dataset, or an existing SQLite database.
 
 In the demo, the first query joins refunds before aggregating, so refunds duplicate item
 rows. The two methods land $18,069.05 apart; the adjudicator reads the row counts, points
@@ -107,7 +107,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 255 tests at 93% line coverage, including tamper detection,
+- A working protocol with 259 tests at 93% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.

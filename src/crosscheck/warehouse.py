@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .dataset import Dataset, _coerce
+from .dataset import Dataset, _coerce, load_dataset
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_ROWS_PER_TABLE = 100_000
@@ -131,20 +131,20 @@ class Warehouse:
         return self.runtime_dir / name
 
     def _seed_dirs(self) -> dict[str, Path]:
-        """The primary seed plus any sibling CSV directory (demo, demo-saas, ...)."""
+        """The primary seed plus sibling CSV directories or SQLite databases."""
         seeds: dict[str, Path] = {}
-        if self.seed_dir.is_dir() and any(self.seed_dir.glob("*.csv")):
+        is_csv_dir = self.seed_dir.is_dir() and any(self.seed_dir.glob("*.csv"))
+        if self.seed_dir.is_file() or is_csv_dir:
             seeds[self.seed_name] = self.seed_dir
         parent = self.seed_dir.parent
         if parent.is_dir():
             for path in sorted(parent.iterdir()):
-                if (
-                    path.is_dir()
-                    and path != self.seed_dir
-                    and any(path.glob("*.csv"))
-                    and path.name not in seeds
-                ):
+                if path == self.seed_dir or path.name in seeds:
+                    continue
+                if path.is_dir() and any(path.glob("*.csv")):
                     seeds[path.name] = path
+                elif path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}:
+                    seeds[path.stem] = path
         return seeds
 
     def exists(self, name: str) -> bool:
@@ -155,7 +155,7 @@ class Warehouse:
     def get(self, name: str) -> Dataset:
         seeds = self._seed_dirs()
         if name in seeds:
-            return Dataset.load_csvs(seeds[name], name=name)
+            return load_dataset(seeds[name], name=name)
         path = self._runtime_path(name)
         if not (path / "meta.json").exists():
             raise DatasetError(f"unknown dataset {name!r}")

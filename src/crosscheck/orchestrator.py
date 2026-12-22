@@ -16,7 +16,7 @@ from .agents.analyst import Proposed
 from .agents.verifier import Challenged
 from .budget import Budget, BudgetExceeded
 from .config import Settings
-from .dataset import Dataset
+from .dataset import Dataset, load_dataset
 from .events import EventStore
 from .intent import UnsupportedQuestion
 from .llm.base import ModelGateway
@@ -326,6 +326,8 @@ class Orchestrator:
         path = Path(self.settings.dataset_path)
         if path.is_dir() and any(path.glob("*.csv")):
             return Dataset.load_csvs(path)
+        if path.is_file():
+            return load_dataset(path)
         from .dataset import demo_dataset
 
         return demo_dataset()

@@ -171,3 +171,57 @@ def test_empty_refunds_table_is_still_queryable(warehouse):
     assert dataset.table("refunds") == []
     result = SQLSandbox(dataset).execute("SELECT COUNT(*) FROM refunds")
     assert result.scalar() == 0
+
+
+def _write_sqlite(path: Path) -> None:
+    import sqlite3
+
+    source = demo_dataset()
+    conn = sqlite3.connect(path)
+    try:
+        for table, rows in source.tables.items():
+            columns = source.columns_for(table)
+            conn.execute(f'CREATE TABLE "{table}" ({", ".join(columns)})')
+            placeholders = ", ".join("?" for _ in columns)
+            conn.executemany(
+                f'INSERT INTO "{table}" VALUES ({placeholders})',
+                [tuple(row[c] for c in columns) for row in rows],
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def test_a_dataset_can_be_read_from_a_sqlite_database(tmp_path):
+    from crosscheck.dataset import load_dataset
+
+    db = tmp_path / "warehouse.db"
+    _write_sqlite(db)
+    loaded = load_dataset(db)
+    assert loaded.table_names == demo_dataset().table_names
+    # Same rows and types -> the same identity as the CSV seed.
+    assert loaded.sha256() == demo_dataset().sha256()
+
+
+def test_the_cli_reads_a_sqlite_dataset(tmp_path):
+    from crosscheck.cli import _dataset
+
+    db = tmp_path / "warehouse.db"
+    _write_sqlite(db)
+    assert _dataset(str(db)).sha256() == demo_dataset().sha256()
+
+
+def test_a_missing_sqlite_file_fails_loudly(tmp_path):
+    from crosscheck.dataset import load_dataset
+
+    with pytest.raises(FileNotFoundError):
+        load_dataset(tmp_path / "nope.db")
+
+
+def test_the_warehouse_serves_a_sqlite_seed(tmp_path):
+    db = tmp_path / "warehouse.db"
+    _write_sqlite(db)
+    warehouse = Warehouse(db, tmp_path / "runtime", seed_name="warehouse")
+    assert warehouse.exists("warehouse")
+    assert warehouse.get("warehouse").sha256() == demo_dataset().sha256()
+    assert warehouse.default().sha256() == demo_dataset().sha256()

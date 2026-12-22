@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from .config import Settings
-from .dataset import Dataset, demo_dataset
+from .dataset import Dataset, demo_dataset, load_dataset
 from .events import EventStore
 from .orchestrator import Orchestrator
 from .receipts import verify_receipt
@@ -25,7 +25,7 @@ def _dataset(path: str) -> Dataset:
     if p.is_dir() and any(p.glob("*.csv")):
         return Dataset.load_csvs(p)
     if p.is_file():
-        return Dataset.load_csvs(p.parent, name=p.stem)
+        return load_dataset(p)
     return demo_dataset()
 
 

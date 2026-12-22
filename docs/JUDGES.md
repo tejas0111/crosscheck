@@ -760,6 +760,14 @@ subscription id, with the higher id carrying the lower MRR so a max-value shortc
 would fail) and orphan subscriptions. Both methods match the constructed truth in all
 three; 255 tests.
 
+## Iteration 72 - a SQLite source
+
+`--dataset` now accepts a SQLite database as well as CSV directories and files: opened
+read-only, every table and column read out, served by the CLI, the resume path and the
+Warehouse. Tests prove a SQLite copy of the demo warehouse keeps the same dataset
+identity as the CSV seed. Server databases (Postgres, DuckDB, Snowflake) are not
+claimed - their clients are not installed and no server is reachable here.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
