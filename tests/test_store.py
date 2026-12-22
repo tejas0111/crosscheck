@@ -18,7 +18,9 @@ def store() -> RunStore:
 
 
 def make_run(store: RunStore, run_id: str = "run_1", question: str = "q") -> None:
-    store.create_run(run_id, question, "demo", {"dataset_sha256": "a" * 64, "model": "offline-policy"})
+    store.create_run(
+        run_id, question, "demo", {"dataset_sha256": "a" * 64, "model": "offline-policy"}
+    )
 
 
 def make_receipt(run_id: str = "run_1") -> Receipt:
