@@ -94,3 +94,16 @@ def test_an_unhandled_qualifier_is_refused(question: str):
     """Ignoring a qualifier answers a different question, so refuse it."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue", "order_count", "aov"))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was gross revenue in Q3?",
+        "What was the profit margin in Q3?",
+    ],
+)
+def test_a_revenue_qualifier_it_cannot_represent_is_refused(question: str):
+    """'gross revenue' must not be answered - and stamped - as net revenue."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue",))

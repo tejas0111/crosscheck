@@ -227,7 +227,24 @@ class Analyst(Agent):
                 )
                 result = self.toolbox.run_sql(proposal.sql)
                 return Proposed(proposal=proposal, sql_result=result)
-            except (ModelError, AgentError, SQLError) as exc:
+            except SQLError as exc:
+                # The database's own error is the best critique: give it back once.
+                try:
+                    proposal = self._ask(
+                        Proposal,
+                        analyst_system(self._schema()),
+                        analyst_user(
+                            sub_question.question,
+                            sub_question.filters,
+                            f"The SQL failed: {exc}. Fix the query.",
+                        ),
+                    )
+                    result = self.toolbox.run_sql(proposal.sql)
+                    return Proposed(proposal=proposal, sql_result=result)
+                except (ModelError, AgentError, SQLError) as repair_exc:
+                    if not self._can_fallback(repair_exc):
+                        raise
+            except (ModelError, AgentError) as exc:
                 if not self._can_fallback(exc):
                     raise
 

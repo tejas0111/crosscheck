@@ -16,6 +16,7 @@ _UNSUPPORTED = re.compile(
     r"next quarter|last month|this month|next month|last week|this week|year to date|"
     r"month to date|quarter to date|ytd|mtd|yesterday|today|lately|recently|per|by|"
     r"largest|smallest|top|bottom|excluding|except|only|more than|less than|at least|"
+    r"gross|profit|margin|"
     r"at most|greater than|fewer than)\b"
 )
 

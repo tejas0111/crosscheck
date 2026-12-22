@@ -204,7 +204,8 @@ def test_two_invalid_outputs_fall_back_to_the_policy():
     assert "model.fallback" in kinds
 
 
-def test_a_hallucinated_table_falls_back_to_the_policy():
+def test_two_hallucinated_queries_fall_back_to_the_policy():
+    """One bad query is repaired (see above); a second one is a fallback."""
     bad_sql = json.dumps(
         {
             "claim": "x",
@@ -215,7 +216,7 @@ def test_a_hallucinated_table_falls_back_to_the_policy():
             "reasoning": "x",
         }
     )
-    gateway = FlakyGateway({"Analyst": [bad_sql]})
+    gateway = FlakyGateway({"Analyst": [bad_sql, bad_sql]})
     outcome, kinds = _run(gateway)
     assert outcome.status is RunStatus.COMPLETED
     assert "model.fallback" in kinds
@@ -243,3 +244,26 @@ def test_without_fallback_a_model_failure_fails_the_run():
         orchestrator.start(QUESTION_TEXT, demo_dataset(), pace_ms=0)
     run_id = runs.list_runs()[0]["id"]
     assert runs.get_run(run_id)["status"] == "FAILED"
+
+
+def test_a_model_sql_error_is_repaired_once():
+    """The database's error goes back to the model instead of straight to fallback."""
+    bad_sql = json.dumps(
+        {
+            "claim": "x",
+            "value": 1.0,
+            "unit": "USD",
+            "sql": "SELECT * FROM does_not_exist",
+            "method": "sql",
+            "reasoning": "x",
+        }
+    )
+    gateway = FlakyGateway({"Analyst": [bad_sql]})
+    outcome, kinds = _run(gateway)
+    assert outcome.status is RunStatus.COMPLETED
+    assert "model.fallback" not in kinds
+    # the repair prompt carries the database's error
+    assert any(
+        "does_not_exist" in prompt or "no such table" in prompt
+        for prompt in gateway.prompts
+    )

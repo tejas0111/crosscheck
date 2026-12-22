@@ -311,6 +311,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    if tables & set(SAAS_REQUIRED) and not tables & set(REQUIRED):",
         "    if False:",
     ),
+    (
+        "gross-revenue-allowed",
+        "src/crosscheck/intent.py",
+        '    r"gross|profit|margin|"',
+        '    r"',
+    ),
+    (
+        "sql-error-not-repaired",
+        "src/crosscheck/agents/analyst.py",
+        "            except SQLError as exc:\n                # The database's own error is the best critique: give it back once.",
+        "            except SQLError as exc:\n                if not self._can_fallback(exc):\n                    raise",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

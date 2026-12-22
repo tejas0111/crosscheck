@@ -2027,6 +2027,24 @@ every skill used.
 - **Verify:** 342 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 127 - gross revenue, and a model's SQL error
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fixed from panel round 16, tests first:**
+  - **"gross revenue" was certified as net revenue.** Qualifiers the metric cannot
+    represent (gross, profit, margin) are now refused like the other unsupported
+    selection words.
+  - **A model's SQL error was never repaired.** The analyst now gives the database's
+    own error back to the model once, before falling back; a second failure still
+    falls back to the policy. The test for the old behaviour now covers the fallback
+    after two bad queries.
+- **Two mutations added** (gross allowed, SQL error not repaired), both killed.
+  Catalogue: 61 total, 60 killable, all killed (the newest verified individually;
+  sandbox restarts prevent a single continuous run).
+- **Verify:** 345 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
