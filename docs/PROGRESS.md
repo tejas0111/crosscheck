@@ -454,6 +454,22 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 29 - walkthrough rebuilt
+
+- **Rules re-checked:** no change.
+- **Build:** the walkthrough was rebuilt from the refreshed console frames, so all three
+  videos now show the current UI. Two stale facts were fixed first: the engineering card's
+  "95 tests" became 109 and the narration said "ninety-five tests" - both corrected. The
+  caption timeline was updated after the rebuild (the engineering beat grew by 0.19 s) and
+  the walkthrough was re-captioned in place.
+- **Deliverables:** demo 73.4 s, short cut 62.8 s, walkthrough 101.4 s - all 1080p H.264,
+  -16 LUFS, with a `mov_text` caption track and SRT/VTT/transcripts beside them.
+- **Verify:** ALL CHECKS PASSED (5); link crawl 20 resources, no broken links; secret scan
+  clean.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -374,6 +374,15 @@ completed and verified at 8.3 runs/s.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 29 - all media current
+
+What changed: the walkthrough was rebuilt from the refreshed frames and the stale "95 tests"
+claims in its card and narration were corrected to 109, then the captions were regenerated
+for the new timeline. All three videos now show the current product.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

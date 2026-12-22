@@ -189,7 +189,7 @@ def mcp_card() -> str:
 
 def engineering() -> str:
     stats = [
-        ("95", "tests"),
+        ("109", "tests"),
         ("clean", "ruff + mypy"),
         ("3.11/3.12", "CI matrix"),
         ("4", "ADRs"),

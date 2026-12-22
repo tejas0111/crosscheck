@@ -29,7 +29,7 @@ MAX_WORDS = 11
 # (70.73 s and 101.17 s) and several boundaries were confirmed by scene detection.
 TIMELINES = {
     "demo": [4.57, 10.79, 10.69, 9.37, 10.91, 10.57, 5.55, 2.70, 3.39, 4.86],
-    "walkthrough": [8.43, 14.36, 12.68, 10.14, 7.93, 8.79, 6.25, 9.15, 7.98, 10.64, 4.86],
+    "walkthrough": [8.43, 14.36, 12.68, 10.14, 7.93, 8.79, 6.25, 9.15, 7.98, 10.83, 4.86],
 }
 SOURCES = {"demo": BEATS, "walkthrough": BEATS_WALKTHROUGH}
 FILES = {"demo": "crosscheck-demo.mp4", "walkthrough": "crosscheck-walkthrough.mp4"}
@@ -109,7 +109,8 @@ def transcript(which: str, cues: list[tuple[float, float, str]]) -> str:
 
 
 def main() -> int:
-    for which in ("demo", "walkthrough"):
+    selected = tuple(sys.argv[1:]) or ("demo", "walkthrough")
+    for which in selected:
         cues, total = build(which)
         video = DEMO / FILES[which]
         probe = subprocess.run(
@@ -138,7 +139,8 @@ def main() -> int:
         print(f"{which}: {len(cues)} cues, {total:.1f}s -> {srt_path.name}, {vtt_path.name}, soft subs in {video.name}")
 
     # the web player gets the demo captions too
-    (ROOT / "web/assets/demo.vtt").write_text(vtt(build("demo")[0]))
+    if "demo" in selected:
+        (ROOT / "web/assets/demo.vtt").write_text(vtt(build("demo")[0]))
     print("wrote web/assets/demo.vtt")
     return 0
 

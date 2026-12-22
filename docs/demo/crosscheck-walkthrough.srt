@@ -107,25 +107,25 @@ It is also a tool for other agents: an MCP server
 exposing ask data, verify receipt and list datasets.
 
 28
-00:01:25,860 --> 00:01:30,996
-And the engineering is checkable: ninety-five tests, a CI matrix, Docker,
+00:01:25,860 --> 00:01:30,014
+And the engineering is checkable: a hundred and nine tests, a
 
 29
-00:01:31,076 --> 00:01:33,355
-per-run budgets and crash-resume.
+00:01:30,094 --> 00:01:33,623
+CI matrix, Docker, per-run budgets and crash-resume.
 
 30
-00:01:33,435 --> 00:01:36,070
+00:01:33,703 --> 00:01:36,260
 One command runs exactly what CI runs.
 
 31
-00:01:36,500 --> 00:01:37,422
+00:01:36,690 --> 00:01:37,612
 Crosscheck.
 
 32
-00:01:37,502 --> 00:01:39,343
+00:01:37,692 --> 00:01:39,533
 Don't trust the agents.
 
 33
-00:01:39,423 --> 00:01:40,930
+00:01:39,613 --> 00:01:41,120
 Trust the protocol.
