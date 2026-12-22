@@ -191,6 +191,8 @@ def test_invalid_json_is_repaired_once():
     outcome, kinds = _run(gateway)
     assert outcome.status is RunStatus.COMPLETED
     assert kinds.count("model.called") >= 2
+    # repaired, not abandoned to the policy
+    assert "model.fallback" not in kinds
     # the repair prompt carries the validation error back to the model
     assert "json" in gateway.prompts[1].lower()
 

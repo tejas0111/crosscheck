@@ -240,6 +240,25 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if len(named) > 1:",
         "        if False:",
     ),
+    # -- the online path's failure handling -----------------------------------
+    (
+        "no-model-fallback",
+        "src/crosscheck/agents/base.py",
+        "        if not self.fallback:\n            return False",
+        "        if True:\n            return False",
+    ),
+    (
+        "no-repair-attempt",
+        "src/crosscheck/agents/base.py",
+        "        for attempt in range(2):",
+        "        for attempt in range(1):",
+    ),
+    (
+        "sql-error-not-caught",
+        "src/crosscheck/agents/analyst.py",
+        "            except (ModelError, AgentError, SQLError) as exc:",
+        "            except (ModelError, AgentError) as exc:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

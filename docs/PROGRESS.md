@@ -1659,6 +1659,21 @@ every skill used.
 - **Verify:** 304 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 99 - mutations for the online failure handling
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Three mutations added** for the failure-path tests: disable the model fallback,
+  remove the one repair attempt, and stop catching SQL errors from a hallucinated
+  query.
+- **All three killed.** A first attempt at the fallback mutation matched no code (the
+  real guard is `if not self.fallback: return False`, not `return self.fallback`); it
+  was retargeted rather than counted. The repair test now also asserts that no
+  `model.fallback` event occurred, so it distinguishes repair from abandonment.
+- **Full catalogue: 50/50 killable mutations killed** (51 total, one equivalent).
+- **Verify:** 304 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
