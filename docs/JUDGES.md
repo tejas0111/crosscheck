@@ -590,6 +590,15 @@ What changed: a smoke suite for the web surface and the API's error contract, ra
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 54 - the current HEAD, verified end to end
+
+What changed: nothing in the product - HEAD was re-verified from a clean clone with a new
+venv, and the full audit (submission references, markdown links, live-site crawl, secret
+scan) passed.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
