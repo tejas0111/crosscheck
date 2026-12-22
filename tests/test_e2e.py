@@ -634,3 +634,37 @@ def test_the_receipt_checks_artifact_hashes_not_only_values(finished):
     checks = verify_receipt(bad.sealed(), demo_dataset())
     assert any(c.name == "accepted[0].sql.hash" and not c.ok for c in checks)
     assert all(c.ok for c in checks if not c.name.endswith(".hash"))
+
+
+def test_a_period_with_no_data_is_not_certified_as_zero():
+    """An empty result set is 'no data', not a verified $0.00."""
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        "What was net revenue in Q4 2025?", demo_dataset(), pace_ms=0
+    )
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None
+    escalated = [e for e in events.read(outcome.run_id) if e.type == "run.escalated"]
+    assert escalated and "no data" in escalated[0].payload["reason"].lower()
+
+
+def test_a_corrected_claim_uses_the_metric_itself():
+    from crosscheck.models import Proposal
+    from crosscheck.orchestrator import corrected_proposal
+
+    proposal = Proposal(claim="Net revenue is $1.00", value=1.0, sql="SELECT 1")
+    assert corrected_proposal(proposal, "order_count", 55).claim == "Order count is 55"
+    assert (
+        corrected_proposal(proposal, "aov", 12.5).claim == "Average order value is $12.50"
+    )
+    assert corrected_proposal(proposal, "revenue", 97653.58).claim == "Net revenue is $97,653.58"
+
+
+def test_a_resumed_adjudication_gets_the_recorded_sql_result():
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    recorded = orchestrator._sql_result_from(events.read(outcome.run_id))
+    assert recorded.sql.startswith("WITH")  # the retry's pre-aggregated query
+    assert recorded.columns and recorded.rows
+    assert recorded.row_count == len(recorded.rows)

@@ -1243,6 +1243,31 @@ every skill used.
 - **Verify:** 261 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep hardening; the model path still needs a key.
 
+## Loop 74 - panel round 5, and certified misparses
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 5** (three fresh judges, submission + criteria only): weighted
+  **7.10 / 6.90 / 6.10**, rank **top 10-15%** - flat against round 4.
+- **Fixed from their reports, tests first:**
+  - **A misparsed question was certified.** "last quarter" was read as all time
+    ("last year" was refused, "last quarter" was not); "mid-market" and "small
+    business" were not recognised as segments and silently dropped. Relative periods
+    are now refused, and the segment aliases are understood, so a named segment is
+    never discarded.
+  - **An empty period was a verified $0.00.** `SUM` over no rows is NULL, and
+    `NULL or 0` became a confident zero with a receipt. A run whose query returns no
+    scalar now escalates with "no data" and publishes nothing.
+  - **The corrected claim was always "Net revenue is $...".** It now uses the
+    metric's own label and unit (a corrected order count reads "Order count is 55").
+  - **A resumed ruling saw an empty SQL result.** The resumed adjudication now
+    rebuilds the recorded `SQLResult` from the run's artifact instead of passing
+    `SQLResult(sql="", columns=[], rows=[])`.
+- **Not addressed:** the structural objections (no real model run, same-author
+  methods, no public repo or hosted video).
+- **Verify:** 273 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

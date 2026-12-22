@@ -12,13 +12,23 @@ from .metrics import custom_metrics
 # ranking, trends, rates or relative dates. Refusing beats certifying a wrong number.
 _UNSUPPORTED = re.compile(
     r"\b(which|why|how are|how is|how do|trend|rate|highest|lowest|best|worst|compare|"
-    r"forecast|predict|last year|this year|yesterday|today|lately|recently|per|by)\b"
+    r"forecast|predict|last year|this year|last quarter|previous quarter|this quarter|"
+    r"next quarter|last month|this month|next month|last week|this week|year to date|"
+    r"month to date|quarter to date|ytd|mtd|yesterday|today|lately|recently|per|by)\b"
 )
 
 
 class UnsupportedQuestion(ValueError):
     """The question does not name a metric the dataset can verify."""
 
+
+# What a person may type for each segment. Dropping an unrecognised segment word
+# would silently answer a different question, so every common spelling is listed.
+SEGMENT_ALIASES = {
+    "enterprise": ("enterprise",),
+    "midmarket": ("midmarket", "mid-market", "mid market"),
+    "smb": ("smb", "small business", "small-business"),
+}
 
 QUARTERS = {
     "q1": ("01-01", "03-31"),
@@ -87,7 +97,10 @@ def parse_intent(
             "This question does not name something I can verify. On this dataset I can "
             f"check: {', '.join(metrics)}."
         )
-    segment = next((s for s in SEGMENTS if s in q), None)
+    segment = next(
+        (s for s in SEGMENTS if any(alias in q for alias in SEGMENT_ALIASES.get(s, (s,)))),
+        None,
+    )
 
     start: str | None = None
     end: str | None = None

@@ -775,6 +775,14 @@ through SQLite with the same identity and the same verified values) and by three
 mutations. One survived at first - the Warehouse's sibling-database scan was untested
 - which produced a new test. Final: 27/27 killable mutations killed.
 
+## Iteration 74 - panel round 5
+
+Fresh judges scored 7.10 / 6.90 / 6.10 weighted (top 10-15%). The skeptical judge
+showed that misparses were certified ("last quarter" as all time, "mid-market" as all
+segments, an empty period as a verified $0.00) and the sponsor found the hardcoded
+"Net revenue" correction, an empty SQL result in resumed adjudication, and the
+untested sibling SQLite seed. All are fixed with tests; 273 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

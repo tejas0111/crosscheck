@@ -51,6 +51,22 @@ from .tools.registry import Toolbox
 from .tools.sql import SQLResult, SQLSandbox
 
 
+def corrected_proposal(proposal: Proposal, metric: str, artifact_value: float) -> Proposal:
+    """The artifact is authoritative; the claim is rewritten in the metric's own terms."""
+    from .metrics import metric_label
+    from .tools.recompute import format_value
+
+    return proposal.model_copy(
+        update={
+            "value": artifact_value,
+            "claim": (
+                f"{metric_label(metric)} is "
+                f"{format_value(metric, artifact_value, with_unit=False)}"
+            ),
+        }
+    )
+
+
 @dataclass
 class RunOutcome:
     run_id: str
@@ -478,6 +494,24 @@ class Orchestrator:
             raise ProtocolViolation(f"attempt from unexpected state {current.value}")
 
         proposed: Proposed = deps.analyst.propose(sub_question, critique, attempt)
+        if proposed.sql_result.scalar() is None:
+            # SUM over no matching rows is NULL, not zero: certifying 0.00 would be a
+            # confident answer to a question the data cannot answer.
+            facts.refused = True
+            self._transition(ctx, facts, RunStatus.ESCALATED)
+            self._emit(
+                ctx,
+                "run.escalated",
+                "protocol",
+                {
+                    "reason": (
+                        "no data for that question: the query matched no rows, so there is "
+                        "no number to verify (a zero would be indistinguishable from no data)."
+                    ),
+                    "attempts": attempt + 1,
+                },
+            )
+            return _AttemptResult(kind="escalated")
         proposal = proposed.proposal
         artifact_value = float(proposed.sql_result.scalar() or 0.0)
         if abs(artifact_value - proposal.value) > TOLERANCE:
@@ -488,12 +522,7 @@ class Orchestrator:
                 "protocol",
                 {"stated": proposal.value, "artifact": artifact_value},
             )
-            proposal = proposal.model_copy(
-                update={
-                    "value": artifact_value,
-                    "claim": f"Net revenue is ${artifact_value:,.2f}",
-                }
-            )
+            proposal = corrected_proposal(proposal, sub_question.metric, artifact_value)
         sql_content = sql_artifact_content(proposed.sql_result.to_dict())
         sql_artifact = self._artifact(ctx, "sql_result", sql_content)
         self._emit(
@@ -744,7 +773,7 @@ class Orchestrator:
         ruling = deps.adjudicator.adjudicate(
             sub_question,
             proposal,
-            SQLResult(sql="", columns=[], rows=[]),
+            self._sql_result_from(events),
             challenge or Challenge(agrees=False, value=0.0),
         )
         self._emit(ctx, "adjudication.ruled", "adjudicator", ruling.model_dump())
@@ -768,6 +797,23 @@ class Orchestrator:
         facts.retries += 1
         facts.no_actionable_ruling = False
         return _AttemptResult(kind="retry", critique=ruling.critique)
+
+    def _sql_result_from(self, events: list[Any]) -> SQLResult:
+        """The recorded query result, so a resumed ruling sees the same evidence."""
+        for event in reversed(events):
+            if event.type == "artifact.created" and event.payload.get("kind") == "sql_result":
+                artifact = self.runs.get_artifact(str(event.payload.get("artifact_id", "")))
+                if artifact is not None:
+                    content = artifact.content
+                    return SQLResult(
+                        sql=str(content.get("sql", "")),
+                        columns=[str(c) for c in content.get("columns", [])],
+                        rows=[list(row) for row in content.get("rows", [])],
+                        row_count=int(content.get("row_count", 0)),
+                        truncated=bool(content.get("truncated", False)),
+                        elapsed_ms=float(content.get("elapsed_ms", 0.0)),
+                    )
+        return SQLResult(sql="", columns=[], rows=[])
 
     @staticmethod
     def _last_artifact_sha(events: list[Any], kind: str) -> str:
