@@ -38,7 +38,7 @@ async function load() {
     count.textContent = "unavailable";
     const tr = document.createElement("tr");
     const td = cell(`Could not load runs: ${error.message}`, "muted");
-    td.colSpan = 6;
+    td.colSpan = 7;
     tr.append(td);
     tbody.append(tr);
     return;
@@ -48,7 +48,7 @@ async function load() {
   if (!runs.length) {
     const tr = document.createElement("tr");
     const td = cell("No runs yet. Open the console and ask a question.", "muted");
-    td.colSpan = 6;
+    td.colSpan = 7;
     tr.append(td);
     tbody.append(tr);
     return;
@@ -65,6 +65,7 @@ async function load() {
     tag.textContent = run.status;
     status.append(tag);
     tr.append(status);
+    tr.append(cell(run.answer ? run.answer.display : "\u2014", "mono small"));
     tr.append(cell(timeAgo(run.created_at), "small muted"));
     const open = document.createElement("td");
     const link = document.createElement("a");

@@ -356,3 +356,11 @@ def test_event_stream_resumes_from_last_event_id(client):
     ids = re.findall(r"^id: (\d+)$", body, re.MULTILINE)
     assert ids and int(ids[0]) == 6
     assert "id: 5\n" not in body
+
+
+def test_run_list_includes_the_verified_answer(client):
+    run_id = _start_and_wait(client)
+    listed = client.get("/api/runs").json()
+    row = next(r for r in listed if r["id"] == run_id)
+    assert row["answer"]["display"] == "$97,653.58"
+    assert row["answer"]["confidence"] == "verified"

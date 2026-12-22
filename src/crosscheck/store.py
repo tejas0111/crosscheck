@@ -103,13 +103,17 @@ class RunStore:
     def list_runs(self, limit: int = 20, offset: int = 0) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT * FROM runs ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+                "SELECT r.*, p.body AS receipt_body FROM runs r "
+                "LEFT JOIN receipts p ON p.run_id = r.id "
+                "ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?",
                 (limit, offset),
             ).fetchall()
         out = []
         for row in rows:
             record = dict(row)
+            body = record.pop("receipt_body", None)
             record["config"] = json.loads(record["config"])
+            record["answer"] = json.loads(body)["answer"] if body else None
             out.append(record)
         return out
 

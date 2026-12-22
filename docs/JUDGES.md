@@ -599,6 +599,14 @@ scan) passed.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 55 - history that shows the outcome
+
+What changed: the run list API and page now show the verified answer per run instead of
+only a status, so a judge can read the history as outcomes.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

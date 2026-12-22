@@ -61,6 +61,7 @@ class RunRecordOut(BaseModel):
     config: dict[str, Any]
     created_at: str
     updated_at: str
+    answer: FinalAnswer | None = None
 
 
 class ClaimOut(BaseModel):

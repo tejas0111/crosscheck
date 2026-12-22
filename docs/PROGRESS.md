@@ -833,6 +833,15 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 55 - the answer in the run history
+
+- **Rules re-checked:** no change.
+- **Build (test first):** `GET /api/runs` returned status and metadata but not the verified answer, so the history page could not show what each run concluded. The list projection now joins the receipts and returns the answer, the response model declares it, and the runs page has an Answer column. The test failed first (no `answer` key) and passes now.
+- **Verify:** ruff, mypy and pytest exit 0; the live API returns the answer per run and the page renders the column.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
