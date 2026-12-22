@@ -618,6 +618,23 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 40 - the protocol's other endings
+
+- **Rules re-checked:** no change.
+- **Build:** the end-to-end tests only covered the disputed-then-accepted path. Added:
+  - **agreement on the first attempt**: on the same warehouse with an empty refunds table
+    there is no fan-out, so both methods agree and the run is accepted in one attempt -
+    proof that the system does not manufacture a dispute;
+  - **exhausted retries**: a verifier forced to disagree every time ends the run
+    `ESCALATED` with no answer and no receipt;
+  - **an unactionable ruling**: when the adjudicator cannot be decisive, the run escalates
+    rather than guessing.
+- **Result:** orchestrator coverage 87% -> **89%**; 163 tests; project coverage 89%.
+- **Verify:** make check green.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

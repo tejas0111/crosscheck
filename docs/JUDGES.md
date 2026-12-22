@@ -469,6 +469,15 @@ seed-protection rule.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 40 - every ending of the protocol
+
+What changed: end-to-end tests for the non-happy paths - first-attempt agreement (the
+system does not manufacture disputes), retry exhaustion, and an unactionable ruling -
+raising orchestrator coverage to 89%.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

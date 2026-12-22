@@ -7,7 +7,7 @@ import pytest
 from crosscheck.config import Settings
 from crosscheck.dataset import demo_dataset, demo_saas_dataset
 from crosscheck.events import EventStore
-from crosscheck.models import RunStatus
+from crosscheck.models import Ruling, RunStatus
 from crosscheck.orchestrator import Orchestrator
 from crosscheck.receipts import verify_receipt
 from crosscheck.store import RunStore
@@ -175,6 +175,74 @@ def test_mrr_run_disputes_and_accepts():
     ]
     assert verdicts == ["DISPUTED", "ACCEPTED"]
     assert all(c.ok for c in verify_receipt(outcome.receipt, demo_saas_dataset()))
+
+
+def test_agreement_is_accepted_on_the_first_attempt():
+    """Without the join hazard the protocol must NOT manufacture a dispute."""
+    dataset = demo_dataset()
+    clean = type(dataset)(
+        name="no-refunds",
+        tables={**dataset.tables, "refunds": []},
+        columns={"refunds": ["refund_id", "order_id", "amount", "reason", "status"]},
+    )
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(QUESTION, clean, pace_ms=0)
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer is not None and outcome.answer.attempts == 1
+    verdicts = [
+        e.payload["kind"] for e in events.read(outcome.run_id) if e.type == "verdict.rendered"
+    ]
+    assert verdicts == ["ACCEPTED"]
+    assert all(c.ok for c in verify_receipt(outcome.receipt, clean))
+
+
+def test_exhausted_retries_escalate_without_an_answer():
+    from crosscheck.agents.verifier import Challenged
+
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_retries=1), events, runs)
+    original_deps = orchestrator._deps
+
+    def lying_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.verifier.challenge
+
+        def challenge(sub_question, proposal):
+            result = real(sub_question, proposal)
+            return Challenged(
+                challenge=result.challenge.model_copy(
+                    update={"agrees": False, "value": result.challenge.value + 1000}
+                ),
+                evidence=result.evidence,
+            )
+
+        deps.verifier.challenge = challenge
+        return deps
+
+    orchestrator._deps = lying_deps  # type: ignore[method-assign]
+    outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None and outcome.receipt is None
+    assert runs.get_receipt(outcome.run_id) is None
+    assert "run.escalated" in [e.type for e in events.read(outcome.run_id)]
+
+
+def test_unactionable_ruling_escalates():
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_retries=2), events, runs)
+    original_deps = orchestrator._deps
+
+    def unsure_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        deps.adjudicator.adjudicate = lambda *a, **k: Ruling(
+            culprit="none", critique="not decisive", actionable=False
+        )
+        return deps
+
+    orchestrator._deps = unsure_deps  # type: ignore[method-assign]
+    outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.receipt is None
 
 
 def test_budget_exhaustion_escalates_without_an_answer():
