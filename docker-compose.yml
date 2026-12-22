@@ -1,0 +1,19 @@
+services:
+  crosscheck:
+    build: .
+    image: crosscheck:0.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      CROSSCHECK_DB: /data/crosscheck.db
+      CROSSCHECK_DATASET: /app/data/demo
+      # Optional: point the agents at any OpenAI-compatible endpoint.
+      # CROSSCHECK_MODEL_BASE_URL: https://api.openai.com/v1
+      # CROSSCHECK_MODEL_API_KEY: ${CROSSCHECK_MODEL_API_KEY}
+      # CROSSCHECK_MODEL: gpt-4o-mini
+    volumes:
+      - crosscheck-data:/data
+    restart: unless-stopped
+
+volumes:
+  crosscheck-data:

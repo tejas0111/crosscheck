@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Install
+        run: |
+          uv venv --python ${{ matrix.python-version }} .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+      - name: Lint
+        run: .venv/bin/ruff check src tests
+      - name: Typecheck
+        run: .venv/bin/mypy src
+      - name: Test
+        run: .venv/bin/python -m pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t crosscheck:ci .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name crosscheck -p 8000:8000 crosscheck:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/health && break || sleep 2
+          done
+          curl -fsS http://localhost:8000/api/health | grep '"ok":true'
+          docker logs crosscheck
+          docker rm -f crosscheck

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# App state
+crosscheck.db
+crosscheck.db-shm
+crosscheck.db-wal
+*.sqlite
+
+# Local artifacts
+frames/
+*.mp4.tmp
+.env
+
+# Video build intermediates (regenerate with scripts/make_video.py)
+assets/video/beats/
+assets/video/audio/
+assets/video/video-track.mp4
+assets/video/audio-track.wav
+assets/video/*.txt
