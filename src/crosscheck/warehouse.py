@@ -130,14 +130,32 @@ class Warehouse:
     def _runtime_path(self, name: str) -> Path:
         return self.runtime_dir / name
 
+    def _seed_dirs(self) -> dict[str, Path]:
+        """The primary seed plus any sibling CSV directory (demo, demo-saas, ...)."""
+        seeds: dict[str, Path] = {}
+        if self.seed_dir.is_dir() and any(self.seed_dir.glob("*.csv")):
+            seeds[self.seed_name] = self.seed_dir
+        parent = self.seed_dir.parent
+        if parent.is_dir():
+            for path in sorted(parent.iterdir()):
+                if (
+                    path.is_dir()
+                    and path != self.seed_dir
+                    and any(path.glob("*.csv"))
+                    and path.name not in seeds
+                ):
+                    seeds[path.name] = path
+        return seeds
+
     def exists(self, name: str) -> bool:
-        if name == self.seed_name:
-            return self.seed_dir.is_dir() and any(self.seed_dir.glob("*.csv"))
+        if name in self._seed_dirs():
+            return True
         return (self._runtime_path(name) / "meta.json").exists()
 
     def get(self, name: str) -> Dataset:
-        if name == self.seed_name:
-            return Dataset.load_csvs(self.seed_dir, name=self.seed_name)
+        seeds = self._seed_dirs()
+        if name in seeds:
+            return Dataset.load_csvs(seeds[name], name=name)
         path = self._runtime_path(name)
         if not (path / "meta.json").exists():
             raise DatasetError(f"unknown dataset {name!r}")
@@ -152,11 +170,11 @@ class Warehouse:
 
     def list(self) -> list[DatasetInfo]:
         infos: list[DatasetInfo] = []
-        if self.exists(self.seed_name):
-            dataset = self.get(self.seed_name)
+        for seed_name in self._seed_dirs():
+            dataset = self.get(seed_name)
             infos.append(
                 DatasetInfo(
-                    name=self.seed_name,
+                    name=seed_name,
                     sha256=dataset.sha256(),
                     tables={k: len(v) for k, v in dataset.tables.items()},
                     source="seed",

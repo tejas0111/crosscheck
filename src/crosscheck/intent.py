@@ -34,14 +34,24 @@ class Intent:
         return out
 
 
-def parse_intent(question: str) -> Intent:
+def parse_intent(
+    question: str, metrics: tuple[str, ...] = ("revenue", "order_count", "aov")
+) -> Intent:
     q = question.lower()
-    if re.search(r"average order value|\baov\b", q):
+    if "mrr" in metrics and re.search(
+        r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue", q
+    ):
+        metric = "mrr"
+    elif "aov" in metrics and re.search(r"average order value|\baov\b", q):
         metric = "aov"
-    elif re.search(r"how many orders|order count|number of orders|count of orders|orders were", q):
+    elif "order_count" in metrics and re.search(
+        r"how many orders|order count|number of orders|count of orders|orders were", q
+    ):
         metric = "order_count"
-    else:
+    elif "revenue" in metrics:
         metric = "revenue"
+    else:
+        metric = metrics[0] if metrics else "revenue"
     segment = next((s for s in SEGMENTS if s in q), None)
 
     start: str | None = None

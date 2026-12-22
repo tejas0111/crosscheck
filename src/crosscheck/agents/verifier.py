@@ -41,20 +41,30 @@ class Verifier(Agent):
         independent = float(evidence["value"])
         agrees = abs(independent - proposal.value) <= TOLERANCE
         delta = round(independent - proposal.value, 2)
+        if metric == "mrr":
+            evidence_text = (
+                f"{evidence['accounts_matched']} accounts, {evidence['subscription_rows']} "
+                f"subscription rows ({evidence['accounts_with_multiple_rows']} accounts with "
+                f"more than one); summing every row gives "
+                f"{format_value(metric, evidence['naive_join_value'])}."
+            )
+        else:
+            evidence_text = (
+                f"{evidence['orders_matched']} orders, {evidence['item_rows']} item rows, "
+                f"{evidence['refund_rows']} refund rows; the naive join would have produced "
+                f"{evidence['naive_join_rows']:,} rows."
+            )
         if agrees:
             reasoning = (
                 f"Independent row-level recompute gives {format_value(metric, independent)}; "
                 f"the analyst's {format_value(metric, proposal.value)} agrees within "
-                f"{TOLERANCE:.2f}."
+                f"{TOLERANCE:.2f}. Evidence: {evidence_text}"
             )
         else:
             reasoning = (
                 f"Independent row-level recompute gives {format_value(metric, independent)} but "
                 f"the analyst claims {format_value(metric, proposal.value)} "
-                f"(delta {format_value(metric, delta)}). Evidence: "
-                f"{evidence['orders_matched']} orders, {evidence['item_rows']} item rows, "
-                f"{evidence['refund_rows']} refund rows; the naive join would have produced "
-                f"{evidence['naive_join_rows']:,} rows."
+                f"(delta {format_value(metric, delta)}). Evidence: {evidence_text}"
             )
 
         if self.online:

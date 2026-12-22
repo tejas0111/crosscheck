@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from crosscheck.config import Settings
-from crosscheck.dataset import demo_dataset
+from crosscheck.dataset import demo_dataset, demo_saas_dataset
 from crosscheck.events import EventStore
 from crosscheck.models import RunStatus
 from crosscheck.orchestrator import Orchestrator
@@ -159,6 +159,22 @@ def test_resume_after_a_crash_completes_and_verifies():
     assert resumed.answer is not None
     assert resumed.answer.value == pytest.approx(97653.58, abs=0.01)
     assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))
+
+
+def test_mrr_run_disputes_and_accepts():
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        "What is the current MRR for enterprise accounts?", demo_saas_dataset(), pace_ms=0
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer is not None
+    assert outcome.answer.display.startswith("$")
+    assert outcome.answer.attempts == 2
+    verdicts = [
+        e.payload["kind"] for e in events.read(outcome.run_id) if e.type == "verdict.rendered"
+    ]
+    assert verdicts == ["DISPUTED", "ACCEPTED"]
+    assert all(c.ok for c in verify_receipt(outcome.receipt, demo_saas_dataset()))
 
 
 def test_budget_exhaustion_escalates_without_an_answer():

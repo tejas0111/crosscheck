@@ -41,6 +41,8 @@ class Adjudicator(Agent):
 
     @staticmethod
     def _rule(proposal: Proposal, challenge: Challenge, metric: str = "revenue") -> Ruling:
+        if metric == "mrr":
+            return Adjudicator._rule_mrr(proposal, challenge)
         detail = challenge.detail
         row_value = detail.get("value")
         naive_value = detail.get("naive_join_value", detail.get("naive_join_net_value"))
@@ -120,4 +122,63 @@ class Adjudicator(Agent):
                 "Both artifacts are internally consistent and the evidence does not identify "
                 "a culprit. Escalating to a human rather than guessing."
             ),
+        )
+
+    @staticmethod
+    def _rule_mrr(proposal: Proposal, challenge: Challenge) -> Ruling:
+        detail = challenge.detail
+        row_value = float(detail.get("value", 0))
+        naive_value = float(detail.get("naive_join_value", 0))
+        rows = int(detail.get("subscription_rows", 0))
+        accounts = int(detail.get("accounts_matched", 0))
+        multi = int(detail.get("accounts_with_multiple_rows", 0))
+        worst = (detail.get("worst_accounts") or [None])[0]
+
+        if (
+            abs(proposal.value - naive_value) <= TOLERANCE
+            and abs(challenge.value - row_value) <= TOLERANCE
+            and multi
+        ):
+            example = (
+                f" (e.g. {worst['account_id']}: {worst['rows']} rows, "
+                f"${worst['all_rows_mrr']:,.2f} vs ${worst['latest_mrr']:,.2f} latest)"
+                if worst
+                else ""
+            )
+            return Ruling(
+                culprit="analyst",
+                actionable=True,
+                critique=(
+                    f"Your MRR ${proposal.value:,.2f} sums every subscription row: {rows} rows "
+                    f"across {accounts} accounts, and {multi} accounts have more than one row"
+                    f"{example}. Subscriptions is a history table and MRR is point-in-time - "
+                    "take the latest row per account (ROW_NUMBER() OVER (PARTITION BY "
+                    "account_id ORDER BY effective_at DESC)) and sum that."
+                ),
+            )
+        if (
+            abs(challenge.value - row_value) <= TOLERANCE
+            and abs(proposal.value - naive_value) > TOLERANCE
+        ):
+            return Ruling(
+                culprit="analyst",
+                actionable=True,
+                critique=(
+                    f"Your MRR ${proposal.value:,.2f} does not reconcile with the latest-row "
+                    f"total ${row_value:,.2f}. Re-derive per account before summing."
+                ),
+            )
+        if (
+            abs(proposal.value - naive_value) <= TOLERANCE
+            and abs(challenge.value - row_value) > TOLERANCE
+        ):
+            return Ruling(
+                culprit="verifier",
+                actionable=True,
+                critique="The verifier's total does not match its own per-account evidence.",
+            )
+        return Ruling(
+            culprit="none",
+            actionable=False,
+            critique="No decisive evidence between the artifacts; escalating instead of guessing.",
         )

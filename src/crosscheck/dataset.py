@@ -89,6 +89,68 @@ def _coerce(row: dict[str, str]) -> dict[str, Any]:
     return out
 
 
+def demo_saas_dataset(seed: int = 23, n_accounts: int = 140) -> Dataset:
+    """A subscription business: accounts, a subscription *history*, and users.
+
+    The hazard is temporal: subscriptions is an append-only history with several
+    active-looking rows per account, so a plain SUM over it overstates MRR. The
+    independent method takes the latest row per account.
+    """
+    rng = random.Random(seed)
+    plans = [("starter", 49.0), ("growth", 199.0), ("scale", 799.0), ("enterprise", 2400.0)]
+    accounts: list[dict[str, Any]] = []
+    subscriptions: list[dict[str, Any]] = []
+    users: list[dict[str, Any]] = []
+    start = date(2024, 1, 1)
+    sub_no = 0
+    user_no = 0
+
+    for i in range(n_accounts):
+        aid = f"A-{1000 + i}"
+        segment = rng.choices(SEGMENTS, weights=[0.30, 0.40, 0.30])[0]
+        accounts.append(
+            {
+                "account_id": aid,
+                "name": f"Account {i:03d}",
+                "segment": segment,
+                "region": rng.choice(REGIONS),
+                "started_at": (start + timedelta(days=rng.randrange(600))).isoformat(),
+            }
+        )
+        for _ in range(rng.randint(1, 4)):
+            user_no += 1
+            users.append(
+                {
+                    "user_id": f"U-{user_no:04d}",
+                    "account_id": aid,
+                    "role": rng.choice(["admin", "member", "billing"]),
+                    "created_at": (start + timedelta(days=rng.randrange(600))).isoformat(),
+                }
+            )
+        _, base_plan = rng.choice(plans)
+        base = base_plan * rng.uniform(0.8, 1.3)
+        rows = rng.choices([1, 2, 3, 4], weights=[0.34, 0.30, 0.21, 0.15])[0]
+        day = rng.randrange(0, 500)
+        for k in range(rows):
+            sub_no += 1
+            day += rng.randrange(20, 220)
+            mrr = round(base * (1 + 0.15 * k) * rng.uniform(0.95, 1.05), 2)
+            subscriptions.append(
+                {
+                    "subscription_id": f"S-{sub_no:05d}",
+                    "account_id": aid,
+                    "mrr": mrr,
+                    "status": "active",
+                    "effective_at": (start + timedelta(days=min(day, 900))).isoformat(),
+                }
+            )
+
+    return Dataset(
+        name=f"saas-demo-{seed}",
+        tables={"accounts": accounts, "subscriptions": subscriptions, "users": users},
+    )
+
+
 def demo_dataset(seed: int = 54, n_orders: int = 620) -> Dataset:
     """Generate the deterministic demo warehouse.
 

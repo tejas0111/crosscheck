@@ -125,7 +125,49 @@ def rigorous_aov_sql(filters: dict[str, str]) -> str:
     )
 
 
+def _account_where(filters: dict[str, str]) -> str:
+    segment = filters.get("segment")
+    if segment and segment in KNOWN_SEGMENTS:
+        return f"WHERE a.segment = '{_safe(segment)}'"
+    return ""
+
+
+def _and_account(filters: dict[str, str]) -> str:
+    where = _account_where(filters)
+    return " AND " + where[6:] if where else ""
+
+
+def naive_mrr_sql(filters: dict[str, str]) -> str:
+    """The first query: sum every subscription row."""
+    return (
+        "SELECT ROUND(SUM(s.mrr), 2) AS mrr\n"
+        "FROM subscriptions s\n"
+        "JOIN accounts a ON a.account_id = s.account_id\n"
+        f"{_account_where(filters)}\n"
+    )
+
+
+def rigorous_mrr_sql(filters: dict[str, str]) -> str:
+    """The fix: MRR is point in time - take the latest row per account."""
+    return (
+        "WITH ranked AS (\n"
+        "  SELECT account_id, mrr,\n"
+        "         ROW_NUMBER() OVER (\n"
+        "           PARTITION BY account_id\n"
+        "           ORDER BY effective_at DESC, subscription_id DESC\n"
+        "         ) AS rn\n"
+        "  FROM subscriptions\n"
+        ")\n"
+        "SELECT ROUND(SUM(r.mrr), 2) AS mrr\n"
+        "FROM ranked r\n"
+        "JOIN accounts a ON a.account_id = r.account_id\n"
+        f"WHERE r.rn = 1{_and_account(filters)}\n"
+    )
+
+
 def naive_sql(metric: str, filters: dict[str, str]) -> str:
+    if metric == "mrr":
+        return naive_mrr_sql(filters)
     if metric == "order_count":
         return naive_order_count_sql(filters)
     if metric == "aov":
@@ -134,6 +176,8 @@ def naive_sql(metric: str, filters: dict[str, str]) -> str:
 
 
 def rigorous_sql(metric: str, filters: dict[str, str]) -> str:
+    if metric == "mrr":
+        return rigorous_mrr_sql(filters)
     if metric == "order_count":
         return rigorous_order_count_sql(filters)
     if metric == "aov":
@@ -183,7 +227,7 @@ class Analyst(Agent):
         return Proposed(
             proposal=Proposal(
                 claim=(
-                    f"{METRIC_LABELS[metric].capitalize()} is "
+                    f"{METRIC_LABELS[metric]} is "
                     f"{format_value(metric, value, with_unit=False)}"
                 ),
                 value=value,

@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 74](https://img.shields.io/badge/tests-95%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 74](https://img.shields.io/badge/tests-102%20passing-1E5B45.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -105,6 +105,13 @@ The same protocol runs on other metrics, and each one has its own classic hazard
 
 Three metrics, three different bugs, one acceptance rule: a second method must reproduce
 the number.
+
+**A second metric pack** covers a subscription business (`data/demo-saas`: accounts, a
+subscription *history*, users). MRR is point-in-time, but the subscriptions table is
+append-only, so summing it counts an account once per historical row. The independent
+method takes the latest row per account: for enterprise accounts the naive query says
+**$78,219.77** and the evidence says **$44,004.82** across 49 accounts, 25 of which have
+more than one row. A temporal bug, not a join - the same protocol catches both.
 
 ## Architecture
 
@@ -211,7 +218,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **95 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
+- **102 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

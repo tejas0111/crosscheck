@@ -5,6 +5,7 @@ from __future__ import annotations
 from ..intent import parse_intent
 from ..llm.base import ModelError
 from ..llm.prompts import planner_system, planner_user
+from ..metrics import pack_for
 from ..models import Plan, SubQuestion
 from .base import Agent, AgentError
 
@@ -22,14 +23,19 @@ class Planner(Agent):
 
         # Offline policy: a transparent, rule-based decomposition. It is a policy, not a
         # model - the same Plan schema and the same downstream protocol are used either way.
-        intent = parse_intent(question)
+        pack = pack_for(self.toolbox.dataset.table_names)
+        intent = parse_intent(question, pack.metrics)
+        filters = intent.filters()
+        if pack.name != "warehouse":
+            filters.pop("start", None)
+            filters.pop("end", None)
         return Plan(
             sub_questions=[
                 SubQuestion(
                     id="sq-1",
                     question=question,
                     metric=intent.metric,
-                    filters=intent.filters(),
+                    filters=filters,
                 )
             ],
             success_criteria=(

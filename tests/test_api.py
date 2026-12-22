@@ -93,6 +93,8 @@ def test_short_question_is_rejected(client):
 def test_datasets_are_listed(client):
     datasets = client.get("/api/datasets").json()
     assert any(d["name"] == "demo" and d["source"] == "seed" for d in datasets)
+    # every seed directory next to the primary one is registered too
+    assert any(d["name"] == "demo-saas" for d in datasets)
 
 
 def _csv_upload(dataset_name: str = "uploaded"):

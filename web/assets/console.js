@@ -531,6 +531,12 @@ $("#ask").addEventListener("submit", (event) => {
 document.querySelectorAll(".chip").forEach((chip) => {
   chip.addEventListener("click", () => {
     $("#q").value = chip.dataset.q;
+    if (chip.dataset.dataset) {
+      const select = $("#dataset");
+      if ([...select.options].some((option) => option.value === chip.dataset.dataset)) {
+        select.value = chip.dataset.dataset;
+      }
+    }
     $("#q").focus();
   });
 });

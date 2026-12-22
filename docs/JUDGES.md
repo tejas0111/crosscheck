@@ -286,6 +286,16 @@ reads better than letting a judge discover it.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 20 - second metric pack
+
+What changed: the "one dataset shape" weakness is closed. A metric-pack registry routes a
+dataset by its tables; a SaaS subscription-history dataset verifies MRR with a temporal
+hazard (latest row per account) rather than a join. The console switches dataset from a
+chip, and an MRR run verifies over HTTP.
+
+Scores hold at 9/9/9/9 - the remaining objections (no hosted-model run, same-author
+verification method, no public repo or durable URL) are structural and unchanged.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

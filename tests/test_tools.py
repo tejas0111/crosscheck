@@ -10,7 +10,7 @@ from crosscheck.agents.analyst import (
     rigorous_revenue_sql,
     rigorous_sql,
 )
-from crosscheck.dataset import demo_dataset
+from crosscheck.dataset import demo_dataset, demo_saas_dataset
 from crosscheck.tools.recompute import recompute_metric, recompute_revenue
 from crosscheck.tools.sql import SQLError, SQLSandbox
 
@@ -106,6 +106,34 @@ def test_order_count_is_orders_not_rows(dataset):
     assert evidence["value"] == evidence["orders_matched"]
     assert evidence["naive_join_value"] == evidence["naive_join_rows"]
     assert evidence["value"] < evidence["naive_join_value"]
+
+
+def test_mrr_disputes_then_reconciles():
+    saas = demo_saas_dataset()
+    sandbox = SQLSandbox(saas)
+    filters = {"segment": "enterprise"}
+    evidence = recompute_metric(saas, "mrr", **filters)
+    naive = float(sandbox.execute(naive_sql("mrr", filters)).scalar())
+    rigorous = float(sandbox.execute(rigorous_sql("mrr", filters)).scalar())
+
+    assert abs(naive - evidence["naive_join_value"]) <= 0.01
+    assert abs(rigorous - evidence["value"]) <= 0.01
+    assert abs(naive - evidence["value"]) > 1.0
+    # the hazard is temporal: several rows per account
+    assert evidence["accounts_with_multiple_rows"] > 1
+    assert evidence["subscription_rows"] > evidence["accounts_matched"]
+
+
+def test_mrr_latest_row_wins():
+    saas = demo_saas_dataset()
+    evidence = recompute_metric(saas, "mrr")
+    latest = {}
+    for row in saas.table("subscriptions"):
+        key = (row["effective_at"], row["subscription_id"])
+        current = latest.get(row["account_id"])
+        if current is None or key > (current["effective_at"], current["subscription_id"]):
+            latest[row["account_id"]] = row
+    assert evidence["value"] == round(sum(r["mrr"] for r in latest.values()), 2)
 
 
 def test_recompute_filters_actually_filter(dataset):

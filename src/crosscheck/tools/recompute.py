@@ -19,15 +19,16 @@ from typing import Any
 
 from ..dataset import Dataset
 
-METRICS = ("revenue", "order_count", "aov")
+METRICS = ("revenue", "order_count", "aov", "mrr")
 
 METRIC_LABELS = {
-    "revenue": "net revenue",
-    "order_count": "order count",
-    "aov": "average order value",
+    "revenue": "Net revenue",
+    "order_count": "Order count",
+    "aov": "Average order value",
+    "mrr": "MRR",
 }
 
-METRIC_UNITS = {"revenue": "USD", "order_count": "orders", "aov": "USD"}
+METRIC_UNITS = {"revenue": "USD", "order_count": "orders", "aov": "USD", "mrr": "USD"}
 
 
 def format_value(metric: str, value: float, with_unit: bool = True) -> str:
@@ -45,7 +46,9 @@ def recompute_metric(
     start: str | None = None,
     end: str | None = None,
 ) -> dict[str, Any]:
-    if metric not in METRICS:
+    if metric == "mrr":
+        return recompute_mrr(dataset, segment=segment, start=start, end=end)
+    if metric not in ("revenue", "order_count", "aov"):
         raise ValueError(f"unknown metric {metric!r}; expected one of {METRICS}")
 
     orders: dict[str, dict[str, Any]] = {}
@@ -149,3 +152,84 @@ def recompute_revenue(
 ) -> dict[str, Any]:
     """Backwards-compatible convenience wrapper."""
     return recompute_metric(dataset, "revenue", segment=segment, start=start, end=end)
+
+
+def recompute_mrr(
+    dataset: Dataset,
+    segment: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+) -> dict[str, Any]:
+    """Latest subscription row per account, in plain Python.
+
+    Subscriptions is an append-only history: an account can have several
+    active-looking rows. MRR is point-in-time, so only the newest row counts. The
+    naive query sums them all, and this method quantifies that difference.
+    """
+    accounts: dict[str, dict[str, Any]] = {}
+    for account in dataset.table("accounts"):
+        if segment and account.get("segment") != segment:
+            continue
+        accounts[str(account["account_id"])] = account
+
+    latest: dict[str, dict[str, Any]] = {}
+    rows_by_account: dict[str, int] = defaultdict(int)
+    for subscription in dataset.table("subscriptions"):
+        aid = str(subscription["account_id"])
+        if aid not in accounts:
+            continue
+        rows_by_account[aid] += 1
+        current = latest.get(aid)
+        key = (
+            str(subscription.get("effective_at", "")),
+            str(subscription.get("subscription_id", "")),
+        )
+        if current is None or key > (
+            str(current.get("effective_at", "")),
+            str(current.get("subscription_id", "")),
+        ):
+            latest[aid] = subscription
+
+    all_rows_total = round(
+        sum(
+            float(s["mrr"])
+            for s in dataset.table("subscriptions")
+            if str(s["account_id"]) in accounts
+        ),
+        2,
+    )
+    value = round(sum(float(s["mrr"]) for s in latest.values()), 2)
+    multi = [aid for aid, count in rows_by_account.items() if count > 1]
+    all_rows_by_account: dict[str, float] = defaultdict(float)
+    for subscription in dataset.table("subscriptions"):
+        aid = str(subscription["account_id"])
+        if aid in accounts:
+            all_rows_by_account[aid] += float(subscription["mrr"])
+    ranked: list[tuple[float, float, str, int]] = [
+        (
+            round(all_rows_by_account[aid], 2),
+            round(float(latest[aid]["mrr"]), 2),
+            aid,
+            rows_by_account[aid],
+        )
+        for aid in multi
+    ]
+    ranked.sort(reverse=True)
+    worst = [
+        {"account_id": aid, "rows": rows, "latest_mrr": latest_mrr, "all_rows_mrr": all_mrr}
+        for all_mrr, latest_mrr, aid, rows in ranked[:3]
+    ]
+
+    return {
+        "method": "recompute",
+        "method_detail": "latest subscription per account, grouped in Python, no joins",
+        "metric": "mrr",
+        "value": value,
+        "naive_join_value": all_rows_total,
+        "latest_total": value,
+        "all_rows_total": all_rows_total,
+        "accounts_matched": len(latest),
+        "subscription_rows": sum(rows_by_account.values()),
+        "accounts_with_multiple_rows": len(multi),
+        "worst_accounts": worst,
+    }

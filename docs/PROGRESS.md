@@ -306,6 +306,28 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 20 - a second metric pack (SaaS MRR)
+
+- **Rules re-checked:** no change.
+- **Build:** the last big product weakness (one dataset shape) is closed.
+  - `metrics.py`: a pack registry; a dataset is routed by the tables it has (warehouse:
+    orders/order_items/refunds; SaaS: accounts/subscriptions).
+  - `data/demo-saas`: 140 accounts, 306 subscription-history rows, 347 users.
+  - `recompute_mrr`: latest subscription per account in plain Python, plus the naive
+    all-rows total and the worst accounts.
+  - analyst templates (history sum vs `ROW_NUMBER()` latest), metric-aware intent,
+    planner pack routing, an MRR adjudicator ruling, and a metric-aware verifier reason.
+  - the warehouse now discovers every sibling seed directory; the console has an MRR chip
+    that switches dataset.
+- **Result:** for enterprise accounts the naive query says **$78,219.77** and the evidence
+  says **$44,004.82** (49 accounts, 25 with more than one row) - a temporal bug, not a join.
+  The run disputes, is adjudicated, retries and verifies; the receipt verifies over HTTP.
+- **Verify:** ALL CHECKS PASSED (5); 102 tests; link crawl 20 resources, no broken links.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps (offline-policy demo, same-author method) and the
+  external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
