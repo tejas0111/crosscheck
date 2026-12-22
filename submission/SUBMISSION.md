@@ -109,7 +109,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 323 tests at 93% line coverage, including tamper detection,
+- A working protocol with 325 tests at 93% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.
@@ -128,10 +128,10 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 - A metric contract that checks both methods against an answer computed from the plan
   that built the data - a third source of truth - under segment, date and status
   filters, on MRR ties and orphan rows, on edge cases and through a SQLite source.
-- Mutation testing of the rules that matter: 53 faults injected into the protocol, the
+- Mutation testing of the rules that matter: 55 faults injected into the protocol, the
   receipt verifier, the resume path, the metric registry, the SQLite source, dataset
   path containment, receipt signing, intent parsing, the no-data guard, the multi-part
-  runners and the auth gate; 52 are killable and all 52 are killed
+  runners and the auth gate; 54 are killable and all 54 are killed
   (`scripts/mutate.py`).
 - One claim per run, but every part answered: a multi-part plan runs each part as its
   own verified run, from the CLI and the API. A declared metric is one

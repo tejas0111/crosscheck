@@ -207,3 +207,14 @@ def test_console_exposes_the_training_export():
     js = (ROOT / "web/assets/console.js").read_text()
     assert 'id="training"' in html
     assert "/training-example" in js
+
+
+def test_replay_receipt_still_verifies():
+    """The replay must be a receipt that verifies today, not one that used to."""
+    from crosscheck.dataset import demo_dataset
+    from crosscheck.models import Receipt
+    from crosscheck.receipts import verify_receipt
+
+    receipt = Receipt.model_validate(load()["receipt"])
+    checks = verify_receipt(receipt, demo_dataset())
+    assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]

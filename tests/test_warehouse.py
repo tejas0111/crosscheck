@@ -262,3 +262,16 @@ def test_delete_only_removes_a_real_stored_dataset(tmp_path):
     warehouse = Warehouse(Path("data/demo"), runtime)
     assert warehouse.delete("not-a-dataset") is False
     assert (runtime / "not-a-dataset" / "keep.txt").exists()
+
+
+def test_csv_loading_keeps_leading_zeros_on_identifiers(tmp_path):
+    """An id like 007 is an identifier, not the number 7."""
+    from crosscheck.dataset import Dataset
+
+    directory = tmp_path / "ds"
+    directory.mkdir()
+    (directory / "orders.csv").write_text(
+        "order_id,segment,created_at\n007,smb,2026-01-01\n", encoding="utf-8"
+    )
+    dataset = Dataset.load_csvs(directory)
+    assert dataset.table("orders")[0]["order_id"] == "007"

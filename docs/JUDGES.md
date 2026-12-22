@@ -883,6 +883,14 @@ DuckDB (dev-only) re-runs the rigorous queries on the same constructed warehouse
 SaaS data. Revenue, order count, AOV (two seeds, filtered) and MRR must match the
 plan's truth, so the SQL is validated by an engine the project does not ship. 323 tests.
 
+## Iteration 110 - panel round 12
+
+Weighted 7.10 / 6.60 / 6.90 (top 10%). The skeptical judge found that the shipped
+landing-page replay's receipt no longer verified (it predated a recompute change and
+the asset test never re-ran the verifier) - now tested and regenerated. Also corrected
+the submission's stale mutation numbers and stopped CSV loading from turning `007`
+into `7`. 325 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

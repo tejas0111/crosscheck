@@ -120,6 +120,9 @@ def load_dataset(path: Path, name: str | None = None) -> Dataset:
 def _coerce(row: dict[str, str]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, raw in row.items():
+        if isinstance(raw, str) and len(raw) > 1 and raw.startswith("0") and raw.isdigit():
+            out[key] = raw  # an identifier like 007, not the number 7
+            continue
         try:
             out[key] = int(raw)
         except (TypeError, ValueError):

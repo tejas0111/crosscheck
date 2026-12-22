@@ -1818,6 +1818,27 @@ every skill used.
 - **Verify:** each shard exited 0; no shard reported a survivor.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 110 - panel round 12, and a replay that no longer verified
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 12** (three fresh judges): weighted **7.10 / 6.60 / 6.90**, rank
+  **top 10%** - flat.
+- **Fixed from their reports, tests first:**
+  - **The shipped landing-page replay no longer verified.** `web/assets/demo-run.json`
+    predated a recompute change, and `tests/test_site_assets.py` checked its chain and
+    values but never re-ran the receipt verifier. Added a test that verifies the
+    embedded receipt against the shipped dataset (it failed), then regenerated the
+    asset from a fresh run (`scripts/export_demo_run.py`).
+  - **The submission quoted stale mutation numbers** (53 faults / 52 killed) while the
+    catalogue is 55 / 54; corrected.
+  - **CSV loading turned identifiers into numbers** (`007` -> `7`); a value with a
+    leading zero is now kept as text, with a test.
+- **Not addressed:** the structural objections (no real-model run, same-author
+  methods, unpublished repo/video).
+- **Verify:** 325 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
