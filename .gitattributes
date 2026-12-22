@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.mp4 binary
+*.png binary
+*.woff2 binary
+*.ttf binary
+*.bundle binary
+
+web/* linguist-documentation=false
+docs/* linguist-documentation=true

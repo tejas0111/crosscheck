@@ -70,6 +70,53 @@ def _verify(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _list_runs(args: argparse.Namespace) -> int:
+    runs = RunStore(args.db)
+    records = runs.list_runs(limit=args.limit)
+    if not records:
+        print("no runs in", args.db)
+        return 0
+    print(f"{'run':<18} {'status':<11} {'dataset':<12} question")
+    for record in records:
+        print(
+            f"{record['id']:<18} {record['status']:<11} {record['dataset']:<12} "
+            f"{record['question'][:64]}"
+        )
+    return 0
+
+
+def _show_run(args: argparse.Namespace) -> int:
+    events = EventStore(args.db)
+    runs = RunStore(args.db)
+    record = runs.get_run(args.run_id)
+    if record is None:
+        print(f"unknown run {args.run_id}", file=sys.stderr)
+        return 1
+    print(f"run      {record['id']}")
+    print(f"question {record['question']}")
+    print(f"dataset  {record['dataset']}")
+    print(f"status   {record['status']}")
+    print(f"created  {record['created_at']}")
+    receipt = runs.get_receipt(args.run_id)
+    if receipt:
+        print(f"answer   {receipt.answer.display}  ({receipt.answer.confidence})")
+        print(f"receipt  {receipt.receipt_hash}")
+    print("\ntranscript")
+    for event in events.read(args.run_id):
+        if event.type == "run.status":
+            print(f"  {event.seq:>2}  status            {event.payload['status']}")
+        elif event.type == "claim.proposed":
+            print(f"  {event.seq:>2}  analyst           {event.payload['claim']}")
+        elif event.type == "challenge.issued":
+            mark = "agrees" if event.payload["agrees"] else "DISAGREES"
+            print(f"  {event.seq:>2}  verifier          {event.payload['value']:,.2f} ({mark})")
+        elif event.type == "verdict.rendered":
+            print(f"  {event.seq:>2}  verdict           {event.payload['kind']}")
+        elif event.type == "adjudication.ruled":
+            print(f"  {event.seq:>2}  adjudicator       {event.payload['culprit']}: {event.payload['critique'][:80]}")
+    return 0
+
+
 def _export_training(args: argparse.Namespace) -> int:
     import json as _json
 
@@ -151,6 +198,16 @@ def main(argv: list[str] | None = None) -> int:
     resume.add_argument("--db", default="crosscheck.db")
     resume.add_argument("--dataset", default="data/demo")
     resume.set_defaults(func=_resume)
+
+    listing = sub.add_parser("list", help="list stored runs")
+    listing.add_argument("--db", default="crosscheck.db")
+    listing.add_argument("--limit", type=int, default=20)
+    listing.set_defaults(func=_list_runs)
+
+    show = sub.add_parser("show", help="show one run and its transcript")
+    show.add_argument("run_id")
+    show.add_argument("--db", default="crosscheck.db")
+    show.set_defaults(func=_show_run)
 
     mcp = sub.add_parser("mcp", help="run the MCP server on stdio")
     mcp.set_defaults(func=_mcp)

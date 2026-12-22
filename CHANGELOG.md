@@ -32,6 +32,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 - A reproducible benchmark (`scripts/bench.py` -> `docs/BENCHMARK.md`): median 13 ms per
   full disputed run, 15.6 runs/s at concurrency 8.
 
+- `crosscheck list` and `crosscheck show <run_id>` for inspecting stored runs.
+- Deployment guide, pre-commit hooks, Dependabot, CodeQL, EditorConfig and gitattributes.
+
 ## [0.1.0] - 2026-12-22
 
 The first release, built for the Zyrelyx Global AI Hackathon 2026.

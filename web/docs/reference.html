@@ -33,6 +33,8 @@
             <tr><td><code>crosscheck run &lt;question&gt; [--dataset PATH] [--pace-ms N] [--json]</code></td><td>Run the protocol once. <code>--json</code> prints the sealed receipt. Exit 0 verified, 2 escalated, 1 failed.</td></tr>
             <tr><td><code>crosscheck verify &lt;receipt.json&gt; [--dataset PATH]</code></td><td>Re-execute both methods and check hashes and values. Exit 1 if any check fails.</td></tr>
             <tr><td><code>crosscheck serve [--port 8000] [--host 0.0.0.0]</code></td><td>Serve the console, docs and API.</td></tr>
+            <tr><td><code>crosscheck list [--db PATH]</code></td><td>List stored runs.</td></tr>
+            <tr><td><code>crosscheck show &lt;run_id&gt; [--db PATH]</code></td><td>One run with its transcript.</td></tr>
             <tr><td><code>crosscheck resume &lt;run_id&gt; [--db PATH]</code></td><td>Continue a crashed run from its event log.</td></tr>
             <tr><td><code>crosscheck export-training --db PATH --out FILE</code></td><td>Export adjudicated disputes as JSONL with provenance.</td></tr>
             <tr><td><code>crosscheck mcp</code></td><td>Run the MCP server on stdio (<code>ask_data</code>, <code>verify_receipt</code>, <code>list_datasets</code>).</td></tr>

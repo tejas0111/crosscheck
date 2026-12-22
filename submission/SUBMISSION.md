@@ -37,7 +37,10 @@ Crosscheck is a multi-agent runtime for answers that can be checked.
 - The analyst retries with that critique, or the run **escalates to a human with no
   published answer**.
 - Every accepted answer ships with a **sealed receipt** that re-executes both methods and
-  checks artifact hashes. Point it at different data and it fails loudly.
+  checks artifact hashes - including the rejected attempt and the ruling, so the receipt
+  proves the correction. Point it at different data and it fails loudly.
+- It runs on three metric families (net revenue, order count, average order value), each
+  with its own classic hazard, over the shipped seed warehouse or an uploaded CSV dataset.
 
 In the demo, the first query joins refunds before aggregating, so refunds duplicate item
 rows. The two methods land $18,069.05 apart; the adjudicator reads the row counts, points
@@ -58,7 +61,14 @@ at the join, and the retry lands exactly on the independent total.
 - **Model boundary** (`llm/`): any OpenAI-compatible endpoint; a deterministic offline
   policy when no key is configured, so the demo is reproducible.
 - **Interface**: FastAPI + SSE, a vanilla-ES-module console (the docket, the transcript,
-  the receipt) and static docs. No build step.
+  the receipt), a runs history page and static docs. No build step.
+- **Operability**: dataset registry with validated uploads, request ids and security
+  headers, rate limiting, optional bearer auth, Prometheus/JSON metrics, and a graceful
+  fallback to the offline policy when a model endpoint fails.
+- **Integrations**: an MCP server (`ask_data`, `verify_receipt`, `list_datasets`) so other
+  agents can call Crosscheck, and a Python SDK.
+- **Durability**: the event log is a write-ahead log; `crosscheck resume` continues a
+  killed run (tested by crashing one mid-challenge).
 
 ## Technologies used
 
@@ -78,8 +88,11 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 55 tests, including tamper detection, sandbox escapes, the LLM
-  path end to end, and a full disputed run.
+- A working protocol with 85 tests, including tamper detection, sandbox escapes, the LLM
+  path end to end, MCP framing, the SDK against a real server, crash-resume, and full
+  disputed runs on three metrics.
+- Measured performance: a full disputed run is a median 13 ms, and 8 concurrent runs
+  sustain 15.6 runs/s on a 4-vCPU box.
 - A demo where the system catches its own wrong answer and explains why - with every
   number computed from shipped seed data.
 - A receipt that a third party can re-run.

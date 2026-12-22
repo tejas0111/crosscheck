@@ -53,6 +53,14 @@ every skill used.
 - Resume exposed via CLI and API, proven by a simulated process death mid-challenge.
 - Benchmark script with measured latency and throughput, written to `docs/BENCHMARK.md`.
 
+## Loop 4 - delivery and repo hygiene
+
+- `crosscheck list` and `crosscheck show` for the stored event log.
+- Deployment guide, pre-commit hooks, Dependabot, CodeQL, EditorConfig, gitattributes.
+- `docker compose config` validates. The image itself could not be built here: this sandbox
+  has the Docker client but no daemon (`/var/run/docker.sock` is absent), so the Dockerfile
+  is verified by inspection and by the CI job that builds and smoke-tests it.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

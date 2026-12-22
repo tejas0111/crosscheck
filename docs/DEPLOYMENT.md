@@ -1,0 +1,117 @@
+# Deployment
+
+Crosscheck is one stateless web process plus a SQLite file. There are no external
+services, queues or model dependencies required.
+
+## Requirements
+
+- Docker + Compose, or Python 3.11+ and `uv`.
+- ~200 MB disk for the image; the dataset and database are small (kilobytes to a few MB).
+- No GPU. No API key unless you want model-backed agents.
+
+## Docker Compose (recommended)
+
+```bash
+docker compose up --build -d
+curl -s localhost:8000/api/health
+```
+
+The service listens on `0.0.0.0:8000`, stores state in the `crosscheck-data` volume at
+`/data/crosscheck.db`, and has a container healthcheck against `/api/health`.
+
+Stop / remove:
+
+```bash
+docker compose down          # keeps the volume
+docker compose down -v       # deletes runs and receipts too
+```
+
+## Local process
+
+```bash
+uv venv .venv
+uv pip install --python .venv/bin/python -e .
+.venv/bin/crosscheck serve --host 0.0.0.0 --port 8000
+```
+
+## Configuration
+
+All settings are environment variables (see `.env.example`).
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `CROSSCHECK_DB` | `crosscheck.db` | SQLite file for runs, events, artifacts, receipts |
+| `CROSSCHECK_DATASET` | `data/demo` | Seed dataset directory (CSV) |
+| `CROSSCHECK_DATA_DIR` | `var` | Uploaded datasets live in `var/datasets` |
+| `CROSSCHECK_WEB` | `web` | Static console/docs directory |
+| `CROSSCHECK_MODEL_BASE_URL` | empty | Any OpenAI-compatible endpoint; empty = offline policy |
+| `CROSSCHECK_MODEL_API_KEY` | empty | Never logged |
+| `CROSSCHECK_MODEL` | `gpt-4o-mini` | Model name for the endpoint |
+| `CROSSCHECK_MODEL_FALLBACK` | `policy` | `policy` degrades to the offline policy on model failure, `fail` aborts |
+| `CROSSCHECK_API_TOKEN` | empty | When set, mutations require `Authorization: Bearer <token>` |
+| `CROSSCHECK_RATE_LIMIT` | `120` | Mutations per client per minute |
+| `CROSSCHECK_MAX_RETRIES` | `2` | Protocol retries before escalation |
+| `CROSSCHECK_MAX_MODEL_CALLS` | `24` | Per run |
+| `CROSSCHECK_MAX_TOOL_CALLS` | `24` | Per run |
+| `CROSSCHECK_MAX_TOKENS` | `60000` | Per run |
+| `CROSSCHECK_MAX_WALL_SECONDS` | `120` | Per run |
+
+## Persistence and backup
+
+Everything that matters is in the SQLite file (`CROSSCHECK_DB`) plus uploaded datasets
+under `CROSSCHECK_DATA_DIR/datasets`. Back up both:
+
+```bash
+sqlite3 crosscheck.db ".backup 'crosscheck-backup.db'"   # or stop the app and copy
+tar czf datasets.tgz var/datasets
+```
+
+## Health, metrics and logs
+
+- `GET /api/health` - liveness plus dataset hash and model mode.
+- `GET /api/metrics` - Prometheus text (HTTP counters, run status, event counts).
+- `GET /api/stats` - the same as JSON.
+- Logs go to stdout (`docker logs -f <container>`); every response carries
+  `X-Request-ID` and `Server-Timing` for correlation.
+
+Suggested alerts: `crosscheck_runs_total{status="FAILED"}` increasing,
+`crosscheck_runs_total{status="ESCALATED"}` increasing quickly, or p95 latency from
+`crosscheck_http_request_duration_ms_sum`.
+
+## Exposing it safely
+
+The demo defaults are open on purpose. Before putting it on the public internet:
+
+1. Set `CROSSCHECK_API_TOKEN` (mutations then require a bearer token).
+2. Lower `CROSSCHECK_RATE_LIMIT` for your traffic.
+3. Terminate TLS at a proxy (Caddy or nginx) and keep the app on a private network.
+4. Restrict who can upload datasets - an uploaded dataset is executed as SQL (read-only,
+   but still).
+
+Example Caddyfile:
+
+```
+crosscheck.example.com {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+
+## Upgrades
+
+The schema is created with `CREATE TABLE IF NOT EXISTS` at startup. For a version with
+migrations, back up the database, pull, rebuild, and restart:
+
+```bash
+sqlite3 crosscheck.db ".backup 'pre-upgrade.db'"
+git pull && docker compose up --build -d
+```
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| 502 from the proxy | Is the container up? `docker compose ps`, then `curl localhost:8000/api/health` |
+| `database is locked` | One process per database file; increase `busy_timeout` or stop the duplicate |
+| Runs escalate immediately | Budgets: see the `budget.exhausted` event, or `CROSSCHECK_MAX_TOOL_CALLS` |
+| Model fallback events | The endpoint or key is wrong; the run degrades on purpose (`model.fallback`) |
+| Upload rejected | The 422 detail names the file, column and row |
