@@ -293,6 +293,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 19 - judge-facing FAQ
+
+- **Rules re-checked:** no change.
+- **Build:** `docs/FAQ.md` - eleven questions a judge is likely to ask, answered plainly:
+  is it really multi-agent, where is the model, what is new, is it self-consistency, does it
+  scale, who is the user, security, trust in the numbers, business model, next, and the
+  independence question. Linked from the README and the judge pack.
+- **Verify:** ALL CHECKS PASSED (5); submission audit 16/16; 35 markdown files checked for
+  broken links - none.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -240,6 +240,7 @@ submission/         the Devpost write-up draft
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the 90-second cut, beat by beat
 - [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
 - [`docs/adr/`](docs/adr) - architecture decision records
+- [`docs/FAQ.md`](docs/FAQ.md) - the questions a judge would ask, answered
 - [`docs/REPRODUCE.md`](docs/REPRODUCE.md) - how to reproduce every number
 - [`docs/BENCHMARK.md`](docs/BENCHMARK.md) - measured latency and throughput
 - [`docs/mcp.md`](docs/mcp.md) - using Crosscheck as an MCP tool

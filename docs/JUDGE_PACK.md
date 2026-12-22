@@ -67,6 +67,12 @@ No API key is needed. The live console is at `/console`; `docs/demo/` has the 71
 - v1 supports one dataset shape (orders / order_items / refunds) and three metric families.
 - The review URL runs while the review sandbox runs; `docker compose` is the durable path.
 
+## Questions
+
+`docs/FAQ.md` answers the ones judges usually ask - multi-agent or not, where the model is,
+what is new, scale, security, trust in the numbers, business model - including the
+uncomfortable ones.
+
 ## Where to look if you have one more minute
 
 1. `src/crosscheck/protocol.py` - the invariants (short).
