@@ -135,6 +135,25 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '                ruling=entry.get("ruling"),',
         "                ruling=None,",
     ),
+    # -- the SQLite source: a .db is a database, wherever it is used ----------
+    (
+        "warehouse-ignores-sqlite-seed",
+        "src/crosscheck/warehouse.py",
+        '                elif path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}:\n                    seeds[path.stem] = path',
+        '                elif False:\n                    seeds[path.stem] = path',
+    ),
+    (
+        "loader-treats-db-as-csv",
+        "src/crosscheck/dataset.py",
+        "    if path.suffix.lower() in SQLITE_SUFFIXES:\n        return Dataset.load_sqlite(path, name=name)",
+        "    if False:\n        return Dataset.load_sqlite(path, name=name)",
+    ),
+    (
+        "sqlite-rows-are-tuples",
+        "src/crosscheck/dataset.py",
+        "        conn.row_factory = sqlite3.Row\n",
+        "",
+    ),
     # -- auth: the token covers reads, and only the stream may use the query --
     (
         "auth-reads-open",

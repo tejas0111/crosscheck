@@ -402,3 +402,40 @@ def test_mrr_ignores_subscriptions_for_unknown_accounts():
     independent, sql_value = _mrr_pair(dataset)
     assert independent == 100.0
     assert sql_value == independent
+
+
+def _write_sqlite(path, dataset: Dataset) -> None:
+    import sqlite3
+
+    conn = sqlite3.connect(path)
+    try:
+        for table, rows in dataset.tables.items():
+            columns = dataset.columns_for(table)
+            conn.execute(f'CREATE TABLE "{table}" ({", ".join(columns)})')
+            placeholders = ", ".join("?" for _ in columns)
+            conn.executemany(
+                f'INSERT INTO "{table}" VALUES ({placeholders})',
+                [tuple(row[c] for c in columns) for row in rows],
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def test_the_contract_holds_on_a_sqlite_source(tmp_path):
+    from crosscheck.dataset import load_dataset
+
+    dataset, truth = build_warehouse(2)
+    db = tmp_path / "contract.db"
+    _write_sqlite(db, dataset)
+    loaded = load_dataset(db)
+    assert loaded.sha256() == dataset.sha256()
+    sandbox = SQLSandbox(loaded)
+    try:
+        for metric, sql in _methods().items():
+            independent = recompute_metric(loaded, metric=metric)["value"]
+            assert independent == pytest.approx(truth[metric], abs=0.01), metric
+            sql_value = float(sandbox.execute(sql({})).scalar() or 0.0)
+            assert sql_value == pytest.approx(truth[metric], abs=0.01), metric
+    finally:
+        sandbox.close()

@@ -1227,6 +1227,22 @@ every skill used.
 - **Verify:** 259 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep hardening; the model path still needs a key.
 
+## Loop 73 - mutations and contract for the SQLite source
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Contract extended:** a constructed warehouse written to SQLite and loaded back has
+  the same dataset identity, and both methods still match the plan's truth - the
+  connector feeds the same verification, it does not bypass it.
+- **Three mutations added:** the Warehouse ignoring a SQLite seed, `load_dataset`
+  treating a `.db` as CSV, and SQLite rows read as tuples.
+- **The first run exposed a gap:** `warehouse-ignores-sqlite-seed` survived, because
+  the earlier test seeded the Warehouse with the database *file*, not with a sibling
+  database next to a CSV seed directory. Added a test for the sibling case.
+- **Result: 27/27 killable mutations killed** (28 total, one equivalent).
+- **Verify:** 261 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep hardening; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

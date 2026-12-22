@@ -225,3 +225,13 @@ def test_the_warehouse_serves_a_sqlite_seed(tmp_path):
     assert warehouse.exists("warehouse")
     assert warehouse.get("warehouse").sha256() == demo_dataset().sha256()
     assert warehouse.default().sha256() == demo_dataset().sha256()
+
+
+def test_the_warehouse_finds_a_sibling_sqlite_seed(tmp_path):
+    """A .db next to the CSV seed directory is a dataset, not an ignored file."""
+    seed = tmp_path / "seed"
+    seed.mkdir()
+    _write_sqlite(tmp_path / "warehouse.db")
+    warehouse = Warehouse(seed, tmp_path / "runtime")
+    assert warehouse.exists("warehouse")
+    assert warehouse.get("warehouse").sha256() == demo_dataset().sha256()

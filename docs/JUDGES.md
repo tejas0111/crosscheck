@@ -768,6 +768,13 @@ Warehouse. Tests prove a SQLite copy of the demo warehouse keeps the same datase
 identity as the CSV seed. Server databases (Postgres, DuckDB, Snowflake) are not
 claimed - their clients are not installed and no server is reachable here.
 
+## Iteration 73 - mutating the SQLite source
+
+The connector is now covered by the contract (a plan-built warehouse round-trips
+through SQLite with the same identity and the same verified values) and by three
+mutations. One survived at first - the Warehouse's sibling-database scan was untested
+- which produced a new test. Final: 27/27 killable mutations killed.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
