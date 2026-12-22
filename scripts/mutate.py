@@ -323,6 +323,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            except SQLError as exc:\n                # The database's own error is the best critique: give it back once.",
         "            except SQLError as exc:\n                if not self._can_fallback(exc):\n                    raise",
     ),
+    (
+        "month-or-season-allowed",
+        "src/crosscheck/intent.py",
+        '    r"december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|"',
+        '    r"',
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

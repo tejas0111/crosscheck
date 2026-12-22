@@ -2060,6 +2060,16 @@ every skill used.
 - **Verify:** 345 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 131 - months and seasons are refused
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fixed from panel round 18, tests first:** "revenue in July" (and March, summer) returned the all-time total and was certified, because only quarters, explicit date ranges and years were parsed while month and season words were dropped. Month names (including `may`, deliberately) and seasons are now refused, and the CLI prints the reason.
+- **Mutation:** removing the month guard is killed.
+- **Catalogue:** 62 total, 61 killable, all killed (the newest verified individually; sandbox restarts still prevent one continuous run).
+- **Verify:** 348 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

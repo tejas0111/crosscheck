@@ -17,6 +17,11 @@ _UNSUPPORTED = re.compile(
     r"month to date|quarter to date|ytd|mtd|yesterday|today|lately|recently|per|by|"
     r"largest|smallest|top|bottom|excluding|except|only|more than|less than|at least|"
     r"gross|profit|margin|"
+    # Month and season words are not understood, so they must not be dropped.
+    # 'may' is included deliberately: over-refusing beats certifying the wrong period.
+    r"january|february|march|april|may|june|july|august|september|october|november|"
+    r"december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|"
+    r"spring|summer|autumn|fall|winter|"
     r"at most|greater than|fewer than)\b"
 )
 

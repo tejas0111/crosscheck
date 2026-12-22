@@ -107,3 +107,17 @@ def test_a_revenue_qualifier_it_cannot_represent_is_refused(question: str):
     """'gross revenue' must not be answered - and stamped - as net revenue."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue",))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was revenue in July?",
+        "What was revenue in March?",
+        "What was revenue in summer?",
+    ],
+)
+def test_a_month_or_season_is_refused_not_dropped(question: str):
+    """Only quarters, explicit dates and years are understood; say so otherwise."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue",))
