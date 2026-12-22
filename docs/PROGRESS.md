@@ -1839,6 +1839,25 @@ every skill used.
 - **Verify:** 325 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 112 - panel round 13, and the qualifiers it caught
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 13** (three fresh judges): weighted **7.40 / 6.90 / 6.85**, rank
+  **top 5-10%** - the best veteran score so far, still the same structural objections.
+- **Fixed from their reports, tests first:**
+  - **Unhandled qualifiers were dropped.** "excluding refunds", "with more than 5
+    orders", "largest customers" and "top segment" all returned a plain net-revenue
+    answer stamped verified. The refusal vocabulary now covers these selection and
+    comparison words, so the question is refused with an explanation instead.
+  - **A declared metric's independent method never received `status`.** Every parsed
+    filter now reaches it, with a test.
+- **Mutation for the qualifier guard** added and killed; the catalogue is
+  **55/55 killable mutations killed** (56 total, one equivalent), verified across the
+  five shards. A stale mutation pattern was repaired after the recompute change.
+- **Verify:** 329 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

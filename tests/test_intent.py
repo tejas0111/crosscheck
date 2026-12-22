@@ -79,3 +79,18 @@ def test_a_metric_the_dataset_cannot_verify_is_not_substituted():
     """'net revenue' on the SaaS pack must not be answered (and stamped) as MRR."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent("What was net revenue?", ("mrr",))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was net revenue in Q3 excluding refunds for enterprise customers?",
+        "What was net revenue in Q3 for enterprise customers with more than 5 orders?",
+        "What was net revenue in Q3 for our largest customers?",
+        "What was net revenue for the top segment?",
+    ],
+)
+def test_an_unhandled_qualifier_is_refused(question: str):
+    """Ignoring a qualifier answers a different question, so refuse it."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count", "aov"))

@@ -54,7 +54,9 @@ def recompute_metric(
 ) -> dict[str, Any]:
     custom = custom_metric(metric)
     if custom is not None:
-        return custom.independent(dataset, segment=segment, start=start, end=end)
+        return custom.independent(
+            dataset, segment=segment, start=start, end=end, status=status
+        )
     if metric == "mrr":
         return recompute_mrr(dataset, segment=segment, start=start, end=end)
     if metric not in ("revenue", "order_count", "aov"):

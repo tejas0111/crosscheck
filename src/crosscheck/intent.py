@@ -14,7 +14,9 @@ _UNSUPPORTED = re.compile(
     r"\b(which|why|how are|how is|how do|trend|rate|highest|lowest|best|worst|compare|"
     r"forecast|predict|last year|this year|last quarter|previous quarter|this quarter|"
     r"next quarter|last month|this month|next month|last week|this week|year to date|"
-    r"month to date|quarter to date|ytd|mtd|yesterday|today|lately|recently|per|by)\b"
+    r"month to date|quarter to date|ytd|mtd|yesterday|today|lately|recently|per|by|"
+    r"largest|smallest|top|bottom|excluding|except|only|more than|less than|at least|"
+    r"at most|greater than|fewer than)\b"
 )
 
 # How each metric is named in a question. One table, so "which metrics does this

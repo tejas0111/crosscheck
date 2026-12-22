@@ -287,6 +287,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '        if asked:\n            raise UnsupportedQuestion(',
         '        if False:\n            raise UnsupportedQuestion(',
     ),
+    (
+        "intent-drops-a-qualifier",
+        "src/crosscheck/intent.py",
+        '    r"largest|smallest|top|bottom|excluding|except|only|more than|less than|at least|"',
+        '    r"',
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
@@ -378,7 +384,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "registry-independent-ignored",
         "src/crosscheck/tools/recompute.py",
-        "    custom = custom_metric(metric)\n    if custom is not None:\n        return custom.independent(dataset, segment=segment, start=start, end=end)",
+        "    custom = custom_metric(metric)\n    if custom is not None:\n        return custom.independent(",
         "    custom = None\n    if custom is not None:\n        return custom.independent(dataset, segment=segment, start=start, end=end)",
     ),
     (
