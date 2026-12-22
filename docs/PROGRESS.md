@@ -635,6 +635,22 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 41 - decisions recorded, verifier branches covered
+
+- **Rules re-checked:** no change.
+- **Build:**
+  - **ADR 0005 (metric packs)**: why a dataset is routed to a pack by its tables, the
+    consequences, and the alternatives rejected.
+  - **ADR 0006 (receipts prove the correction)**: why a receipt carries the rejected
+    attempt and the ruling, and what it costs.
+  - Two verifier failure branches tested: an unknown method and a query that no longer
+    runs.
+- **Result:** `receipts.py` 86% -> **96%**; 165 tests.
+- **Verify:** make check green.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

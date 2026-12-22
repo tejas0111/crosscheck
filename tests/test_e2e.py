@@ -79,6 +79,22 @@ def test_the_receipt_rejects_a_tampered_rejected_step(finished):
     assert not all(c.ok for c in checks)
 
 
+def test_a_receipt_with_an_unknown_method_fails(finished):
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.steps[0].method = "telepathy"
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(check.name.endswith(".method") and not check.ok for check in checks)
+
+
+def test_a_receipt_with_a_broken_query_fails(finished):
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.steps[0].inputs["sql"] = "SELECT * FROM does_not_exist"
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any("query failed" in check.detail for check in checks)
+
+
 def test_the_receipt_rejects_a_different_dataset(finished):
     _, outcome, _, _ = finished
     checks = verify_receipt(outcome.receipt, demo_dataset(seed=55))

@@ -478,6 +478,14 @@ raising orchestrator coverage to 89%.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 41 - decisions and verifier branches
+
+What changed: ADR 0005 (metric packs) and ADR 0006 (receipts prove the correction), plus
+tests for the receipt verifier's unknown-method and failed-query branches (86% -> 96%).
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
