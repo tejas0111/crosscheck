@@ -734,6 +734,12 @@ equivalent because the transition table already forbids it. Final: 15/15 killabl
 mutations killed. This is direct evidence against "the tests only encode the author's
 assumptions" - the suite detects when a promised rule is deleted.
 
+## Iteration 68 - mutations cover the newest mechanisms
+
+The mutation catalogue now also removes the resume reconstruction and each consumer of
+the metric registry. All 22 killable mutations are killed, so the newest code paths are
+protected by tests that notice when the rule disappears, not just when it is present.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

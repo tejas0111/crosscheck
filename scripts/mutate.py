@@ -122,6 +122,50 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "bool(receipt.rejected_steps) == bool(receipt.rulings)\n                and all(r.critique.strip() for r in receipt.rulings),",
         "True,",
     ),
+    # -- resume: the correction must survive a crash ------------------------
+    (
+        "resume-drops-rejected",
+        "src/crosscheck/orchestrator.py",
+        "        rejected = self._attempts_from(events)",
+        "        rejected = []",
+    ),
+    (
+        "resume-drops-rulings",
+        "src/crosscheck/orchestrator.py",
+        '                ruling=entry.get("ruling"),',
+        "                ruling=None,",
+    ),
+    # -- the metric registry: a declaration must reach every consumer -------
+    (
+        "registry-not-added-to-pack",
+        "src/crosscheck/metrics.py",
+        "    _CUSTOM[definition.name] = definition\n    _rebuild_packs()",
+        "    _CUSTOM[definition.name] = definition",
+    ),
+    (
+        "registry-allows-shadowing",
+        "src/crosscheck/metrics.py",
+        "    if definition.name in BUILTIN_LABELS or any(\n        definition.name in pack.metrics for pack in PACKS\n    ):",
+        "    if False:",
+    ),
+    (
+        "registry-sql-ignored",
+        "src/crosscheck/agents/analyst.py",
+        "    custom = custom_metric(metric)\n    if custom is not None:\n        return custom.first_pass_sql(filters)",
+        "    custom = None\n    if custom is not None:\n        return custom.first_pass_sql(filters)",
+    ),
+    (
+        "registry-independent-ignored",
+        "src/crosscheck/tools/recompute.py",
+        "    custom = custom_metric(metric)\n    if custom is not None:\n        return custom.independent(dataset, segment=segment, start=start, end=end)",
+        "    custom = None\n    if custom is not None:\n        return custom.independent(dataset, segment=segment, start=start, end=end)",
+    ),
+    (
+        "registry-intent-ignored",
+        "src/crosscheck/intent.py",
+        "    if declared is not None:",
+        "    if False:",
+    ),
 ]
 
 

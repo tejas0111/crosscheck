@@ -1141,6 +1141,20 @@ every skill used.
   (`--cache-dir=/dev/null`; the sandbox disk is full).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 68 - mutations for resume and the registry
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Catalogue extended** from 16 to 23 mutations, covering the two newest mechanisms:
+  - resume: drop the reconstructed rejected attempts, or their rulings;
+  - the registry: skip the pack rebuild, allow shadowing a built-in, or make the
+    analyst, the independent recompute or intent parsing ignore a declared metric.
+- **Result: 22/22 killable mutations killed** (the completion invariant remains the one
+  labelled equivalent). Each new mutation fails at least one existing test - the resume
+  receipt test and the end-to-end declared-metric test - so no new tests were needed.
+- **Verify:** 250 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** the model path still needs a key; otherwise keep hardening.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
