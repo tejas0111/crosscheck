@@ -103,7 +103,7 @@ dispute data.
 ## Links
 
 - **Repository:** [TO CONFIRM - push first] `git bundle` is ready at
-  `submission/crosscheck.bundle`
+  `/data/workspace/crosscheck.bundle`
 - **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (runs while the review sandbox is up; `docker compose up --build` is the durable path)
 - **Video (90s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
@@ -127,7 +127,7 @@ dispute data.
 
 ```bash
 # from the project root
-git bundle create submission/crosscheck.bundle --all
+git bundle create /data/workspace/crosscheck.bundle --all
 gh repo create crosscheck --public --source=. --remote=origin --push
 # or, without gh:
 #   git remote add origin https://github.com/<owner>/crosscheck.git
