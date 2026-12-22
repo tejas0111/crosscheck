@@ -33,9 +33,10 @@ Three things, together:
 ## 3b. What if I ask something it cannot verify?
 
 It refuses. A question that names no metric the dataset supports, or asks for an analysis
-the protocol does not do (grouping, ranking, a trend, a rate, a relative date like "last
-year"), ends the run as `ESCALATED` with no answer and no receipt - it never falls back to
-"assume they meant revenue". Example:
+the protocol does not do (a ranking, a trend, a rate, a relative date like "last year", or a
+grouping other than by segment), ends the run as `ESCALATED` with no answer and no receipt -
+it never falls back to "assume they meant revenue". A question grouped by segment is
+answered as one verified run per segment. Example:
 
 > "Which customer segment had the highest refund rate last year?" -> escalated, no answer.
 > "What was net revenue in Q3 for enterprise customers?" -> verified.

@@ -47,8 +47,8 @@ before anything reaches the user.
 5. **Retry or escalate.** The analyst retries with the critique. When the budget is gone, the
    run ends `ESCALATED` and **publishes nothing**.
 6. **Refuse what it cannot check.** A question that names no verifiable metric - or asks for
-   a grouping, a ranking, a trend, a rate or a relative date - is refused with an explanation
-   instead of being answered as some other number.
+   a ranking, a trend, a rate, a relative date, or a grouping other than by segment - is
+   refused with an explanation instead of being answered as some other number.
 7. **One claim per run, every part answered.** A run ends in `ACCEPTED`, so a multi-part plan
    runs each part as its own verified run, in order (`start_all`, used by the CLI and the API;
    part runs are `{run_id}-p1`, `-p2` ...) - never a silent truncation to the first part.
