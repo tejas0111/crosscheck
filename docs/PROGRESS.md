@@ -2070,6 +2070,19 @@ every skill used.
 - **Verify:** 348 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 132 - a fresh clone follows the README
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Verified from the handoff bundle, not the working tree:** cloned
+  `/data/workspace/crosscheck.bundle` to a clean directory at HEAD `5f7cf1e`, confirmed
+  imports resolve to the clone's `src/`, ran the full suite (**348 passed**) and the
+  README's terminal example (`crosscheck run "What was net revenue in Q3 for enterprise
+  customers?" --dataset data/demo`) -> **$97,653.58**, 2 attempts, receipt issued.
+- **Assumption:** dependencies came from the existing venv (a new venv would need
+  hundreds of MB on the 2 GB tmpfs); the code under test was the clone's.
+- **No repo change** beyond this entry.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
