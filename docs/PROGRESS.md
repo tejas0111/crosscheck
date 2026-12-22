@@ -936,6 +936,40 @@ every skill used.
 - **Next cycle target:** sharpen the demo or the submission's framing of what is
   independently verified.
 
+## Loop 60 - the third panel, and its concrete flaws
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 3** (three fresh judges, given only the submission and the official
+  criteria): weighted **6.85 / 7.00 / 7.10**, rank **top 10%** of ~1,250 (up from
+  6.10-6.70 in round 2). All three converged on the same structural objection: the two
+  methods share one author and one understanding of the data, so agreement proves
+  consistency, not truth; and no run they can see calls a real model.
+- **Fixed from their reports (tests first where behaviour changed):**
+  - **Forged receipts verified.** A receipt with the independent method deleted and
+    resealed passed. `verify_receipt` now requires both a `sql` and a `recompute`
+    accepted step, requires the accepted values to agree, requires a rejected step that
+    actually disagrees with the answer, and requires rulings to match rejected steps
+    (3 new tests, all failing before the fix).
+  - **The retry ignored the ruling.** The offline analyst switched to the rigorous query
+    on attempt number alone. It now reads the critique and only rewrites the query when
+    the ruling names a row-multiplication or point-in-time hazard; otherwise it keeps the
+    query and says why (test added first).
+  - **Ungrounded model rulings.** In the online path the model's adjudication was
+    returned unchecked. `_ground` cross-checks the culprit against the artifact-derived
+    ruling and overrides it (with the reason appended) when they conflict (test added
+    first).
+  - **Packaging:** CI now runs on `master` as well as `main`; stale counts and latency
+    figures corrected (219 tests; 9 ms / ~65 runs/s).
+- **Not fixed:** the walkthrough video still says "109 tests" - it cannot be re-rendered
+  with 41 MB free on a 20 GB disk, and re-recording would not change the structural
+  objections. No model key, no public repo, no hosted video.
+- **Verify:** `bash scripts/verify.sh` -> `ALL CHECKS PASSED (5)`; 219 tests, ruff and
+  mypy clean.
+- **Next cycle target:** the judges' shared objection - make the two methods'
+  independence verifiable (a metric contract both implementations are tested against),
+  and keep chipping at the demo/submission.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

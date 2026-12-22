@@ -50,7 +50,7 @@ comparison table in the README.
 
 The web process is stateless per request and the stores are SQLite with short transactions;
 runs are executed off-thread and streamed over SSE. Measured on this 4-vCPU sandbox: median
-11 ms per full disputed run, and 8 concurrent runs finish in about 0.3 s
+9 ms per full disputed run, and 8 concurrent runs finish in about 0.12 s
 (`docs/BENCHMARK.md`). Real production scaling would move the database to Postgres and the
 runs to a queue - the protocol and receipts do not change.
 

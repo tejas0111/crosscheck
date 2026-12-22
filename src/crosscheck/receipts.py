@@ -97,11 +97,47 @@ def verify_receipt(receipt: Receipt, dataset: Dataset) -> list[Check]:
     # The rejected attempt is re-executed too: the receipt proves the correction.
     checks.extend(_verify_steps(receipt.rejected_steps, dataset, "rejected"))
     checks.extend(_verify_steps(receipt.steps, dataset, "accepted"))
+
+    # A receipt is only evidence if it carries both methods and they agree: a resealed
+    # file with the independent method deleted would otherwise pass every per-step check.
+    methods = [step.method for step in receipt.steps]
+    checks.append(
+        Check(
+            "methods",
+            {"sql", "recompute"} <= set(methods),
+            f"accepted methods: {', '.join(methods) or 'none'} (need sql and recompute)",
+        )
+    )
+    values = [step.value for step in receipt.steps]
+    checks.append(
+        Check(
+            "agreement",
+            len(values) >= 2 and max(values) - min(values) <= TOLERANCE,
+            f"accepted values span {max(values) - min(values):,.2f}"
+            if values
+            else "no accepted steps",
+        )
+    )
+    disagreements = [
+        step
+        for step in receipt.rejected_steps
+        if abs(step.value - receipt.answer.value) > TOLERANCE
+    ]
     if receipt.rejected_steps:
         checks.append(
             Check(
+                "rejected.disagrees",
+                bool(disagreements),
+                f"{len(disagreements)} of {len(receipt.rejected_steps)} rejected step(s) "
+                f"differ from the answer {receipt.answer.value:,.2f}",
+            )
+        )
+    if receipt.rejected_steps or receipt.rulings:
+        checks.append(
+            Check(
                 "rulings",
-                bool(receipt.rulings) and all(r.critique.strip() for r in receipt.rulings),
+                bool(receipt.rejected_steps) == bool(receipt.rulings)
+                and all(r.critique.strip() for r in receipt.rulings),
                 f"{len(receipt.rulings)} ruling(s) explain "
                 f"{len(receipt.rejected_steps)} rejected step(s)",
             )

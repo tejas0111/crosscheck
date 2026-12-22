@@ -27,17 +27,36 @@ class Adjudicator(Agent):
     ) -> Ruling:
         if self.online:
             try:
-                return self._ask(
+                model_ruling = self._ask(
                     Ruling,
                     adjudicator_system(),
                     adjudicator_user(
                         sub_question.question, proposal, sql_result.to_dict(), challenge.detail
                     ),
                 )
+                return self._ground(model_ruling, proposal, challenge, sub_question.metric)
             except (ModelError, AgentError) as exc:
                 if not self._can_fallback(exc):
                     raise
         return self._rule(proposal, challenge, sub_question.metric)
+
+    def _ground(
+        self, ruling: Ruling, proposal: Proposal, challenge: Challenge, metric: str
+    ) -> Ruling:
+        """Cross-check a model's ruling against the numbers before it can drive a retry."""
+        reference = self._rule(proposal, challenge, metric)
+        if reference.actionable and ruling.culprit != reference.culprit:
+            return ruling.model_copy(
+                update={
+                    "culprit": reference.culprit,
+                    "actionable": True,
+                    "critique": (
+                        f"{ruling.critique} [grounded: the artifacts name "
+                        f"{reference.culprit}, not {ruling.culprit}. {reference.critique}]"
+                    ),
+                }
+            )
+        return ruling
 
     @staticmethod
     def _rule(proposal: Proposal, challenge: Challenge, metric: str = "revenue") -> Ruling:

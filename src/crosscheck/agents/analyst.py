@@ -211,16 +211,45 @@ class Analyst(Agent):
                     raise
 
         filters = sub_question.filters
-        sql = naive_sql(sub_question.metric, filters) if attempt == 0 else rigorous_sql(
+        critique_text = (critique or "").strip()
+        # The retry is a response to the ruling, not to the attempt counter: only a
+        # critique that identifies a problem with the query justifies rewriting it.
+        targets_query = any(
+            word in critique_text.lower()
+            for word in (
+                # row-multiplication hazards (orders/refunds fan-out) ...
+                "join",
+                "fan-out",
+                "fanout",
+                "duplicate",
+                "aggregat",
+                "per order",
+                "distinct",
+                "row count",
+                # ... and point-in-time hazards (subscription history)
+                "latest",
+                "point-in-time",
+                "history",
+                "partition",
+                "per account",
+                "sum",
+            )
+        )
+        revise = attempt > 0 and bool(critique_text) and targets_query
+        sql = rigorous_sql(sub_question.metric, filters) if revise else naive_sql(
             sub_question.metric, filters
         )
         result = self.toolbox.run_sql(sql)
         value = float(result.scalar() or 0.0)
-        reasoning = (
-            "First-pass query: joined the detail tables before aggregating."
-            if attempt == 0
-            else "Revised query: aggregated each table to one row per order first."
-        )
+        if attempt == 0:
+            reasoning = "First-pass query: joined the detail tables before aggregating."
+        elif revise:
+            reasoning = f"Revised after the ruling: {critique_text[:140]}"
+        else:
+            reasoning = (
+                "Kept the query: the ruling did not identify a change to it "
+                f"({critique_text[:120]})."
+            )
         from ..tools.recompute import METRIC_LABELS, METRIC_UNITS, format_value
 
         metric = sub_question.metric

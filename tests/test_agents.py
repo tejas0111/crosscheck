@@ -112,3 +112,65 @@ def test_offline_planner_is_a_real_policy():
     filters = plan.sub_questions[0].filters
     assert filters == {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
     assert "independent" in plan.success_criteria
+
+
+def test_offline_analyst_retry_is_driven_by_the_critique():
+    """A retry that ignores the ruling is a script, not a correction."""
+    from crosscheck.agents.analyst import Analyst
+    from crosscheck.models import SubQuestion
+
+    analyst = Analyst(None, Budget(), Toolbox(demo_dataset(), SQLSandbox(demo_dataset()), Budget()))
+    sub = SubQuestion(id="sq-1", question="What was revenue?", metric="revenue")
+
+    unrelated = analyst.propose(
+        sub, critique="The verifier's total does not match its evidence.", attempt=1
+    )
+    targeted = analyst.propose(
+        sub,
+        critique="The join duplicates every item row for each refund. Pre-aggregate per order.",
+        attempt=1,
+    )
+    assert unrelated.proposal.sql == analyst.propose(sub, attempt=0).proposal.sql
+    assert targeted.proposal.sql != unrelated.proposal.sql
+    assert "ruling" in targeted.proposal.reasoning.lower()
+
+
+def test_a_model_ruling_is_grounded_in_the_artifacts():
+    """A model may explain, but the artifacts decide who is at fault."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.llm.base import ModelResponse
+    from crosscheck.models import Challenge, Proposal, SubQuestion
+    from crosscheck.tools.recompute import recompute_metric
+    from crosscheck.tools.sql import SQLResult
+
+    class ContrarianGateway:
+        name = "contrarian"
+
+        def complete(self, system: str, user: str) -> ModelResponse:
+            return ModelResponse(
+                text='{"culprit": "verifier", "critique": "the verifier must be wrong",'
+                ' "actionable": true}',
+                model="fake",
+                prompt_tokens=1,
+                completion_tokens=1,
+            )
+
+    dataset = demo_dataset()
+    evidence = recompute_metric(dataset, metric="revenue")
+    proposal = Proposal(
+        claim="Net revenue",
+        value=float(evidence["naive_join_value"]),
+        sql="SELECT 1",
+        reasoning="naive join",
+    )
+    challenge = Challenge(agrees=False, value=float(evidence["value"]), detail=evidence)
+    toolbox = Toolbox(dataset, SQLSandbox(dataset), Budget())
+    adjudicator = Adjudicator(ContrarianGateway(), Budget(), toolbox)
+    ruling = adjudicator.adjudicate(
+        SubQuestion(id="sq-1", question="What was revenue?", metric="revenue"),
+        proposal,
+        SQLResult(sql="SELECT 1", columns=["n"], rows=[[1]]),
+        challenge,
+    )
+    assert ruling.culprit == "analyst"
+    assert "grounded" in ruling.critique.lower()

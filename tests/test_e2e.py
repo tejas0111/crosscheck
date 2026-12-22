@@ -521,3 +521,33 @@ def test_cli_verify_can_check_the_event_digest(tmp_path, capsys):
     tampered = outcome.receipt.model_copy(update={"events_hash": "0" * 64})
     receipt_file.write_text(tampered.model_dump_json())
     assert main(["verify", str(receipt_file), "--dataset", "data/demo", "--db", db]) == 1
+
+
+def test_a_forged_receipt_without_the_independent_method_fails(finished):
+    """A receipt that keeps only the SQL step must not verify, even if resealed."""
+    _, outcome, _, _ = finished
+    forged = outcome.receipt.model_copy(deep=True)
+    forged.steps = [forged.steps[0]]
+    forged.rejected_steps = []
+    forged.rulings = []
+    checks = verify_receipt(forged.sealed(), demo_dataset())
+    assert not all(c.ok for c in checks)
+    assert any(c.name == "methods" and not c.ok for c in checks)
+
+
+def test_a_receipt_whose_accepted_methods_disagree_fails(finished):
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.steps[0].value = bad.steps[1].value + 10
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(c.name == "agreement" and not c.ok for c in checks)
+
+
+def test_a_receipt_whose_rejected_attempt_agrees_fails(finished):
+    """A 'correction' that never disagreed proves nothing."""
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    for step in bad.rejected_steps:
+        step.value = bad.answer.value
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(c.name == "rejected.disagrees" and not c.ok for c in checks)

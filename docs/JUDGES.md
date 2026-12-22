@@ -667,6 +667,18 @@ model's method. That is now derived from artifacts:
 
 Still open: no hosted-model demo, same-author methods, no public repo or uploaded video.
 
+## Iteration 60 - panel round 3
+
+Three fresh judges, given only the submission and the official criteria, scored
+6.85 / 7.00 / 7.10 weighted (top 10%). Their concrete, fixable findings drove this
+cycle: the forged-receipt hole (the verifier now requires both methods, agreement,
+a genuinely disagreeing rejected step and matching rulings), the offline retry now
+actually follows the ruling, a model's adjudication is grounded against the artifacts,
+and the packaging fixes (CI branch, stale counts and latency).
+
+The shared objection is unchanged and is the next target: two same-author methods
+can agree on the same wrong definition, and no run a judge can see calls a real model.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
