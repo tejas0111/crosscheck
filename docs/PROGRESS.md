@@ -387,6 +387,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 25 - architecture doc brought up to date
+
+- **Rules re-checked:** no change.
+- **Build:** `docs/ARCHITECTURE.md` predated most of the modules. The system overview now
+  includes the MCP and SDK clients and the dataset warehouse, the sequence notes metric-pack
+  routing, and a new **module map** table lists every module, its responsibility and the test
+  file that covers it (17 rows). The trust-boundary and data-model sections were still
+  accurate and were left alone.
+- **Verify:** ALL CHECKS PASSED (5); 39 markdown files checked for broken links - none.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -334,6 +334,16 @@ plus an SDK `delete_dataset()` method with a test.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 25 - documentation drift
+
+What changed: `docs/ARCHITECTURE.md` was brought up to date with the system it describes -
+MCP and SDK entry points, the dataset warehouse, metric-pack routing, and a 17-row module
+map from each module to its test coverage. Documentation that lags the code is worse than
+none because it reads as authoritative.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

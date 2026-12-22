@@ -9,6 +9,8 @@ Intelligence lives in agents; correctness lives in the protocol and the artifact
 flowchart LR
   subgraph Client
     UI["Web console<br/>(vanilla ES modules)"]
+    MCP["MCP clients<br/>(other agents)"]
+    SDK["Python SDK"]
   end
 
   subgraph API["FastAPI (uvicorn)"]
@@ -38,13 +40,17 @@ flowchart LR
   subgraph Data
     DB[("SQLite<br/>runs / events / artifacts / claims")]
     ART["Artifact store<br/>content-addressed JSON"]
+    WH["Dataset warehouse<br/>(seed + validated uploads)"]
     DS["Dataset<br/>(CSV -> tables)"]
+    WH --> DS
   end
 
   MG["Model gateway<br/>OpenAI-compatible | offline policy"]
 
   UI --> REST
   UI --> SSE
+  MCP --> REST
+  SDK --> REST
   REST --> ORCH
   ORCH --> PROTO
   ORCH --> Agents
@@ -66,6 +72,27 @@ flowchart LR
   REST --> DB
 ```
 
+## 1b. Module map
+
+| Module | Responsibility | Covered by |
+| --- | --- | --- |
+| `protocol.py` | legal states and invariants | `test_protocol.py` |
+| `orchestrator.py` | run loop, budgets, retries, adjudication, resume | `test_e2e.py` |
+| `events.py`, `store.py` | hash-chained event log and its projections | `test_events.py` |
+| `models.py` | typed contracts (claims, artifacts, verdicts, receipts) | - |
+| `metrics.py` | routes a dataset to a metric pack by its tables | `test_metrics.py` |
+| `agents/` | four roles, schema validation, one repair, offline policies | `test_agents.py`, `test_llm_path.py` |
+| `tools/sql.py` | read-only SQL sandbox with row and time limits | `test_tools.py` |
+| `tools/recompute.py` | independent methods: revenue, order count, AOV, MRR | `test_tools.py` |
+| `llm/` | model gateway (OpenAI-compatible) and prompt templates | `test_llm_path.py` |
+| `warehouse.py` | dataset registry and validated CSV uploads | `test_api.py` |
+| `receipts.py` | sealed receipt and re-verification | `test_e2e.py` |
+| `training.py` | disputes become provenance-carrying training data | `test_training.py` |
+| `api/` | HTTP, SSE and governance middleware | `test_api.py` |
+| `client.py` | Python SDK | `test_client.py` |
+| `mcp.py` | MCP server over stdio | `test_mcp.py` |
+| `cli.py` | `run`, `verify`, `serve`, `resume`, `list`, `show`, `export-training`, `mcp` | - |
+
 ## 2. Core flow (sequence)
 
 ```mermaid
@@ -85,7 +112,7 @@ sequenceDiagram
   U->>A: POST /runs {question, dataset}
   A->>O: start(run)
   O->>P: transition(CREATED -> PLANNING)
-  O->>PL: plan(question)
+  O->>PL: plan(question) [metric pack chosen from the dataset's tables]
   PL-->>O: Plan{sub_questions, success_criteria}
   O->>P: transition(PLANNING -> PROPOSING)
   loop attempt <= max_retries
