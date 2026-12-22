@@ -40,7 +40,7 @@ def build_warehouse(seed: int, n_orders: int = 30) -> tuple[Dataset, dict[str, f
                 "order_id": oid,
                 "segment": segment,
                 "created_at": created,
-                "status": "completed",
+                "status": rng.choice(["completed", "cancelled", "refunded"]),
             }
         )
         item_total = 0.0
@@ -166,12 +166,14 @@ def test_mrr_methods_match_the_constructed_truth(seed: int):
 def expected_from_rows(dataset: Dataset, filters: dict[str, str]) -> dict[str, float]:
     """The definition written straight from the business rules, not from either method."""
     segment, start, end = filters.get("segment"), filters.get("start"), filters.get("end")
+    status = filters.get("status")
     orders = {
         str(o["order_id"]): o
         for o in dataset.table("orders")
         if (not segment or o.get("segment") == segment)
         and (not start or str(o.get("created_at", "")) >= start)
         and (not end or str(o.get("created_at", "")) <= end)
+        and (not status or o.get("status") == status)
     }
     item_totals: dict[str, float] = {}
     item_rows: dict[str, int] = {}
@@ -327,13 +329,14 @@ def test_the_independent_method_never_runs_sql(metric: str, monkeypatch):
     assert evidence["value"] >= 0
 
 
-def _mrr_pair(dataset: Dataset) -> tuple[float, float]:
+def _mrr_pair(dataset: Dataset, filters: dict[str, str] | None = None) -> tuple[float, float]:
+    filters = filters or {}
     sandbox = SQLSandbox(dataset)
     try:
-        sql_value = float(sandbox.execute(rigorous_mrr_sql({})).scalar() or 0.0)
+        sql_value = float(sandbox.execute(rigorous_mrr_sql(filters)).scalar() or 0.0)
     finally:
         sandbox.close()
-    return recompute_metric(dataset, metric="mrr")["value"], sql_value
+    return recompute_metric(dataset, metric="mrr", **filters)["value"], sql_value
 
 
 def test_mrr_segment_filter_agrees():
@@ -530,3 +533,72 @@ def test_both_methods_agree_on_a_status_filter():
                     assert sql_value == pytest.approx(expected, abs=0.01), status
     finally:
         sandbox.close()
+
+
+@pytest.mark.parametrize("seed", [1, 4])
+def test_both_methods_agree_with_status_segment_and_dates(seed: int):
+    filters = {
+        "segment": "enterprise",
+        "start": "2026-02-01",
+        "end": "2026-05-31",
+        "status": "completed",
+    }
+    dataset, _ = build_warehouse(seed)
+    truth = expected_from_rows(dataset, filters)
+    assert truth["order_count"] > 0  # the case is not vacuous
+    sandbox = SQLSandbox(dataset)
+    try:
+        for metric, sql in _methods().items():
+            independent = recompute_metric(dataset, metric=metric, **filters)["value"]
+            assert independent == pytest.approx(truth[metric], abs=0.01), metric
+            sql_value = float(sandbox.execute(sql(filters)).scalar() or 0.0)
+            assert sql_value == pytest.approx(truth[metric], abs=0.01), metric
+    finally:
+        sandbox.close()
+
+
+def test_the_contract_holds_on_a_sqlite_source_with_filters(tmp_path):
+    from crosscheck.dataset import load_dataset
+
+    dataset, _ = build_warehouse(3)
+    db = tmp_path / "contract.db"
+    _write_sqlite(db, dataset)
+    loaded = load_dataset(db)
+    filters = {"status": "completed"}
+    truth = expected_from_rows(loaded, filters)
+    assert truth["order_count"] > 0
+    sandbox = SQLSandbox(loaded)
+    try:
+        for metric, sql in _methods().items():
+            independent = recompute_metric(loaded, metric=metric, **filters)["value"]
+            assert independent == pytest.approx(truth[metric], abs=0.01), metric
+            sql_value = float(sandbox.execute(sql(filters)).scalar() or 0.0)
+            assert sql_value == pytest.approx(truth[metric], abs=0.01), metric
+    finally:
+        sandbox.close()
+
+
+def test_mrr_segment_tie_and_orphan_together():
+    dataset = Dataset(
+        name="combined",
+        tables={
+            "accounts": [
+                {"account_id": "A-1", "segment": "enterprise"},
+                {"account_id": "A-2", "segment": "smb"},
+            ],
+            "subscriptions": [
+                # tie on effective_at: the higher id wins even with the lower MRR
+                {"subscription_id": "S-2", "account_id": "A-1", "mrr": 250.0,
+                 "effective_at": "2026-01-01"},
+                {"subscription_id": "S-5", "account_id": "A-1", "mrr": 100.0,
+                 "effective_at": "2026-01-01"},
+                {"subscription_id": "S-3", "account_id": "A-2", "mrr": 40.0,
+                 "effective_at": "2026-02-01"},
+                {"subscription_id": "S-9", "account_id": "A-9", "mrr": 999.0,
+                 "effective_at": "2026-03-01"},
+            ],
+        },
+    )
+    independent, sql_value = _mrr_pair(dataset, {"segment": "enterprise"})
+    assert independent == 100.0
+    assert sql_value == independent

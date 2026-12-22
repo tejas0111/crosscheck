@@ -1674,6 +1674,23 @@ every skill used.
 - **Verify:** 304 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 100 - the contract covers combined filters; checkpoint 3
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Contract extended** where two implementations usually drift:
+  - status combined with segment and a date range, over two seeds, against the
+    definition written from the business rules;
+  - the SQLite source under a status filter (the same identity, the same values);
+  - MRR with a segment, an `effective_at` tie and an orphan account in one dataset -
+    the tie's higher id deliberately carries the lower MRR.
+- **A vacuous case was caught by the test itself:** the first SQLite filter matched no
+  rows (`order_count == 0`), so the assertion now guards against vacuity and the filter
+  was changed to one that has data.
+- **Checkpoint 3 written** (`docs/checkpoint-3.md`), covering cycles 75-100.
+- **Verify:** 308 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
