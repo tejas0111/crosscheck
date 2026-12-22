@@ -67,6 +67,79 @@ def rigorous_revenue_sql(filters: dict[str, str]) -> str:
     )
 
 
+def naive_order_count_sql(filters: dict[str, str]) -> str:
+    """The count everyone writes first: COUNT(*) over the joined rows."""
+    return (
+        "SELECT COUNT(*) AS order_count\n"
+        "FROM order_items oi\n"
+        "JOIN orders o ON o.order_id = oi.order_id\n"
+        "LEFT JOIN refunds r ON r.order_id = oi.order_id\n"
+        f"{_where(filters)}\n"
+    )
+
+
+def rigorous_order_count_sql(filters: dict[str, str]) -> str:
+    """The fix for counting: count distinct entities, not rows."""
+    return (
+        "SELECT COUNT(DISTINCT o.order_id) AS order_count\n"
+        "FROM order_items oi\n"
+        "JOIN orders o ON o.order_id = oi.order_id\n"
+        "LEFT JOIN refunds r ON r.order_id = oi.order_id\n"
+        f"{_where(filters)}\n"
+    )
+
+
+def naive_aov_sql(filters: dict[str, str]) -> str:
+    """Average order value from the inflated sum over the inflated row count."""
+    return (
+        "SELECT ROUND((SUM(oi.qty * oi.unit_price) - SUM(COALESCE(r.amount, 0))) "
+        "/ COUNT(*), 2) AS avg_order_value\n"
+        "FROM order_items oi\n"
+        "JOIN orders o ON o.order_id = oi.order_id\n"
+        "LEFT JOIN refunds r ON r.order_id = oi.order_id\n"
+        f"{_where(filters)}\n"
+    )
+
+
+def rigorous_aov_sql(filters: dict[str, str]) -> str:
+    """Aggregate per order first, then average the per-order net."""
+    return (
+        "WITH item_totals AS (\n"
+        "  SELECT order_id, SUM(qty * unit_price) AS items\n"
+        "  FROM order_items GROUP BY order_id\n"
+        "),\n"
+        "refund_totals AS (\n"
+        "  SELECT order_id, SUM(amount) AS refunds\n"
+        "  FROM refunds GROUP BY order_id\n"
+        "),\n"
+        "order_totals AS (\n"
+        "  SELECT i.order_id, i.items - COALESCE(rf.refunds, 0) AS net\n"
+        "  FROM item_totals i\n"
+        "  LEFT JOIN refund_totals rf ON rf.order_id = i.order_id\n"
+        ")\n"
+        "SELECT ROUND(SUM(t.net) / COUNT(*), 2) AS avg_order_value\n"
+        "FROM order_totals t\n"
+        "JOIN orders o ON o.order_id = t.order_id\n"
+        f"{_where(filters)}\n"
+    )
+
+
+def naive_sql(metric: str, filters: dict[str, str]) -> str:
+    if metric == "order_count":
+        return naive_order_count_sql(filters)
+    if metric == "aov":
+        return naive_aov_sql(filters)
+    return naive_revenue_sql(filters)
+
+
+def rigorous_sql(metric: str, filters: dict[str, str]) -> str:
+    if metric == "order_count":
+        return rigorous_order_count_sql(filters)
+    if metric == "aov":
+        return rigorous_aov_sql(filters)
+    return rigorous_revenue_sql(filters)
+
+
 @dataclass
 class Proposed:
     proposal: Proposal
@@ -89,19 +162,27 @@ class Analyst(Agent):
             return Proposed(proposal=proposal, sql_result=result)
 
         filters = sub_question.filters
-        sql = naive_revenue_sql(filters) if attempt == 0 else rigorous_revenue_sql(filters)
+        sql = naive_sql(sub_question.metric, filters) if attempt == 0 else rigorous_sql(
+            sub_question.metric, filters
+        )
         result = self.toolbox.run_sql(sql)
         value = float(result.scalar() or 0.0)
         reasoning = (
-            "First-pass query: joined the refunds table before aggregating."
+            "First-pass query: joined the detail tables before aggregating."
             if attempt == 0
-            else "Revised query: pre-aggregated items and refunds to one row per order."
+            else "Revised query: aggregated each table to one row per order first."
         )
+        from ..tools.recompute import METRIC_LABELS, METRIC_UNITS, format_value
+
+        metric = sub_question.metric
         return Proposed(
             proposal=Proposal(
-                claim=f"Net revenue is ${value:,.2f}",
+                claim=(
+                    f"{METRIC_LABELS[metric].capitalize()} is "
+                    f"{format_value(metric, value, with_unit=False)}"
+                ),
                 value=value,
-                unit="USD",
+                unit=METRIC_UNITS.get(metric, "USD"),
                 sql=sql,
                 reasoning=reasoning,
             ),

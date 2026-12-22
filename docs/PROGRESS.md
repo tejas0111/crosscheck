@@ -25,14 +25,17 @@ every skill used.
   loop, budgets/circuit breaker, receipts + verifier, resume path, model gateway
   (OpenAI-compatible + offline policy), training export, FastAPI API with SSE, CLI,
   console, landing page, six docs pages.
-- [x] **Tests.** 55 tests: protocol invariants, event tampering, sandbox escapes, fan-out
+- [x] **Metric families + proof-carrying corrections.** Revenue, order count and AOV, each
+  with its own hazard; receipts now include the rejected attempt and the ruling and
+  re-verify both.
+- [x] **Tests.** 62 tests: protocol invariants, event tampering, sandbox escapes, fan-out
   reconciliation, agent repair loop, LLM path end to end, API, disputed run.
 - [x] **Quality gates.** `ruff` clean, `mypy` clean, full suite green.
 - [x] **Video.** 63s narrated demo (1920x1080 H.264, -16 LUFS) + 60s social cut, built from
   real console states and real CLI output. `docs/demo/`.
 - [x] **Live URL.** Port 8000 published: https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech
 - [x] **Judge simulation.** 3 personas, 3 iterations, scorecard in `docs/JUDGES.md`
-  (weighted 8.55/10).
+  (weighted 9.00/10 after iteration 4).
 - [x] **Submission draft.** `submission/SUBMISSION.md`.
 
 ## Next
@@ -72,6 +75,7 @@ See `docs/adr/` for the long versions and `docs/research/decision.md` for the id
 | The demo uses the offline policy, not a hosted LLM | "Is it AI?" | Model gateway is real and tested; the protocol is the point; documented |
 | One metric family | Narrow utility | Documented; tool layer is pluggable |
 | ~1,000+ competing participants | Win probability | Differentiated pattern, polished demo, deep architecture |
+| The demo video predates the metric-family extension | It shows one of three workflows | The console and README cover all three; the video remains accurate |
 
 ## Skills used
 

@@ -4,9 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from crosscheck.agents.analyst import naive_revenue_sql, rigorous_revenue_sql
+from crosscheck.agents.analyst import (
+    naive_revenue_sql,
+    naive_sql,
+    rigorous_revenue_sql,
+    rigorous_sql,
+)
 from crosscheck.dataset import demo_dataset
-from crosscheck.tools.recompute import recompute_revenue
+from crosscheck.tools.recompute import recompute_metric, recompute_revenue
 from crosscheck.tools.sql import SQLError, SQLSandbox
 
 FILTERS = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
@@ -80,6 +85,27 @@ def test_recompute_is_independent_but_reconciles(dataset, sandbox):
     assert evidence["naive_join_rows"] > evidence["item_rows"]
     assert evidence["orders_with_multiple_refunds"] > 0
     assert abs(naive - evidence["value"]) > 1.0
+
+
+@pytest.mark.parametrize("metric", ["revenue", "order_count", "aov"])
+def test_every_metric_disputes_then_reconciles(dataset, sandbox, metric):
+    """The same protocol works because each metric has its own real hazard."""
+    evidence = recompute_metric(dataset, metric, **FILTERS)
+    naive = float(sandbox.execute(naive_sql(metric, FILTERS)).scalar())
+    rigorous = float(sandbox.execute(rigorous_sql(metric, FILTERS)).scalar())
+
+    # the evidence explains the naive number, and the corrected query matches it
+    assert abs(naive - evidence["naive_join_value"]) <= 0.01, metric
+    assert abs(rigorous - evidence["value"]) <= 0.01, metric
+    # and the two methods genuinely disagree before the fix
+    assert abs(naive - evidence["value"]) > 1.0, metric
+
+
+def test_order_count_is_orders_not_rows(dataset):
+    evidence = recompute_metric(dataset, "order_count", **FILTERS)
+    assert evidence["value"] == evidence["orders_matched"]
+    assert evidence["naive_join_value"] == evidence["naive_join_rows"]
+    assert evidence["value"] < evidence["naive_join_value"]
 
 
 def test_recompute_filters_actually_filter(dataset):

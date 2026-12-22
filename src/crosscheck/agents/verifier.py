@@ -29,22 +29,28 @@ class Verifier(Agent):
     def challenge(self, sub_question: SubQuestion, proposal: Proposal) -> Challenged:
         filters = sub_question.filters
         evidence = self.toolbox.recompute(
+            metric=sub_question.metric,
             segment=filters.get("segment"),
             start=filters.get("start"),
             end=filters.get("end"),
         )
+        from ..tools.recompute import format_value
+
+        metric = sub_question.metric
         independent = float(evidence["value"])
         agrees = abs(independent - proposal.value) <= TOLERANCE
         delta = round(independent - proposal.value, 2)
         if agrees:
             reasoning = (
-                f"Independent row-level recompute gives ${independent:,.2f}; "
-                f"the analyst's ${proposal.value:,.2f} agrees within ${TOLERANCE:.2f}."
+                f"Independent row-level recompute gives {format_value(metric, independent)}; "
+                f"the analyst's {format_value(metric, proposal.value)} agrees within "
+                f"{TOLERANCE:.2f}."
             )
         else:
             reasoning = (
-                f"Independent row-level recompute gives ${independent:,.2f} but the analyst "
-                f"claims ${proposal.value:,.2f} (delta ${delta:,.2f}). Evidence: "
+                f"Independent row-level recompute gives {format_value(metric, independent)} but "
+                f"the analyst claims {format_value(metric, proposal.value)} "
+                f"(delta {format_value(metric, delta)}). Evidence: "
                 f"{evidence['orders_matched']} orders, {evidence['item_rows']} item rows, "
                 f"{evidence['refund_rows']} refund rows; the naive join would have produced "
                 f"{evidence['naive_join_rows']:,} rows."

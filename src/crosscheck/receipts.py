@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from .dataset import Dataset
 from .models import Receipt, canonical_json, sha256_text
 from .protocol import TOLERANCE
-from .tools.recompute import recompute_revenue
+from .tools.recompute import recompute_metric
 from .tools.sql import SQLSandbox
 
 
@@ -34,6 +34,44 @@ def sql_artifact_content(result_dict: dict) -> dict:
     return content
 
 
+def _verify_steps(steps, dataset: Dataset, label: str) -> list[Check]:
+    checks: list[Check] = []
+    sandbox = SQLSandbox(dataset)
+    for index, step in enumerate(steps):
+        name = f"{label}[{index}]"
+        if step.method == "sql":
+            try:
+                result = sandbox.execute(str(step.inputs.get("sql", "")))
+            except Exception as exc:  # noqa: BLE001 - report, never crash the verifier
+                checks.append(Check(f"{name}.sql", False, f"query failed: {exc}"))
+                continue
+            content = sql_artifact_content(result.to_dict())
+            value = float(result.scalar() or 0.0)
+        elif step.method == "recompute":
+            evidence = recompute_metric(dataset, **step.inputs)
+            content = evidence
+            value = float(evidence["value"])
+        else:
+            checks.append(Check(f"{name}.method", False, f"unknown method {step.method}"))
+            continue
+        digest = sha256_text(canonical_json(content))
+        checks.append(
+            Check(
+                f"{name}.{step.method}.hash",
+                digest == step.artifact_sha256,
+                f"expected {step.artifact_sha256[:16]}..., got {digest[:16]}...",
+            )
+        )
+        checks.append(
+            Check(
+                f"{name}.{step.method}.value",
+                abs(value - step.value) <= TOLERANCE,
+                f"expected {step.value:,.2f}, got {value:,.2f}",
+            )
+        )
+    return checks
+
+
 def verify_receipt(receipt: Receipt, dataset: Dataset) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -43,38 +81,9 @@ def verify_receipt(receipt: Receipt, dataset: Dataset) -> list[Check]:
             f"expected {receipt.dataset_sha256[:16]}..., got {dataset.sha256()[:16]}...",
         ),
     ]
-    sandbox = SQLSandbox(dataset)
-    for index, step in enumerate(receipt.steps):
-        if step.method == "sql":
-            try:
-                result = sandbox.execute(str(step.inputs.get("sql", "")))
-            except Exception as exc:  # noqa: BLE001 - report, never crash the verifier
-                checks.append(Check(f"step[{index}].sql", False, f"query failed: {exc}"))
-                continue
-            content = sql_artifact_content(result.to_dict())
-            value = float(result.scalar() or 0.0)
-        elif step.method == "recompute":
-            evidence = recompute_revenue(dataset, **step.inputs)
-            content = evidence
-            value = float(evidence["value"])
-        else:
-            checks.append(Check(f"step[{index}].method", False, f"unknown method {step.method}"))
-            continue
-        digest = sha256_text(canonical_json(content))
-        checks.append(
-            Check(
-                f"step[{index}].{step.method}.hash",
-                digest == step.artifact_sha256,
-                f"expected {step.artifact_sha256[:16]}..., got {digest[:16]}...",
-            )
-        )
-        checks.append(
-            Check(
-                f"step[{index}].{step.method}.value",
-                abs(value - step.value) <= TOLERANCE,
-                f"expected {step.value:,.2f}, got {value:,.2f}",
-            )
-        )
+    # The rejected attempt is re-executed too: the receipt proves the correction.
+    checks.extend(_verify_steps(receipt.rejected_steps, dataset, "rejected"))
+    checks.extend(_verify_steps(receipt.steps, dataset, "accepted"))
     if receipt.steps:
         checks.append(
             Check(

@@ -7,7 +7,7 @@ from typing import Any
 
 from ..budget import Budget
 from ..dataset import Dataset
-from .recompute import recompute_revenue
+from .recompute import recompute_metric
 from .sql import SQLResult, SQLSandbox
 
 
@@ -24,4 +24,4 @@ class Toolbox:
     def recompute(self, **filters: str | None) -> dict[str, Any]:
         self.budget.spend_tool()
         clean = {k: v for k, v in filters.items() if v}
-        return recompute_revenue(self.dataset, **clean)
+        return recompute_metric(self.dataset, **clean)

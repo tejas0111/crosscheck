@@ -136,6 +136,13 @@ class ReceiptStep(BaseModel):
 
 
 class Receipt(BaseModel):
+    """A sealed proof of an answer *and of the correction that produced it*.
+
+    `rejected_steps` is the attempt that failed verification; `rulings` is why it was
+    rejected. Re-verifying the receipt re-executes the wrong method too, so the record
+    proves the system caught a real error rather than asserting it.
+    """
+
     version: int = 1
     run_id: str
     question: str
@@ -143,6 +150,8 @@ class Receipt(BaseModel):
     dataset_sha256: str
     answer: FinalAnswer
     steps: list[ReceiptStep]
+    rejected_steps: list[ReceiptStep] = Field(default_factory=list)
+    rulings: list[Ruling] = Field(default_factory=list)
     events_hash: str
     receipt_hash: str = ""
 

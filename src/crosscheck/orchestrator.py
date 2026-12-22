@@ -75,6 +75,7 @@ class _AttemptResult:
     sql_sha: str = ""
     recompute_sha: str = ""
     critique: str | None = None
+    ruling: Any = None
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -290,12 +291,16 @@ class Orchestrator:
         for sub_question in plan.sub_questions:
             attempt = start_attempt
             current_critique = critique
+            rejected: list[_AttemptResult] = []
             while True:
                 result = self._attempt(ctx, deps, facts, sub_question, attempt, current_critique)
                 if result.kind == "accepted":
-                    return self._finish_accepted(ctx, facts, sub_question, result, attempt)
+                    return self._finish_accepted(
+                        ctx, facts, sub_question, result, attempt, rejected
+                    )
                 if result.kind == "escalated":
                     return RunOutcome(run_id=ctx.run_id, status=RunStatus.ESCALATED)
+                rejected.append(result)
                 attempt += 1
                 current_critique = result.critique
         raise ProtocolViolation("plan produced no acceptable sub-question")
@@ -503,7 +508,15 @@ class Orchestrator:
         )
         facts.retries += 1
         facts.no_actionable_ruling = False
-        return _AttemptResult(kind="retry", critique=ruling.critique)
+        return _AttemptResult(
+            kind="retry",
+            critique=ruling.critique,
+            proposal=proposal,
+            challenge=challenge,
+            sql_sha=sql_artifact.sha256,
+            recompute_sha=recompute_artifact.sha256,
+            ruling=ruling,
+        )
 
     def _continue_attempt(
         self,
@@ -648,13 +661,16 @@ class Orchestrator:
         sub_question: SubQuestion,
         result: _AttemptResult,
         attempt: int,
+        rejected: list[_AttemptResult] | None = None,
     ) -> RunOutcome:
         assert result.proposal is not None and result.challenge is not None
         proposal, challenge = result.proposal, result.challenge
+        from .tools.recompute import format_value
+
         answer = FinalAnswer(
             value=proposal.value,
             unit=proposal.unit,
-            display=f"${proposal.value:,.2f}",
+            display=format_value(sub_question.metric, proposal.value),
             confidence="verified",
             attempts=attempt + 1,
         )
@@ -682,11 +698,24 @@ class Orchestrator:
                     artifact_sha256=result.recompute_sha,
                     detail=challenge.detail,
                     inputs={
-                        k: v
-                        for k, v in sub_question.filters.items()
-                        if k in {"segment", "start", "end"}
+                        "metric": sub_question.metric,
+                        **{
+                            k: v
+                            for k, v in sub_question.filters.items()
+                            if k in {"segment", "start", "end"}
+                        },
                     },
                 ),
+            ],
+            rejected_steps=[
+                step
+                for rejected_attempt in (rejected or [])
+                for step in self._rejected_steps(rejected_attempt, sub_question)
+            ],
+            rulings=[
+                rejected_attempt.ruling
+                for rejected_attempt in (rejected or [])
+                if rejected_attempt.ruling is not None
             ],
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(self.events.read(ctx.run_id)))
@@ -706,6 +735,36 @@ class Orchestrator:
             answer=answer,
             receipt=receipt,
         )
+
+    @staticmethod
+    def _rejected_steps(result: _AttemptResult, sub_question: SubQuestion) -> list[ReceiptStep]:
+        if not (result.sql_sha and result.recompute_sha):
+            return []
+        assert result.proposal is not None and result.challenge is not None
+        return [
+            ReceiptStep(
+                claim=result.proposal.claim,
+                method="sql",
+                value=result.proposal.value,
+                artifact_sha256=result.sql_sha,
+                inputs={"sql": result.proposal.sql},
+            ),
+            ReceiptStep(
+                claim=result.challenge.reasoning,
+                method="recompute",
+                value=result.challenge.value,
+                artifact_sha256=result.recompute_sha,
+                detail=result.challenge.detail,
+                inputs={
+                    "metric": sub_question.metric,
+                    **{
+                        k: v
+                        for k, v in sub_question.filters.items()
+                        if k in {"segment", "start", "end"}
+                    },
+                },
+            ),
+        ]
 
     def _finish_budget(
         self, ctx: _Ctx, facts: RunFacts, deps: _Deps, reason: str

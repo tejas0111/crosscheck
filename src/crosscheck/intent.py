@@ -36,7 +36,12 @@ class Intent:
 
 def parse_intent(question: str) -> Intent:
     q = question.lower()
-    metric = "revenue" if re.search(r"revenue|sales|net", q) else "revenue"
+    if re.search(r"average order value|\baov\b", q):
+        metric = "aov"
+    elif re.search(r"how many orders|order count|number of orders|count of orders|orders were", q):
+        metric = "order_count"
+    else:
+        metric = "revenue"
     segment = next((s for s in SEGMENTS if s in q), None)
 
     start: str | None = None

@@ -57,10 +57,50 @@ def test_the_receipt_reverifies(finished):
     assert {c.name for c in checks} >= {"seal", "dataset", "answer"}
 
 
+def test_the_receipt_proves_the_correction(finished):
+    """A receipt is evidence of the fix, not just of the answer."""
+    _, outcome, _, _ = finished
+    receipt = outcome.receipt
+    assert len(receipt.rejected_steps) == 2  # the wrong SQL and the independent value
+    assert receipt.rejected_steps[0].value == pytest.approx(115722.63, abs=0.01)
+    assert receipt.rulings and receipt.rulings[0].culprit == "analyst"
+    checks = verify_receipt(receipt, demo_dataset())
+    assert any(c.name.startswith("rejected[") for c in checks)
+    assert all(c.ok for c in checks)
+
+
+def test_the_receipt_rejects_a_tampered_rejected_step(finished):
+    _, outcome, _, _ = finished
+    receipt = outcome.receipt
+    bad = receipt.model_copy(deep=True)
+    bad.rejected_steps[0].value = 1.0
+    bad = bad.sealed()
+    checks = verify_receipt(bad, demo_dataset())
+    assert not all(c.ok for c in checks)
+
+
 def test_the_receipt_rejects_a_different_dataset(finished):
     _, outcome, _, _ = finished
     checks = verify_receipt(outcome.receipt, demo_dataset(seed=55))
     assert not all(c.ok for c in checks)
+
+
+def test_order_count_run_disputes_and_accepts():
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    outcome = orchestrator.start(
+        "How many orders were there in Q3 for enterprise customers?", demo_dataset(), pace_ms=0
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer is not None
+    assert outcome.answer.value == 55
+    assert outcome.answer.display == "55 orders"
+    assert outcome.answer.attempts == 2
+    verdicts = [
+        e.payload["kind"] for e in events.read(outcome.run_id) if e.type == "verdict.rendered"
+    ]
+    assert verdicts == ["DISPUTED", "ACCEPTED"]
+    assert all(c.ok for c in verify_receipt(outcome.receipt, demo_dataset()))
 
 
 def test_budget_exhaustion_escalates_without_an_answer():

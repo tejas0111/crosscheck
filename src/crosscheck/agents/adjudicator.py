@@ -32,13 +32,13 @@ class Adjudicator(Agent):
                     sub_question.question, proposal, sql_result.to_dict(), challenge.detail
                 ),
             )
-        return self._rule(proposal, challenge)
+        return self._rule(proposal, challenge, sub_question.metric)
 
     @staticmethod
-    def _rule(proposal: Proposal, challenge: Challenge) -> Ruling:
+    def _rule(proposal: Proposal, challenge: Challenge, metric: str = "revenue") -> Ruling:
         detail = challenge.detail
         row_value = detail.get("value")
-        naive_value = detail.get("naive_join_net_value")
+        naive_value = detail.get("naive_join_value", detail.get("naive_join_net_value"))
         item_rows = int(detail.get("item_rows", 0))
         naive_rows = int(detail.get("naive_join_rows", 0))
         multi_refund = int(detail.get("orders_with_multiple_refunds", 0))
@@ -59,18 +59,33 @@ class Adjudicator(Agent):
                 if worst
                 else ""
             )
-            return Ruling(
-                culprit="analyst",
-                actionable=True,
-                critique=(
+            if metric == "order_count":
+                critique = (
+                    f"Your count {proposal.value:,.0f} equals the joined row count "
+                    f"({naive_rows:,}), not the number of orders "
+                    f"({int(detail.get('orders_matched', 0))}){example}. The join multiplies "
+                    "each order by its item rows and its refund rows. Count distinct order "
+                    "ids, or pre-aggregate before joining."
+                )
+            elif metric == "aov":
+                critique = (
+                    f"Your average ${proposal.value:,.2f} divides the inflated revenue "
+                    f"(${float(detail.get('naive_join_net_value', 0)):,.2f}) by the inflated "
+                    f"row count ({naive_rows:,}). The honest figures are "
+                    f"${float(detail.get('net_total', 0)):,.2f} over "
+                    f"{int(detail.get('orders_matched', 0))} orders. Both numerator and "
+                    "denominator are fan-out artifacts - aggregate per order first."
+                )
+            else:
+                critique = (
                     f"Your total ${proposal.value:,.2f} matches the naive join value exactly. "
                     f"The join produced {naive_rows:,} rows from {item_rows:,} item rows across "
                     f"{multi_refund} orders with multiple refunds{example}. Every refund "
                     "duplicates every item row of its order, so both the item sum and the "
                     "refund sum are inflated. Pre-aggregate order_items and refunds to one row "
                     "per order, then combine."
-                ),
-            )
+                )
+            return Ruling(culprit="analyst", actionable=True, critique=critique)
 
         if challenge_matches_rows and not proposal_matches_naive:
             return Ruling(

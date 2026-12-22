@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 55](https://img.shields.io/badge/tests-55%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 62](https://img.shields.io/badge/tests-62%20passing-1E5B45.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -92,6 +92,17 @@ The adjudicator's ruling, generated from those artifacts:
 The retry lands on $97,653.58 and the independent method agrees. These numbers are
 computed from the shipped seed data - nothing in this README is hand-entered.
 
+The same protocol runs on other metrics, and each one has its own classic hazard:
+
+| Question (Q3, enterprise) | First method | Independent | What went wrong |
+| --- | ---: | ---: | --- |
+| Net revenue | $115,722.63 | $97,653.58 | the refund join inflated both the item and the refund sums |
+| Order count | 150 | 55 | `COUNT(*)` counted joined rows, not orders |
+| Average order value | $771.48 | $1,775.52 | an inflated numerator over an inflated denominator |
+
+Three metrics, three different bugs, one acceptance rule: a second method must reproduce
+the number.
+
 ## Architecture
 
 ```mermaid
@@ -156,6 +167,8 @@ and an event digest. Verification re-executes each method:
 RECEIPT VERIFIED
 ```
 
+The receipt also carries the **rejected attempt and the adjudicator's ruling**, and
+verification re-executes them: a receipt proves the correction, not just the final answer.
 Point it at a different dataset and the `dataset` check fails before any number is trusted.
 
 ## Tech stack, and why
@@ -171,7 +184,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **55 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
+- **62 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

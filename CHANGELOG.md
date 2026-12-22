@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: SemVer.
 
+## [Unreleased]
+
+### Added
+
+- Metric-agnostic verification: net revenue, order count and average order value, each
+  with its own naive query and independent row-level re-derivation (join fan-out for sums,
+  joined-row counting for counts, and both for AOV).
+- Metric-aware claims, displays (`55 orders` vs `$97,653.58`), adjudicator critiques and
+  receipt inputs; receipts re-verify the exact metric that produced them.
+- Console example chips for the new metrics, and tests proving each metric disputes and
+  then reconciles.
+- Proof-carrying receipts now include the rejected attempt and the adjudicator's ruling;
+  `crosscheck verify` re-executes the wrong method too, so a receipt proves the correction.
+
 ## [0.1.0] - 2026-12-22
 
 The first release, built for the Zyrelyx Global AI Hackathon 2026.
