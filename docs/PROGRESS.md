@@ -374,6 +374,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 24 - examples directory
+
+- **Rules re-checked:** no change.
+- **Build:** `examples/` with three runnable entry points - the SDK quickstart, a dataset
+  upload/run/cleanup script, and an MCP client config - plus a README with the real observed
+  output. The SDK gained `delete_dataset()` (with a test) so the cleanup example is honest.
+- **Verify:** both examples were actually executed against the live server
+  (`$97,653.58` receipt verified; upload -> `55 orders` -> deleted); ALL CHECKS PASSED (5);
+  link crawl 20 resources, no broken links.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

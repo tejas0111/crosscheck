@@ -85,6 +85,9 @@ def test_upload_run_and_error_surface(live_url, tmp_path):
         result = cc.ask("How many orders were there in Q3 for enterprise customers?", "sdk-upload")
         assert result.answer is not None and result.answer["display"] == "55 orders"
 
+        cc.delete_dataset("sdk-upload")
+        assert all(d["name"] != "sdk-upload" for d in cc.datasets())
+
         with pytest.raises(CrosscheckError) as error:
             cc.ask("What was net revenue in Q3?", "does-not-exist")
         assert error.value.status_code == 404

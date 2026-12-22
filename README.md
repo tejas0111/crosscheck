@@ -230,6 +230,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ```
 src/crosscheck/     protocol, orchestrator, agents, tools, llm, api, cli, receipts
+examples/           runnable SDK and MCP examples
 tests/              unit, integration and end-to-end tests
 web/                console, landing page and docs (no build step)
 data/demo/          the seed warehouse (CSV)

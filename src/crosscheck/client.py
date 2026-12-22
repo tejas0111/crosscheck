@@ -111,6 +111,9 @@ class Client:
             self._http.post("/api/datasets", data={"name": name}, files=multipart)
         )
 
+    def delete_dataset(self, name: str) -> None:
+        self._json(self._http.delete(f"/api/datasets/{name}"))
+
     def create_run(
         self, question: str, dataset: str = "demo", pace_ms: int = 0
     ) -> str:

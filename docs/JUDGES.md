@@ -325,6 +325,15 @@ metrics card is now the only stale artifact, and it cannot be re-rendered in thi
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 24 - developer surface
+
+What changed: an `examples/` directory with runnable SDK, dataset-upload and MCP
+configuration examples, each executed against the live server before being documented,
+plus an SDK `delete_dataset()` method with a test.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

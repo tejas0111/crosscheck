@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "crosscheck": {
+      "command": "crosscheck",
+      "args": ["mcp"],
+      "env": {
+        "CROSSCHECK_DATASET": "data/demo",
+        "CROSSCHECK_DATA_DIR": "var"
+      }
+    }
+  }
+}
