@@ -199,6 +199,21 @@ class RunStore:
             ).fetchone()
         return Receipt.model_validate_json(row["body"]) if row else None
 
+    def summary(self) -> dict[str, Any]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT status, COUNT(*) AS c FROM runs GROUP BY status"
+            ).fetchall()
+            receipts = int(
+                self._conn.execute("SELECT COUNT(*) FROM receipts").fetchone()[0]
+            )
+            claims = int(self._conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0])
+        return {
+            "runs_by_status": {r["status"]: int(r["c"]) for r in rows},
+            "receipts": receipts,
+            "claims": claims,
+        }
+
     def get_answer(self, run_id: str) -> FinalAnswer | None:
         receipt = self.get_receipt(run_id)
         return receipt.answer if receipt else None

@@ -11,10 +11,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..llm.base import ModelError
 from ..llm.prompts import verifier_system, verifier_user
 from ..models import Challenge, Proposal, SubQuestion
 from ..protocol import TOLERANCE
-from .base import Agent
+from .base import Agent, AgentError
 
 
 @dataclass
@@ -57,19 +58,30 @@ class Verifier(Agent):
             )
 
         if self.online:
-            model_output = self._ask(
-                Challenge,
-                verifier_system(),
-                verifier_user(sub_question.question, proposal, evidence),
-            )
+            try:
+                model_output = self._ask(
+                    Challenge,
+                    verifier_system(),
+                    verifier_user(sub_question.question, proposal, evidence),
+                )
+            except (ModelError, AgentError) as exc:
+                if not self._can_fallback(exc):
+                    raise
+                model_output = None
             # Ground the model's prose in the artifact: the numbers are not its to change.
-            challenge = model_output.model_copy(
-                update={
-                    "agrees": agrees,
-                    "value": independent,
-                    "method": "recompute",
-                    "detail": evidence,
-                }
+            challenge = (
+                model_output.model_copy(
+                    update={
+                        "agrees": agrees,
+                        "value": independent,
+                        "method": "recompute",
+                        "detail": evidence,
+                    }
+                )
+                if model_output is not None
+                else Challenge(
+                    agrees=agrees, value=independent, reasoning=reasoning, detail=evidence
+                )
             )
         else:
             challenge = Challenge(

@@ -80,10 +80,17 @@ class _AttemptResult:
 
 
 class Orchestrator:
-    def __init__(self, settings: Settings, events: EventStore, runs: RunStore) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        events: EventStore,
+        runs: RunStore,
+        warehouse: Any = None,
+    ) -> None:
         self.settings = settings
         self.events = events
         self.runs = runs
+        self.warehouse = warehouse
 
     # -- setup -----------------------------------------------------------------
     def _gateway(self) -> ModelGateway | None:
@@ -109,10 +116,17 @@ class Orchestrator:
         )
 
         def audit(payload: dict[str, Any]) -> None:
-            self._emit(ctx, "model.called", "model", payload)
+            event = "model.fallback" if payload.get("event") == "fallback" else "model.called"
+            self._emit(ctx, event, "model", payload)
 
         def make(cls: type[Agent]) -> Any:
-            return cls(gateway, budget, toolbox, audit)
+            return cls(
+                gateway,
+                budget,
+                toolbox,
+                audit,
+                fallback=self.settings.model_fallback == "policy",
+            )
 
         return _Deps(
             planner=make(Planner),
@@ -256,6 +270,12 @@ class Orchestrator:
 
     def _dataset_for_run(self, run: dict[str, Any]) -> Dataset:
         from pathlib import Path
+
+        if self.warehouse is not None:
+            try:
+                return self.warehouse.get(run["dataset"])
+            except Exception:  # noqa: BLE001 - fall back to the configured dataset
+                pass
 
         path = Path(self.settings.dataset_path)
         if path.is_dir() and any(path.glob("*.csv")):

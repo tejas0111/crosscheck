@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 62](https://img.shields.io/badge/tests-62%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 74](https://img.shields.io/badge/tests-74%20passing-1E5B45.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -127,6 +127,21 @@ flowchart LR
   limits; schema-validated agent output with one repair; per-run model/tool/token/wall
   budgets with a circuit breaker.
 
+## Production surface
+
+- **Dataset registry**: the shipped warehouse plus validated CSV uploads (name allowlist,
+  size and row caps, required columns, numeric/date checks, actionable 422s). Pick a
+  dataset in the console or via the API.
+- **Graceful degradation**: if the configured model fails, the run falls back to the
+  offline policy and records a `model.fallback` event with the reason - it never dies
+  silently and never pretends the model answered.
+- **Operability**: request ids and timing headers on every response, security headers and
+  a strict CSP, per-client rate limiting on mutations, optional bearer auth, and
+  Prometheus/JSON metrics at `/api/metrics` and `/api/stats`.
+- **History**: every run is listed at `/runs` and can be replayed from its event log.
+- **Zero-setup demo**: Docker Compose, seed data, and a console that shows value in ten
+  seconds.
+
 ## Why this is not self-consistency (or an LLM judge)
 
 | Common pattern | What it actually does | What Crosscheck does instead |
@@ -184,7 +199,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **62 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
+- **74 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

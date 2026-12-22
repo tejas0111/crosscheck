@@ -14,6 +14,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
   receipt inputs; receipts re-verify the exact metric that produced them.
 - Console example chips for the new metrics, and tests proving each metric disputes and
   then reconciles.
+- Dataset registry with validated CSV uploads, dataset selection in the console, and a
+  runs history page.
+- Graceful model fallback to the offline policy, recorded as a `model.fallback` event.
+- Operational middleware: request ids, timing, security headers + CSP, rate limiting,
+  optional bearer auth, and Prometheus/JSON metrics.
+- SEO/404 surface: robots.txt, a request-aware sitemap, Open Graph tags with an injected
+  base URL, and a designed 404 page.
 - Proof-carrying receipts now include the rejected attempt and the adjudicator's ruling;
   `crosscheck verify` re-executes the wrong method too, so a receipt proves the correction.
 

@@ -23,6 +23,7 @@ class Settings:
 
     db_path: str = os.environ.get("CROSSCHECK_DB", "crosscheck.db")
     dataset_path: str = os.environ.get("CROSSCHECK_DATASET", "data/demo")
+    data_dir: str = os.environ.get("CROSSCHECK_DATA_DIR", "var")
     # Model gateway: empty base URL means the deterministic offline policy.
     model_base_url: str = os.environ.get("CROSSCHECK_MODEL_BASE_URL", "")
     model_api_key: str = os.environ.get("CROSSCHECK_MODEL_API_KEY", "")
@@ -34,6 +35,9 @@ class Settings:
     max_tokens: int = _int("CROSSCHECK_MAX_TOKENS", 60_000)
     max_wall_seconds: float = _float("CROSSCHECK_MAX_WALL_SECONDS", 120.0)
     max_retries: int = _int("CROSSCHECK_MAX_RETRIES", 2)
+    model_fallback: str = os.environ.get("CROSSCHECK_MODEL_FALLBACK", "policy")
+    rate_limit: int = _int("CROSSCHECK_RATE_LIMIT", 120)
+    api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).

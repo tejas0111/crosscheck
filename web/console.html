@@ -18,6 +18,7 @@
         <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
         <nav class="nav" aria-label="Main">
           <a href="/console" aria-current="page">Console</a>
+          <a href="/runs">Runs</a>
           <a href="/guide">Docs</a>
           <a class="hide-sm" href="/#how">How it works</a>
         </nav>
@@ -92,6 +93,19 @@
 
       <form class="askbar" id="ask">
         <div style="flex: 1 1 320px">
+          <div class="ds-row">
+            <label for="dataset" class="inline">Dataset</label>
+            <select id="dataset" aria-label="Dataset"></select>
+            <details class="upload">
+              <summary>Upload CSVs</summary>
+              <div class="upload-body">
+                <input id="ds-name" type="text" placeholder="dataset-name" aria-label="Dataset name" />
+                <input id="ds-files" type="file" accept=".csv" multiple aria-label="CSV files" />
+                <button type="button" class="btn small ghost" id="ds-upload">Upload</button>
+              </div>
+            </details>
+          </div>
+          <p class="error" id="ask-error" role="alert" hidden></p>
           <label for="q">Ask the data</label>
           <input
             id="q"

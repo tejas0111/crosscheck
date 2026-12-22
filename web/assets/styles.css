@@ -1203,3 +1203,88 @@ pre code {
 .bare .console-page {
   padding-bottom: 8px;
 }
+
+/* dataset controls + runs table + error surface */
+.ds-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+label.inline {
+  margin: 0;
+}
+.ds-row select {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  color: var(--ink);
+  max-width: 260px;
+}
+.upload summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.upload summary:hover {
+  color: var(--ink);
+}
+.upload-body {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  align-items: center;
+}
+.upload-body input[type="text"] {
+  padding: 6px 8px;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  font: inherit;
+  font-size: 13px;
+  max-width: 180px;
+}
+.error {
+  font-size: 13px;
+  color: var(--dispute);
+  margin: 0 0 10px;
+}
+.error.ok {
+  color: var(--verdict);
+}
+.runs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.runs th,
+.runs td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.runs th {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border-bottom-color: var(--ink);
+}
+.runs tbody tr:hover {
+  background: var(--paper);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

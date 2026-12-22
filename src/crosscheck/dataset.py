@@ -12,7 +12,7 @@ import csv
 import hashlib
 import json
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -34,6 +34,13 @@ REFUND_REASONS = ["damaged", "duplicate", "late delivery", "not as described", "
 class Dataset:
     name: str
     tables: dict[str, list[dict[str, Any]]]
+    columns: dict[str, list[str]] = field(default_factory=dict)
+
+    def columns_for(self, table: str) -> list[str]:
+        if table in self.columns:
+            return self.columns[table]
+        rows = self.tables.get(table) or []
+        return list(rows[0].keys()) if rows else []
 
     def sha256(self) -> str:
         body = json.dumps(self.tables, sort_keys=True, separators=(",", ":"), default=str)
@@ -51,19 +58,22 @@ class Dataset:
         for name, rows in self.tables.items():
             path = directory / f"{name}.csv"
             with path.open("w", newline="", encoding="utf-8") as fh:
-                writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+                writer = csv.DictWriter(fh, fieldnames=self.columns_for(name))
                 writer.writeheader()
                 writer.writerows(rows)
 
     @classmethod
     def load_csvs(cls, directory: Path, name: str | None = None) -> Dataset:
         tables: dict[str, list[dict[str, Any]]] = {}
+        columns: dict[str, list[str]] = {}
         for path in sorted(directory.glob("*.csv")):
             with path.open(newline="", encoding="utf-8") as fh:
-                tables[path.stem] = [_coerce(row) for row in csv.DictReader(fh)]
+                reader = csv.DictReader(fh)
+                columns[path.stem] = list(reader.fieldnames or [])
+                tables[path.stem] = [_coerce(row) for row in reader]
         if not tables:
             raise FileNotFoundError(f"no CSV files in {directory}")
-        return cls(name=name or directory.name, tables=tables)
+        return cls(name=name or directory.name, tables=tables, columns=columns)
 
 
 def _coerce(row: dict[str, str]) -> dict[str, Any]:

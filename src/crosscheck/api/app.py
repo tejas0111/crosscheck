@@ -1,4 +1,4 @@
-"""HTTP API: run management, live event stream, receipt verification."""
+"""HTTP API: run management, live event stream, datasets and receipt verification."""
 
 from __future__ import annotations
 
@@ -8,18 +8,26 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import (
+    FileResponse,
+    JSONResponse,
+    PlainTextResponse,
+    Response,
+    StreamingResponse,
+)
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ..config import Settings
-from ..dataset import Dataset, demo_dataset
+from ..dataset import Dataset
 from ..events import EventStore
 from ..models import RunStatus
 from ..orchestrator import Orchestrator, RunOutcome
 from ..receipts import verify_receipt
 from ..store import RunStore
+from ..warehouse import DatasetError, Warehouse
+from .middleware import GovernanceMiddleware, Metrics, RateLimiter
 
 TERMINAL = {
     RunStatus.COMPLETED.value,
@@ -30,20 +38,22 @@ TERMINAL = {
 
 class RunRequest(BaseModel):
     question: str = Field(min_length=8, max_length=500)
+    dataset: str = Field(default="demo", max_length=41)
     pace_ms: int = Field(default=0, ge=0, le=2000)
 
 
 class RunManager:
     """Runs the orchestrator off the request thread so SSE can stream it live."""
 
-    def __init__(self, orchestrator: Orchestrator, dataset: Dataset) -> None:
+    def __init__(self, orchestrator: Orchestrator, warehouse: Warehouse) -> None:
         self.orchestrator = orchestrator
-        self.dataset = dataset
+        self.warehouse = warehouse
         self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="crosscheck-run")
 
-    def submit(self, question: str, pace_ms: int) -> str:
+    def submit(self, request: RunRequest) -> str:
+        dataset = self.warehouse.get(request.dataset)  # raises DatasetError if unknown
         run_id = f"run_{uuid.uuid4().hex[:12]}"
-        self.pool.submit(self._execute, run_id, question, pace_ms)
+        self.pool.submit(self._execute, run_id, request.question, request.pace_ms, dataset)
         # The worker creates the record; wait briefly so the client can subscribe.
         deadline = time.monotonic() + 2.0
         while time.monotonic() < deadline:
@@ -52,10 +62,12 @@ class RunManager:
             time.sleep(0.01)
         return run_id
 
-    def _execute(self, run_id: str, question: str, pace_ms: int) -> RunOutcome | None:
+    def _execute(
+        self, run_id: str, question: str, pace_ms: int, dataset: Dataset
+    ) -> RunOutcome | None:
         try:
             return self.orchestrator.start(
-                question, self.dataset, pace_ms=pace_ms, run_id=run_id
+                question, dataset, pace_ms=pace_ms, run_id=run_id
             )
         except Exception:  # noqa: BLE001 - already recorded as run.failed events
             return None
@@ -64,27 +76,25 @@ class RunManager:
         self.pool.shutdown(wait=True)
 
 
-def load_dataset(settings: Settings) -> Dataset:
-    path = Path(settings.dataset_path)
-    if path.is_dir() and any(path.glob("*.csv")):
-        return Dataset.load_csvs(path)
-    if path.is_file():
-        return Dataset.load_csvs(path.parent, name=path.stem)
-    return demo_dataset()
+def default_warehouse(settings: Settings) -> Warehouse:
+    seed = Path(settings.dataset_path)
+    if seed.is_file():
+        seed = seed.parent
+    return Warehouse(seed_dir=seed, runtime_dir=Path(settings.data_dir) / "datasets")
 
 
 def create_app(
     settings: Settings | None = None,
     events: EventStore | None = None,
     runs: RunStore | None = None,
-    dataset: Dataset | None = None,
+    warehouse: Warehouse | None = None,
 ) -> FastAPI:
     settings = settings or Settings()
     events = events or EventStore(settings.db_path)
     runs = runs or RunStore(settings.db_path)
-    dataset = dataset or load_dataset(settings)
-    orchestrator = Orchestrator(settings, events, runs)
-    manager = RunManager(orchestrator, dataset)
+    warehouse = warehouse or default_warehouse(settings)
+    orchestrator = Orchestrator(settings, events, runs, warehouse=warehouse)
+    manager = RunManager(orchestrator, warehouse)
 
     app = FastAPI(
         title="Crosscheck",
@@ -98,18 +108,69 @@ def create_app(
     app.state.runs = runs
     app.state.orchestrator = orchestrator
     app.state.manager = manager
-    app.state.dataset = dataset
+    app.state.warehouse = warehouse
+    metrics = Metrics()
+    app.state.metrics = metrics
+    app.add_middleware(
+        GovernanceMiddleware,
+        metrics=metrics,
+        limiter=RateLimiter(limit=settings.rate_limit),
+        api_token=settings.api_token,
+    )
 
     web = Path(settings.web_dir)
 
     # -- pages -----------------------------------------------------------------
     @app.get("/", include_in_schema=False)
-    def landing() -> FileResponse:
-        return FileResponse(web / "index.html")
+    def landing(request: Request) -> Response:
+        # Absolute URLs for Open Graph, without hard-coding an ephemeral host.
+        html = (web / "index.html").read_text(encoding="utf-8")
+        html = html.replace("{{BASE_URL}}", str(request.base_url).rstrip("/"))
+        return Response(html, media_type="text/html")
 
     @app.get("/console", include_in_schema=False)
     def console() -> FileResponse:
         return FileResponse(web / "console.html")
+
+    @app.get("/runs", include_in_schema=False)
+    def runs_page() -> FileResponse:
+        return FileResponse(web / "runs.html")
+
+    @app.get("/robots.txt", include_in_schema=False)
+    def robots(request: Request) -> PlainTextResponse:
+        base = str(request.base_url).rstrip("/")
+        return PlainTextResponse(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    def sitemap(request: Request) -> Response:
+        base = str(request.base_url).rstrip("/")
+        pages = [
+            "/",
+            "/console",
+            "/runs",
+            "/guide",
+            "/guide/getting-started",
+            "/guide/concepts",
+            "/guide/architecture",
+            "/guide/reference",
+            "/guide/tutorial",
+        ]
+        body = "".join(f"<url><loc>{base}{page}</loc></url>" for page in pages)
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            f"{body}</urlset>"
+        )
+        return Response(content=xml, media_type="application/xml")
+
+    @app.exception_handler(404)
+    async def not_found(request: Request, _exc: Any) -> Response:
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"detail": "not found"}, status_code=404)
+        page = web / "404.html"
+        if page.exists():
+            return FileResponse(page, status_code=404)
+        return JSONResponse({"detail": "not found"}, status_code=404)
 
     @app.get("/guide", include_in_schema=False)
     def guide() -> FileResponse:
@@ -124,18 +185,90 @@ def create_app(
             raise HTTPException(status_code=404)
         return FileResponse(target)
 
+    # -- datasets --------------------------------------------------------------
+    @app.get("/api/datasets")
+    def list_datasets() -> list[dict[str, Any]]:
+        return [info.to_dict() for info in warehouse.list()]
+
+    @app.get("/api/datasets/{name}")
+    def get_dataset(name: str) -> dict[str, Any]:
+        for info in warehouse.list():
+            if info.name == name:
+                return info.to_dict()
+        raise HTTPException(status_code=404, detail=f"unknown dataset {name!r}")
+
+    @app.post("/api/datasets", status_code=201)
+    async def upload_dataset(
+        name: str = Form(..., min_length=2, max_length=41),
+        files: list[UploadFile] = File(...),  # noqa: B008 - FastAPI dependency pattern
+    ) -> dict[str, Any]:
+        contents: dict[str, bytes] = {}
+        for upload in files:
+            filename = Path(upload.filename or "upload.csv").name
+            if not filename.endswith(".csv"):
+                raise HTTPException(status_code=422, detail=f"{filename}: only .csv files")
+            contents[filename] = await upload.read()
+        try:
+            info = warehouse.save_upload(name, contents)
+        except DatasetError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return info.to_dict()
+
+    @app.delete("/api/datasets/{name}")
+    def delete_dataset(name: str) -> dict[str, str]:
+        try:
+            deleted = warehouse.delete(name)
+        except DatasetError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if not deleted:
+            raise HTTPException(status_code=404, detail=f"unknown dataset {name!r}")
+        return {"deleted": name}
+
     # -- api -------------------------------------------------------------------
     @app.get("/api/health")
     def health() -> dict[str, Any]:
+        default = warehouse.default()
         return {
             "ok": True,
-            "dataset": dataset.name,
-            "dataset_sha256": dataset.sha256(),
+            "dataset": default.name,
+            "dataset_sha256": default.sha256(),
+            "datasets": len(warehouse.list()),
             "model": "online" if settings.online_model else "offline-policy",
         }
 
+    @app.get("/api/stats")
+    def stats() -> dict[str, Any]:
+        return {
+            "process": metrics.snapshot(),
+            "runs": runs.summary(),
+            "events": events.counts_by_type(),
+            "datasets": len(warehouse.list()),
+        }
+
+    @app.get("/api/metrics", response_class=PlainTextResponse)
+    def prometheus_metrics() -> str:
+        lines = [metrics.prometheus().rstrip()]
+        summary = runs.summary()
+        lines += [
+            "# HELP crosscheck_runs_total Runs by status",
+            "# TYPE crosscheck_runs_total gauge",
+        ]
+        for status, count in sorted(summary["runs_by_status"].items()):
+            lines.append(f'crosscheck_runs_total{{status="{status}"}} {count}')
+        lines += [
+            "# HELP crosscheck_receipts_total Sealed receipts",
+            "# TYPE crosscheck_receipts_total gauge",
+            f"crosscheck_receipts_total {summary['receipts']}",
+            "# HELP crosscheck_events_total Events by type",
+            "# TYPE crosscheck_events_total counter",
+        ]
+        for type_, count in sorted(events.counts_by_type().items()):
+            lines.append(f'crosscheck_events_total{{type="{type_}"}} {count}')
+        return "\n".join(lines) + "\n"
+
     @app.get("/api/demo/dataset")
     def demo_dataset_info() -> dict[str, Any]:
+        dataset = warehouse.default()
         return {
             "name": dataset.name,
             "sha256": dataset.sha256(),
@@ -145,7 +278,11 @@ def create_app(
 
     @app.post("/api/runs")
     def create_run(request: RunRequest) -> dict[str, str]:
-        run_id = manager.submit(request.question, request.pace_ms)
+        if not warehouse.exists(request.dataset):
+            raise HTTPException(
+                status_code=404, detail=f"unknown dataset {request.dataset!r}"
+            )
+        run_id = manager.submit(request)
         return {"run_id": run_id, "status": "started"}
 
     @app.get("/api/runs")
@@ -223,12 +360,17 @@ def create_app(
         receipt = runs.get_receipt(run_id)
         if receipt is None:
             raise HTTPException(status_code=404, detail="no receipt for this run")
+        record = runs.get_run(run_id)
+        try:
+            dataset = warehouse.get(record["dataset"] if record else "demo")
+        except DatasetError as exc:
+            raise HTTPException(
+                status_code=409, detail=f"dataset for this run is unavailable: {exc}"
+            ) from exc
         checks = verify_receipt(receipt, dataset)
         return {
             "ok": all(c.ok for c in checks),
-            "checks": [
-                {"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks
-            ],
+            "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks],
         }
 
     if (web / "assets").is_dir():

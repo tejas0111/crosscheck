@@ -8,7 +8,7 @@ from crosscheck.agents.base import AgentError, extract_json
 from crosscheck.agents.planner import Planner
 from crosscheck.budget import Budget, BudgetExceeded
 from crosscheck.dataset import demo_dataset
-from crosscheck.llm.base import ModelResponse
+from crosscheck.llm.base import ModelError, ModelResponse
 from crosscheck.tools.registry import Toolbox
 from crosscheck.tools.sql import SQLSandbox
 
@@ -72,6 +72,38 @@ def test_budget_blocks_before_the_call():
     with pytest.raises(BudgetExceeded):
         make_planner(gateway, budget).plan("q")
     assert gateway.calls == 0
+
+
+class FailingGateway:
+    name = "failing"
+
+    def complete(self, system: str, user: str) -> ModelResponse:
+        raise ModelError("upstream 503")
+
+
+def test_agent_falls_back_to_policy_and_says_so():
+    seen: list[dict] = []
+    dataset = demo_dataset()
+    planner = Planner(
+        FailingGateway(),
+        Budget(),
+        Toolbox(dataset, SQLSandbox(dataset), Budget()),
+        audit=seen.append,
+        fallback=True,
+    )
+    plan = planner.plan("What was net revenue in Q3 for enterprise customers?")
+    assert plan.sub_questions[0].filters["segment"] == "enterprise"
+    assert seen and seen[-1]["event"] == "fallback"
+    assert "503" in seen[-1]["reason"]
+
+
+def test_agent_without_fallback_raises_on_model_failure():
+    dataset = demo_dataset()
+    planner = Planner(
+        FailingGateway(), Budget(), Toolbox(dataset, SQLSandbox(dataset), Budget())
+    )
+    with pytest.raises(ModelError):
+        planner.plan("What was net revenue in Q3 for enterprise customers?")
 
 
 def test_offline_planner_is_a_real_policy():

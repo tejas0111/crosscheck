@@ -29,3 +29,6 @@ assets/video/*.txt
 
 # Final video output (copies live in docs/demo and web/assets)
 assets/video/*.mp4
+
+# Runtime data (uploaded datasets)
+var/

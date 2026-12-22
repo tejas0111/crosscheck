@@ -10,10 +10,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..llm.base import ModelError
 from ..llm.prompts import analyst_system, analyst_user
 from ..models import Proposal, SubQuestion
-from ..tools.sql import SQLResult
-from .base import Agent
+from ..tools.sql import SQLError, SQLResult
+from .base import Agent, AgentError
 
 KNOWN_SEGMENTS = {"enterprise", "midmarket", "smb"}
 
@@ -153,13 +154,17 @@ class Analyst(Agent):
         self, sub_question: SubQuestion, critique: str | None = None, attempt: int = 0
     ) -> Proposed:
         if self.online:
-            proposal = self._ask(
-                Proposal,
-                analyst_system(),
-                analyst_user(sub_question.question, sub_question.filters, critique),
-            )
-            result = self.toolbox.run_sql(proposal.sql)
-            return Proposed(proposal=proposal, sql_result=result)
+            try:
+                proposal = self._ask(
+                    Proposal,
+                    analyst_system(),
+                    analyst_user(sub_question.question, sub_question.filters, critique),
+                )
+                result = self.toolbox.run_sql(proposal.sql)
+                return Proposed(proposal=proposal, sql_result=result)
+            except (ModelError, AgentError, SQLError) as exc:
+                if not self._can_fallback(exc):
+                    raise
 
         filters = sub_question.filters
         sql = naive_sql(sub_question.metric, filters) if attempt == 0 else rigorous_sql(

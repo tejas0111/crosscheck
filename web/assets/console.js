@@ -347,6 +347,17 @@ const handlers = {
     if (ev.payload.answer) updateReceipt(ev.payload.answer);
   },
   "receipt.issued": (ev) => issueReceipt(ev),
+  "model.fallback": (ev) =>
+    appendEvent(
+      ev,
+      "dispute",
+      el(
+        "div",
+        { class: "event-card" },
+        el("p", { class: "small" }, el("b", { text: "Model unavailable. " }),
+          "Fell back to the offline policy: ", ev.payload.reason),
+      ),
+    ),
   "model.called": () => {
     state.models += 1;
     updateBudget();
@@ -384,6 +395,60 @@ function subscribe(runId) {
   };
 }
 
+function showError(message, ok = false) {
+  const node = $("#ask-error");
+  node.textContent = message || "";
+  node.hidden = !message;
+  node.classList.toggle("ok", Boolean(ok));
+}
+
+async function loadDatasets(selected) {
+  const response = await fetch("/api/datasets");
+  if (!response.ok) {
+    showError(`Could not load datasets (HTTP ${response.status}).`);
+    return;
+  }
+  const datasets = await response.json();
+  const select = $("#dataset");
+  select.replaceChildren(
+    ...datasets.map((d) => {
+      const rows = Object.values(d.tables || {}).reduce((a, b) => a + b, 0);
+      const option = document.createElement("option");
+      option.value = d.name;
+      option.textContent = `${d.name} · ${rows.toLocaleString()} rows`;
+      return option;
+    }),
+  );
+  if (selected) select.value = selected;
+}
+
+async function uploadDataset() {
+  const name = $("#ds-name").value.trim();
+  const files = $("#ds-files").files;
+  if (!name || !files.length) {
+    showError("Give the dataset a name and choose at least one CSV file.");
+    return;
+  }
+  const form = new FormData();
+  form.append("name", name);
+  for (const file of files) form.append("files", file);
+  $("#ds-upload").disabled = true;
+  try {
+    const response = await fetch("/api/datasets", { method: "POST", body: form });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      showError(body.detail || `Upload failed (HTTP ${response.status}).`);
+      return;
+    }
+    $("#ds-name").value = "";
+    $("#ds-files").value = "";
+    await loadDatasets(body.name);
+    showError(`Dataset "${body.name}" stored and selected.`, true);
+  } finally {
+    $("#ds-upload").disabled = false;
+  }
+}
+
 async function startRun(question) {
   $("#run").disabled = true;
   state.lastSeq = 0;
@@ -409,7 +474,7 @@ async function startRun(question) {
   const response = await fetch("/api/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, pace_ms: PACE }),
+    body: JSON.stringify({ question, pace_ms: PACE, dataset: $("#dataset").value || "demo" }),
   });
   if (!response.ok) {
     $("#run").disabled = false;
@@ -442,6 +507,8 @@ async function replay(runId, upto, still) {
 }
 
 async function boot() {
+  await loadDatasets(params.get("dataset") || undefined);
+  $("#ds-upload").addEventListener("click", uploadDataset);
   const info = await (await fetch("/api/demo/dataset")).json();
   $("#d-dataset").textContent = `${info.name} · ${Object.entries(info.tables).map(([k, v]) => `${k} ${integer.format(v)}`).join(" · ")}`;
   const replayId = params.get("run");

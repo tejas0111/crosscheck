@@ -7,11 +7,12 @@ total. If the evidence is not decisive it refuses to guess and the run escalates
 
 from __future__ import annotations
 
+from ..llm.base import ModelError
 from ..llm.prompts import adjudicator_system, adjudicator_user
 from ..models import Challenge, Proposal, Ruling, SubQuestion
 from ..protocol import TOLERANCE
 from ..tools.sql import SQLResult
-from .base import Agent
+from .base import Agent, AgentError
 
 
 class Adjudicator(Agent):
@@ -25,13 +26,17 @@ class Adjudicator(Agent):
         challenge: Challenge,
     ) -> Ruling:
         if self.online:
-            return self._ask(
-                Ruling,
-                adjudicator_system(),
-                adjudicator_user(
-                    sub_question.question, proposal, sql_result.to_dict(), challenge.detail
-                ),
-            )
+            try:
+                return self._ask(
+                    Ruling,
+                    adjudicator_system(),
+                    adjudicator_user(
+                        sub_question.question, proposal, sql_result.to_dict(), challenge.detail
+                    ),
+                )
+            except (ModelError, AgentError) as exc:
+                if not self._can_fallback(exc):
+                    raise
         return self._rule(proposal, challenge, sub_question.metric)
 
     @staticmethod

@@ -147,6 +147,13 @@ class EventStore:
             prev = event.hash
         return True
 
+    def counts_by_type(self) -> dict[str, int]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT type, COUNT(*) AS c FROM events GROUP BY type ORDER BY type"
+            ).fetchall()
+        return {r["type"]: int(r["c"]) for r in rows}
+
     def events_hash(self, run_id: str) -> str:
         """A single digest for the whole run, used in receipts."""
         return sha256_text("".join(e.hash for e in self.read(run_id)))

@@ -81,26 +81,27 @@ class SQLSandbox:
         conn = sqlite3.connect(":memory:")
         conn.enable_load_extension(False)
         for table, rows in self._dataset.tables.items():
-            if not rows:
+            columns = self._dataset.columns_for(table)
+            if not columns:
                 continue
-            columns = list(rows[0].keys())
             types = {
                 col: (
                     "INTEGER"
-                    if all(isinstance(r.get(col), int) for r in rows)
+                    if rows and all(isinstance(r.get(col), int) for r in rows)
                     else "REAL"
-                    if all(isinstance(r.get(col), (int, float)) for r in rows)
+                    if rows and all(isinstance(r.get(col), (int, float)) for r in rows)
                     else "TEXT"
                 )
                 for col in columns
             }
             col_sql = ", ".join(f'"{c}" {types[c]}' for c in columns)
             conn.execute(f'CREATE TABLE "{table}" ({col_sql})')
-            placeholders = ", ".join("?" for _ in columns)
-            conn.executemany(
-                f'INSERT INTO "{table}" VALUES ({placeholders})',
-                [tuple(r.get(c) for c in columns) for r in rows],
-            )
+            if rows:
+                placeholders = ", ".join("?" for _ in columns)
+                conn.executemany(
+                    f'INSERT INTO "{table}" VALUES ({placeholders})',
+                    [tuple(r.get(c) for c in columns) for r in rows],
+                )
         conn.execute("PRAGMA query_only = ON")
         return conn
 

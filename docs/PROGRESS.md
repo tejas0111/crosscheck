@@ -38,6 +38,14 @@ every skill used.
   (weighted 9.00/10 after iteration 4).
 - [x] **Submission draft.** `submission/SUBMISSION.md`.
 
+## Loop 2 - production surface (after the first judge convergence)
+
+- Dataset registry with validated uploads, dataset selection and a runs history page.
+- Graceful model fallback (`model.fallback`) instead of a dead run.
+- Governance middleware: request ids, timing, security headers + CSP, rate limits,
+  optional bearer auth, Prometheus and JSON metrics.
+- SEO/404: robots, sitemap, Open Graph with an injected base URL, designed 404.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,11 +13,13 @@ from crosscheck.config import Settings
 from crosscheck.dataset import demo_dataset
 from crosscheck.events import EventStore
 from crosscheck.store import RunStore
+from crosscheck.warehouse import Warehouse
 
 
 @pytest.fixture(scope="module")
-def client():
-    app = create_app(Settings(), EventStore(), RunStore(), demo_dataset())
+def client(tmp_path_factory):
+    warehouse = Warehouse(Path("data/demo"), tmp_path_factory.mktemp("datasets"))
+    app = create_app(Settings(), EventStore(), RunStore(), warehouse)
     with TestClient(app) as test_client:
         yield test_client
     app.state.manager.shutdown()
@@ -40,7 +43,7 @@ def _start_and_wait(
 def test_health(client):
     body = client.get("/api/health").json()
     assert body["ok"] is True
-    assert body["dataset"] == "demo-warehouse-54"
+    assert body["dataset"] == "demo"
 
 
 def test_dataset_info(client):
@@ -85,3 +88,144 @@ def test_unknown_run_is_404(client):
 
 def test_short_question_is_rejected(client):
     assert client.post("/api/runs", json={"question": "hi"}).status_code == 422
+
+
+def test_datasets_are_listed(client):
+    datasets = client.get("/api/datasets").json()
+    assert any(d["name"] == "demo" and d["source"] == "seed" for d in datasets)
+
+
+def _csv_upload(dataset_name: str = "uploaded"):
+    dataset = demo_dataset()
+    files = []
+    for table, rows in dataset.tables.items():
+        import csv
+        import io
+
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+        files.append(
+            ("files", (f"{table}.csv", buffer.getvalue().encode(), "text/csv"))
+        )
+    return dataset_name, files
+
+
+def test_upload_then_run_then_delete(client):
+    name, files = _csv_upload()
+    response = client.post("/api/datasets", data={"name": name}, files=files)
+    assert response.status_code == 201, response.text
+    assert response.json()["name"] == name
+    assert client.get(f"/api/datasets/{name}").status_code == 200
+
+    created = client.post(
+        "/api/runs",
+        json={
+            "question": "What was net revenue in Q3 for enterprise customers?",
+            "dataset": name,
+        },
+    )
+    assert created.status_code == 200
+    run_id = created.json()["run_id"]
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        record = client.get(f"/api/runs/{run_id}").json()
+        if record["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
+            break
+        time.sleep(0.05)
+    assert record["answer"]["display"] == "$97,653.58"
+    assert client.post(f"/api/runs/{run_id}/verify").json()["ok"] is True
+
+    assert client.delete(f"/api/datasets/{name}").status_code == 200
+    assert client.get(f"/api/datasets/{name}").status_code == 404
+
+
+def test_upload_rejects_missing_column(client):
+    import csv
+    import io
+
+    # deliberately missing 'segment'
+    rows = [{"order_id": "O-1", "created_at": "2026-07-02"}]
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    response = client.post(
+        "/api/datasets",
+        data={"name": "broken"},
+        files=[
+            ("files", ("orders.csv", buffer.getvalue().encode(), "text/csv")),
+            ("files", ("order_items.csv", b"order_id,qty,unit_price\nO-1,2,10\n", "text/csv")),
+            ("files", ("refunds.csv", b"order_id,amount\nO-1,5\n", "text/csv")),
+        ],
+    )
+    assert response.status_code == 422
+    assert "segment" in response.json()["detail"]
+
+
+def test_upload_rejects_reserved_name(client):
+    _, files = _csv_upload("demo")
+    assert client.post("/api/datasets", data={"name": "demo"}, files=files).status_code == 422
+
+
+def test_run_with_unknown_dataset_is_404(client):
+    response = client.post(
+        "/api/runs", json={"question": "What was net revenue in Q3?", "dataset": "nope"}
+    )
+    assert response.status_code == 404
+
+
+# -- operational surface -------------------------------------------------------
+
+
+@pytest.fixture()
+def guarded(tmp_path):
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    app = create_app(
+        Settings(rate_limit=2, api_token="secret"), EventStore(), RunStore(), warehouse
+    )
+    with TestClient(app) as test_client:
+        yield test_client
+    app.state.manager.shutdown()
+
+
+def test_security_and_trace_headers(client):
+    response = client.get("/api/health")
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    assert response.headers["X-Request-ID"]
+    assert float(response.headers["X-Response-Time-ms"]) >= 0
+    echoed = client.get("/api/health", headers={"X-Request-ID": "abc123"}).headers["X-Request-ID"]
+    assert echoed == "abc123"
+
+
+def test_metrics_and_stats_endpoints(client):
+    client.get("/api/health")
+    metrics = client.get("/api/metrics")
+    assert metrics.status_code == 200
+    assert "crosscheck_up 1" in metrics.text
+    assert "crosscheck_http_requests_total" in metrics.text
+    assert "crosscheck_runs_total" in metrics.text
+    stats = client.get("/api/stats").json()
+    assert stats["runs"]["receipts"] >= 1
+    assert stats["events"]["run.created"] >= 1
+    assert stats["process"]["requests"]
+
+
+def test_mutations_require_the_token_when_configured(guarded):
+    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+    assert guarded.post("/api/runs", json=payload).status_code == 401
+    ok = guarded.post("/api/runs", json=payload, headers={"Authorization": "Bearer secret"})
+    assert ok.status_code == 200
+
+
+def test_rate_limit_applies_to_mutations(guarded):
+    headers = {"Authorization": "Bearer secret"}
+    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+    assert guarded.post("/api/runs", json=payload, headers=headers).status_code == 200
+    assert guarded.post("/api/runs", json=payload, headers=headers).status_code == 200
+    limited = guarded.post("/api/runs", json=payload, headers=headers)
+    assert limited.status_code == 429
+    assert limited.headers["Retry-After"]

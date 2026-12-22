@@ -103,6 +103,28 @@ def test_order_count_run_disputes_and_accepts():
     assert all(c.ok for c in verify_receipt(outcome.receipt, demo_dataset()))
 
 
+def test_model_failure_degrades_to_the_policy_and_is_recorded():
+    from crosscheck.llm.base import ModelError, ModelResponse
+
+    class FailingGateway:
+        name = "failing"
+
+        def complete(self, system: str, user: str) -> ModelResponse:
+            raise ModelError("upstream 503")
+
+    events, runs = EventStore(), RunStore()
+    settings = Settings(model_base_url="http://failing.invalid/v1")
+    orchestrator = Orchestrator(settings, events, runs)
+    orchestrator._gateway = lambda: FailingGateway()  # type: ignore[method-assign]
+    outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer is not None and outcome.answer.value == pytest.approx(97653.58, abs=0.01)
+    kinds = [e.type for e in events.read(outcome.run_id)]
+    assert "model.fallback" in kinds
+    assert "model.called" not in kinds
+
+
 def test_budget_exhaustion_escalates_without_an_answer():
     events, runs = EventStore(), RunStore()
     orchestrator = Orchestrator(Settings(max_tool_calls=1), events, runs)

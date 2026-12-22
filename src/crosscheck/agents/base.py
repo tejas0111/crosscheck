@@ -60,15 +60,31 @@ class Agent:
         budget: Budget,
         toolbox: Toolbox,
         audit: Callable[[dict[str, Any]], None] | None = None,
+        fallback: bool = False,
     ) -> None:
         self.gateway = gateway
         self.budget = budget
         self.toolbox = toolbox
         self.audit = audit or (lambda payload: None)
+        self.fallback = fallback
 
     @property
     def online(self) -> bool:
         return self.gateway is not None
+
+    def _can_fallback(self, exc: Exception) -> bool:
+        """Degrade to the offline policy, loudly, when a model call fails."""
+        if not self.fallback:
+            return False
+        self.audit(
+            {
+                "event": "fallback",
+                "role": self.role,
+                "reason": f"{type(exc).__name__}: {exc}"[:300],
+                "to": "offline-policy",
+            }
+        )
+        return True
 
     def _ask(self, schema: type[T], system: str, user: str) -> T:
         """Call the model and validate its JSON against `schema`, repairing once."""

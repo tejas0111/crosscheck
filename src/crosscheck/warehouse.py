@@ -1,0 +1,231 @@
+"""Dataset registry: the shipped seed warehouse plus validated user uploads.
+
+A dataset is a directory of CSVs. Uploads are untrusted, so they are checked before
+they are stored: a name allowlist, a size cap, a row cap, the required tables and
+columns, and numeric columns that actually parse. Errors say which file, which
+column and what to do - a 422 a person can act on.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import re
+import shutil
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from .dataset import Dataset, _coerce
+
+MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+MAX_ROWS_PER_TABLE = 100_000
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
+
+REQUIRED: dict[str, list[str]] = {
+    "orders": ["order_id", "segment", "created_at"],
+    "order_items": ["order_id", "qty", "unit_price"],
+    "refunds": ["order_id", "amount"],
+}
+NUMERIC: dict[str, list[str]] = {
+    "order_items": ["qty", "unit_price"],
+    "refunds": ["amount"],
+}
+DATE_COLUMNS = {"orders": ["created_at"]}
+
+
+class DatasetError(ValueError):
+    """An uploaded dataset is invalid. The message is for the user."""
+
+
+@dataclass(frozen=True)
+class DatasetInfo:
+    name: str
+    sha256: str
+    tables: dict[str, int]
+    source: str
+    created_at: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "sha256": self.sha256,
+            "tables": self.tables,
+            "source": self.source,
+            "created_at": self.created_at,
+        }
+
+
+def validate_name(name: str) -> str:
+    if not NAME_RE.match(name or ""):
+        raise DatasetError(
+            "name must be 2-41 characters: lowercase letters, numbers, '-' or '_', "
+            "starting with a letter or number"
+        )
+    if name == "demo":
+        raise DatasetError("'demo' is reserved for the shipped dataset")
+    return name
+
+
+def validate_dataset(dataset: Dataset) -> None:
+    for table, columns in REQUIRED.items():
+        if table not in dataset.tables:
+            raise DatasetError(f"missing {table}.csv")
+        declared = dataset.columns_for(table)
+        for column in columns:
+            if column not in declared:
+                raise DatasetError(f"{table}.csv is missing the column '{column}'")
+    for table, columns in NUMERIC.items():
+        for column in columns:
+            for index, row in enumerate(dataset.tables[table]):
+                try:
+                    float(row.get(column) or 0)
+                except (TypeError, ValueError):
+                    raise DatasetError(
+                        f"{table}.csv row {index + 2}: '{column}' must be a number, "
+                        f"got {row.get(column)!r}"
+                    ) from None
+    for table, columns in DATE_COLUMNS.items():
+        for column in columns:
+            for index, row in enumerate(dataset.tables[table]):
+                value = str(row.get(column, ""))
+                try:
+                    datetime.strptime(value, "%Y-%m-%d")
+                except ValueError:
+                    raise DatasetError(
+                        f"{table}.csv row {index + 2}: '{column}' must be YYYY-MM-DD, "
+                        f"got {value!r}"
+                    ) from None
+    if not dataset.tables["orders"]:
+        raise DatasetError("orders.csv has no rows")
+    if not dataset.tables["order_items"]:
+        raise DatasetError("order_items.csv has no rows")
+
+
+def _parse_csv(raw: bytes, table: str) -> tuple[list[str], list[dict[str, Any]]]:
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise DatasetError(f"{table}.csv must be UTF-8") from None
+    reader = csv.DictReader(io.StringIO(text))
+    columns = [str(c).strip() for c in (reader.fieldnames or []) if c]
+    rows: list[dict[str, Any]] = []
+    for row in reader:
+        if len(rows) >= MAX_ROWS_PER_TABLE:
+            raise DatasetError(f"{table}.csv has more than {MAX_ROWS_PER_TABLE:,} rows")
+        clean = {str(k).strip(): v for k, v in row.items() if k and not str(k).startswith("None")}
+        rows.append(_coerce(clean))
+    return columns, rows
+
+
+class Warehouse:
+    def __init__(self, seed_dir: Path, runtime_dir: Path, seed_name: str = "demo") -> None:
+        self.seed_dir = seed_dir
+        self.runtime_dir = runtime_dir
+        self.seed_name = seed_name
+
+    # -- lookup ----------------------------------------------------------------
+    def _runtime_path(self, name: str) -> Path:
+        return self.runtime_dir / name
+
+    def exists(self, name: str) -> bool:
+        if name == self.seed_name:
+            return self.seed_dir.is_dir() and any(self.seed_dir.glob("*.csv"))
+        return (self._runtime_path(name) / "meta.json").exists()
+
+    def get(self, name: str) -> Dataset:
+        if name == self.seed_name:
+            return Dataset.load_csvs(self.seed_dir, name=self.seed_name)
+        path = self._runtime_path(name)
+        if not (path / "meta.json").exists():
+            raise DatasetError(f"unknown dataset {name!r}")
+        return Dataset.load_csvs(path, name=name)
+
+    def default(self) -> Dataset:
+        if self.exists(self.seed_name):
+            return self.get(self.seed_name)
+        from .dataset import demo_dataset
+
+        return demo_dataset()
+
+    def list(self) -> list[DatasetInfo]:
+        infos: list[DatasetInfo] = []
+        if self.exists(self.seed_name):
+            dataset = self.get(self.seed_name)
+            infos.append(
+                DatasetInfo(
+                    name=self.seed_name,
+                    sha256=dataset.sha256(),
+                    tables={k: len(v) for k, v in dataset.tables.items()},
+                    source="seed",
+                )
+            )
+        if self.runtime_dir.is_dir():
+            for path in sorted(self.runtime_dir.iterdir()):
+                meta_file = path / "meta.json"
+                if not meta_file.exists():
+                    continue
+                meta = json.loads(meta_file.read_text())
+                infos.append(
+                    DatasetInfo(
+                        name=meta["name"],
+                        sha256=meta["sha256"],
+                        tables=meta.get("tables", {}),
+                        source="upload",
+                        created_at=meta.get("created_at"),
+                    )
+                )
+        return infos
+
+    # -- writes ----------------------------------------------------------------
+    def save_upload(self, name: str, files: dict[str, bytes]) -> DatasetInfo:
+        validate_name(name)
+        total = sum(len(content) for content in files.values())
+        if total > MAX_UPLOAD_BYTES:
+            raise DatasetError(f"upload is {total:,} bytes; the limit is {MAX_UPLOAD_BYTES:,}")
+        if not files:
+            raise DatasetError("no CSV files uploaded")
+        tables: dict[str, list[dict[str, Any]]] = {}
+        columns: dict[str, list[str]] = {}
+        for filename, content in files.items():
+            table = Path(filename).stem
+            if not table:
+                raise DatasetError(f"invalid filename {filename!r}")
+            columns[table], tables[table] = _parse_csv(content, table)
+        candidate = Dataset(name=name, tables=tables, columns=columns)
+        validate_dataset(candidate)
+
+        target = self._runtime_path(name)
+        staging = self.runtime_dir / f".{name}.tmp"
+        if staging.exists():
+            shutil.rmtree(staging)
+        staging.mkdir(parents=True)
+        candidate.write_csvs(staging)
+        meta: dict[str, Any] = {
+            "name": name,
+            "sha256": candidate.sha256(),
+            "tables": {k: len(v) for k, v in candidate.tables.items()},
+            "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+        (staging / "meta.json").write_text(json.dumps(meta, indent=2, sort_keys=True))
+        if target.exists():
+            shutil.rmtree(target)
+        staging.rename(target)
+        return DatasetInfo(
+            name=name,
+            sha256=meta["sha256"],
+            tables=meta["tables"],
+            source="upload",
+            created_at=meta["created_at"],
+        )
+
+    def delete(self, name: str) -> bool:
+        if name == self.seed_name:
+            raise DatasetError("the shipped dataset cannot be deleted")
+        path = self._runtime_path(name)
+        if not path.exists():
+            return False
+        shutil.rmtree(path)
+        return True
