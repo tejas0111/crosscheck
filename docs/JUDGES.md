@@ -220,6 +220,16 @@ method table, error surface), linked from every docs page.
 Scores hold at 9/9/9/9 (code 9, docs 9, reproducibility 9). Objections unchanged: no
 hosted-model run, same-author verification method, no public repo or durable URL.
 
+## Iteration 13 - technical walkthrough
+
+What changed: a 1:41 narrated technical walkthrough (`docs/demo/crosscheck-walkthrough.mp4`)
+covering the four roles, the artifact-bound claim, the independent method, the dispute, the
+ruling, the retry, the receipt, the MCP server and the engineering surface - the Devpost
+"technical walkthrough" deliverable in addition to the 71s pitch.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author verification
+method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

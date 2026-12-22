@@ -49,6 +49,17 @@ body { background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif
 .metric .good { color:var(--verdict); font-size:52px; }
 .metric .arrow { font-family:'Plex',monospace; font-size:34px; color:var(--ink-2); text-align:center; }
 .metric .why { font-size:24px; color:var(--ink-2); text-align:right; }
+.arch-row { display:grid; grid-template-columns: 90px 420px 1fr; gap:20px; align-items:baseline;
+            padding:20px 0; border-bottom:1px solid var(--rule); }
+.arch-row:first-of-type { border-top:1px solid var(--ink); }
+.arch-row .n { font-family:'Plex',monospace; font-size:22px; color:var(--ink-2); }
+.arch-row .role { font-family:'Fraunces',serif; font-size:38px; font-weight:600; letter-spacing:-.01em; }
+.arch-row .why { font-size:25px; color:var(--ink-2); }
+.stat-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:0; border-top:1px solid var(--ink); }
+.stat { padding:26px 22px 26px 0; border-right:1px solid var(--rule); }
+.stat:last-child { border-right:0; }
+.stat b { display:block; font-family:'Plex',monospace; font-size:46px; font-weight:500; letter-spacing:-.02em; }
+.stat span { font-size:20px; color:var(--ink-2); }
 """
 
 
@@ -131,6 +142,79 @@ def metrics() -> str:
     )
 
 
+def architecture() -> str:
+    roles = [
+        ("Planner", "decomposes the question into checkable parts"),
+        ("Analyst", "writes and runs read-only SQL"),
+        ("Verifier", "re-derives the number, different method"),
+        ("Adjudicator", "rules on the artifacts when they disagree"),
+    ]
+    rows = "".join(
+        f'<div class="arch-row"><span class="n">{i + 1:02d}</span>'
+        f'<span class="role">{role}</span><span class="why">{why}</span></div>'
+        for i, (role, why) in enumerate(roles)
+    )
+    return page(
+        f"""
+<div class="frame">
+  <div class="kicker"><span class="sq"></span>Architecture</div>
+  <div class="mid">
+    <h1 class="big" style="font-size:60px;margin-bottom:30px">Four roles. One protocol.<br/>No shared blind spot.</h1>
+    {rows}
+  </div>
+  <div class="footer"><span>PROPOSING &middot; EXECUTING &middot; CHALLENGING &middot; ACCEPTED / DISPUTED &middot; ADJUDICATING &middot; RETRYING</span></div>
+</div>"""
+    )
+
+
+def mcp_card() -> str:
+    return page(
+        """
+<div class="frame">
+  <div class="kicker"><span class="sq"></span>Integrations</div>
+  <div class="mid">
+    <h1 class="big" style="font-size:70px;margin-bottom:30px">It is also a tool<br/>for other agents.</h1>
+    <div style="background:#1B1712;color:#F3ECE0;padding:34px 40px;font-family:'Plex',monospace;font-size:25px;line-height:1.7">
+      <div style="color:#9c9184">$ crosscheck mcp</div>
+      <div>tools: ask_data &middot; verify_receipt &middot; list_datasets</div>
+      <div style="color:#9c9184">&gt; initialize &middot; tools/list &middot; tools/call</div>
+    </div>
+    <p style="font-size:25px;color:var(--ink-2);margin-top:26px">Any MCP client: Claude Code, Codex, OpenCode, your harness.</p>
+  </div>
+  <div class="footer"><span>stdio &middot; JSON-RPC 2.0</span><span class="stamp">Composable</span></div>
+</div>"""
+    )
+
+
+def engineering() -> str:
+    stats = [
+        ("95", "tests"),
+        ("clean", "ruff + mypy"),
+        ("3.11/3.12", "CI matrix"),
+        ("4", "ADRs"),
+    ]
+    grid = "".join(
+        f'<div class="stat"><b>{value}</b><span>{label}</span></div>' for value, label in stats
+    )
+    return page(
+        f"""
+<div class="frame">
+  <div class="kicker"><span class="sq"></span>Engineering</div>
+  <div class="mid">
+    <h1 class="big" style="font-size:64px;margin-bottom:34px">Built to be checked.</h1>
+    <div class="stat-grid">{grid}</div>
+    <p style="font-size:26px;color:var(--ink-2);margin-top:30px">
+      Docker + Compose &middot; per-run budgets &middot; crash-resume &middot; rate limits &amp; security headers
+    </p>
+    <p style="font-size:24px;color:var(--ink-2)">
+      <span style="font-family:'Plex',monospace">bash scripts/verify.sh</span> &mdash; one command, exactly what CI runs.
+    </p>
+  </div>
+  <div class="footer"><span>Apache-2.0</span><span class="stamp">Verified</span></div>
+</div>"""
+    )
+
+
 def close() -> str:
     return page(
         """
@@ -145,7 +229,16 @@ def close() -> str:
     )
 
 
-CARDS = {"hook": hook, "problem": problem, "metrics": metrics, "proof": proof, "close": close}
+CARDS = {
+    "hook": hook,
+    "problem": problem,
+    "metrics": metrics,
+    "architecture": architecture,
+    "mcp": mcp_card,
+    "engineering": engineering,
+    "proof": proof,
+    "close": close,
+}
 
 
 def shoot(html: Path, png: Path) -> bool:

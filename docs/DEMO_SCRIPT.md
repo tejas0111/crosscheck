@@ -16,7 +16,9 @@ Decided before the code. Every feature in the build must serve one of these mome
 Rules: conversational voiceover, short sentences, no buzzwords, no claimed customers or
 metrics. Every number shown is produced by a real run of the seed dataset.
 
-## Technical walkthrough - 3 minutes (for the Devpost video requirement)
+## Technical walkthrough - produced: 1:41 (`docs/demo/crosscheck-walkthrough.mp4`)
+
+The outline below was the plan; the produced cut is tighter (the narration is ~4 words/s):
 
 1. 0:00-0:25 - Problem + one-sentence product.
 2. 0:25-0:55 - Architecture diagram: protocol engine, event log, agent roles, tool sandbox.

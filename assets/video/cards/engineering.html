@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Fraunces'; src: url('file:///data/workspace/zyrelyx-hackathon/web/assets/fonts/files/Fraunces-600-latin.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Inter'; src: url('file:///data/workspace/zyrelyx-hackathon/web/assets/fonts/files/Inter-400-latin.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('file:///data/workspace/zyrelyx-hackathon/web/assets/fonts/files/Inter-500-latin.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Plex'; src: url('file:///data/workspace/zyrelyx-hackathon/web/assets/fonts/files/IBMPlexMono-400-latin.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Plex'; src: url('file:///data/workspace/zyrelyx-hackathon/web/assets/fonts/files/IBMPlexMono-500-latin.woff2') format('woff2'); font-weight: 500; }
+:root { --paper:#F7F3EC; --paper-2:#EFE9DE; --ink:#16130F; --ink-2:#6B6157; --rule:#D8CEBD;
+        --dispute:#B23A22; --verdict:#1E5B45; --stamp:#A67C2E; --wash:#E9E0CC; }
+* { box-sizing: border-box; }
+html, body { margin:0; width:1920px; height:1080px; overflow:hidden; }
+body { background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif; }
+.frame { position:absolute; inset:0; padding:88px 120px 80px; display:flex; flex-direction:column; }
+.kicker { font-family:'Plex',monospace; font-size:21px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-2); display:flex; gap:18px; align-items:center; }
+.kicker .sq { width:12px; height:12px; background:var(--ink); display:inline-block; }
+.rule { height:1px; background:var(--rule); margin:26px 0; }
+.mid { flex:1; display:flex; flex-direction:column; justify-content:center; }
+.big { font-family:'Fraunces',serif; font-weight:600; letter-spacing:-.03em; line-height:.98; margin:0; }
+.mono { font-family:'Plex',monospace; }
+.stamp { display:inline-block; font-family:'Fraunces',serif; font-weight:600; text-transform:uppercase; letter-spacing:.14em;
+         border:3px solid currentColor; padding:14px 20px 11px; position:relative; transform:rotate(-7deg); color:var(--verdict); }
+.stamp::after { content:''; position:absolute; inset:3px; border:1px solid currentColor; }
+.stamp.red { color:var(--dispute); }
+.stamp.gold { color:var(--stamp); }
+.footer { display:flex; justify-content:space-between; align-items:flex-end; font-family:'Plex',monospace; font-size:19px; color:var(--ink-2); letter-spacing:.06em; }
+.num { font-family:'Plex',monospace; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.metric { display:grid; grid-template-columns: 300px 1fr 60px 1fr 320px; align-items:baseline; gap:18px;
+          padding:26px 0; border-bottom:1px solid var(--rule); }
+.metric:first-of-type { border-top:1px solid var(--ink); }
+.metric .label { font-family:'Plex',monospace; font-size:24px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
+.metric .bad { color:var(--dispute); font-size:52px; text-decoration:line-through; text-decoration-thickness:3px; }
+.metric .good { color:var(--verdict); font-size:52px; }
+.metric .arrow { font-family:'Plex',monospace; font-size:34px; color:var(--ink-2); text-align:center; }
+.metric .why { font-size:24px; color:var(--ink-2); text-align:right; }
+.arch-row { display:grid; grid-template-columns: 90px 420px 1fr; gap:20px; align-items:baseline;
+            padding:20px 0; border-bottom:1px solid var(--rule); }
+.arch-row:first-of-type { border-top:1px solid var(--ink); }
+.arch-row .n { font-family:'Plex',monospace; font-size:22px; color:var(--ink-2); }
+.arch-row .role { font-family:'Fraunces',serif; font-size:38px; font-weight:600; letter-spacing:-.01em; }
+.arch-row .why { font-size:25px; color:var(--ink-2); }
+.stat-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:0; border-top:1px solid var(--ink); }
+.stat { padding:26px 22px 26px 0; border-right:1px solid var(--rule); }
+.stat:last-child { border-right:0; }
+.stat b { display:block; font-family:'Plex',monospace; font-size:46px; font-weight:500; letter-spacing:-.02em; }
+.stat span { font-size:20px; color:var(--ink-2); }
+</style></head><body>
+<div class="frame">
+  <div class="kicker"><span class="sq"></span>Engineering</div>
+  <div class="mid">
+    <h1 class="big" style="font-size:64px;margin-bottom:34px">Built to be checked.</h1>
+    <div class="stat-grid"><div class="stat"><b>95</b><span>tests</span></div><div class="stat"><b>clean</b><span>ruff + mypy</span></div><div class="stat"><b>3.11/3.12</b><span>CI matrix</span></div><div class="stat"><b>4</b><span>ADRs</span></div></div>
+    <p style="font-size:26px;color:var(--ink-2);margin-top:30px">
+      Docker + Compose &middot; per-run budgets &middot; crash-resume &middot; rate limits &amp; security headers
+    </p>
+    <p style="font-size:24px;color:var(--ink-2)">
+      <span style="font-family:'Plex',monospace">bash scripts/verify.sh</span> &mdash; one command, exactly what CI runs.
+    </p>
+  </div>
+  <div class="footer"><span>Apache-2.0</span><span class="stamp">Verified</span></div>
+</div></body></html>

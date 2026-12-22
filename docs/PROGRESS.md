@@ -207,6 +207,23 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 13 - technical walkthrough video
+
+- **Rules re-checked:** no change (participants 1,253).
+- **Research/refine:** the Devpost deliverable asks for a *technical walkthrough*, not only
+  a pitch - the 71s demo was the only narrated artifact.
+- **Build:** three new cards (architecture, MCP, engineering) and an 11-beat narrated
+  walkthrough built with the existing pipeline: protocol roles, the analyst's artifact-bound
+  claim, the independent verifier, the dispute, the ruling, the retry, the receipt, the MCP
+  server and the engineering surface. Produced at **1:41** (101 s), 1080p H.264.
+- **Pipeline fix:** edge-tts is a network service and failed mid-build; synthesis now retries
+  with backoff and falls back across three voices.
+- **Verify:** duration and loudness checked; copied to `docs/demo/`; linked from the README
+  and the submission.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

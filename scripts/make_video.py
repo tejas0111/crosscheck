@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,6 +104,97 @@ BEATS: list[dict] = [
 ]
 
 
+
+# The 3-minute technical walkthrough (Devpost's "technical walkthrough video").
+BEATS_WALKTHROUGH: list[dict] = [
+    {
+        "id": "w-intro",
+        "line": (
+            "This is Crosscheck, a multi-agent protocol for answers that can be checked. "
+            "A model can be wrong; the protocol is what is right."
+        ),
+        "visual": ("card", "hook"),
+    },
+    {
+        "id": "w-arch",
+        "line": (
+            "A run is a protocol, not a chat. The planner decomposes the question. The "
+            "analyst proposes a number with executable SQL. The verifier must re-derive it "
+            "by a different method. The adjudicator rules when they disagree."
+        ),
+        "visual": ("card", "architecture"),
+    },
+    {
+        "id": "w-plan",
+        "line": (
+            "The analyst writes one read-only query, runs it in a sandbox, and claims the "
+            "result. The claim is bound to the artifact: if the stated number does not "
+            "match what the query returned, the protocol corrects it."
+        ),
+        "visual": ("shot", "state5.png", 0, 0, "A claim is only admissible with an artifact."),
+    },
+    {
+        "id": "w-challenge",
+        "line": (
+            "The verifier is forbidden from repeating that method. It walks the raw rows "
+            "in Python, groups them per order, and reports what a naive join would have "
+            "produced."
+        ),
+        "visual": ("shot", "state9.png", 0, 0, "A different method, not a second opinion."),
+    },
+    {
+        "id": "w-dispute",
+        "line": (
+            "Here the two methods disagree by eighteen thousand dollars. The verdict is "
+            "disputed. Nothing is published as an answer."
+        ),
+        "visual": ("shot", "state12.png", 0, 0, "Disagreement is a state, not a paragraph."),
+    },
+    {
+        "id": "w-ruling",
+        "line": (
+            "The adjudicator compares each number with the evidence, names the join as the "
+            "culprit, and writes a targeted critique: pre-aggregate per order."
+        ),
+        "visual": ("shot", "state14.png", 0, 0, "The ruling cites rows, not vibes."),
+    },
+    {
+        "id": "w-retry",
+        "line": "The analyst retries with that critique, and the verifier agrees exactly. Accepted.",
+        "visual": ("shot", "state25.png", 0, 0, "Retry, then acceptance - or escalation."),
+    },
+    {
+        "id": "w-receipt",
+        "line": (
+            "The answer is sealed in a receipt. Anyone can re-run it: verify re-executes "
+            "both methods, including the rejected attempt and the ruling."
+        ),
+        "visual": ("card", "proof"),
+    },
+    {
+        "id": "w-mcp",
+        "line": (
+            "It is also a tool for other agents: an MCP server exposing ask data, verify "
+            "receipt and list datasets."
+        ),
+        "visual": ("card", "mcp"),
+    },
+    {
+        "id": "w-eng",
+        "line": (
+            "And the engineering is checkable: ninety-five tests, a CI matrix, Docker, "
+            "per-run budgets and crash-resume. One command runs exactly what CI runs."
+        ),
+        "visual": ("card", "engineering"),
+    },
+    {
+        "id": "w-close",
+        "line": "Crosscheck. Don't trust the agents. Trust the protocol.",
+        "visual": ("card", "close"),
+    },
+]
+
+
 def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, check=True, capture_output=True, **kwargs)
 
@@ -123,10 +215,25 @@ def image_size(path: Path) -> tuple[int, int]:
 
 def synthesize(beat: dict) -> Path:
     out = AUDIO / f"{beat['id']}.mp3"
-    if out.exists():
+    if out.exists() and out.stat().st_size > 1000:
         return out
-    run([str(EDGE_TTS), "--voice", VOICE, "--text", beat["line"], "--write-media", str(out)])
-    return out
+    # edge-tts is a network service: retry transient failures with backoff.
+    last: Exception | None = None
+    voices = [VOICE, "en-US-BrianNeural", "en-US-AvaNeural"]
+    for attempt in range(6):
+        try:
+            run(
+                [
+                    str(EDGE_TTS), "--voice", voices[min(attempt, len(voices) - 1)],
+                    "--text", beat["line"], "--write-media", str(out),
+                ]
+            )
+            if out.exists() and out.stat().st_size > 1000:
+                return out
+        except subprocess.CalledProcessError as exc:
+            last = exc
+        time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"could not synthesize {beat['id']}") from last
 
 
 def card_clip(beat: dict, seconds: float, out: Path) -> None:
@@ -212,14 +319,16 @@ def main() -> int:
     parser.add_argument("--exclude", default="", help="comma separated beat ids to drop")
     parser.add_argument("--out", default="crosscheck-demo-90s.mp4")
     parser.add_argument("--reuse", action="store_true", help="reuse already rendered beats")
+    parser.add_argument("--script", choices=["demo", "walkthrough"], default="demo")
     args = parser.parse_args()
     for directory in (AUDIO, BEATS_DIR):
         directory.mkdir(parents=True, exist_ok=True)
 
     excluded = {item for item in args.exclude.split(",") if item}
+    beats = BEATS_WALKTHROUGH if args.script == "walkthrough" else BEATS
     selected = [
         b
-        for b in BEATS
+        for b in beats
         if (not args.only or b["id"] == args.only) and b["id"] not in excluded
     ]
     videos, audios = [], []
