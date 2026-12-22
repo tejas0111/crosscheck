@@ -2100,6 +2100,17 @@ every skill used.
 - **Verify:** 352 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 134 - a mutation for the adjudicator's SQL
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Mutation added:** the adjudicator's row-level SQL ignoring the date filter.
+  **Killed** by the differential test (its SQL must equal the filtered recompute).
+- **Catalogue:** 63 total, 62 killable, all killed (the newest verified
+  individually; sandbox restarts still prevent a single continuous run).
+- **Verify:** 352 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

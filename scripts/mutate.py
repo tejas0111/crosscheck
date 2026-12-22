@@ -329,6 +329,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '    r"december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|"',
         '    r"',
     ),
+    (
+        "adjudicator-row-level-ignores-dates",
+        "src/crosscheck/agents/adjudicator.py",
+        '        if filters.get("start"):',
+        "        if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
