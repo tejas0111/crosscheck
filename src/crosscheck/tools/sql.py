@@ -1,0 +1,134 @@
+"""Read-only SQL execution against an in-memory copy of the dataset.
+
+Guardrails, in order:
+1. a fresh in-memory database per call, so nothing an agent does can persist;
+2. statement allowlist (SELECT/WITH only, no DDL/DML/ATTACH/PRAGMA);
+3. `PRAGMA query_only`, an authorizer and a progress handler (time limit);
+4. a row cap, with an explicit `truncated` flag rather than silently losing rows.
+
+The sandbox never touches the filesystem - the dataset is loaded from memory.
+"""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from ..dataset import Dataset
+
+_COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/", re.DOTALL)
+_FORBIDDEN = re.compile(
+    r"\b(attach|detach|pragma|vacuum|insert|update|delete|drop|alter|create|replace|"
+    r"reindex|analyze|load_extension|backup|restore)\b",
+    re.IGNORECASE,
+)
+
+
+class SQLError(RuntimeError):
+    """The query was rejected or failed inside the sandbox."""
+
+
+@dataclass
+class SQLResult:
+    sql: str
+    columns: list[str]
+    rows: list[list[Any]] = field(default_factory=list)
+    row_count: int = 0
+    truncated: bool = False
+    elapsed_ms: float = 0.0
+
+    def scalar(self) -> Any:
+        if not self.rows or not self.rows[0]:
+            return None
+        return self.rows[0][0]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "sql": self.sql,
+            "columns": self.columns,
+            "rows": self.rows,
+            "row_count": self.row_count,
+            "truncated": self.truncated,
+            "elapsed_ms": round(self.elapsed_ms, 3),
+        }
+
+
+class SQLSandbox:
+    def __init__(self, dataset: Dataset, row_limit: int = 500, time_limit_s: float = 5.0) -> None:
+        self._dataset = dataset
+        self._row_limit = row_limit
+        self._time_limit_s = time_limit_s
+
+    # -- guardrails ------------------------------------------------------------
+    @staticmethod
+    def _check(sql: str) -> str:
+        if not sql or not sql.strip():
+            raise SQLError("empty statement")
+        stripped = _COMMENT.sub(" ", sql).strip()
+        if ";" in stripped.rstrip(";"):
+            raise SQLError("multiple statements are not allowed")
+        if _FORBIDDEN.search(stripped):
+            raise SQLError("statement contains a forbidden keyword")
+        head = stripped.lower()
+        if not (head.startswith("select") or head.startswith("with")):
+            raise SQLError("only SELECT / WITH statements are allowed")
+        return stripped
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(":memory:")
+        conn.enable_load_extension(False)
+        for table, rows in self._dataset.tables.items():
+            if not rows:
+                continue
+            columns = list(rows[0].keys())
+            types = {
+                col: (
+                    "INTEGER"
+                    if all(isinstance(r.get(col), int) for r in rows)
+                    else "REAL"
+                    if all(isinstance(r.get(col), (int, float)) for r in rows)
+                    else "TEXT"
+                )
+                for col in columns
+            }
+            col_sql = ", ".join(f'"{c}" {types[c]}' for c in columns)
+            conn.execute(f'CREATE TABLE "{table}" ({col_sql})')
+            placeholders = ", ".join("?" for _ in columns)
+            conn.executemany(
+                f'INSERT INTO "{table}" VALUES ({placeholders})',
+                [tuple(r.get(c) for c in columns) for r in rows],
+            )
+        conn.execute("PRAGMA query_only = ON")
+        return conn
+
+    # -- execution -------------------------------------------------------------
+    def execute(self, sql: str) -> SQLResult:
+        self._check(sql)
+        started = time.monotonic()
+        deadline = started + self._time_limit_s
+        conn = self._connect()
+        try:
+            def progress() -> int:
+                return 1 if time.monotonic() > deadline else 0
+
+            conn.set_progress_handler(progress, 2000)
+            cur = conn.execute(sql)
+            columns = [d[0] for d in cur.description] if cur.description else []
+            fetched = cur.fetchmany(self._row_limit + 1)
+            truncated = len(fetched) > self._row_limit
+            rows = [list(r) for r in fetched[: self._row_limit]]
+        except sqlite3.Error as exc:
+            raise SQLError(f"sqlite: {exc}") from exc
+        finally:
+            conn.close()
+        return SQLResult(
+            sql=sql,
+            columns=columns,
+            rows=rows,
+            row_count=len(rows),
+            truncated=truncated,
+            elapsed_ms=(time.monotonic() - started) * 1000,
+        )

@@ -1,0 +1,159 @@
+"""Append-only, hash-chained event store.
+
+The event log is the source of truth: run state, claims and receipts are projections
+that can be rebuilt from it. Each event hashes the previous hash, so any edit to
+history is detectable, and `verify_chain` re-checks the whole run.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import threading
+from collections.abc import Iterator
+from typing import Any
+
+from .models import Event, canonical_json, sha256_text, utcnow
+
+GENESIS = "0" * 64
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS events (
+    run_id    TEXT NOT NULL,
+    seq       INTEGER NOT NULL,
+    type      TEXT NOT NULL,
+    actor     TEXT NOT NULL,
+    payload   TEXT NOT NULL,
+    prev_hash TEXT NOT NULL,
+    hash      TEXT NOT NULL,
+    ts        TEXT NOT NULL,
+    PRIMARY KEY (run_id, seq)
+);
+CREATE INDEX IF NOT EXISTS idx_events_run_seq ON events(run_id, seq);
+"""
+
+
+def event_hash(
+    run_id: str, seq: int, type_: str, actor: str, payload: dict[str, Any], prev_hash: str, ts: str
+) -> str:
+    body = {
+        "run_id": run_id,
+        "seq": seq,
+        "type": type_,
+        "actor": actor,
+        "payload": payload,
+        "prev_hash": prev_hash,
+        "ts": ts,
+    }
+    return sha256_text(canonical_json(body))
+
+
+class EventStore:
+    def __init__(self, path: str = ":memory:") -> None:
+        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._lock = threading.RLock()
+        with self._lock, self._conn:
+            self._conn.execute("PRAGMA journal_mode=WAL")
+            self._conn.execute("PRAGMA busy_timeout=5000")
+            self._conn.executescript(_SCHEMA)
+
+    def close(self) -> None:
+        with self._lock:
+            self._conn.close()
+
+    # -- write -----------------------------------------------------------------
+    def append(
+        self, run_id: str, type_: str, actor: str, payload: dict[str, Any] | None = None
+    ) -> Event:
+        payload = payload or {}
+        with self._lock, self._conn:
+            row = self._conn.execute(
+                "SELECT seq, hash FROM events WHERE run_id = ? ORDER BY seq DESC LIMIT 1",
+                (run_id,),
+            ).fetchone()
+            seq = int(row["seq"]) + 1 if row else 1
+            prev_hash = str(row["hash"]) if row else GENESIS
+            ts = utcnow()
+            digest = event_hash(run_id, seq, type_, actor, payload, prev_hash, ts)
+            self._conn.execute(
+                "INSERT INTO events (run_id, seq, type, actor, payload, prev_hash, hash, ts) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (run_id, seq, type_, actor, canonical_json(payload), prev_hash, digest, ts),
+            )
+        return Event(
+            run_id=run_id,
+            seq=seq,
+            type=type_,
+            actor=actor,
+            payload=payload,
+            prev_hash=prev_hash,
+            hash=digest,
+            ts=ts,
+        )
+
+    # -- read ------------------------------------------------------------------
+    def read(self, run_id: str, after: int = 0) -> list[Event]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM events WHERE run_id = ? AND seq > ? ORDER BY seq",
+                (run_id, after),
+            ).fetchall()
+        return [
+            Event(
+                run_id=r["run_id"],
+                seq=r["seq"],
+                type=r["type"],
+                actor=r["actor"],
+                payload=_loads(r["payload"]),
+                prev_hash=r["prev_hash"],
+                hash=r["hash"],
+                ts=r["ts"],
+            )
+            for r in rows
+        ]
+
+    def tail(self, run_id: str, after: int = 0, done: Any = None) -> Iterator[Event]:
+        """Yield events as they appear. `done` is a callable checked after each poll."""
+        seq = after
+        import time
+
+        while True:
+            batch = self.read(run_id, seq)
+            for event in batch:
+                seq = event.seq
+                yield event
+            if done is not None and done():
+                # one last drain to avoid losing a race with the final event
+                for event in self.read(run_id, seq):
+                    seq = event.seq
+                    yield event
+                return
+            time.sleep(0.05)
+
+    def verify_chain(self, run_id: str) -> bool:
+        prev = GENESIS
+        for event in self.read(run_id):
+            expected = event_hash(
+                event.run_id,
+                event.seq,
+                event.type,
+                event.actor,
+                event.payload,
+                prev,
+                event.ts,
+            )
+            if event.prev_hash != prev or event.hash != expected:
+                return False
+            prev = event.hash
+        return True
+
+    def events_hash(self, run_id: str) -> str:
+        """A single digest for the whole run, used in receipts."""
+        return sha256_text("".join(e.hash for e in self.read(run_id)))
+
+
+def _loads(raw: str) -> dict[str, Any]:
+    import json
+
+    value: dict[str, Any] = json.loads(raw)
+    return value

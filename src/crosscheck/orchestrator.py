@@ -1,0 +1,719 @@
+"""The orchestrator: runs the protocol, records every step, never guesses.
+
+One run = one question. The orchestrator owns sequencing, budgets and the event
+log; agents own their own reasoning; the protocol owns what is allowed next.
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+from .agents import Adjudicator, Agent, Analyst, Planner, Verifier
+from .agents.analyst import Proposed
+from .agents.verifier import Challenged
+from .budget import Budget, BudgetExceeded
+from .config import Settings
+from .dataset import Dataset
+from .events import EventStore
+from .llm.base import ModelGateway
+from .llm.openai_compat import OpenAICompatGateway
+from .models import (
+    Artifact,
+    Challenge,
+    FinalAnswer,
+    Plan,
+    Proposal,
+    Receipt,
+    ReceiptStep,
+    RunStatus,
+    SubQuestion,
+    Verdict,
+    canonical_json,
+    sha256_text,
+)
+from .protocol import TOLERANCE, ProtocolViolation, RunFacts, transition
+from .receipts import sql_artifact_content
+from .store import RunStore, substantive_events
+from .tools.registry import Toolbox
+from .tools.sql import SQLResult, SQLSandbox
+
+
+@dataclass
+class RunOutcome:
+    run_id: str
+    status: RunStatus
+    answer: FinalAnswer | None = None
+    receipt: Receipt | None = None
+
+
+@dataclass
+class _Ctx:
+    run_id: str
+    question: str
+    dataset: Dataset
+    pace_ms: int = 0
+
+
+@dataclass
+class _Deps:
+    planner: Planner
+    analyst: Analyst
+    verifier: Verifier
+    adjudicator: Adjudicator
+    toolbox: Toolbox
+    budget: Budget
+
+
+@dataclass
+class _AttemptResult:
+    kind: Literal["accepted", "retry", "escalated"]
+    proposal: Proposal | None = None
+    challenge: Challenge | None = None
+    sql_sha: str = ""
+    recompute_sha: str = ""
+    critique: str | None = None
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+class Orchestrator:
+    def __init__(self, settings: Settings, events: EventStore, runs: RunStore) -> None:
+        self.settings = settings
+        self.events = events
+        self.runs = runs
+
+    # -- setup -----------------------------------------------------------------
+    def _gateway(self) -> ModelGateway | None:
+        if not self.settings.online_model:
+            return None
+        return OpenAICompatGateway(
+            self.settings.model_base_url,
+            self.settings.model_api_key,
+            self.settings.model_name,
+            timeout_s=self.settings.model_timeout_s,
+        )
+
+    def _deps(self, ctx: _Ctx, budget: Budget) -> _Deps:
+        gateway = self._gateway()
+        toolbox = Toolbox(
+            dataset=ctx.dataset,
+            sql=SQLSandbox(
+                ctx.dataset,
+                row_limit=self.settings.sql_row_limit,
+                time_limit_s=self.settings.sql_time_limit_s,
+            ),
+            budget=budget,
+        )
+
+        def audit(payload: dict[str, Any]) -> None:
+            self._emit(ctx, "model.called", "model", payload)
+
+        def make(cls: type[Agent]) -> Any:
+            return cls(gateway, budget, toolbox, audit)
+
+        return _Deps(
+            planner=make(Planner),
+            analyst=make(Analyst),
+            verifier=make(Verifier),
+            adjudicator=make(Adjudicator),
+            toolbox=toolbox,
+            budget=budget,
+        )
+
+    # -- recording -------------------------------------------------------------
+    def _emit(
+        self, ctx: _Ctx, type_: str, actor: str, payload: dict[str, Any] | None = None
+    ) -> None:
+        self.events.append(ctx.run_id, type_, actor, payload)
+        if ctx.pace_ms:
+            time.sleep(ctx.pace_ms / 1000)
+
+    def _transition(self, ctx: _Ctx, facts: RunFacts, target: RunStatus) -> RunStatus:
+        current = facts.history[-1] if facts.history else RunStatus.CREATED
+        new = transition(current, target, facts)
+        facts.history.append(new)
+        self._emit(ctx, "run.status", "protocol", {"status": new.value})
+        self.runs.set_status(ctx.run_id, new)
+        return new
+
+    def _artifact(self, ctx: _Ctx, kind: str, content: dict[str, Any]) -> Artifact:
+        digest = sha256_text(canonical_json(content))
+        artifact = Artifact(
+            id=f"art_{digest[:12]}",
+            run_id=ctx.run_id,
+            kind=kind,  # type: ignore[arg-type]
+            sha256=digest,
+            content=content,
+        )
+        self.runs.save_artifact(artifact)
+        return artifact
+
+    # -- public API ------------------------------------------------------------
+    def start(
+        self,
+        question: str,
+        dataset: Dataset,
+        pace_ms: int | None = None,
+        run_id: str | None = None,
+    ) -> RunOutcome:
+        ctx = _Ctx(
+            run_id=run_id or f"run_{uuid.uuid4().hex[:12]}",
+            question=question,
+            dataset=dataset,
+            pace_ms=self.settings.pace_ms if pace_ms is None else pace_ms,
+        )
+        self.runs.create_run(
+            ctx.run_id,
+            question,
+            dataset.name,
+            {
+                "dataset_sha256": dataset.sha256(),
+                "model": (
+                    self.settings.model_name
+                    if self.settings.online_model
+                    else "offline-policy"
+                ),
+                "max_retries": self.settings.max_retries,
+            },
+        )
+        self._emit(
+            ctx,
+            "run.created",
+            "system",
+            {
+                "question": question,
+                "dataset": dataset.name,
+                "dataset_sha256": dataset.sha256(),
+                "model": "online" if self.settings.online_model else "offline-policy",
+            },
+        )
+        budget = Budget(
+            max_model_calls=self.settings.max_model_calls,
+            max_tool_calls=self.settings.max_tool_calls,
+            max_tokens=self.settings.max_tokens,
+            max_wall_seconds=self.settings.max_wall_seconds,
+        )
+        deps = self._deps(ctx, budget)
+        facts = RunFacts(max_retries=self.settings.max_retries)
+        try:
+            self._transition(ctx, facts, RunStatus.PLANNING)
+            plan = deps.planner.plan(question)
+            self._emit(ctx, "plan.created", "planner", {"plan": plan.model_dump()})
+            self._transition(ctx, facts, RunStatus.PROPOSING)
+            return self._drive(ctx, deps, facts, plan, start_attempt=0, critique=None)
+        except BudgetExceeded as exc:
+            return self._finish_budget(ctx, facts, deps, str(exc))
+        except (ProtocolViolation, Exception) as exc:  # noqa: BLE001 - recorded, then re-raised
+            self._emit(
+                ctx,
+                "run.failed",
+                "system",
+                {"error": f"{type(exc).__name__}: {exc}"},
+            )
+            self.runs.set_status(ctx.run_id, RunStatus.FAILED)
+            raise
+
+    def resume(self, run_id: str) -> RunOutcome:
+        """Continue a crashed run from its event log (replay-based).
+
+        Completed steps are read back from the log instead of being redone; only the
+        missing part of the current attempt is executed. Artifacts are content
+        addressed, so a redone step produces the same ids.
+        """
+        run = self.runs.get_run(run_id)
+        if run is None:
+            raise KeyError(f"unknown run {run_id}")
+        events = self.events.read(run_id)
+        facts = RunFacts.from_events(events, max_retries=self.settings.max_retries)
+        status = facts.history[-1] if facts.history else RunStatus.CREATED
+        if status in {RunStatus.COMPLETED, RunStatus.ESCALATED, RunStatus.FAILED}:
+            return RunOutcome(run_id=run_id, status=status)
+
+        question = run["question"]
+        dataset = self._dataset_for_run(run)
+        ctx = _Ctx(run_id=run_id, question=question, dataset=dataset, pace_ms=self.settings.pace_ms)
+        budget = Budget(
+            max_model_calls=self.settings.max_model_calls,
+            max_tool_calls=self.settings.max_tool_calls,
+            max_tokens=self.settings.max_tokens,
+            max_wall_seconds=self.settings.max_wall_seconds,
+        )
+        deps = self._deps(ctx, budget)
+        plan = self._plan_from(events) or deps.planner.plan(question)
+        critique = self._last_critique(events)
+        self._emit(ctx, "run.resumed", "protocol", {"from": status.value})
+        try:
+            return self._resume_from(ctx, deps, facts, plan, status, critique)
+        except BudgetExceeded as exc:
+            return self._finish_budget(ctx, facts, deps, str(exc))
+        except (ProtocolViolation, Exception) as exc:  # noqa: BLE001
+            self._emit(ctx, "run.failed", "system", {"error": f"{type(exc).__name__}: {exc}"})
+            self.runs.set_status(run_id, RunStatus.FAILED)
+            raise
+
+    def _dataset_for_run(self, run: dict[str, Any]) -> Dataset:
+        from pathlib import Path
+
+        path = Path(self.settings.dataset_path)
+        if path.is_dir() and any(path.glob("*.csv")):
+            return Dataset.load_csvs(path)
+        from .dataset import demo_dataset
+
+        return demo_dataset()
+
+    @staticmethod
+    def _plan_from(events: list[Any]) -> Plan | None:
+        for event in events:
+            if event.type == "plan.created":
+                return Plan.model_validate(event.payload["plan"])
+        return None
+
+    @staticmethod
+    def _last_critique(events: list[Any]) -> str | None:
+        for event in reversed(events):
+            if event.type in {"retry.requested", "adjudication.ruled"}:
+                return str(event.payload.get("critique", "")) or None
+        return None
+
+    # -- the loop --------------------------------------------------------------
+    def _drive(
+        self,
+        ctx: _Ctx,
+        deps: _Deps,
+        facts: RunFacts,
+        plan: Plan,
+        start_attempt: int,
+        critique: str | None,
+    ) -> RunOutcome:
+        for sub_question in plan.sub_questions:
+            attempt = start_attempt
+            current_critique = critique
+            while True:
+                result = self._attempt(ctx, deps, facts, sub_question, attempt, current_critique)
+                if result.kind == "accepted":
+                    return self._finish_accepted(ctx, facts, sub_question, result, attempt)
+                if result.kind == "escalated":
+                    return RunOutcome(run_id=ctx.run_id, status=RunStatus.ESCALATED)
+                attempt += 1
+                current_critique = result.critique
+        raise ProtocolViolation("plan produced no acceptable sub-question")
+
+    def _resume_from(
+        self,
+        ctx: _Ctx,
+        deps: _Deps,
+        facts: RunFacts,
+        plan: Plan,
+        status: RunStatus,
+        critique: str | None,
+    ) -> RunOutcome:
+        sub_question = plan.sub_questions[0]
+        attempt = facts.retries
+        events = self.events.read(ctx.run_id)
+
+        # If a proposal already exists for this attempt, reuse it instead of asking again.
+        if status in {RunStatus.EXECUTING, RunStatus.CHALLENGING, RunStatus.DISPUTED,
+                      RunStatus.ADJUDICATING}:
+            result = self._continue_attempt(ctx, deps, facts, sub_question, events)
+            if result.kind == "accepted":
+                return self._finish_accepted(ctx, facts, sub_question, result, attempt)
+            if result.kind == "escalated":
+                return RunOutcome(run_id=ctx.run_id, status=RunStatus.ESCALATED)
+            attempt += 1
+            critique = result.critique
+        return self._drive(ctx, deps, facts, plan, start_attempt=attempt, critique=critique)
+
+    def _attempt(
+        self,
+        ctx: _Ctx,
+        deps: _Deps,
+        facts: RunFacts,
+        sub_question: SubQuestion,
+        attempt: int,
+        critique: str | None,
+    ) -> _AttemptResult:
+        current = facts.history[-1]
+        if current is RunStatus.RETRYING:
+            self._transition(ctx, facts, RunStatus.PROPOSING)
+        elif current is not RunStatus.PROPOSING:
+            raise ProtocolViolation(f"attempt from unexpected state {current.value}")
+
+        proposed: Proposed = deps.analyst.propose(sub_question, critique, attempt)
+        proposal = proposed.proposal
+        artifact_value = float(proposed.sql_result.scalar() or 0.0)
+        if abs(artifact_value - proposal.value) > TOLERANCE:
+            # "Said vs did" guardrail: the artifact is authoritative, never the model text.
+            self._emit(
+                ctx,
+                "claim.corrected",
+                "protocol",
+                {"stated": proposal.value, "artifact": artifact_value},
+            )
+            proposal = proposal.model_copy(
+                update={
+                    "value": artifact_value,
+                    "claim": f"Net revenue is ${artifact_value:,.2f}",
+                }
+            )
+        sql_content = sql_artifact_content(proposed.sql_result.to_dict())
+        sql_artifact = self._artifact(ctx, "sql_result", sql_content)
+        self._emit(
+            ctx,
+            "claim.proposed",
+            "analyst",
+            {
+                "claim": proposal.claim,
+                "value": proposal.value,
+                "unit": proposal.unit,
+                "method": proposal.method,
+                "sql": proposal.sql,
+                "reasoning": proposal.reasoning,
+                "attempt": attempt,
+            },
+        )
+        self._emit(
+            ctx,
+            "artifact.created",
+            "tool:sql",
+            {
+                "artifact_id": sql_artifact.id,
+                "kind": sql_artifact.kind,
+                "sha256": sql_artifact.sha256,
+                "row_count": proposed.sql_result.row_count,
+                "elapsed_ms": round(proposed.sql_result.elapsed_ms, 2),
+            },
+        )
+        self.runs.save_claim(
+            f"claim_{ctx.run_id}_{attempt}_analyst",
+            ctx.run_id,
+            attempt,
+            "analyst",
+            proposal.method,
+            proposal.claim,
+            sql_artifact.id,
+        )
+        facts.proposal_value = proposal.value
+        facts.proposal_method = "sql"
+        facts.proposal_artifact = sql_artifact.id
+        self._transition(ctx, facts, RunStatus.EXECUTING)
+        self._transition(ctx, facts, RunStatus.CHALLENGING)
+
+        challenged: Challenged = deps.verifier.challenge(sub_question, proposal)
+        challenge = challenged.challenge
+        recompute_artifact = self._artifact(ctx, "recompute_result", challenged.evidence)
+        self._emit(
+            ctx,
+            "challenge.issued",
+            "verifier",
+            {
+                "agrees": challenge.agrees,
+                "value": challenge.value,
+                "method": challenge.method,
+                "reasoning": challenge.reasoning,
+                "detail": challenge.detail,
+                "attempt": attempt,
+            },
+        )
+        self._emit(
+            ctx,
+            "artifact.created",
+            "tool:recompute",
+            {
+                "artifact_id": recompute_artifact.id,
+                "kind": recompute_artifact.kind,
+                "sha256": recompute_artifact.sha256,
+            },
+        )
+        self.runs.save_claim(
+            f"claim_{ctx.run_id}_{attempt}_verifier",
+            ctx.run_id,
+            attempt,
+            "verifier",
+            challenge.method,
+            challenge.reasoning,
+            recompute_artifact.id,
+        )
+        facts.challenge_value = challenge.value
+        facts.challenge_method = "recompute"
+        facts.challenge_artifact = recompute_artifact.id
+
+        if challenge.agrees:
+            self._transition(ctx, facts, RunStatus.ACCEPTED)
+            self._emit(
+                ctx,
+                "verdict.rendered",
+                "protocol",
+                Verdict(
+                    kind="ACCEPTED",
+                    proposal_value=proposal.value,
+                    challenge_value=challenge.value,
+                    delta=round(challenge.value - proposal.value, 2),
+                    rationale="Two independent methods agree.",
+                ).model_dump(),
+            )
+            self.runs.set_claim_verdict(f"claim_{ctx.run_id}_{attempt}_analyst", "ACCEPTED")
+            return _AttemptResult(
+                kind="accepted",
+                proposal=proposal,
+                challenge=challenge,
+                sql_sha=sql_artifact.sha256,
+                recompute_sha=recompute_artifact.sha256,
+            )
+
+        self._transition(ctx, facts, RunStatus.DISPUTED)
+        self._emit(
+            ctx,
+            "verdict.rendered",
+            "protocol",
+            Verdict(
+                kind="DISPUTED",
+                proposal_value=proposal.value,
+                challenge_value=challenge.value,
+                delta=round(challenge.value - proposal.value, 2),
+                rationale="The two methods disagree; adjudication is required.",
+            ).model_dump(),
+        )
+        self.runs.set_claim_verdict(f"claim_{ctx.run_id}_{attempt}_analyst", "DISPUTED")
+        self._transition(ctx, facts, RunStatus.ADJUDICATING)
+        ruling = deps.adjudicator.adjudicate(sub_question, proposal, proposed.sql_result, challenge)
+        self._emit(ctx, "adjudication.ruled", "adjudicator", ruling.model_dump())
+        facts.no_actionable_ruling = not ruling.actionable
+
+        if not ruling.actionable or attempt >= self.settings.max_retries:
+            self._transition(ctx, facts, RunStatus.ESCALATED)
+            self._emit(
+                ctx,
+                "run.escalated",
+                "protocol",
+                {
+                    "reason": ruling.critique,
+                    "attempts": attempt + 1,
+                },
+            )
+            return _AttemptResult(kind="escalated")
+
+        self._transition(ctx, facts, RunStatus.RETRYING)
+        self._emit(
+            ctx,
+            "retry.requested",
+            "protocol",
+            {"attempt": attempt + 1, "critique": ruling.critique},
+        )
+        facts.retries += 1
+        facts.no_actionable_ruling = False
+        return _AttemptResult(kind="retry", critique=ruling.critique)
+
+    def _continue_attempt(
+        self,
+        ctx: _Ctx,
+        deps: _Deps,
+        facts: RunFacts,
+        sub_question: SubQuestion,
+        events: list[Any],
+    ) -> _AttemptResult:
+        """Resume a partially recorded attempt using the event log."""
+        attempt = facts.retries
+        proposal = self._last_proposal(events, attempt)
+        if proposal is None:
+            raise ProtocolViolation("cannot resume: no recorded proposal for this attempt")
+        challenge = self._last_challenge(events, attempt)
+
+        current = facts.history[-1]
+        if current is RunStatus.EXECUTING:
+            self._transition(ctx, facts, RunStatus.CHALLENGING)
+            current = RunStatus.CHALLENGING
+        if current is RunStatus.CHALLENGING and challenge is None:
+            challenged = deps.verifier.challenge(sub_question, proposal)
+            challenge = challenged.challenge
+            recompute_artifact = self._artifact(ctx, "recompute_result", challenged.evidence)
+            self._emit(
+                ctx,
+                "challenge.issued",
+                "verifier",
+                {
+                    "agrees": challenge.agrees,
+                    "value": challenge.value,
+                    "method": challenge.method,
+                    "reasoning": challenge.reasoning,
+                    "detail": challenge.detail,
+                    "attempt": attempt,
+                },
+            )
+            self._emit(
+                ctx,
+                "artifact.created",
+                "tool:recompute",
+                {
+                    "artifact_id": recompute_artifact.id,
+                    "kind": recompute_artifact.kind,
+                    "sha256": recompute_artifact.sha256,
+                },
+            )
+            facts.challenge_value = challenge.value
+            facts.challenge_method = "recompute"
+            facts.challenge_artifact = recompute_artifact.id
+
+        if challenge is not None and challenge.agrees:
+            self._transition(ctx, facts, RunStatus.ACCEPTED)
+            self._emit(
+                ctx,
+                "verdict.rendered",
+                "protocol",
+                Verdict(
+                    kind="ACCEPTED",
+                    proposal_value=proposal.value,
+                    challenge_value=challenge.value,
+                    delta=round(challenge.value - proposal.value, 2),
+                    rationale="Two independent methods agree (resumed).",
+                ).model_dump(),
+            )
+            return _AttemptResult(kind="accepted", proposal=proposal, challenge=challenge)
+
+        if current is RunStatus.CHALLENGING:
+            self._transition(ctx, facts, RunStatus.DISPUTED)
+            self._emit(
+                ctx,
+                "verdict.rendered",
+                "protocol",
+                Verdict(
+                    kind="DISPUTED",
+                    proposal_value=proposal.value,
+                    challenge_value=challenge.value if challenge else 0.0,
+                    delta=round((challenge.value if challenge else 0.0) - proposal.value, 2),
+                    rationale="The two methods disagree; adjudication is required (resumed).",
+                ).model_dump(),
+            )
+        if facts.history[-1] is RunStatus.DISPUTED:
+            self._transition(ctx, facts, RunStatus.ADJUDICATING)
+        ruling = deps.adjudicator.adjudicate(
+            sub_question,
+            proposal,
+            SQLResult(sql="", columns=[], rows=[]),
+            challenge or Challenge(agrees=False, value=0.0),
+        )
+        self._emit(ctx, "adjudication.ruled", "adjudicator", ruling.model_dump())
+        facts.no_actionable_ruling = not ruling.actionable
+        if not ruling.actionable or attempt >= self.settings.max_retries:
+            self._transition(ctx, facts, RunStatus.ESCALATED)
+            self._emit(
+                ctx,
+                "run.escalated",
+                "protocol",
+                {"reason": ruling.critique, "attempts": attempt + 1},
+            )
+            return _AttemptResult(kind="escalated")
+        self._transition(ctx, facts, RunStatus.RETRYING)
+        self._emit(
+            ctx,
+            "retry.requested",
+            "protocol",
+            {"attempt": attempt + 1, "critique": ruling.critique},
+        )
+        facts.retries += 1
+        facts.no_actionable_ruling = False
+        return _AttemptResult(kind="retry", critique=ruling.critique)
+
+    @staticmethod
+    def _last_proposal(events: list[Any], attempt: int) -> Proposal | None:
+        for event in reversed(events):
+            if event.type == "claim.proposed" and event.payload.get("attempt") == attempt:
+                return Proposal(
+                    claim=event.payload["claim"],
+                    value=event.payload["value"],
+                    unit=event.payload.get("unit", "USD"),
+                    sql=event.payload["sql"],
+                    reasoning=event.payload.get("reasoning", ""),
+                )
+        return None
+
+    @staticmethod
+    def _last_challenge(events: list[Any], attempt: int) -> Challenge | None:
+        for event in reversed(events):
+            if event.type == "challenge.issued" and event.payload.get("attempt") == attempt:
+                return Challenge(
+                    agrees=event.payload["agrees"],
+                    value=event.payload["value"],
+                    reasoning=event.payload.get("reasoning", ""),
+                    detail=event.payload.get("detail", {}),
+                )
+        return None
+
+    # -- endings ---------------------------------------------------------------
+    def _finish_accepted(
+        self,
+        ctx: _Ctx,
+        facts: RunFacts,
+        sub_question: SubQuestion,
+        result: _AttemptResult,
+        attempt: int,
+    ) -> RunOutcome:
+        assert result.proposal is not None and result.challenge is not None
+        proposal, challenge = result.proposal, result.challenge
+        answer = FinalAnswer(
+            value=proposal.value,
+            unit=proposal.unit,
+            display=f"${proposal.value:,.2f}",
+            confidence="verified",
+            attempts=attempt + 1,
+        )
+        self._emit(
+            ctx, "run.completed", "system", {"answer": answer.model_dump(), "outcome": "verified"}
+        )
+        receipt = Receipt(
+            run_id=ctx.run_id,
+            question=ctx.question,
+            dataset=ctx.dataset.name,
+            dataset_sha256=ctx.dataset.sha256(),
+            answer=answer,
+            steps=[
+                ReceiptStep(
+                    claim=proposal.claim,
+                    method="sql",
+                    value=proposal.value,
+                    artifact_sha256=result.sql_sha,
+                    inputs={"sql": proposal.sql},
+                ),
+                ReceiptStep(
+                    claim=challenge.reasoning,
+                    method="recompute",
+                    value=challenge.value,
+                    artifact_sha256=result.recompute_sha,
+                    detail=challenge.detail,
+                    inputs={
+                        k: v
+                        for k, v in sub_question.filters.items()
+                        if k in {"segment", "start", "end"}
+                    },
+                ),
+            ],
+            events_hash=sha256_text(
+                "".join(e.hash for e in substantive_events(self.events.read(ctx.run_id)))
+            ),
+        ).sealed()
+        self.runs.save_receipt(receipt)
+        self._emit(
+            ctx,
+            "receipt.issued",
+            "system",
+            {"receipt_hash": receipt.receipt_hash, "answer": answer.model_dump()},
+        )
+        self._transition(ctx, facts, RunStatus.COMPLETED)
+        return RunOutcome(
+            run_id=ctx.run_id,
+            status=RunStatus.COMPLETED,
+            answer=answer,
+            receipt=receipt,
+        )
+
+    def _finish_budget(
+        self, ctx: _Ctx, facts: RunFacts, deps: _Deps, reason: str
+    ) -> RunOutcome:
+        self._emit(ctx, "budget.exhausted", "protocol", {"reason": reason})
+        facts.budget_exhausted = True
+        current = facts.history[-1] if facts.history else RunStatus.CREATED
+        if current not in {RunStatus.ESCALATED, RunStatus.COMPLETED, RunStatus.FAILED}:
+            self._transition(ctx, facts, RunStatus.ESCALATED)
+        self._emit(ctx, "run.escalated", "protocol", {"reason": f"budget: {reason}"})
+        return RunOutcome(run_id=ctx.run_id, status=RunStatus.ESCALATED)

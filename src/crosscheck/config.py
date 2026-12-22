@@ -1,0 +1,45 @@
+"""Runtime configuration, read from the environment once."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+def _int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    return int(raw) if raw else default
+
+
+def _float(name: str, default: float) -> float:
+    raw = os.environ.get(name)
+    return float(raw) if raw else default
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Everything tunable in one place. Tests construct their own Settings."""
+
+    db_path: str = os.environ.get("CROSSCHECK_DB", "crosscheck.db")
+    dataset_path: str = os.environ.get("CROSSCHECK_DATASET", "data/demo")
+    # Model gateway: empty base URL means the deterministic offline policy.
+    model_base_url: str = os.environ.get("CROSSCHECK_MODEL_BASE_URL", "")
+    model_api_key: str = os.environ.get("CROSSCHECK_MODEL_API_KEY", "")
+    model_name: str = os.environ.get("CROSSCHECK_MODEL", "gpt-4o-mini")
+    model_timeout_s: float = _float("CROSSCHECK_MODEL_TIMEOUT", 30.0)
+    # Budgets are per run.
+    max_model_calls: int = _int("CROSSCHECK_MAX_MODEL_CALLS", 24)
+    max_tool_calls: int = _int("CROSSCHECK_MAX_TOOL_CALLS", 24)
+    max_tokens: int = _int("CROSSCHECK_MAX_TOKENS", 60_000)
+    max_wall_seconds: float = _float("CROSSCHECK_MAX_WALL_SECONDS", 120.0)
+    max_retries: int = _int("CROSSCHECK_MAX_RETRIES", 2)
+    sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
+    sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
+    # Presentation pacing for recorded demos (0 = real speed).
+    pace_ms: int = _int("CROSSCHECK_PACE_MS", 0)
+    web_dir: Path = field(default_factory=lambda: Path(os.environ.get("CROSSCHECK_WEB", "web")))
+
+    @property
+    def online_model(self) -> bool:
+        return bool(self.model_base_url)

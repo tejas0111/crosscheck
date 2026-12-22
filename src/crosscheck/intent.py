@@ -1,0 +1,55 @@
+"""Turn a plain-English question into the structured filters the agents use."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .dataset import SEGMENTS
+
+QUARTERS = {
+    "q1": ("01-01", "03-31"),
+    "q2": ("04-01", "06-30"),
+    "q3": ("07-01", "09-30"),
+    "q4": ("10-01", "12-31"),
+}
+
+
+@dataclass(frozen=True)
+class Intent:
+    metric: str
+    segment: str | None
+    start: str | None
+    end: str | None
+    raw: str
+
+    def filters(self) -> dict[str, str]:
+        out: dict[str, str] = {}
+        if self.segment:
+            out["segment"] = self.segment
+        if self.start:
+            out["start"] = self.start
+        if self.end:
+            out["end"] = self.end
+        return out
+
+
+def parse_intent(question: str) -> Intent:
+    q = question.lower()
+    metric = "revenue" if re.search(r"revenue|sales|net", q) else "revenue"
+    segment = next((s for s in SEGMENTS if s in q), None)
+
+    start: str | None = None
+    end: str | None = None
+    quarter = re.search(r"\bq([1-4])\b", q)
+    year_match = re.search(r"\b(20\d\d)\b", q)
+    if quarter:
+        year = year_match.group(1) if year_match else "2026"
+        suffix_start, suffix_end = QUARTERS[f"q{quarter.group(1)}"]
+        start, end = f"{year}-{suffix_start}", f"{year}-{suffix_end}"
+    else:
+        months = re.search(r"between\s+(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})", q)
+        if months:
+            start, end = months.group(1), months.group(2)
+
+    return Intent(metric=metric, segment=segment, start=start, end=end, raw=question)

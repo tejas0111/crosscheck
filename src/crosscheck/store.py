@@ -1,0 +1,219 @@
+"""Projections of the event log: runs, artifacts, claims and receipts.
+
+The event log is the source of truth; these tables exist so the UI and the receipt
+verifier can read state without replaying every event.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+from typing import Any
+
+from .models import Artifact, Event, FinalAnswer, Receipt, RunStatus, utcnow
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS runs (
+    id         TEXT PRIMARY KEY,
+    question   TEXT NOT NULL,
+    dataset    TEXT NOT NULL,
+    status     TEXT NOT NULL,
+    config     TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS artifacts (
+    id         TEXT PRIMARY KEY,
+    run_id     TEXT NOT NULL,
+    kind       TEXT NOT NULL,
+    sha256     TEXT NOT NULL,
+    content    TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS claims (
+    id          TEXT PRIMARY KEY,
+    run_id      TEXT NOT NULL,
+    attempt     INTEGER NOT NULL,
+    role        TEXT NOT NULL,
+    method      TEXT NOT NULL,
+    text        TEXT NOT NULL,
+    artifact_id TEXT,
+    verdict     TEXT,
+    created_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS receipts (
+    run_id       TEXT PRIMARY KEY,
+    body         TEXT NOT NULL,
+    receipt_hash TEXT NOT NULL,
+    created_at   TEXT NOT NULL
+);
+"""
+
+
+class RunStore:
+    def __init__(self, path: str = ":memory:") -> None:
+        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._lock = threading.RLock()
+        with self._lock, self._conn:
+            self._conn.execute("PRAGMA journal_mode=WAL")
+            self._conn.execute("PRAGMA busy_timeout=5000")
+            self._conn.executescript(_SCHEMA)
+
+    def close(self) -> None:
+        with self._lock:
+            self._conn.close()
+
+    # -- runs ------------------------------------------------------------------
+    def create_run(self, run_id: str, question: str, dataset: str, config: dict[str, Any]) -> None:
+        now = utcnow()
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO runs (id, question, dataset, status, config, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (run_id, question, dataset, RunStatus.CREATED.value, json.dumps(config), now, now),
+            )
+
+    def set_status(self, run_id: str, status: RunStatus) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE runs SET status = ?, updated_at = ? WHERE id = ?",
+                (status.value, utcnow(), run_id),
+            )
+
+    def get_run(self, run_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+        if row is None:
+            return None
+        out = dict(row)
+        out["config"] = json.loads(out["config"])
+        return out
+
+    def list_runs(self, limit: int = 20) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM runs ORDER BY created_at DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    # -- artifacts -------------------------------------------------------------
+    def save_artifact(self, artifact: Artifact) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO artifacts (id, run_id, kind, sha256, content, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    artifact.id,
+                    artifact.run_id,
+                    artifact.kind,
+                    artifact.sha256,
+                    json.dumps(artifact.content, default=str),
+                    artifact.created_at,
+                ),
+            )
+
+    def get_artifact(self, artifact_id: str) -> Artifact | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM artifacts WHERE id = ?", (artifact_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        return Artifact(
+            id=row["id"],
+            run_id=row["run_id"],
+            kind=row["kind"],
+            sha256=row["sha256"],
+            content=json.loads(row["content"]),
+            created_at=row["created_at"],
+        )
+
+    def artifacts_for(self, run_id: str) -> list[Artifact]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM artifacts WHERE run_id = ? ORDER BY created_at", (run_id,)
+            ).fetchall()
+        return [
+            Artifact(
+                id=r["id"],
+                run_id=r["run_id"],
+                kind=r["kind"],
+                sha256=r["sha256"],
+                content=json.loads(r["content"]),
+                created_at=r["created_at"],
+            )
+            for r in rows
+        ]
+
+    # -- claims ----------------------------------------------------------------
+    def save_claim(
+        self,
+        claim_id: str,
+        run_id: str,
+        attempt: int,
+        role: str,
+        method: str,
+        text: str,
+        artifact_id: str | None,
+        verdict: str | None = None,
+    ) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO claims "
+                "(id, run_id, attempt, role, method, text, artifact_id, verdict, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (claim_id, run_id, attempt, role, method, text, artifact_id, verdict, utcnow()),
+            )
+
+    def set_claim_verdict(self, claim_id: str, verdict: str) -> None:
+        with self._lock, self._conn:
+            self._conn.execute("UPDATE claims SET verdict = ? WHERE id = ?", (verdict, claim_id))
+
+    def claims_for(self, run_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM claims WHERE run_id = ? ORDER BY created_at", (run_id,)
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    # -- receipts --------------------------------------------------------------
+    def save_receipt(self, receipt: Receipt) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO receipts (run_id, body, receipt_hash, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (
+                    receipt.run_id,
+                    receipt.model_dump_json(),
+                    receipt.receipt_hash,
+                    utcnow(),
+                ),
+            )
+
+    def get_receipt(self, run_id: str) -> Receipt | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT body FROM receipts WHERE run_id = ?", (run_id,)
+            ).fetchone()
+        return Receipt.model_validate_json(row["body"]) if row else None
+
+    def get_answer(self, run_id: str) -> FinalAnswer | None:
+        receipt = self.get_receipt(run_id)
+        return receipt.answer if receipt else None
+
+
+def substantive_events(events: list[Event]) -> list[Event]:
+    """Events that make up the evidential record (bookkeeping excluded)."""
+    kinds = {
+        "plan.created",
+        "claim.proposed",
+        "artifact.created",
+        "challenge.issued",
+        "verdict.rendered",
+        "adjudication.ruled",
+        "retry.requested",
+        "run.completed",
+    }
+    return [e for e in events if e.type in kinds]

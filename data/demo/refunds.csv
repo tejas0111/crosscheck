@@ -1,0 +1,161 @@
+refund_id,order_id,amount,reason,status
+R-0001,O-1002,20.17,damaged,processed
+R-0002,O-1007,318.29,damaged,processed
+R-0003,O-1011,93.83,not as described,processed
+R-0004,O-1011,207.77,late delivery,processed
+R-0005,O-1022,244.4,damaged,processed
+R-0006,O-1022,107.2,not as described,processed
+R-0007,O-1030,255.72,duplicate,processed
+R-0008,O-1030,269.69,late delivery,processed
+R-0009,O-1030,309.04,late delivery,processed
+R-0010,O-1036,410.32,goodwill,processed
+R-0011,O-1045,160.02,late delivery,processed
+R-0012,O-1045,169.23,damaged,processed
+R-0013,O-1045,267.35,duplicate,processed
+R-0014,O-1046,265.51,late delivery,processed
+R-0015,O-1047,64.61,not as described,processed
+R-0016,O-1049,153.06,damaged,processed
+R-0017,O-1049,88.48,duplicate,processed
+R-0018,O-1053,217.55,damaged,processed
+R-0019,O-1053,208.4,late delivery,processed
+R-0020,O-1058,143.05,not as described,processed
+R-0021,O-1058,160.76,duplicate,processed
+R-0022,O-1063,299.05,damaged,processed
+R-0023,O-1063,168.24,not as described,processed
+R-0024,O-1066,99.78,damaged,processed
+R-0025,O-1066,381.09,damaged,processed
+R-0026,O-1068,76.62,damaged,processed
+R-0027,O-1078,284.66,late delivery,processed
+R-0028,O-1084,229.11,late delivery,processed
+R-0029,O-1090,127.27,not as described,processed
+R-0030,O-1090,72.18,not as described,processed
+R-0031,O-1099,55.41,duplicate,processed
+R-0032,O-1099,385.58,goodwill,processed
+R-0033,O-1100,82.3,not as described,processed
+R-0034,O-1116,84.06,late delivery,processed
+R-0035,O-1116,66.5,late delivery,processed
+R-0036,O-1116,117.3,duplicate,processed
+R-0037,O-1123,383.69,goodwill,processed
+R-0038,O-1123,378.23,duplicate,processed
+R-0039,O-1133,362.72,goodwill,processed
+R-0040,O-1137,144.97,goodwill,processed
+R-0041,O-1137,162.33,duplicate,processed
+R-0042,O-1138,135.37,damaged,processed
+R-0043,O-1139,119.65,late delivery,processed
+R-0044,O-1156,381.54,late delivery,processed
+R-0045,O-1162,386.66,not as described,processed
+R-0046,O-1168,399.8,damaged,processed
+R-0047,O-1168,398.65,duplicate,processed
+R-0048,O-1179,409.11,duplicate,processed
+R-0049,O-1191,363.32,late delivery,processed
+R-0050,O-1211,113.07,goodwill,processed
+R-0051,O-1211,320.19,goodwill,processed
+R-0052,O-1213,140.62,goodwill,processed
+R-0053,O-1214,215.19,late delivery,processed
+R-0054,O-1214,27.07,late delivery,processed
+R-0055,O-1215,52.16,late delivery,processed
+R-0056,O-1215,404.11,late delivery,processed
+R-0057,O-1220,37.27,damaged,processed
+R-0058,O-1220,134.82,late delivery,processed
+R-0059,O-1227,126.05,not as described,processed
+R-0060,O-1227,331.11,late delivery,processed
+R-0061,O-1227,232.51,duplicate,processed
+R-0062,O-1228,326.2,not as described,processed
+R-0063,O-1229,205.93,goodwill,processed
+R-0064,O-1230,264.95,goodwill,processed
+R-0065,O-1233,295.88,duplicate,processed
+R-0066,O-1238,119.51,damaged,processed
+R-0067,O-1239,238.61,damaged,processed
+R-0068,O-1256,95.32,not as described,processed
+R-0069,O-1257,148.8,duplicate,processed
+R-0070,O-1258,396.72,late delivery,processed
+R-0071,O-1260,293.7,damaged,processed
+R-0072,O-1266,23.24,goodwill,processed
+R-0073,O-1266,78.83,goodwill,processed
+R-0074,O-1266,362.28,late delivery,processed
+R-0075,O-1277,324.49,damaged,processed
+R-0076,O-1295,375.28,goodwill,processed
+R-0077,O-1295,322.1,late delivery,processed
+R-0078,O-1302,217.6,late delivery,processed
+R-0079,O-1302,220.16,not as described,processed
+R-0080,O-1306,220.57,late delivery,processed
+R-0081,O-1313,165.0,damaged,processed
+R-0082,O-1320,297.17,goodwill,processed
+R-0083,O-1320,32.41,damaged,processed
+R-0084,O-1331,93.65,late delivery,processed
+R-0085,O-1333,148.01,damaged,processed
+R-0086,O-1333,417.4,duplicate,processed
+R-0087,O-1343,342.16,damaged,processed
+R-0088,O-1343,145.04,goodwill,processed
+R-0089,O-1348,107.34,late delivery,processed
+R-0090,O-1348,163.02,not as described,processed
+R-0091,O-1349,415.53,goodwill,processed
+R-0092,O-1349,219.15,goodwill,processed
+R-0093,O-1368,235.8,damaged,processed
+R-0094,O-1368,174.47,damaged,processed
+R-0095,O-1368,192.56,damaged,processed
+R-0096,O-1369,312.17,goodwill,processed
+R-0097,O-1369,185.63,late delivery,processed
+R-0098,O-1373,63.44,late delivery,processed
+R-0099,O-1389,147.24,not as described,processed
+R-0100,O-1395,51.65,not as described,processed
+R-0101,O-1402,392.26,late delivery,processed
+R-0102,O-1402,51.52,not as described,processed
+R-0103,O-1405,162.12,not as described,processed
+R-0104,O-1420,145.51,duplicate,processed
+R-0105,O-1428,57.71,late delivery,processed
+R-0106,O-1431,245.97,goodwill,processed
+R-0107,O-1431,60.41,damaged,processed
+R-0108,O-1433,147.8,damaged,processed
+R-0109,O-1438,90.03,not as described,processed
+R-0110,O-1444,301.27,not as described,processed
+R-0111,O-1444,351.22,late delivery,processed
+R-0112,O-1445,371.01,goodwill,processed
+R-0113,O-1455,294.73,late delivery,processed
+R-0114,O-1473,336.5,not as described,processed
+R-0115,O-1473,295.32,not as described,processed
+R-0116,O-1476,260.54,late delivery,processed
+R-0117,O-1478,248.34,goodwill,processed
+R-0118,O-1487,282.25,not as described,processed
+R-0119,O-1493,127.34,late delivery,processed
+R-0120,O-1493,217.58,duplicate,processed
+R-0121,O-1500,151.17,duplicate,processed
+R-0122,O-1507,113.29,late delivery,processed
+R-0123,O-1507,110.2,goodwill,processed
+R-0124,O-1513,234.92,duplicate,processed
+R-0125,O-1513,179.66,late delivery,processed
+R-0126,O-1515,252.57,goodwill,processed
+R-0127,O-1515,240.75,not as described,processed
+R-0128,O-1515,237.19,goodwill,processed
+R-0129,O-1516,158.39,damaged,processed
+R-0130,O-1519,349.71,goodwill,processed
+R-0131,O-1526,122.68,damaged,processed
+R-0132,O-1526,302.41,late delivery,processed
+R-0133,O-1530,167.43,damaged,processed
+R-0134,O-1530,277.41,not as described,processed
+R-0135,O-1540,186.12,not as described,processed
+R-0136,O-1540,289.75,duplicate,processed
+R-0137,O-1540,222.82,goodwill,processed
+R-0138,O-1544,312.33,late delivery,processed
+R-0139,O-1545,177.54,not as described,processed
+R-0140,O-1550,319.06,damaged,processed
+R-0141,O-1550,50.34,goodwill,processed
+R-0142,O-1559,177.62,damaged,processed
+R-0143,O-1559,356.03,late delivery,processed
+R-0144,O-1561,82.72,duplicate,processed
+R-0145,O-1561,262.94,not as described,processed
+R-0146,O-1564,192.21,duplicate,processed
+R-0147,O-1566,193.82,damaged,processed
+R-0148,O-1566,416.78,late delivery,processed
+R-0149,O-1578,140.57,damaged,processed
+R-0150,O-1580,86.81,not as described,processed
+R-0151,O-1584,405.0,not as described,processed
+R-0152,O-1584,167.37,duplicate,processed
+R-0153,O-1589,195.39,duplicate,processed
+R-0154,O-1592,87.49,late delivery,processed
+R-0155,O-1598,409.92,damaged,processed
+R-0156,O-1598,300.17,goodwill,processed
+R-0157,O-1598,410.24,not as described,processed
+R-0158,O-1600,270.61,damaged,processed
+R-0159,O-1600,75.92,not as described,processed
+R-0160,O-1606,28.13,not as described,processed
