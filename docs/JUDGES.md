@@ -364,6 +364,16 @@ transcripts and poster. The browser turned out to be intermittent, not dead, so 
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 28 - measured latency work
+
+What changed: an HTTP load test of the running service, a configurable run-worker pool, and
+a real fix it exposed - start latency was coupled to worker availability (206 ms median),
+now 37 ms with the run record created before dispatch. Three repeated rounds: 60/60 runs
+completed and verified at 8.3 runs/s.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

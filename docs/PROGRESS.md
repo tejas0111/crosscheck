@@ -436,6 +436,24 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 28 - HTTP load test and a latency fix
+
+- **Rules re-checked:** no change (the rubric's "latency optimization" is the target).
+- **Build:** `scripts/loadtest.py` drives the real service - POST, poll to terminal, verify
+  the receipt - repeats rounds and reports the variance instead of a single number. The run
+  worker pool is now configurable (`CROSSCHECK_RUN_WORKERS`).
+- **Real finding:** `POST /api/runs` had a median 206 ms latency because the run record was
+  created *inside* the worker pool, so start latency depended on worker availability. The
+  record is now created before dispatch: **median 37 ms, p95 96 ms**.
+- **Result:** 20 runs x 3 rounds at concurrency 5 -> 60/60 completed and verified, 2.40-2.41 s
+  per round (**8.3 runs/s**), end-to-end median 501 ms, p95 674 ms. The load client backs off
+  on 429 (earlier failures were the rate limiter doing its job).
+- **Verify:** ALL CHECKS PASSED (5); link crawl 20 resources, no broken links; secret scan
+  clean.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
