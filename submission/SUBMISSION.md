@@ -148,6 +148,9 @@ the project itself. No third-party source code was copied into the application.
 - **Video (main cut, 73s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
 - **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (63s)
 - **Technical walkthrough (1:41):** `docs/demo/crosscheck-walkthrough.mp4`
+- **What the videos show:** the deterministic offline policy, not a hosted LLM -
+  there is no model key in the recording environment, and the videos never pretend
+  otherwise (see `docs/demo/NOTES.md`).
 - **Captions / transcripts:** `docs/demo/crosscheck-demo.srt`, `docs/demo/crosscheck-walkthrough.srt`, `docs/demo/TRANSCRIPT-demo.md`
 - **Architecture write-up:** `docs/ARCHITECTURE.md`
 - **Setup:** `README.md` (60-second quick start)

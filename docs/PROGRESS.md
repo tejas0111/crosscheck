@@ -993,6 +993,21 @@ every skill used.
 - **Next cycle target:** the remaining shared objection - the demo still shows no
   model, and the repo/video links are still placeholders.
 
+## Loop 62 - say what the demo is
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's honesty objection, made concrete:** the landing page now says the
+  replay was recorded with the offline policy (no model calls), and
+  `docs/demo/NOTES.md` states exactly what the three videos show and do not show: the
+  protocol, dispute, ruling, retry and receipt are executed, but no hosted LLM was
+  called, and the model path is only covered by `tests/test_llm_path.py`.
+- **Submission:** the video section points at that note, so a judge is never left to
+  infer that the recording demonstrates a model.
+- **Verify:** `bash scripts/verify.sh` -> `ALL CHECKS PASSED (5)`; 228 tests.
+- **Next cycle target:** keep the loop going; the remaining objections need a model
+  key, a public repo and a hosted video.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
