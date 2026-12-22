@@ -877,6 +877,12 @@ question. Fixed with tests first: spelled-out quarters and bare years are parsed
 named region or unsupported status is refused instead of dropped, and a metric the
 dataset cannot verify is never substituted. Two new mutations are killed. 320 tests.
 
+## Iteration 107 - a second engine
+
+DuckDB (dev-only) re-runs the rigorous queries on the same constructed warehouse and
+SaaS data. Revenue, order count, AOV (two seeds, filtered) and MRR must match the
+plan's truth, so the SQL is validated by an engine the project does not ship. 323 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

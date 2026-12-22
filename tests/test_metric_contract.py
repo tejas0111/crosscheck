@@ -602,3 +602,56 @@ def test_mrr_segment_tie_and_orphan_together():
     independent, sql_value = _mrr_pair(dataset, {"segment": "enterprise"})
     assert independent == 100.0
     assert sql_value == independent
+
+
+def _duckdb(dataset: Dataset):
+    """The same tables in a different engine, for a differential check."""
+    import duckdb
+
+    conn = duckdb.connect()
+    for table, rows in dataset.tables.items():
+        columns = dataset.columns_for(table)
+        types = []
+        for column in columns:
+            values = [row.get(column) for row in rows]
+            if values and all(isinstance(v, int) for v in values):
+                types.append(f'"{column}" BIGINT')
+            elif values and all(isinstance(v, (int, float)) for v in values):
+                types.append(f'"{column}" DOUBLE')
+            else:
+                types.append(f'"{column}" VARCHAR')
+        conn.execute(f'CREATE TABLE "{table}" ({", ".join(types)})')
+        if rows:
+            placeholders = ", ".join("?" for _ in columns)
+            conn.executemany(
+                f'INSERT INTO "{table}" VALUES ({placeholders})',
+                [tuple(row.get(c) for c in columns) for row in rows],
+            )
+    return conn
+
+
+@pytest.mark.parametrize("seed", [1, 4])
+def test_duckdb_agrees_with_the_constructed_truth(seed: int):
+    """A second SQL engine must get the same answer as the definition."""
+    pytest.importorskip("duckdb")
+    dataset, _ = build_warehouse(seed)
+    filters = {"segment": "enterprise", "status": "completed"}
+    truth = expected_from_rows(dataset, filters)
+    conn = _duckdb(dataset)
+    try:
+        for metric, sql in _methods().items():
+            value = float(conn.execute(sql(filters)).fetchone()[0] or 0.0)
+            assert value == pytest.approx(truth[metric], abs=0.01), metric
+    finally:
+        conn.close()
+
+
+def test_duckdb_agrees_on_mrr():
+    pytest.importorskip("duckdb")
+    dataset, expected = build_saas(5)
+    conn = _duckdb(dataset)
+    try:
+        value = float(conn.execute(rigorous_mrr_sql({})).fetchone()[0] or 0.0)
+    finally:
+        conn.close()
+    assert value == pytest.approx(expected, abs=0.01)

@@ -1792,6 +1792,19 @@ every skill used.
 - **Verify:** 320 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 107 - a second SQL engine checks the same truth
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panels' repeated ask** - a differential check against another engine - done:
+  DuckDB (dev-only dependency) loads the same constructed warehouse and runs the same
+  rigorous queries for revenue, order count, AOV (two seeds, with filters) and MRR, and
+  must match the plan's truth.
+- **Why it matters:** the SQL is now checked by an engine the project does not ship, so
+  a SQLite-specific quirk cannot pass as agreement.
+- **Verify:** 323 tests passed (DuckDB installed), ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

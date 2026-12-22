@@ -107,6 +107,7 @@ package ships its own license metadata.
 | python-multipart | Apache-2.0 | dataset uploads |
 | pytest | MIT | tests (dev) |
 | pytest-cov | MIT | coverage (dev) |
+| duckdb | MIT | cross-engine differential tests (dev) |
 | ruff | MIT | lint (dev) |
 | mypy | MIT | types (dev) |
 
