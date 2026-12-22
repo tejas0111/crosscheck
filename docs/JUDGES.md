@@ -716,6 +716,15 @@ independent recompute, intent parsing, formatting and the verifier's evidence te
 built-in name cannot be shadowed. The honest limit stays in the docs: independence is
 still something you implement, not something you declare.
 
+## Iteration 66 - panel round 4
+
+Three fresh judges scored 6.10 / 6.25 / 6.70 weighted (top 10-15%), flat versus round 3.
+Their concrete findings drove this cycle: a resumed run's receipt silently dropped the
+rejected attempt and ruling (now rebuilt from the event log and tested), the coverage
+claim was stale (93%), the README contradicted itself about auth/load testing, the
+registry example used identical SQL for both passes, and a new test proves the
+independent method never executes SQL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

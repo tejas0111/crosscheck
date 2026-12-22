@@ -569,3 +569,39 @@ def test_aov_run_disputes_and_accepts():
     ]
     assert verdicts == ["DISPUTED", "ACCEPTED"]
     assert all(c.ok for c in verify_receipt(outcome.receipt, demo_dataset()))
+
+
+def test_resume_keeps_the_rejected_attempt_in_the_receipt():
+    """A crash before the retry must not erase the correction from the receipt."""
+    class Crash(BaseException):
+        """Stands in for the process being killed: no exception handler runs."""
+
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_retries=2), events, runs)
+    original_deps = orchestrator._deps
+    state = {"calls": 0}
+
+    def flaky_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.analyst.propose
+
+        def propose(*args, **kwargs):
+            state["calls"] += 1
+            if state["calls"] == 2:
+                raise Crash("simulated death before the retry")
+            return real(*args, **kwargs)
+
+        deps.analyst.propose = propose
+        return deps
+
+    orchestrator._deps = flaky_deps  # type: ignore[method-assign]
+    with pytest.raises(Crash):
+        orchestrator.start(QUESTION, demo_dataset())
+    run_id = runs.list_runs()[0]["id"]
+
+    resumed = Orchestrator(Settings(max_retries=2), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.receipt is not None
+    assert len(resumed.receipt.rejected_steps) == 2
+    assert resumed.receipt.rulings
+    assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))

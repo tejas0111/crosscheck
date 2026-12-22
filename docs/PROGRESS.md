@@ -1078,6 +1078,43 @@ every skill used.
   mypy clean.
 - **Next cycle target:** keep closing the panel's concrete findings.
 
+## Loop 66 - panel round 4
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 4** (three fresh judges, submission + criteria only): weighted
+  **6.10 / 6.25 / 6.70**, rank **top 10-15%** - flat against round 3 (6.85/7.00/7.10).
+  The judges again agreed on the structural points (no real-model run, same-author
+  methods, no public repo or hosted video).
+- **Fixed from their reports:**
+  - **Resume lost the correction.** A crash after the first attempt was ruled but
+    before the retry produced a receipt with `rejected_steps=0` and `rulings=0` while
+    the answer said `attempts=2` (reproduced by the sponsor judge). The resume path
+    now rebuilds rejected attempts from the event log and carries them through every
+    exit, with a test that crashes at the second `propose` and checks the resumed
+    receipt still contains both rejected steps, the ruling and a passing verification.
+  - **Coverage claim** was 92% in the README/submission; the measured value is 93%.
+  - **README contradicted itself**: "No auth, multi-tenancy or load testing" while the
+    production surface documents optional bearer auth and `docs/LOADTEST.md`; the
+    limitation now says auth is optional and mutation-only, no multi-tenancy, load
+    numbers from one 4-vCPU box.
+  - **The registry example** used identical SQL for both passes (a judge noted it would
+    pass the method check trivially); it now shows a naive joined count, a fixed
+    per-order count and a Python set-based independent method.
+  - **New independence test:** the independent method is run with
+    `SQLSandbox.execute` monkeypatched to raise, for all four metrics - the second
+    method provably does not use the first method's engine.
+- **Not fixed:** the walkthrough video still quotes 109 tests (re-rendering needs disk
+  headroom and would not address the structural objections); repo/video links remain
+  `[TO CONFIRM]` (user-only).
+- **Verify:** ruff clean, `mypy --cache-dir=/dev/null src` clean, 247 tests passed
+  (93% coverage). `scripts/verify.sh` reports lint/tests/protocol/MCP passing but can
+  fail its mypy step in this sandbox: `/data` is 100% full, so mypy cannot write its
+  cache. That is disk exhaustion, not a type error - the same mypy run passes when
+  its cache goes to `/tmp` (2 GB tmpfs).
+- **Next cycle target:** the model path is the only remaining high-weight item; it
+  needs an API key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

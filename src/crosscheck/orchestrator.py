@@ -30,6 +30,7 @@ from .models import (
     Proposal,
     Receipt,
     ReceiptStep,
+    Ruling,
     RunStatus,
     SubQuestion,
     Verdict,
@@ -352,11 +353,12 @@ class Orchestrator:
         plan: Plan,
         start_attempt: int,
         critique: str | None,
+        rejected: list[_AttemptResult] | None = None,
     ) -> RunOutcome:
         for sub_question in plan.sub_questions:
             attempt = start_attempt
             current_critique = critique
-            rejected: list[_AttemptResult] = []
+            rejected = list(rejected or [])
             while True:
                 result = self._attempt(ctx, deps, facts, sub_question, attempt, current_critique)
                 if result.kind == "accepted":
@@ -382,18 +384,81 @@ class Orchestrator:
         sub_question = plan.sub_questions[0]
         attempt = facts.retries
         events = self.events.read(ctx.run_id)
+        # The rejected attempts happened before the crash: rebuild them from the log
+        # so the resumed receipt still proves the correction.
+        rejected = self._attempts_from(events)
 
         # If a proposal already exists for this attempt, reuse it instead of asking again.
         if status in {RunStatus.EXECUTING, RunStatus.CHALLENGING, RunStatus.DISPUTED,
                       RunStatus.ADJUDICATING}:
             result = self._continue_attempt(ctx, deps, facts, sub_question, events)
             if result.kind == "accepted":
-                return self._finish_accepted(ctx, facts, sub_question, result, attempt)
+                return self._finish_accepted(ctx, facts, sub_question, result, attempt, rejected)
             if result.kind == "escalated":
                 return RunOutcome(run_id=ctx.run_id, status=RunStatus.ESCALATED)
+            rejected.append(result)
             attempt += 1
             critique = result.critique
-        return self._drive(ctx, deps, facts, plan, start_attempt=attempt, critique=critique)
+        return self._drive(
+            ctx,
+            deps,
+            facts,
+            plan,
+            start_attempt=attempt,
+            critique=critique,
+            rejected=rejected,
+        )
+
+    @staticmethod
+    def _attempts_from(events: list[Any]) -> list[_AttemptResult]:
+        """Rebuild attempts that were rejected before a crash, from the event log."""
+        entries: dict[int, dict[str, Any]] = {}
+        current: int | None = None
+        retried: set[int] = set()
+        for event in events:
+            p = event.payload
+            if event.type == "claim.proposed":
+                current = int(p.get("attempt", 0))
+                entry = entries.setdefault(current, {})
+                entry["proposal"] = Proposal(
+                    claim=p["claim"],
+                    value=p["value"],
+                    unit=p.get("unit", "USD"),
+                    sql=p["sql"],
+                    reasoning=p.get("reasoning", ""),
+                )
+            elif current is None:
+                continue
+            elif event.type == "artifact.created":
+                entry = entries[current]
+                if p.get("kind") == "sql_result" and "sql_sha" not in entry:
+                    entry["sql_sha"] = str(p.get("sha256", ""))
+                elif p.get("kind") == "recompute_result":
+                    entry["recompute_sha"] = str(p.get("sha256", ""))
+            elif event.type == "challenge.issued":
+                entries[current]["challenge"] = Challenge(
+                    agrees=p["agrees"],
+                    value=p["value"],
+                    reasoning=p.get("reasoning", ""),
+                    detail=p.get("detail", {}),
+                )
+            elif event.type == "adjudication.ruled":
+                entries[current]["ruling"] = Ruling.model_validate(p)
+            elif event.type == "retry.requested":
+                retried.add(int(p.get("attempt", 0)) - 1)
+        return [
+            _AttemptResult(
+                kind="retry",
+                proposal=entry.get("proposal"),
+                challenge=entry.get("challenge"),
+                sql_sha=entry.get("sql_sha", ""),
+                recompute_sha=entry.get("recompute_sha", ""),
+                ruling=entry.get("ruling"),
+                critique=entry["ruling"].critique if entry.get("ruling") else None,
+            )
+            for index, entry in sorted(entries.items())
+            if index in retried and entry.get("ruling") is not None
+        ]
 
     def _attempt(
         self,

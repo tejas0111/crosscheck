@@ -7,8 +7,8 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 242](https://img.shields.io/badge/tests-242%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 92%](https://img.shields.io/badge/coverage-92%25-A67C2E.svg)](#engineering-quality)
+[![Tests: 247](https://img.shields.io/badge/tests-247%20passing-1E5B45.svg)](#engineering-quality)
+[![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -225,7 +225,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **242 tests** and **92% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **247 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -245,11 +245,20 @@ register_metric(MetricDefinition(
     label="Units sold",
     unit="items",
     tables=frozenset({"orders", "order_items", "refunds"}),
-    first_pass_sql=lambda f: "SELECT COUNT(*) AS units FROM order_items",
-    verified_sql=lambda f: "SELECT COUNT(*) AS units FROM order_items",
+    # the ordinary mistake: count joined rows
+    first_pass_sql=lambda f: (
+        "SELECT COUNT(*) AS units FROM order_items oi "
+        "JOIN orders o ON o.order_id = oi.order_id"
+    ),
+    # the fix: one row per order
+    verified_sql=lambda f: (
+        "SELECT COUNT(*) AS units FROM "
+        "(SELECT order_id FROM order_items GROUP BY order_id)"
+    ),
+    # a different engine and algorithm, not a copy of the SQL
     independent=lambda ds, **f: {
         "method": "recompute", "metric": "units",
-        "value": float(len(ds.table("order_items"))),
+        "value": float(len({i["order_id"] for i in ds.table("order_items")})),
     },
     keywords=("units", "items sold"),
 ))
@@ -304,7 +313,8 @@ Stated plainly, because an honest demo beats a polished claim:
 3. **Two dataset shapes ship** (warehouse: revenue, order count, AOV; SaaS: MRR from a
    subscription history) and there are no external database connectors.
 4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
-5. **No auth, multi-tenancy or load testing.** It is a single-user demo deployment.
+5. **Single-user deployment.** Auth is optional and covers mutating routes only, there
+   is no multi-tenancy, and load numbers come from one 4-vCPU box (`docs/LOADTEST.md`).
 
 ## Roadmap
 

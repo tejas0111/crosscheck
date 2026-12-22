@@ -309,3 +309,19 @@ def test_the_naive_query_is_wrong_by_construction():
         sandbox.close()
     assert naive == pytest.approx(28.0)  # items counted twice, refunds counted twice
     assert rigorous == pytest.approx(14.0)
+
+
+@pytest.mark.parametrize("metric", ["revenue", "order_count", "aov", "mrr"])
+def test_the_independent_method_never_runs_sql(metric: str, monkeypatch):
+    """Independence in practice: the second method does not use the first's engine."""
+    from crosscheck.dataset import demo_dataset, demo_saas_dataset
+    from crosscheck.tools.sql import SQLSandbox
+
+    def boom(self, sql):
+        raise AssertionError("the independent method must not execute SQL")
+
+    monkeypatch.setattr(SQLSandbox, "execute", boom)
+    dataset = demo_saas_dataset() if metric == "mrr" else demo_dataset()
+    evidence = recompute_metric(dataset, metric=metric)
+    assert evidence["method"] == "recompute"
+    assert evidence["value"] >= 0
