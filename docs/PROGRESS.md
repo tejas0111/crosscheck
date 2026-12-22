@@ -700,6 +700,21 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 45 - the resume paths
+
+- **Rules re-checked:** no change.
+- **Build:** three resume behaviours had no test:
+  - resuming a **finished** run returns immediately and appends nothing;
+  - resuming after a crash **before any proposal** (status PROPOSING) redoes the attempt
+    and completes;
+  - resuming an **unknown** run id raises.
+- **Result:** 179 tests; the whole resume path is now exercised (crash in the analyst, after
+  the challenge, in the adjudicator, and on a completed run).
+- **Verify:** ruff, mypy and pytest all exit 0.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

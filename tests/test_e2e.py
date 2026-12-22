@@ -306,6 +306,55 @@ def test_resume_reuses_a_recorded_challenge():
     assert len(attempt_zero) == 1
 
 
+def test_resume_of_a_finished_run_returns_immediately():
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(QUESTION, demo_dataset(), pace_ms=0)
+    before = len(events.read(outcome.run_id))
+    resumed = Orchestrator(Settings(), events, runs).resume(outcome.run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert len(events.read(outcome.run_id)) == before  # nothing was redone
+
+
+def test_resume_after_a_crash_before_the_proposal():
+    class Crash(BaseException):
+        pass
+
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_retries=2), events, runs)
+    original_deps = orchestrator._deps
+    state = {"crashed": False}
+
+    def crashing_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.analyst.propose
+
+        def propose(*args, **kwargs):
+            if not state["crashed"]:
+                state["crashed"] = True
+                raise Crash("died in the analyst")
+            return real(*args, **kwargs)
+
+        deps.analyst.propose = propose
+        return deps
+
+    orchestrator._deps = crashing_deps  # type: ignore[method-assign]
+    with pytest.raises(Crash):
+        orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    run_id = runs.list_runs()[0]["id"]
+    assert runs.get_run(run_id)["status"] == "PROPOSING"
+
+    resumed = Orchestrator(Settings(max_retries=2), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.answer is not None
+    assert resumed.answer.value == pytest.approx(97653.58, abs=0.01)
+
+
+def test_resume_unknown_run_raises():
+    events, runs = EventStore(), RunStore()
+    with pytest.raises(KeyError):
+        Orchestrator(Settings(), events, runs).resume("run_missing")
+
+
 def test_budget_exhaustion_escalates_without_an_answer():
     events, runs = EventStore(), RunStore()
     orchestrator = Orchestrator(Settings(max_tool_calls=1), events, runs)

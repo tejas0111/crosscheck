@@ -513,6 +513,14 @@ published.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 45 - every resume entry point
+
+What changed: tests for resuming a finished run (a no-op), a run that crashed before any
+proposal, and an unknown run id - completing the resume story.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
