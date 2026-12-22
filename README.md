@@ -201,6 +201,19 @@ submission/         the Devpost write-up draft
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) - build log, decisions, open risks
 - Web docs: `web/docs/` (Overview, Getting started, Concepts, Architecture, Reference, Tutorial)
 
+## Known limitations
+
+Stated plainly, because an honest demo beats a polished claim:
+
+1. **The 90-second demo runs the offline policy**, not a hosted LLM. The model path is
+   implemented and covered end to end (`tests/test_llm_path.py`), but the video's reasoning
+   is the deterministic policy. Set `CROSSCHECK_MODEL_BASE_URL` to use a real model.
+2. **Both methods were written by the same author.** They are structurally independent
+   (SQL engine vs a Python row walk with no joins), but not independently sourced.
+3. **One metric family** (net revenue) and one dataset shape ship in v1.
+4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
+5. **No auth, multi-tenancy or load testing.** It is a single-user demo deployment.
+
 ## Roadmap
 
 - More tool pairs beyond SQL + recompute (HTTP API vs recorded fixtures, code vs differential tests).
