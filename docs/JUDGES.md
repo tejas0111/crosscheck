@@ -267,6 +267,15 @@ repository to find the technical explanation of the system.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 18 - sponsor-facing documentation
+
+What changed: a docs page on the model boundary and the learning loop, including how
+Adaption Labs fits (verified dispute data, what is and is not claimed). The sponsor now has
+a dedicated, honest page instead of a passing mention.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

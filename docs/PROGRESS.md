@@ -280,6 +280,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 18 - sponsor-facing model docs
+
+- **Rules re-checked:** no change.
+- **Build:** `web/docs/models.html` - the model boundary, endpoint configuration, the
+  graceful-fallback behaviour, the Adaption Labs learning loop (what Crosscheck exports and
+  what it does not claim), and an explicit "what the model can and cannot affect" table.
+  Linked from all eight docs pages. This closes a gap: the sponsor had no dedicated page.
+- **Verify:** ALL CHECKS PASSED (5); link crawl 20 resources, no broken links, the models
+  page is reached; secret scan clean.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

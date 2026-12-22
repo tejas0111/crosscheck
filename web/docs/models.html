@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Models and the learning loop - Crosscheck</title>
+    <meta name="description" content="How Crosscheck uses models: the gateway boundary, endpoint configuration, graceful fallback, and where Adaption Labs fits." />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main"><a href="/console">Console</a><a href="/guide" aria-current="page">Docs</a></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/guide">Overview</a><a href="/guide/getting-started">Getting started</a>
+          <a href="/guide/concepts">Concepts</a><a href="/guide/architecture">Architecture</a>
+          <a href="/guide/reference">Reference</a><a href="/guide/integrations">Integrations</a>
+          <a href="/guide/models" aria-current="page">Models</a><a href="/guide/tutorial">Tutorial</a>
+        </nav>
+
+        <h1>Models and the learning loop</h1>
+        <p class="lede">
+          Crosscheck treats the model as a boundary, not as the system. This page explains
+          how a model is configured, what happens when it fails, and where Adaption Labs
+          fits.
+        </p>
+
+        <h2>The model boundary</h2>
+        <p>
+          Agents never call a provider directly. They call a gateway with a system message
+          and a user message and get text back; the agent then validates that text against
+          its output schema, repairing once if it is invalid. There are two modes:
+        </p>
+        <ul>
+          <li><strong>An OpenAI-compatible endpoint</strong> - any provider that speaks the
+            chat-completions shape (OpenAI, vLLM, llama.cpp, an Adaption Labs deployment
+            that exposes one).</li>
+          <li><strong>No endpoint configured</strong> - each agent falls back to a documented
+            deterministic <em>policy</em>. This is what makes the demo and the tests
+            reproducible without a key. It is labelled as a policy everywhere; it is never
+            presented as a model.</li>
+        </ul>
+
+        <h2>Configuring an endpoint</h2>
+        <pre><code>export CROSSCHECK_MODEL_BASE_URL="https://your-endpoint/v1"
+export CROSSCHECK_MODEL_API_KEY="..."        # never logged, never stored in events
+export CROSSCHECK_MODEL="your-model-name"
+export CROSSCHECK_MODEL_TIMEOUT=30
+export CROSSCHECK_MODEL_FALLBACK=policy      # or "fail"
+crosscheck serve --port 8000</code></pre>
+
+        <h2>When the model fails</h2>
+        <p>
+          The gateway retries retryable HTTP errors (429, 5xx, timeouts) with exponential
+          backoff. If it still fails, the agent degrades to the offline policy when
+          <code>CROSSCHECK_MODEL_FALLBACK=policy</code> and the run records a
+          <code>model.fallback</code> event with the reason - visible in the console, never
+          silent. With <code>fail</code>, the run fails loudly instead.
+        </p>
+        <div class="callout">
+          Degrading never weakens the acceptance rule: a fallback run still needs two
+          independent methods and a sealed receipt.
+        </div>
+
+        <h2>Adaption Labs</h2>
+        <p>
+          The prize includes Adaption Labs infrastructure credits for synthetic data and
+          custom model deployment. Crosscheck needs no Adaption key to run, and does not call
+          any Adaption API. What it does is produce the kind of data such a loop consumes.
+        </p>
+        <p>Every adjudicated dispute is a labelled example:</p>
+        <ul>
+          <li>the question and the wrong claim, with the query that produced it;</li>
+          <li>the independent value and the evidence (row counts, duplicated rows);</li>
+          <li>the adjudicator's critique and the corrected query;</li>
+          <li>provenance: the hashes of the exact events it came from.</li>
+        </ul>
+        <pre><code>crosscheck export-training --db crosscheck.db --out training.jsonl
+# or, for one run, over HTTP:
+curl localhost:8000/api/runs/&lt;run_id&gt;/training-example</code></pre>
+        <p>
+          The loop is: an agent fails, the protocol catches it, the failure becomes verified
+          training data, and a later adapter refresh targets exactly where the agent was
+          wrong. That is the honest scope - no fine-tuning happens inside the app, and no
+          improvement is claimed without an eval.
+        </p>
+
+        <h2>What the model can and cannot affect</h2>
+        <table>
+          <thead><tr><th>The model can...</th><th>The model cannot...</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Plan sub-questions, write SQL, explain reasoning, draft the ruling prose.</td>
+              <td>Move a verified value (it comes from the artifact), force acceptance (the protocol decides), or alter the receipt.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          That split is the whole design: intelligence is delegated, correctness is not. See
+          <a href="/guide/concepts">Concepts</a> and the long form in <code>docs/mcp.md</code>.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>
