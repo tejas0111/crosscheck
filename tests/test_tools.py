@@ -1,0 +1,93 @@
+"""Tool guardrails: the sandbox is read-only, bounded, and the second method is real."""
+
+from __future__ import annotations
+
+import pytest
+
+from crosscheck.agents.analyst import naive_revenue_sql, rigorous_revenue_sql
+from crosscheck.dataset import demo_dataset
+from crosscheck.tools.recompute import recompute_revenue
+from crosscheck.tools.sql import SQLError, SQLSandbox
+
+FILTERS = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
+
+
+@pytest.fixture(scope="module")
+def dataset():
+    return demo_dataset()
+
+
+@pytest.fixture(scope="module")
+def sandbox(dataset):
+    return SQLSandbox(dataset)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "INSERT INTO orders (order_id) VALUES ('x')",
+        "DROP TABLE orders",
+        "ATTACH DATABASE '/tmp/x.db' AS x",
+        "PRAGMA table_info(orders)",
+        "UPDATE orders SET segment = 'x'",
+        "SELECT 1; DROP TABLE orders",
+        "",
+    ],
+)
+def test_rejects_dangerous_statements(sandbox, sql):
+    with pytest.raises(SQLError):
+        sandbox.execute(sql)
+
+
+def test_allows_select_and_cte(sandbox):
+    assert sandbox.execute("SELECT COUNT(*) FROM orders").scalar() > 0
+    assert sandbox.execute("WITH x AS (SELECT 1 AS n) SELECT n FROM x").scalar() == 1
+
+
+def test_row_limit_is_enforced_and_flagged(dataset):
+    result = SQLSandbox(dataset, row_limit=5).execute("SELECT * FROM orders")
+    assert result.row_count == 5
+    assert result.truncated is True
+
+
+def test_time_limit_is_enforced(dataset):
+    sandbox = SQLSandbox(dataset, time_limit_s=0.05)
+    with pytest.raises(SQLError):
+        sandbox.execute(
+            "WITH RECURSIVE cnt(x) AS (SELECT 1 UNION ALL "
+            "SELECT x + 1 FROM cnt WHERE x < 100000000) SELECT count(*) FROM cnt"
+        )
+
+
+def test_mutations_do_not_persist(dataset):
+    sandbox = SQLSandbox(dataset)
+    before = sandbox.execute("SELECT COUNT(*) FROM orders").scalar()
+    with pytest.raises(SQLError):
+        sandbox.execute("DELETE FROM orders")
+    assert sandbox.execute("SELECT COUNT(*) FROM orders").scalar() == before
+
+
+def test_recompute_is_independent_but_reconciles(dataset, sandbox):
+    evidence = recompute_revenue(dataset, **FILTERS)
+    naive = float(sandbox.execute(naive_revenue_sql(FILTERS)).scalar())
+    rigorous = float(sandbox.execute(rigorous_revenue_sql(FILTERS)).scalar())
+
+    # The evidence explains the naive number exactly...
+    assert abs(naive - evidence["naive_join_net_value"]) <= 0.01
+    # ...and agrees with the corrected query.
+    assert abs(rigorous - evidence["value"]) <= 0.01
+    # ...and the demo data really does fan out.
+    assert evidence["naive_join_rows"] > evidence["item_rows"]
+    assert evidence["orders_with_multiple_refunds"] > 0
+    assert abs(naive - evidence["value"]) > 1.0
+
+
+def test_recompute_filters_actually_filter(dataset):
+    everything = recompute_revenue(dataset)
+    enterprise = recompute_revenue(dataset, segment="enterprise")
+    assert enterprise["orders_matched"] < everything["orders_matched"]
+    assert enterprise["value"] != everything["value"]
+
+
+def test_recompute_is_deterministic(dataset):
+    assert recompute_revenue(dataset, **FILTERS) == recompute_revenue(dataset, **FILTERS)

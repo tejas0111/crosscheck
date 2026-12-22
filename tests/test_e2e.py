@@ -1,0 +1,86 @@
+"""End-to-end: a real disputed run, a real escalation, an honest receipt."""
+
+from __future__ import annotations
+
+import pytest
+
+from crosscheck.config import Settings
+from crosscheck.dataset import demo_dataset
+from crosscheck.events import EventStore
+from crosscheck.models import RunStatus
+from crosscheck.orchestrator import Orchestrator
+from crosscheck.receipts import verify_receipt
+from crosscheck.store import RunStore
+
+QUESTION = "What was net revenue in Q3 for enterprise customers?"
+
+
+@pytest.fixture(scope="module")
+def finished():
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    return orchestrator, outcome, events, runs
+
+
+def test_the_run_is_verified(finished):
+    _, outcome, _, _ = finished
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer is not None
+    assert outcome.answer.confidence == "verified"
+    assert outcome.answer.value == pytest.approx(97653.58, abs=0.01)
+    assert outcome.answer.attempts == 2
+    assert outcome.receipt is not None
+
+
+def test_the_run_actually_disputed_and_retried(finished):
+    _, outcome, events, _ = finished
+    kinds = [e.type for e in events.read(outcome.run_id)]
+    assert "verdict.rendered" in kinds
+    verdicts = [
+        e.payload["kind"] for e in events.read(outcome.run_id) if e.type == "verdict.rendered"
+    ]
+    assert verdicts == ["DISPUTED", "ACCEPTED"]
+    assert kinds.count("retry.requested") == 1
+    assert "adjudication.ruled" in kinds
+
+
+def test_the_event_chain_is_intact(finished):
+    _, outcome, events, _ = finished
+    assert events.verify_chain(outcome.run_id) is True
+
+
+def test_the_receipt_reverifies(finished):
+    _, outcome, _, _ = finished
+    checks = verify_receipt(outcome.receipt, demo_dataset())
+    assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+    assert {c.name for c in checks} >= {"seal", "dataset", "answer"}
+
+
+def test_the_receipt_rejects_a_different_dataset(finished):
+    _, outcome, _, _ = finished
+    checks = verify_receipt(outcome.receipt, demo_dataset(seed=55))
+    assert not all(c.ok for c in checks)
+
+
+def test_budget_exhaustion_escalates_without_an_answer():
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(max_tool_calls=1), events, runs)
+    outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None
+    assert outcome.receipt is None
+    types = [e.type for e in events.read(outcome.run_id)]
+    assert "budget.exhausted" in types
+    assert "run.escalated" in types
+    assert runs.get_receipt(outcome.run_id) is None
+
+
+def test_run_record_is_projected(finished):
+    _, outcome, _, runs = finished
+    record = runs.get_run(outcome.run_id)
+    assert record is not None
+    assert record["status"] == RunStatus.COMPLETED.value
+    assert record["dataset"] == "demo-warehouse-54"
+    assert runs.get_answer(outcome.run_id) is not None
+    assert len(runs.claims_for(outcome.run_id)) >= 3
