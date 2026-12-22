@@ -180,6 +180,19 @@ def test_stdio_transport(tmp_path):
             json.dumps(
                 {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": "not-an-object"}
             ),
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 4,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "ask_data",
+                        "arguments": {
+                            "question": "How many orders were there in Q3 for enterprise customers?"
+                        },
+                    },
+                }
+            ),
         ]
     )
     process = subprocess.run(
@@ -192,7 +205,12 @@ def test_stdio_transport(tmp_path):
         timeout=60,
     )
     lines = [json.loads(line) for line in process.stdout.splitlines() if line.strip()]
-    assert [m["id"] for m in lines] == [1, 2, None, 3]
+    assert [m["id"] for m in lines] == [1, 2, None, 3, 4]
     assert lines[1]["result"]["tools"]
     assert lines[2]["error"]["code"] == -32700  # a bad line does not kill the server
     assert lines[3]["error"]["code"] == -32603  # a bad message is reported, not fatal
+    # a real tool call executes end to end through the stdio transport
+    answer = json.loads(lines[4]["result"]["content"][0]["text"])
+    assert answer["status"] == "COMPLETED"
+    assert answer["answer"]["display"] == "55 orders"
+    assert lines[4]["result"]["isError"] is False

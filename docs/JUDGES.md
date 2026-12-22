@@ -521,6 +521,14 @@ proposal, and an unknown run id - completing the resume story.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 46 - MCP end to end
+
+What changed: the stdio transport test now executes a real `ask_data` tool call over the
+wire and checks the verified answer, not just discovery.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

@@ -715,6 +715,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 46 - a tool call over the real MCP transport
+
+- **Rules re-checked:** no change.
+- **Build:** the stdio transport test only exercised `initialize` and `tools/list` - no tool
+  had ever run over the wire. It now calls `ask_data` through the real subprocess transport
+  and asserts the verified answer (`55 orders`), so the MCP integration claim is proven end
+  to end rather than in-process only.
+- **Result:** 179 tests (the existing test was extended).
+- **Verify:** ruff, mypy and pytest all exit 0.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
