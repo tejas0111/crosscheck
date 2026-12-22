@@ -681,6 +681,25 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 44 - load test self-noise, and an inconclusive experiment
+
+- **Rules re-checked:** no change.
+- **Attempted:** a worker-pool scaling comparison (2 vs 4 run workers) under the same load.
+- **Inconclusive, not published:** the restarts did not actually take effect (the pidfile
+  pointed at a dead process, so both configurations hit the *same* long-running server),
+  and the box showed 30-second stalls in both. No worker-scaling claim is made. The lesson
+  is recorded: a restart must be verified by pid, not by a 200 from the old process.
+- **Real fix instead:** the load test polled every 20 ms, so it measured largely its own
+  load. Polling now backs off 50 ms -> 250 ms. A follow-up run was clean: 10/10 runs
+  verified, 1.53 s for 10 runs at concurrency 3, median run 297 ms, max 562 ms - the
+  30-second outliers disappeared.
+- **`docs/LOADTEST.md` was left untouched** (it holds the clean 8.3 runs/s, 60/60 run).
+- **Known gap:** `scripts/` is not linted (53 pre-existing issues, mostly the video
+  pipeline); fixing them is churn with breakage risk for non-product tooling.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

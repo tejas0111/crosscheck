@@ -503,6 +503,16 @@ claims, receipts, pagination, idempotency and the cascading delete.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 44 - measurement hygiene
+
+What changed: the load test no longer polls so aggressively that it measures its own load
+(clean follow-up: 10/10 verified, no 30 s outliers). A worker-count comparison was
+attempted, found invalid (the restarts never took effect), and was discarded rather than
+published.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

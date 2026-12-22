@@ -47,12 +47,15 @@ def one_run(base_url: str, timeout: float) -> dict:
         post_ms = (time.perf_counter() - started) * 1000
 
         polls = 0
+        delay = 0.05
         while True:
             detail = client.get(f"/api/runs/{run_id}").json()
             polls += 1
             if detail["run"]["status"] in TERMINAL:
                 break
-            time.sleep(0.02)
+            # Back off: a 20 ms poll loop measures mostly its own load.
+            time.sleep(delay)
+            delay = min(delay * 1.2, 0.25)
         total_ms = (time.perf_counter() - started) * 1000
 
         verify_ok = None
