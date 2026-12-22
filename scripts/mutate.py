@@ -439,6 +439,9 @@ def run_suite() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", default="", help="run mutations whose id contains this")
+    parser.add_argument(
+        "--shard", default="", help="i/n: run every n-th mutation, offset i (0-based)"
+    )
     args = parser.parse_args()
 
     lock = hold_lock()
@@ -454,6 +457,9 @@ def main() -> int:
 def _run(args: argparse.Namespace) -> int:
     restore_leftovers()
     selected = [m for m in MUTATIONS if args.only in m[0]]
+    if args.shard:
+        index, count = (int(part) for part in args.shard.split("/"))
+        selected = [m for position, m in enumerate(selected) if position % count == index]
     if not selected:
         print(f"no mutation matches {args.only!r}")
         return 2

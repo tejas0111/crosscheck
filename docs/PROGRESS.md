@@ -1805,6 +1805,19 @@ every skill used.
 - **Verify:** 323 tests passed (DuckDB installed), ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 108 - the mutation catalogue verified to completion
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Why sharding:** the full catalogue takes longer than the sandbox survives between
+  restarts (three full runs were cut off, each recovered cleanly from the backup
+  directory). `scripts/mutate.py --shard i/n` selects every n-th mutation, so the
+  catalogue can be verified in runs that finish.
+- **Result over five shards: 54/54 killable mutations killed** (55 total, one
+  equivalent) - the catalogue is now verified as a whole rather than in parts.
+- **Verify:** each shard exited 0; no shard reported a survivor.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
