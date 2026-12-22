@@ -78,3 +78,25 @@ def test_read_after_seq():
     for i in range(3):
         store.append("run_1", "step", "system", {"i": i})
     assert [e.seq for e in store.read("run_1", after=1)] == [2, 3]
+
+
+def test_the_chain_check_is_available_from_the_cli(tmp_path, capsys):
+    """The event log's integrity check must be reachable, not just importable."""
+    from crosscheck.cli import main
+    from crosscheck.store import RunStore
+
+    db = str(tmp_path / "cli.db")
+    store = EventStore(db)
+    RunStore(db).create_run("run_1", "a question", "demo", {})
+    store.append("run_1", "step", "system", {"i": 0})
+
+    assert main(["verify-chain", "--db", db]) == 0
+    assert "CHAIN OK run_1" in capsys.readouterr().out
+
+    with store._conn:  # noqa: SLF001 - deliberate tamper in a test
+        store._conn.execute(
+            "UPDATE events SET payload = ? WHERE run_id = ? AND seq = ?",
+            ('{"i": 9}', "run_1", 1),
+        )
+    assert main(["verify-chain", "--db", db]) == 1
+    assert "CHAIN BROKEN run_1" in capsys.readouterr().out

@@ -1289,6 +1289,27 @@ every skill used.
   **32/32 killable mutations killed** (33 total, one equivalent).
 - **Verify:** 273 tests passed, ruff clean.
 
+## Loop 77 - the chain check is reachable, and a decision on multi-part plans
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Multi-sub-question plans - decision, not a half-feature.** The protocol is
+  per-claim and its state machine is terminal after `ACCEPTED`
+  (`protocol.py` `ALLOWED[ACCEPTED] = {COMPLETED}`), so several claims cannot share
+  one run: removing the refusal would silently verify only the first part, which is
+  exactly what the refusal exists to prevent. A proper implementation needs child
+  runs per part plus a composite answer and receipt, and an API/console change - a
+  redesign, not a cycle fix. **Assumption logged:** the one-claim-per-run design is
+  kept, and the refusal stays. This is the "same blocker twice -> document it, take
+  another path" rule.
+- **Instead, the sponsor judge's concrete gap:** `EventStore.verify_chain` existed
+  but was reachable from neither the CLI nor the API. Added
+  `crosscheck verify-chain [RUN_ID] [--db PATH]`: it prints `CHAIN OK|BROKEN` per run
+  and exits 1 if any chain is broken. Test tampers with one event and checks the exit
+  codes and output; docs updated.
+- **Verify:** 274 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep chipping at cited flaws; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

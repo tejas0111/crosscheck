@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 273](https://img.shields.io/badge/tests-273%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 274](https://img.shields.io/badge/tests-274%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -72,6 +72,7 @@ Try it from the terminal too:
 crosscheck run "What was net revenue in Q3 for enterprise customers?"
 crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
 crosscheck verify receipt.json --dataset data/demo
+crosscheck verify-chain            # re-check every stored run's event hash chain
 ```
 
 No API key is needed. With `CROSSCHECK_MODEL_BASE_URL` (+ key) set, the same agents use any
@@ -229,7 +230,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **273 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **274 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

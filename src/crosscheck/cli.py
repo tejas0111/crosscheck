@@ -88,6 +88,21 @@ def _verify(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _verify_chain(args: argparse.Namespace) -> int:
+    events = EventStore(args.db)
+    runs = RunStore(args.db)
+    run_ids = [args.run_id] if args.run_id else [r["id"] for r in runs.list_runs(limit=args.limit)]
+    if not run_ids:
+        print("no runs")
+        return 0
+    broken = 0
+    for run_id in run_ids:
+        ok = events.verify_chain(run_id)
+        print(f"CHAIN {'OK' if ok else 'BROKEN'} {run_id}")
+        broken += 0 if ok else 1
+    return 1 if broken else 0
+
+
 def _compact(args: argparse.Namespace) -> int:
     from .store import compact_database
 
@@ -255,6 +270,12 @@ def main(argv: list[str] | None = None) -> int:
     resume.add_argument("--db", default="crosscheck.db")
     resume.add_argument("--dataset", default="data/demo")
     resume.set_defaults(func=_resume)
+
+    chain = sub.add_parser("verify-chain", help="check the event log's hash chain")
+    chain.add_argument("run_id", nargs="?", default="", help="one run (default: every stored run)")
+    chain.add_argument("--db", default="crosscheck.db")
+    chain.add_argument("--limit", type=int, default=1000)
+    chain.set_defaults(func=_verify_chain)
 
     compact = sub.add_parser("compact", help="checkpoint the WAL and vacuum the database")
     compact.add_argument("--db", default="crosscheck.db")
