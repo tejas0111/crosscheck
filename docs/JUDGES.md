@@ -344,6 +344,16 @@ none because it reads as authoritative.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 26 - API contract
+
+What changed: every JSON endpoint now declares a typed response model, the OpenAPI schema
+documents them, and a real inconsistency was fixed (`GET /api/runs` returned `config` as a
+string, the detail endpoint as an object). Tests lock the contract by asserting the schema
+references in `/api/openapi.json`.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

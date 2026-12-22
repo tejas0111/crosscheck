@@ -1,0 +1,110 @@
+"""Typed response models.
+
+These are the API's public contract: they render in the OpenAPI schema, they are
+validated on the way out, and they keep the console, the SDK and the MCP server
+from drifting apart.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from ..models import Event, FinalAnswer, Receipt
+
+
+class HealthOut(BaseModel):
+    ok: bool
+    dataset: str
+    dataset_sha256: str
+    datasets: int
+    model: str
+
+
+class DatasetOut(BaseModel):
+    name: str
+    sha256: str
+    tables: dict[str, int]
+    source: str
+    created_at: str | None = None
+
+
+class DemoDatasetOut(BaseModel):
+    name: str
+    sha256: str
+    tables: dict[str, int]
+    sample_question: str
+
+
+class DatasetDeletedOut(BaseModel):
+    deleted: str
+
+
+class RunCreatedOut(BaseModel):
+    run_id: str
+    status: str
+
+
+class RunRecordOut(BaseModel):
+    id: str
+    question: str
+    dataset: str
+    status: str
+    config: dict[str, Any]
+    created_at: str
+    updated_at: str
+
+
+class ClaimOut(BaseModel):
+    id: str
+    run_id: str
+    attempt: int
+    role: str
+    method: str
+    text: str
+    artifact_id: str | None = None
+    verdict: str | None = None
+    created_at: str
+
+
+class RunDetailOut(BaseModel):
+    run: RunRecordOut
+    answer: FinalAnswer | None = None
+    receipt_hash: str | None = None
+    claims: list[ClaimOut] = Field(default_factory=list)
+
+
+class CheckOut(BaseModel):
+    name: str
+    ok: bool
+    detail: str
+
+
+class VerifyOut(BaseModel):
+    ok: bool
+    checks: list[CheckOut]
+
+
+class ResumeOut(BaseModel):
+    run_id: str
+    status: str
+    answer: FinalAnswer | None = None
+
+
+# Re-exported so the OpenAPI components have stable, meaningful names.
+__all__ = [
+    "CheckOut",
+    "ClaimOut",
+    "DatasetDeletedOut",
+    "DatasetOut",
+    "DemoDatasetOut",
+    "Event",
+    "HealthOut",
+    "Receipt",
+    "ResumeOut",
+    "RunCreatedOut",
+    "RunDetailOut",
+    "RunRecordOut",
+    "VerifyOut",
+]

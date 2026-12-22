@@ -231,3 +231,40 @@ def test_rate_limit_applies_to_mutations(guarded):
     limited = guarded.post("/api/runs", json=payload, headers=headers)
     assert limited.status_code == 429
     assert limited.headers["Retry-After"]
+
+
+def test_run_list_returns_parsed_config(client):
+    """The list endpoint used to return config as a JSON string; it must be an object."""
+    run_id = _start_and_wait(client)
+    listed = client.get("/api/runs").json()
+    row = next(r for r in listed if r["id"] == run_id)
+    assert isinstance(row["config"], dict)
+    assert row["config"]["dataset_sha256"]
+
+
+def test_openapi_documents_typed_responses(client):
+    spec = client.get("/api/openapi.json").json()
+    schemas = spec["components"]["schemas"]
+    for name in (
+        "HealthOut",
+        "RunDetailOut",
+        "RunRecordOut",
+        "RunCreatedOut",
+        "VerifyOut",
+        "Receipt",
+        "Event",
+        "DatasetOut",
+    ):
+        assert name in schemas, name
+
+    def ref(path: str, method: str, code: str = "200") -> str:
+        content = spec["paths"][path][method]["responses"][code]["content"]
+        schema = content["application/json"]["schema"]
+        return schema.get("$ref") or schema.get("items", {}).get("$ref", "")
+
+    assert ref("/api/health", "get").endswith("HealthOut")
+    assert ref("/api/runs/{run_id}", "get").endswith("RunDetailOut")
+    assert ref("/api/runs", "get").endswith("RunRecordOut")
+    assert ref("/api/runs/{run_id}/verify", "post").endswith("VerifyOut")
+    assert ref("/api/runs/{run_id}/receipt", "get").endswith("Receipt")
+    assert ref("/api/runs/{run_id}/events.json", "get").endswith("Event")

@@ -96,7 +96,12 @@ class RunStore:
             rows = self._conn.execute(
                 "SELECT * FROM runs ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
-        return [dict(r) for r in rows]
+        out = []
+        for row in rows:
+            record = dict(row)
+            record["config"] = json.loads(record["config"])
+            out.append(record)
+        return out
 
     # -- artifacts -------------------------------------------------------------
     def save_artifact(self, artifact: Artifact) -> None:

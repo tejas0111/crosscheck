@@ -400,6 +400,20 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 26 - typed API responses
+
+- **Rules re-checked:** no change.
+- **Build:** `api/schemas.py` defines the response contract for every JSON endpoint
+  (health, datasets, runs, run detail, verification, resume, receipt, events), and each
+  route declares its `response_model`, so the OpenAPI schema at `/api/docs` is now real
+  instead of generic objects.
+- **Bug found and fixed:** `GET /api/runs` returned `config` as a JSON *string* while
+  `GET /api/runs/{id}` returned an object - the list projection never parsed it.
+- **Verify:** ALL CHECKS PASSED (5); 109 tests; link crawl 20 resources, no broken links.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

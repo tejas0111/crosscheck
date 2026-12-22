@@ -22,12 +22,23 @@ from pydantic import BaseModel, Field
 from ..config import Settings
 from ..dataset import Dataset
 from ..events import EventStore
-from ..models import RunStatus
+from ..models import Event, Receipt, RunStatus
 from ..orchestrator import Orchestrator, RunOutcome
 from ..receipts import verify_receipt
 from ..store import RunStore
 from ..warehouse import DatasetError, Warehouse
 from .middleware import GovernanceMiddleware, Metrics, RateLimiter
+from .schemas import (
+    DatasetDeletedOut,
+    DatasetOut,
+    DemoDatasetOut,
+    HealthOut,
+    ResumeOut,
+    RunCreatedOut,
+    RunDetailOut,
+    RunRecordOut,
+    VerifyOut,
+)
 
 TERMINAL = {
     RunStatus.COMPLETED.value,
@@ -186,18 +197,18 @@ def create_app(
         return FileResponse(target)
 
     # -- datasets --------------------------------------------------------------
-    @app.get("/api/datasets")
+    @app.get("/api/datasets", response_model=list[DatasetOut])
     def list_datasets() -> list[dict[str, Any]]:
         return [info.to_dict() for info in warehouse.list()]
 
-    @app.get("/api/datasets/{name}")
+    @app.get("/api/datasets/{name}", response_model=DatasetOut)
     def get_dataset(name: str) -> dict[str, Any]:
         for info in warehouse.list():
             if info.name == name:
                 return info.to_dict()
         raise HTTPException(status_code=404, detail=f"unknown dataset {name!r}")
 
-    @app.post("/api/datasets", status_code=201)
+    @app.post("/api/datasets", status_code=201, response_model=DatasetOut)
     async def upload_dataset(
         name: str = Form(..., min_length=2, max_length=41),
         files: list[UploadFile] = File(...),  # noqa: B008 - FastAPI dependency pattern
@@ -214,7 +225,7 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return info.to_dict()
 
-    @app.delete("/api/datasets/{name}")
+    @app.delete("/api/datasets/{name}", response_model=DatasetDeletedOut)
     def delete_dataset(name: str) -> dict[str, str]:
         try:
             deleted = warehouse.delete(name)
@@ -225,7 +236,7 @@ def create_app(
         return {"deleted": name}
 
     # -- api -------------------------------------------------------------------
-    @app.get("/api/health")
+    @app.get("/api/health", response_model=HealthOut)
     def health() -> dict[str, Any]:
         default = warehouse.default()
         return {
@@ -266,7 +277,7 @@ def create_app(
             lines.append(f'crosscheck_events_total{{type="{type_}"}} {count}')
         return "\n".join(lines) + "\n"
 
-    @app.get("/api/demo/dataset")
+    @app.get("/api/demo/dataset", response_model=DemoDatasetOut)
     def demo_dataset_info() -> dict[str, Any]:
         dataset = warehouse.default()
         return {
@@ -276,7 +287,7 @@ def create_app(
             "sample_question": "What was net revenue in Q3 for enterprise customers?",
         }
 
-    @app.post("/api/runs")
+    @app.post("/api/runs", response_model=RunCreatedOut)
     def create_run(request: RunRequest) -> dict[str, str]:
         if not warehouse.exists(request.dataset):
             raise HTTPException(
@@ -285,11 +296,11 @@ def create_app(
         run_id = manager.submit(request)
         return {"run_id": run_id, "status": "started"}
 
-    @app.get("/api/runs")
+    @app.get("/api/runs", response_model=list[RunRecordOut])
     def list_runs() -> list[dict[str, Any]]:
         return runs.list_runs()
 
-    @app.get("/api/runs/{run_id}")
+    @app.get("/api/runs/{run_id}", response_model=RunDetailOut)
     def get_run(run_id: str) -> dict[str, Any]:
         record = runs.get_run(run_id)
         if record is None:
@@ -302,7 +313,7 @@ def create_app(
             "claims": runs.claims_for(run_id),
         }
 
-    @app.post("/api/runs/{run_id}/resume")
+    @app.post("/api/runs/{run_id}/resume", response_model=ResumeOut)
     def resume_run(run_id: str) -> dict[str, Any]:
         if runs.get_run(run_id) is None:
             raise HTTPException(status_code=404, detail="run not found")
@@ -344,13 +355,13 @@ def create_app(
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
-    @app.get("/api/runs/{run_id}/events.json")
+    @app.get("/api/runs/{run_id}/events.json", response_model=list[Event])
     def events_json(run_id: str) -> list[dict[str, Any]]:
         if runs.get_run(run_id) is None:
             raise HTTPException(status_code=404, detail="run not found")
         return [event.model_dump() for event in events.read(run_id)]
 
-    @app.get("/api/runs/{run_id}/receipt")
+    @app.get("/api/runs/{run_id}/receipt", response_model=Receipt)
     def get_receipt(run_id: str) -> dict[str, Any]:
         receipt = runs.get_receipt(run_id)
         if receipt is None:
@@ -369,7 +380,7 @@ def create_app(
             raise HTTPException(status_code=404, detail="no adjudicated dispute in this run")
         return row
 
-    @app.post("/api/runs/{run_id}/verify")
+    @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut)
     def verify(run_id: str) -> dict[str, Any]:
         receipt = runs.get_receipt(run_id)
         if receipt is None:
