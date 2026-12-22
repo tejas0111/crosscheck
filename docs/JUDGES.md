@@ -354,6 +354,16 @@ references in `/api/openapi.json`.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 27 - the video is current again
+
+What changed: the demo video was rebuilt from fresh console frames with the four-metric card
+and matching narration (73.4 s main, 62.8 s short cut), with regenerated captions,
+transcripts and poster. The browser turned out to be intermittent, not dead, so the earlier
+"blocked" decision was revisited rather than repeated.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

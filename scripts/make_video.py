@@ -76,8 +76,9 @@ BEATS: list[dict] = [
     {
         "id": "metrics",
         "line": (
-            "The same rule catches three different bugs: inflated sums, double-counted "
-            "rows, and an average that inherited both."
+            "The same rule catches four different bugs: inflated sums, double-counted "
+            "rows, an average that inherited both, and a subscription history summed as if "
+            "it were current."
         ),
         "visual": ("card", "metrics"),
     },

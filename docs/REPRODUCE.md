@@ -60,7 +60,7 @@ The rendered frames and cards are committed under `assets/video/`. With `ffmpeg`
 
 ```bash
 python scripts/make_cards.py     # typographic cards (needs Chromium)
-python scripts/make_video.py     # 71s cut; --exclude metrics --out ... for the 63s cut
+python scripts/make_video.py     # main cut; --exclude metrics --out ... for the short cut
 ```
 
 `scripts/make_cards.py` and the screenshot capture need a working Chromium. On a normal

@@ -122,6 +122,7 @@ def metrics() -> str:
         ("net revenue", "$115,722.63", "$97,653.58", "join fan-out"),
         ("order count", "150", "55", "counted joined rows"),
         ("average order value", "$771.48", "$1,775.52", "both, at once"),
+        ("MRR (SaaS pack)", "$78,219.77", "$44,004.82", "summed history rows"),
     ]
     body = "".join(
         f'<div class="metric"><span class="label">{label}</span>'
@@ -134,7 +135,7 @@ def metrics() -> str:
 <div class="frame">
   <div class="kicker"><span class="sq"></span>One rule, three metrics</div>
   <div class="mid">
-    <h1 class="big" style="font-size:62px;margin-bottom:22px">Three metrics. Three classic bugs. One rule.</h1>
+    <h1 class="big" style="font-size:54px;margin-bottom:20px">Four metrics. Four classic bugs. One rule.</h1>
     {body}
   </div>
   <div class="footer"><span>a second method must reproduce the number</span><span class="stamp">Verified</span></div>

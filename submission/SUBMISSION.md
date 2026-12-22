@@ -140,7 +140,7 @@ the project itself. No third-party source code was copied into the application.
   `/data/workspace/crosscheck.bundle`
 - **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (runs while the review sandbox is up; `docker compose up --build` is the durable path)
-- **Video (main cut, 71s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
+- **Video (main cut, 73s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
 - **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (63s)
 - **Technical walkthrough (1:41):** `docs/demo/crosscheck-walkthrough.mp4`
 - **Captions / transcripts:** `docs/demo/crosscheck-demo.srt`, `docs/demo/crosscheck-walkthrough.srt`, `docs/demo/TRANSCRIPT-demo.md`

@@ -18,7 +18,7 @@ Cycle 6 pass, targeting the weakest area in the scorecard: not architecture, but
    <https://info.devpost.com/blog/drive-developer-tool-adoption>
 3. **Videos are short and functional.** Comparable hackathon rules ask for a video under
    three minutes that shows the project functioning, with no third-party trademarks or
-   unlicensed music. Ours is 71 seconds (main cut) and 63 seconds (social cut), with no
+   unlicensed music. Ours is 73 seconds (main cut) and 63 seconds (social cut), with no
    music and no third-party marks.
    <https://difhackathon.devpost.com/rules>
 
@@ -42,7 +42,7 @@ Cycle 6 pass, targeting the weakest area in the scorecard: not architecture, but
 - README, landing page and submission now cite the blocker data in the problem framing.
 - The submission's "why it matters" is phrased for a product judge (trust gap, audit,
   flywheel) before the engineering detail.
-- The demo video is now 71 s and includes the metric-family card; the next improvement if the
+- The demo video is now 73 s and includes the metric-family card; the next improvement if the
   video is rebuilt.
 
 ## Sources

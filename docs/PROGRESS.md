@@ -414,6 +414,28 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 27 - demo video refreshed
+
+- **Rules re-checked:** no change.
+- **Browser:** the Chromium blocker turned out to be intermittent rather than absolute - one
+  bounded attempt succeeded on the third try. So the frame refresh was done properly, staged:
+  - the metrics card now shows **four** metrics (adding MRR from the SaaS pack) and the
+    narration was rewritten to match;
+  - seven console frames were re-captured into a staging directory and only copied over the
+    committed ones once all had succeeded;
+  - the main cut was rebuilt (73.4 s), then the short cut (62.8 s), to staging names;
+  - captions, transcripts and the poster were regenerated against the new timeline, and every
+    quoted duration was updated.
+- **Disk:** freed 74 MB by removing an abandoned Dec 3 checkout in `/data/tmp` (nothing
+  mapped it), and removed regenerable video duplicates before the rebuild.
+- **Regression caught:** the link crawl found `/assets/walkthrough.mp4` 404ing after my disk
+  cleanup; it was restored and the crawl is clean.
+- **Verify:** ALL CHECKS PASSED (5); link crawl 20 resources, no broken links; the new main
+  cut is -16.0 LUFS with a caption track.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

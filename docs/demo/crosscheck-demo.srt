@@ -67,37 +67,41 @@ thirty-one rows became a hundred and fifty.
 The system noticed, explained why, and fixed it.
 
 18
-00:00:46,480 --> 00:00:51,653
-The same rule catches three different bugs: inflated sums, double-counted rows,
+00:00:46,480 --> 00:00:51,231
+The same rule catches four different bugs: inflated sums, double-counted rows,
 
 19
-00:00:51,733 --> 00:00:53,980
-and an average that inherited both.
+00:00:51,311 --> 00:00:55,443
+an average that inherited both, and a subscription history summed as
 
 20
-00:00:54,410 --> 00:00:56,793
-Two independent methods, one number.
+00:00:55,523 --> 00:00:56,620
+if it were current.
 
 21
-00:00:56,873 --> 00:00:59,530
-That is the only way an answer gets out.
+00:00:57,050 --> 00:00:59,433
+Two independent methods, one number.
 
 22
-00:00:59,960 --> 00:01:02,230
-The answer ships with a receipt.
+00:00:59,513 --> 00:01:02,170
+That is the only way an answer gets out.
 
 23
-00:01:02,660 --> 00:01:05,620
-Anyone can re-run it and check the math.
+00:01:02,600 --> 00:01:04,870
+The answer ships with a receipt.
 
 24
-00:01:06,050 --> 00:01:06,972
-Crosscheck.
+00:01:05,300 --> 00:01:08,260
+Anyone can re-run it and check the math.
 
 25
-00:01:07,052 --> 00:01:08,893
-Don't trust the agents.
+00:01:08,690 --> 00:01:09,612
+Crosscheck.
 
 26
-00:01:08,973 --> 00:01:10,480
+00:01:09,692 --> 00:01:11,533
+Don't trust the agents.
+
+27
+00:01:11,613 --> 00:01:13,120
 Trust the protocol.

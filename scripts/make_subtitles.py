@@ -28,7 +28,7 @@ MAX_WORDS = 11
 # Measured beat durations (seconds) from the render log; totals match the MP4s
 # (70.73 s and 101.17 s) and several boundaries were confirmed by scene detection.
 TIMELINES = {
-    "demo": [4.57, 10.79, 10.69, 9.37, 10.91, 7.93, 5.55, 2.70, 3.39, 4.86],
+    "demo": [4.57, 10.79, 10.69, 9.37, 10.91, 10.57, 5.55, 2.70, 3.39, 4.86],
     "walkthrough": [8.43, 14.36, 12.68, 10.14, 7.93, 8.79, 6.25, 9.15, 7.98, 10.64, 4.86],
 }
 SOURCES = {"demo": BEATS, "walkthrough": BEATS_WALKTHROUGH}

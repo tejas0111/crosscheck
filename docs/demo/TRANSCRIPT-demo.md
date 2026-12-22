@@ -22,12 +22,13 @@ track and exported as `.srt` / `.vtt` next to it.
 | 00:36 | The join duplicated item rows for every refund: a hundred and |
 | 00:40 | thirty-one rows became a hundred and fifty. |
 | 00:43 | The system noticed, explained why, and fixed it. |
-| 00:46 | The same rule catches three different bugs: inflated sums, double-counted rows, |
-| 00:51 | and an average that inherited both. |
-| 00:54 | Two independent methods, one number. |
-| 00:56 | That is the only way an answer gets out. |
-| 00:59 | The answer ships with a receipt. |
-| 01:02 | Anyone can re-run it and check the math. |
-| 01:06 | Crosscheck. |
-| 01:07 | Don't trust the agents. |
-| 01:08 | Trust the protocol. |
+| 00:46 | The same rule catches four different bugs: inflated sums, double-counted rows, |
+| 00:51 | an average that inherited both, and a subscription history summed as |
+| 00:55 | if it were current. |
+| 00:57 | Two independent methods, one number. |
+| 00:59 | That is the only way an answer gets out. |
+| 01:02 | The answer ships with a receipt. |
+| 01:05 | Anyone can re-run it and check the math. |
+| 01:08 | Crosscheck. |
+| 01:09 | Don't trust the agents. |
+| 01:11 | Trust the protocol. |
