@@ -161,3 +161,151 @@ def test_mrr_methods_match_the_constructed_truth(seed: int):
     finally:
         sandbox.close()
     assert sql_value == pytest.approx(expected, abs=0.01)
+
+
+def expected_from_rows(dataset: Dataset, filters: dict[str, str]) -> dict[str, float]:
+    """The definition written straight from the business rules, not from either method."""
+    segment, start, end = filters.get("segment"), filters.get("start"), filters.get("end")
+    orders = {
+        str(o["order_id"]): o
+        for o in dataset.table("orders")
+        if (not segment or o.get("segment") == segment)
+        and (not start or str(o.get("created_at", "")) >= start)
+        and (not end or str(o.get("created_at", "")) <= end)
+    }
+    item_totals: dict[str, float] = {}
+    item_rows: dict[str, int] = {}
+    refund_totals: dict[str, float] = {}
+    for item in dataset.table("order_items"):
+        oid = str(item["order_id"])
+        if oid in orders:
+            item_totals[oid] = item_totals.get(oid, 0.0) + float(item["qty"]) * float(
+                item["unit_price"]
+            )
+            item_rows[oid] = item_rows.get(oid, 0) + 1
+    for refund in dataset.table("refunds"):
+        oid = str(refund["order_id"])
+        if oid in orders and item_rows.get(oid, 0):
+            refund_totals[oid] = refund_totals.get(oid, 0.0) + float(refund["amount"])
+    counted = [oid for oid in orders if item_rows.get(oid, 0)]
+    revenue = sum(item_totals[oid] - refund_totals.get(oid, 0.0) for oid in counted)
+    return {
+        "revenue": revenue,
+        "order_count": float(len(counted)),
+        "aov": revenue / len(counted) if counted else 0.0,
+    }
+
+
+def _methods() -> dict:
+    return {
+        "revenue": rigorous_revenue_sql,
+        "order_count": rigorous_order_count_sql,
+        "aov": rigorous_aov_sql,
+    }
+
+
+@pytest.mark.parametrize("seed", [1, 4])
+@pytest.mark.parametrize(
+    "filters",
+    [
+        {"segment": "enterprise"},
+        {"start": "2026-02-01", "end": "2026-05-31"},
+        {"segment": "smb", "start": "2026-01-15"},
+    ],
+)
+def test_both_methods_agree_under_filters(seed: int, filters: dict[str, str]):
+    dataset, _ = build_warehouse(seed)
+    truth = expected_from_rows(dataset, filters)
+    sandbox = SQLSandbox(dataset)
+    try:
+        for metric, sql in _methods().items():
+            independent = recompute_metric(dataset, metric=metric, **filters)["value"]
+            assert independent == pytest.approx(truth[metric], abs=0.01), metric
+            sql_value = float(sandbox.execute(sql(filters)).scalar() or 0.0)
+            assert sql_value == pytest.approx(truth[metric], abs=0.01), metric
+    finally:
+        sandbox.close()
+
+
+@pytest.mark.parametrize(
+    "tables, note",
+    [
+        ({"orders": [], "order_items": [], "refunds": []}, "empty"),
+        (
+            {
+                "orders": [{"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01"}],
+                "order_items": [{"order_id": "O-1", "qty": 1, "unit_price": 10.0}],
+                "refunds": [{"order_id": "O-1", "amount": 10.0}],
+            },
+            "fully refunded",
+        ),
+        (
+            {
+                "orders": [{"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01"}],
+                "order_items": [{"order_id": "O-1", "qty": 1, "unit_price": 10.0}],
+                "refunds": [{"order_id": "O-1", "amount": 15.0}],
+            },
+            "over-refunded",
+        ),
+        (
+            {
+                "orders": [{"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01"}],
+                "order_items": [{"order_id": "O-9", "qty": 1, "unit_price": 10.0}],
+                "refunds": [],
+            },
+            "item for a missing order",
+        ),
+    ],
+)
+def test_both_methods_agree_on_edge_cases(tables: dict, note: str):
+    columns = {
+        "orders": ["order_id", "segment", "created_at"],
+        "order_items": ["order_id", "qty", "unit_price"],
+        "refunds": ["order_id", "amount"],
+    }
+    dataset = Dataset(name="edge", tables=tables, columns=columns)
+    truth = expected_from_rows(dataset, {})
+    sandbox = SQLSandbox(dataset)
+    try:
+        for metric, sql in _methods().items():
+            independent = recompute_metric(dataset, metric=metric)["value"]
+            assert independent == pytest.approx(truth[metric], abs=0.01), (note, metric)
+            sql_value = float(sandbox.execute(sql({})).scalar() or 0.0)
+            assert sql_value == pytest.approx(truth[metric], abs=0.01), (note, metric)
+    finally:
+        sandbox.close()
+
+
+def test_the_naive_query_is_wrong_by_construction():
+    """The fan-out hazard is intrinsic, not a property of the demo seed."""
+    from crosscheck.agents.analyst import naive_revenue_sql
+
+    dataset = Dataset(
+        name="fanout",
+        tables={
+            "orders": [{"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01"}],
+            "order_items": [
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+            ],
+            "refunds": [
+                {"order_id": "O-1", "amount": 3.0},
+                {"order_id": "O-1", "amount": 3.0},
+            ],
+        },
+        columns={
+            "orders": ["order_id", "segment", "created_at"],
+            "order_items": ["order_id", "qty", "unit_price"],
+            "refunds": ["order_id", "amount"],
+        },
+    )
+    truth = expected_from_rows(dataset, {})
+    assert truth["revenue"] == pytest.approx(14.0)  # 20 - 6
+    sandbox = SQLSandbox(dataset)
+    try:
+        naive = float(sandbox.execute(naive_revenue_sql({})).scalar() or 0.0)
+        rigorous = float(sandbox.execute(rigorous_revenue_sql({})).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    assert naive == pytest.approx(28.0)  # items counted twice, refunds counted twice
+    assert rigorous == pytest.approx(14.0)

@@ -1008,6 +1008,27 @@ every skill used.
 - **Next cycle target:** keep the loop going; the remaining objections need a model
   key, a public repo and a hosted video.
 
+## Loop 63 - the contract covers filters and edges
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Extending the third-source-of-truth contract** (`tests/test_metric_contract.py`)
+  from the happy path to where two implementations usually drift:
+  - the expected value is now written straight from the business definition
+    (`expected_from_rows`) and asserted against both methods for filtered queries
+    (segment only, date range, segment + start) over two seeds;
+  - edge cases: an empty warehouse, an order refunded to exactly zero, an
+    over-refunded order (negative net), an item row pointing at a missing order;
+  - the naive query is proven wrong *by construction*: a two-item order with two
+    refunds makes the fan-out query return 28 against a true 14, so the dispute is
+    intrinsic to the join, not a property of the demo seed.
+- **No new disagreement found** this time: the filtered and edge-case behaviour of
+  the two methods now matches the definition - which is the point of running it.
+- **Verify:** `bash scripts/verify.sh` -> `ALL CHECKS PASSED (5)`; 239 tests, ruff and
+  mypy clean.
+- **Next cycle target:** the panel's extensibility flaw - a user cannot declare a new
+  metric without writing both a SQL method and an independent implementation.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

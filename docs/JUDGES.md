@@ -690,6 +690,15 @@ and not the other - now handled identically and reported in the evidence.
 This is the concrete answer to "agreement is not correctness": the expected value is a
 third source of truth, not a second implementation of the same idea.
 
+## Iteration 63 - the contract reaches filters and edges
+
+The metric contract now derives the expected value from the business definition and
+checks both methods under segment/date filters, on an empty warehouse, a fully
+refunded order, an over-refunded order and an orphan item row. It also proves the
+naive join is wrong by construction (28 vs 14 on a two-item, two-refund order), so the
+demo's dispute is a property of the join rather than of the seed. No new disagreement
+was found; the contract is there to catch one when it appears.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
