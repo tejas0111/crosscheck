@@ -296,6 +296,15 @@ chip, and an MRR run verifies over HTTP.
 Scores hold at 9/9/9/9 - the remaining objections (no hosted-model run, same-author
 verification method, no public repo or durable URL) are structural and unchanged.
 
+## Iteration 21 - evidence freshness
+
+What changed: the landing replay now comes from a run whose receipt verifies under the
+current code, the training export has direct tests, and the tutorial documents the SaaS
+pack with the real numbers. Nothing claims more than it shows.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

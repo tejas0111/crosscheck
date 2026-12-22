@@ -328,6 +328,20 @@ every skill used.
   external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 21 - fresh replay and training-export coverage
+
+- **Rules re-checked:** no change.
+- **Build:**
+  - The landing replay was re-exported from a **new** run whose receipt verifies under the
+    current code (the previous export predated the metric-pack changes).
+  - `tests/test_training.py`: direct coverage of the dispute-to-training export - labels,
+    the wrong and right numbers, the evidence, the provenance hashes, and the empty case.
+  - The tutorial gains an MRR section with the real numbers from the SaaS pack.
+- **Verify:** ALL CHECKS PASSED (5); 107 tests; link crawl 20 resources, no broken links.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

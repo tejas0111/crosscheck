@@ -109,6 +109,36 @@ WHERE o.segment = 'enterprise' AND o.created_at BETWEEN '2026-07-01' AND '2026-0
 [PASS] step[1].recompute.value: expected 97,653.58, got 97,653.58
 [PASS] answer: answer 97,653.58 vs evidence 97,653.58</code></pre>
 
+        <h2>A second domain: MRR</h2>
+        <p>
+          The same protocol runs on a subscription business (<code>data/demo-saas</code>:
+          accounts, an append-only subscription <em>history</em>, users). Here the hazard is
+          temporal, not a join: MRR is point-in-time, but every plan change appends a row.
+        </p>
+        <table>
+          <thead><tr><th>Measure</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Enterprise accounts</td><td>49</td></tr>
+            <tr><td>Subscription rows</td><td>96</td></tr>
+            <tr><td>Accounts with more than one row</td><td>25</td></tr>
+            <tr><td>Naive sum of every row</td><td>$78,219.77</td></tr>
+            <tr><td><strong>Latest row per account</strong></td><td><strong>$44,004.82</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="ruling">
+          <span class="culprit">ruling &middot; culprit: analyst &middot; actionable</span>
+          Your MRR $78,219.77 sums every subscription row: 96 rows across 49 accounts, and 25
+          accounts have more than one row (e.g. A-1139: 3 rows, $9,817.73 vs $3,640.98 latest).
+          Subscriptions is a history table and MRR is point-in-time - take the latest row per
+          account (ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY effective_at DESC)) and
+          sum that.
+        </div>
+        <p>
+          The dataset is routed to a metric pack by the tables it contains, so the protocol,
+          the receipt and the guards are identical - only the two methods behind the artifacts
+          change. One rule, two domains, four metrics.
+        </p>
+
         <h2>What just happened</h2>
         <p>
           The system did not get lucky. A deliberately ordinary first query was caught because a

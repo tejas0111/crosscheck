@@ -2,7 +2,7 @@
  "events": [
   {
    "actor": "system",
-   "hash": "29974a50e6a87d11e4f4450cd766ab15a4d1efdf8c20bee934a7f6801290dc17",
+   "hash": "d076ddc81a4b0f2e5d809a5d93e40982a6fa2ffc14eddf1d79444168d9a0a4ac",
    "payload": {
     "dataset": "demo",
     "dataset_sha256": "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a",
@@ -10,26 +10,26 @@
     "question": "What was net revenue in Q3 for enterprise customers?"
    },
    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
-   "run_id": "run_58c4675da83f",
+   "run_id": "run_ed4211125e4b",
    "seq": 1,
-   "ts": "2026-12-22T08:26:49.820+00:00",
+   "ts": "2026-12-22T10:17:17.707+00:00",
    "type": "run.created"
   },
   {
    "actor": "protocol",
-   "hash": "a08792715a35de3e26ca35327e53fb827ebd5ae9307031faab95d2d8f7d52147",
+   "hash": "3bd4170d1f5685b7386c89f3822778c5788c879a7b9c3172a038e9e647577530",
    "payload": {
     "status": "PLANNING"
    },
-   "prev_hash": "29974a50e6a87d11e4f4450cd766ab15a4d1efdf8c20bee934a7f6801290dc17",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "d076ddc81a4b0f2e5d809a5d93e40982a6fa2ffc14eddf1d79444168d9a0a4ac",
+   "run_id": "run_ed4211125e4b",
    "seq": 2,
-   "ts": "2026-12-22T08:26:49.822+00:00",
+   "ts": "2026-12-22T10:17:17.708+00:00",
    "type": "run.status"
   },
   {
    "actor": "planner",
-   "hash": "d2a7706639bc169456f2dc5d9e0d7cd61a82e92ff0ba417c526db724818a2a7f",
+   "hash": "7fb3f94bc0a9b264ed2071943fee1f08446b199fc0b2ef72217f9c5f01993e21",
    "payload": {
     "plan": {
      "sub_questions": [
@@ -47,27 +47,27 @@
      "success_criteria": "The metric must be reproduced by a second, independent method before any number is shown."
     }
    },
-   "prev_hash": "a08792715a35de3e26ca35327e53fb827ebd5ae9307031faab95d2d8f7d52147",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "3bd4170d1f5685b7386c89f3822778c5788c879a7b9c3172a038e9e647577530",
+   "run_id": "run_ed4211125e4b",
    "seq": 3,
-   "ts": "2026-12-22T08:26:49.826+00:00",
+   "ts": "2026-12-22T10:17:17.710+00:00",
    "type": "plan.created"
   },
   {
    "actor": "protocol",
-   "hash": "7907d54bea64131980a4c29899ffd0c04a7d3ced143c73d3dd951ce06ae08c74",
+   "hash": "55f0390fe84f5e4d17bb26a9e1e1b6cd403c2960ea708d57aecbf52f6480b487",
    "payload": {
     "status": "PROPOSING"
    },
-   "prev_hash": "d2a7706639bc169456f2dc5d9e0d7cd61a82e92ff0ba417c526db724818a2a7f",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "7fb3f94bc0a9b264ed2071943fee1f08446b199fc0b2ef72217f9c5f01993e21",
+   "run_id": "run_ed4211125e4b",
    "seq": 4,
-   "ts": "2026-12-22T08:26:49.829+00:00",
+   "ts": "2026-12-22T10:17:17.712+00:00",
    "type": "run.status"
   },
   {
    "actor": "analyst",
-   "hash": "26baa4e1d38d95dadd2b7a17980aaf3ec56b2551e6033fcc0e2b6a1c4b200537",
+   "hash": "3ec44bd541efbe40ff95a4f101a2f0e6dedff8cff44bbd38a4224761c1793f39",
    "payload": {
     "attempt": 0,
     "claim": "Net revenue is $115,722.63",
@@ -77,55 +77,55 @@
     "unit": "USD",
     "value": 115722.63
    },
-   "prev_hash": "7907d54bea64131980a4c29899ffd0c04a7d3ced143c73d3dd951ce06ae08c74",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "55f0390fe84f5e4d17bb26a9e1e1b6cd403c2960ea708d57aecbf52f6480b487",
+   "run_id": "run_ed4211125e4b",
    "seq": 5,
-   "ts": "2026-12-22T08:26:49.837+00:00",
+   "ts": "2026-12-22T10:17:17.722+00:00",
    "type": "claim.proposed"
   },
   {
    "actor": "tool:sql",
-   "hash": "2f3513648acf79e2026cb4cc3003ee715f3d30232b44f73a587863fa6b69fafb",
+   "hash": "c81e758a2e8de2ef2bb65e9efbde880b9d836acfffb582997bcdba6df0ad080c",
    "payload": {
     "artifact_id": "art_2023805a6169",
-    "elapsed_ms": 3.86,
+    "elapsed_ms": 3.91,
     "kind": "sql_result",
     "row_count": 1,
     "sha256": "2023805a616978d4bde48cf9e5e814e360c1ade81dd6f8be11c68fdb0f7d3534"
    },
-   "prev_hash": "26baa4e1d38d95dadd2b7a17980aaf3ec56b2551e6033fcc0e2b6a1c4b200537",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "3ec44bd541efbe40ff95a4f101a2f0e6dedff8cff44bbd38a4224761c1793f39",
+   "run_id": "run_ed4211125e4b",
    "seq": 6,
-   "ts": "2026-12-22T08:26:49.838+00:00",
+   "ts": "2026-12-22T10:17:17.723+00:00",
    "type": "artifact.created"
   },
   {
    "actor": "protocol",
-   "hash": "e9ce8bde1ff8987a0a30ee0886fe9c8dd0573246d454ae911e93f9011cc36328",
+   "hash": "0e5e3b2982fa7e9428063c1f983d5d0c344fb528715b98e61d8f8b245d469d5f",
    "payload": {
     "status": "EXECUTING"
    },
-   "prev_hash": "2f3513648acf79e2026cb4cc3003ee715f3d30232b44f73a587863fa6b69fafb",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "c81e758a2e8de2ef2bb65e9efbde880b9d836acfffb582997bcdba6df0ad080c",
+   "run_id": "run_ed4211125e4b",
    "seq": 7,
-   "ts": "2026-12-22T08:26:49.840+00:00",
+   "ts": "2026-12-22T10:17:17.725+00:00",
    "type": "run.status"
   },
   {
    "actor": "protocol",
-   "hash": "b57dc51f93a282dbb791c80a07f0265542316898ed6fb56678d7285f45059d72",
+   "hash": "ef0c1d38040860dc996df7406a658868407564caf3a81750bc61cd8fac9be93e",
    "payload": {
     "status": "CHALLENGING"
    },
-   "prev_hash": "e9ce8bde1ff8987a0a30ee0886fe9c8dd0573246d454ae911e93f9011cc36328",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "0e5e3b2982fa7e9428063c1f983d5d0c344fb528715b98e61d8f8b245d469d5f",
+   "run_id": "run_ed4211125e4b",
    "seq": 8,
-   "ts": "2026-12-22T08:26:49.842+00:00",
+   "ts": "2026-12-22T10:17:17.727+00:00",
    "type": "run.status"
   },
   {
    "actor": "verifier",
-   "hash": "3270667dbdacea6a0c3f1feac170b318ab6f97179025f4a12681fabaa06c7d3a",
+   "hash": "08632131c427f9c71623d600d502f921668f79f6941dfa6ece3eb7a5cedd8219",
    "payload": {
     "agrees": false,
     "attempt": 0,
@@ -176,41 +176,41 @@
     "reasoning": "Independent row-level recompute gives $97,653.58 but the analyst claims $115,722.63 (delta $-18,069.05). Evidence: 55 orders, 131 item rows, 20 refund rows; the naive join would have produced 150 rows.",
     "value": 97653.58
    },
-   "prev_hash": "b57dc51f93a282dbb791c80a07f0265542316898ed6fb56678d7285f45059d72",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "ef0c1d38040860dc996df7406a658868407564caf3a81750bc61cd8fac9be93e",
+   "run_id": "run_ed4211125e4b",
    "seq": 9,
-   "ts": "2026-12-22T08:26:49.845+00:00",
+   "ts": "2026-12-22T10:17:17.730+00:00",
    "type": "challenge.issued"
   },
   {
    "actor": "tool:recompute",
-   "hash": "6727d60527e8ed821feb36bbe9bce11cacb3729689e1b252bb80832ccece9013",
+   "hash": "6fade24488149deda21e73cfa7f54353b94643cdc691a21e2d77a9597715f397",
    "payload": {
     "artifact_id": "art_e86c44a1b6cd",
     "kind": "recompute_result",
     "sha256": "e86c44a1b6cdebdeaad164196deb44ed850255be95cf36e901a17972e553f51b"
    },
-   "prev_hash": "3270667dbdacea6a0c3f1feac170b318ab6f97179025f4a12681fabaa06c7d3a",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "08632131c427f9c71623d600d502f921668f79f6941dfa6ece3eb7a5cedd8219",
+   "run_id": "run_ed4211125e4b",
    "seq": 10,
-   "ts": "2026-12-22T08:26:49.846+00:00",
+   "ts": "2026-12-22T10:17:17.731+00:00",
    "type": "artifact.created"
   },
   {
    "actor": "protocol",
-   "hash": "67490fa3f95e9096e48419396f678b24c382dd7d499d54a7d5fe22e3e89b59d2",
+   "hash": "22af201f154b6f1abc03cd7f2610d2b27998698ff4f66094c69d0b4d1b3fda38",
    "payload": {
     "status": "DISPUTED"
    },
-   "prev_hash": "6727d60527e8ed821feb36bbe9bce11cacb3729689e1b252bb80832ccece9013",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "6fade24488149deda21e73cfa7f54353b94643cdc691a21e2d77a9597715f397",
+   "run_id": "run_ed4211125e4b",
    "seq": 11,
-   "ts": "2026-12-22T08:26:49.847+00:00",
+   "ts": "2026-12-22T10:17:17.732+00:00",
    "type": "run.status"
   },
   {
    "actor": "protocol",
-   "hash": "809f82ca0967e289d395eca7e201139ab0581ff5c479666af7d9ec82ac1b770d",
+   "hash": "80d2a309aed37a81c00cf57c1d9933834ffc17a0a34101e4d9f0a77d5ea78fbe",
    "payload": {
     "challenge_value": 97653.58,
     "delta": -18069.05,
@@ -218,78 +218,78 @@
     "proposal_value": 115722.63,
     "rationale": "The two methods disagree; adjudication is required."
    },
-   "prev_hash": "67490fa3f95e9096e48419396f678b24c382dd7d499d54a7d5fe22e3e89b59d2",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "22af201f154b6f1abc03cd7f2610d2b27998698ff4f66094c69d0b4d1b3fda38",
+   "run_id": "run_ed4211125e4b",
    "seq": 12,
-   "ts": "2026-12-22T08:26:49.850+00:00",
+   "ts": "2026-12-22T10:17:17.733+00:00",
    "type": "verdict.rendered"
   },
   {
    "actor": "protocol",
-   "hash": "5cdd7c056a1a2662dc624ea84cfe049fe8133a2b6800bb4a71f4ac9344986481",
+   "hash": "b2bc41a07adf1088fcf325d41ee463ddfb54ac9657c15df32642570ddd9cf803",
    "payload": {
     "status": "ADJUDICATING"
    },
-   "prev_hash": "809f82ca0967e289d395eca7e201139ab0581ff5c479666af7d9ec82ac1b770d",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "80d2a309aed37a81c00cf57c1d9933834ffc17a0a34101e4d9f0a77d5ea78fbe",
+   "run_id": "run_ed4211125e4b",
    "seq": 13,
-   "ts": "2026-12-22T08:26:49.857+00:00",
+   "ts": "2026-12-22T10:17:17.734+00:00",
    "type": "run.status"
   },
   {
    "actor": "adjudicator",
-   "hash": "45d86e30f2d1eabb6a83021867b448c1f65d5f4d58905ea947f10b37d60713d7",
+   "hash": "a9898b2fda7f67cb11ce864686006555ef95d3ea0a071b8c2bbfe629e1f90fa9",
    "payload": {
     "actionable": true,
     "critique": "Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2 refunds). Every refund duplicates every item row of its order, so both the item sum and the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order, then combine.",
     "culprit": "analyst"
    },
-   "prev_hash": "5cdd7c056a1a2662dc624ea84cfe049fe8133a2b6800bb4a71f4ac9344986481",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "b2bc41a07adf1088fcf325d41ee463ddfb54ac9657c15df32642570ddd9cf803",
+   "run_id": "run_ed4211125e4b",
    "seq": 14,
-   "ts": "2026-12-22T08:26:49.861+00:00",
+   "ts": "2026-12-22T10:17:17.736+00:00",
    "type": "adjudication.ruled"
   },
   {
    "actor": "protocol",
-   "hash": "874247abfd03053fe7d378328fc1e2bdf475c216e43064a53a1e7c875ddbc9cb",
+   "hash": "5cd8197a2e91ea66338872f17d5a96a63e7f305cccd3cbaa9ec7ea29e2e5b091",
    "payload": {
     "status": "RETRYING"
    },
-   "prev_hash": "45d86e30f2d1eabb6a83021867b448c1f65d5f4d58905ea947f10b37d60713d7",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "a9898b2fda7f67cb11ce864686006555ef95d3ea0a071b8c2bbfe629e1f90fa9",
+   "run_id": "run_ed4211125e4b",
    "seq": 15,
-   "ts": "2026-12-22T08:26:49.863+00:00",
+   "ts": "2026-12-22T10:17:17.737+00:00",
    "type": "run.status"
   },
   {
    "actor": "protocol",
-   "hash": "72af5702567a3ffc1fb3e4918e70c10b1ba03c109cf80fd3073878b594391dbc",
+   "hash": "12c2e7849998879b72d8c8854b188d1b39e183b00954ac4caa5ab0e1aa1e7b95",
    "payload": {
     "attempt": 1,
     "critique": "Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2 refunds). Every refund duplicates every item row of its order, so both the item sum and the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order, then combine."
    },
-   "prev_hash": "874247abfd03053fe7d378328fc1e2bdf475c216e43064a53a1e7c875ddbc9cb",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "5cd8197a2e91ea66338872f17d5a96a63e7f305cccd3cbaa9ec7ea29e2e5b091",
+   "run_id": "run_ed4211125e4b",
    "seq": 16,
-   "ts": "2026-12-22T08:26:49.868+00:00",
+   "ts": "2026-12-22T10:17:17.741+00:00",
    "type": "retry.requested"
   },
   {
    "actor": "protocol",
-   "hash": "0cd3cd2a6dc94598ae0d4f876af509b9926332870ea8c724a3a3551a33702394",
+   "hash": "15ec35dd4b8b1bc5b582095706d3db9df75dd9f34609844ce638b8fee7a385f5",
    "payload": {
     "status": "PROPOSING"
    },
-   "prev_hash": "72af5702567a3ffc1fb3e4918e70c10b1ba03c109cf80fd3073878b594391dbc",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "12c2e7849998879b72d8c8854b188d1b39e183b00954ac4caa5ab0e1aa1e7b95",
+   "run_id": "run_ed4211125e4b",
    "seq": 17,
-   "ts": "2026-12-22T08:26:49.869+00:00",
+   "ts": "2026-12-22T10:17:17.745+00:00",
    "type": "run.status"
   },
   {
    "actor": "analyst",
-   "hash": "30d779bad522321f52b1235f569d47a5335109ed40b5594efa2bd8b2bdd2cf6b",
+   "hash": "1b0fec759e3864b5d13cc83b5da0d37fa148377434c0a0b1b2a6c16e0b2992c5",
    "payload": {
     "attempt": 1,
     "claim": "Net revenue is $97,653.58",
@@ -299,55 +299,55 @@
     "unit": "USD",
     "value": 97653.58
    },
-   "prev_hash": "0cd3cd2a6dc94598ae0d4f876af509b9926332870ea8c724a3a3551a33702394",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "15ec35dd4b8b1bc5b582095706d3db9df75dd9f34609844ce638b8fee7a385f5",
+   "run_id": "run_ed4211125e4b",
    "seq": 18,
-   "ts": "2026-12-22T08:26:49.875+00:00",
+   "ts": "2026-12-22T10:17:17.754+00:00",
    "type": "claim.proposed"
   },
   {
    "actor": "tool:sql",
-   "hash": "cbca0e444243e40289bc64d7bd6c878b6115dcac23d828f7135eb9162c4cd191",
+   "hash": "671519318a1d33e5b82a3c3921e9be21f888e2788f8c3dd49d562e24089e5651",
    "payload": {
     "artifact_id": "art_ecc0d2346fe5",
-    "elapsed_ms": 3.67,
+    "elapsed_ms": 3.07,
     "kind": "sql_result",
     "row_count": 1,
     "sha256": "ecc0d2346fe51f65ecf081cc5ef47a1f7c552e89de4ecc8411e19b94aa5489dc"
    },
-   "prev_hash": "30d779bad522321f52b1235f569d47a5335109ed40b5594efa2bd8b2bdd2cf6b",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "1b0fec759e3864b5d13cc83b5da0d37fa148377434c0a0b1b2a6c16e0b2992c5",
+   "run_id": "run_ed4211125e4b",
    "seq": 19,
-   "ts": "2026-12-22T08:26:49.876+00:00",
+   "ts": "2026-12-22T10:17:17.755+00:00",
    "type": "artifact.created"
   },
   {
    "actor": "protocol",
-   "hash": "13b92ca83a221412fc11389e15ac8d1cfdd9ce0b3f9828fe226f26d120450719",
+   "hash": "d76f944ec71f864763215660dca0f16b71dffa1d2c8747c8df83c91c6173dbcb",
    "payload": {
     "status": "EXECUTING"
    },
-   "prev_hash": "cbca0e444243e40289bc64d7bd6c878b6115dcac23d828f7135eb9162c4cd191",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "671519318a1d33e5b82a3c3921e9be21f888e2788f8c3dd49d562e24089e5651",
+   "run_id": "run_ed4211125e4b",
    "seq": 20,
-   "ts": "2026-12-22T08:26:49.880+00:00",
+   "ts": "2026-12-22T10:17:17.756+00:00",
    "type": "run.status"
   },
   {
    "actor": "protocol",
-   "hash": "d43737dd6c521ba20354eea657b61eac6ef91172165413e80dbabde5b51c8502",
+   "hash": "c9b29a8629c61badce88e9a2fe5a7813a7fd35d5da276bd05888dc9cc2677f81",
    "payload": {
     "status": "CHALLENGING"
    },
-   "prev_hash": "13b92ca83a221412fc11389e15ac8d1cfdd9ce0b3f9828fe226f26d120450719",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "d76f944ec71f864763215660dca0f16b71dffa1d2c8747c8df83c91c6173dbcb",
+   "run_id": "run_ed4211125e4b",
    "seq": 21,
-   "ts": "2026-12-22T08:26:49.884+00:00",
+   "ts": "2026-12-22T10:17:17.757+00:00",
    "type": "run.status"
   },
   {
    "actor": "verifier",
-   "hash": "30d9f3d79bb90be7a5ea9079e1eee29a10958c7bd0d5717b9f3536c217eec2d3",
+   "hash": "50ba76a86b0dced43ba6053823ddb5cdb61b47e22dde0862736265d44b01d4f9",
    "payload": {
     "agrees": true,
     "attempt": 1,
@@ -395,44 +395,44 @@
      ]
     },
     "method": "recompute",
-    "reasoning": "Independent row-level recompute gives $97,653.58; the analyst's $97,653.58 agrees within 0.01.",
+    "reasoning": "Independent row-level recompute gives $97,653.58; the analyst's $97,653.58 agrees within 0.01. Evidence: 55 orders, 131 item rows, 20 refund rows; the naive join would have produced 150 rows.",
     "value": 97653.58
    },
-   "prev_hash": "d43737dd6c521ba20354eea657b61eac6ef91172165413e80dbabde5b51c8502",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "c9b29a8629c61badce88e9a2fe5a7813a7fd35d5da276bd05888dc9cc2677f81",
+   "run_id": "run_ed4211125e4b",
    "seq": 22,
-   "ts": "2026-12-22T08:26:49.887+00:00",
+   "ts": "2026-12-22T10:17:17.759+00:00",
    "type": "challenge.issued"
   },
   {
    "actor": "tool:recompute",
-   "hash": "7a83b3351c21b6514bd2a2b9ab3ecd950502677ebfed44c1fdde6ea8a5b3b553",
+   "hash": "938a2546028e392f04155bed2e8dc696eeda4ce207bd4454da78eafc59efa74f",
    "payload": {
     "artifact_id": "art_e86c44a1b6cd",
     "kind": "recompute_result",
     "sha256": "e86c44a1b6cdebdeaad164196deb44ed850255be95cf36e901a17972e553f51b"
    },
-   "prev_hash": "30d9f3d79bb90be7a5ea9079e1eee29a10958c7bd0d5717b9f3536c217eec2d3",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "50ba76a86b0dced43ba6053823ddb5cdb61b47e22dde0862736265d44b01d4f9",
+   "run_id": "run_ed4211125e4b",
    "seq": 23,
-   "ts": "2026-12-22T08:26:49.888+00:00",
+   "ts": "2026-12-22T10:17:17.759+00:00",
    "type": "artifact.created"
   },
   {
    "actor": "protocol",
-   "hash": "a4f97329e1d1f85d25450ffd3b21a98cf805de73733a29a31e2eda737e534a03",
+   "hash": "bf2ca8417f06418ab3ed4dbacda51e5ff584cdeca20e17e2c8eee3e8f4b25164",
    "payload": {
     "status": "ACCEPTED"
    },
-   "prev_hash": "7a83b3351c21b6514bd2a2b9ab3ecd950502677ebfed44c1fdde6ea8a5b3b553",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "938a2546028e392f04155bed2e8dc696eeda4ce207bd4454da78eafc59efa74f",
+   "run_id": "run_ed4211125e4b",
    "seq": 24,
-   "ts": "2026-12-22T08:26:49.891+00:00",
+   "ts": "2026-12-22T10:17:17.760+00:00",
    "type": "run.status"
   },
   {
    "actor": "protocol",
-   "hash": "b623a571be308c19d0691be50d358191e5079b0ff5499c5ac66fcf9dc63f15ba",
+   "hash": "dc84f9f7f0a5db5ac29a30b9c52d86e4429ced6cd89c921dbca6eaabd962335f",
    "payload": {
     "challenge_value": 97653.58,
     "delta": 0.0,
@@ -440,15 +440,15 @@
     "proposal_value": 97653.58,
     "rationale": "Two independent methods agree."
    },
-   "prev_hash": "a4f97329e1d1f85d25450ffd3b21a98cf805de73733a29a31e2eda737e534a03",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "bf2ca8417f06418ab3ed4dbacda51e5ff584cdeca20e17e2c8eee3e8f4b25164",
+   "run_id": "run_ed4211125e4b",
    "seq": 25,
-   "ts": "2026-12-22T08:26:49.892+00:00",
+   "ts": "2026-12-22T10:17:17.763+00:00",
    "type": "verdict.rendered"
   },
   {
    "actor": "system",
-   "hash": "91e3b910cdc238ea0e0196255462a688b512187f6b52908b1797ec85ad4b4191",
+   "hash": "8dc27142d3dd72032d089c71415078fd5b47cf4fd32595c0e98e19061447ccac",
    "payload": {
     "answer": {
      "attempts": 2,
@@ -459,15 +459,15 @@
     },
     "outcome": "verified"
    },
-   "prev_hash": "b623a571be308c19d0691be50d358191e5079b0ff5499c5ac66fcf9dc63f15ba",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "dc84f9f7f0a5db5ac29a30b9c52d86e4429ced6cd89c921dbca6eaabd962335f",
+   "run_id": "run_ed4211125e4b",
    "seq": 26,
-   "ts": "2026-12-22T08:26:49.894+00:00",
+   "ts": "2026-12-22T10:17:17.764+00:00",
    "type": "run.completed"
   },
   {
    "actor": "system",
-   "hash": "4823ac485eabb7e0fa272523ed121aec80685a96951caa0ce9dff271ba3e17fb",
+   "hash": "ca229a98b5f302fcd2ddf189867c2909f1afded313ffcff8ec21567e1abf53d4",
    "payload": {
     "answer": {
      "attempts": 2,
@@ -476,24 +476,24 @@
      "unit": "USD",
      "value": 97653.58
     },
-    "receipt_hash": "04b8839b3b53701e47fae0fe327a70e5bb80acc970d2c6e827583344f69a858b"
+    "receipt_hash": "2df6224f8e143689ee0aade0bfe9fdb1328549413a7d96e40057f0b792ca3c6a"
    },
-   "prev_hash": "91e3b910cdc238ea0e0196255462a688b512187f6b52908b1797ec85ad4b4191",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "8dc27142d3dd72032d089c71415078fd5b47cf4fd32595c0e98e19061447ccac",
+   "run_id": "run_ed4211125e4b",
    "seq": 27,
-   "ts": "2026-12-22T08:26:49.898+00:00",
+   "ts": "2026-12-22T10:17:17.768+00:00",
    "type": "receipt.issued"
   },
   {
    "actor": "protocol",
-   "hash": "f42b1ca50001ba351e414d6619b54b46f6b097db953dab755d464a35719fe312",
+   "hash": "3b745a609593fa153a64db48c0f8b91c50bf373aa8b23f5b69fc73943c188eee",
    "payload": {
     "status": "COMPLETED"
    },
-   "prev_hash": "4823ac485eabb7e0fa272523ed121aec80685a96951caa0ce9dff271ba3e17fb",
-   "run_id": "run_58c4675da83f",
+   "prev_hash": "ca229a98b5f302fcd2ddf189867c2909f1afded313ffcff8ec21567e1abf53d4",
+   "run_id": "run_ed4211125e4b",
    "seq": 28,
-   "ts": "2026-12-22T08:26:49.899+00:00",
+   "ts": "2026-12-22T10:17:17.770+00:00",
    "type": "run.status"
   }
  ],
@@ -507,9 +507,9 @@
   },
   "dataset": "demo",
   "dataset_sha256": "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a",
-  "events_hash": "ad659e90bf31426b504eea036b0643f31e90e529f8efdbd9b7fbf69b9578348c",
+  "events_hash": "999c8a243e5d8b50c22defb3805e8931529d4a7147e82c0165131790fea50ff3",
   "question": "What was net revenue in Q3 for enterprise customers?",
-  "receipt_hash": "04b8839b3b53701e47fae0fe327a70e5bb80acc970d2c6e827583344f69a858b",
+  "receipt_hash": "2df6224f8e143689ee0aade0bfe9fdb1328549413a7d96e40057f0b792ca3c6a",
   "rejected_steps": [
    {
     "artifact_sha256": "2023805a616978d4bde48cf9e5e814e360c1ade81dd6f8be11c68fdb0f7d3534",
@@ -584,7 +584,7 @@
     "culprit": "analyst"
    }
   ],
-  "run_id": "run_58c4675da83f",
+  "run_id": "run_ed4211125e4b",
   "steps": [
    {
     "artifact_sha256": "ecc0d2346fe51f65ecf081cc5ef47a1f7c552e89de4ecc8411e19b94aa5489dc",
@@ -598,7 +598,7 @@
    },
    {
     "artifact_sha256": "e86c44a1b6cdebdeaad164196deb44ed850255be95cf36e901a17972e553f51b",
-    "claim": "Independent row-level recompute gives $97,653.58; the analyst's $97,653.58 agrees within 0.01.",
+    "claim": "Independent row-level recompute gives $97,653.58; the analyst's $97,653.58 agrees within 0.01. Evidence: 55 orders, 131 item rows, 20 refund rows; the naive join would have produced 150 rows.",
     "detail": {
      "duplicated_rows": 19,
      "item_rows": 131,
@@ -655,9 +655,9 @@
   "version": 1
  },
  "run": {
-  "created_at": "2026-12-22T08:26:49.817+00:00",
+  "created_at": "2026-12-22T10:17:17.700+00:00",
   "dataset": "demo",
-  "id": "run_58c4675da83f",
+  "id": "run_ed4211125e4b",
   "question": "What was net revenue in Q3 for enterprise customers?",
   "status": "COMPLETED"
  }
