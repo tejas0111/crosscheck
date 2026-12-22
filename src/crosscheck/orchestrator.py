@@ -980,7 +980,7 @@ class Orchestrator:
                         **{
                             k: v
                             for k, v in sub_question.filters.items()
-                            if k in {"segment", "start", "end"}
+                            if k in {"segment", "start", "end", "status"}
                         },
                     },
                 ),
@@ -1040,7 +1040,7 @@ class Orchestrator:
                     **{
                         k: v
                         for k, v in sub_question.filters.items()
-                        if k in {"segment", "start", "end"}
+                        if k in {"segment", "start", "end", "status"}
                     },
                 },
             ),

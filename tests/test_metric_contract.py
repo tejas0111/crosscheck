@@ -479,3 +479,54 @@ def test_the_revenue_definition_counts_every_order_status():
     finally:
         sandbox.close()
     assert sql_value == pytest.approx(55.0)
+
+
+def test_both_methods_agree_on_a_status_filter():
+    """Status is a filter, so the two methods must apply it identically."""
+    dataset = Dataset(
+        name="statuses",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01",
+                 "status": "completed"},
+                {"order_id": "O-2", "segment": "smb", "created_at": "2026-01-02",
+                 "status": "cancelled"},
+                {"order_id": "O-3", "segment": "smb", "created_at": "2026-01-03",
+                 "status": "refunded"},
+            ],
+            "order_items": [
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-1", "qty": 1, "unit_price": 5.0},
+                {"order_id": "O-2", "qty": 1, "unit_price": 20.0},
+                {"order_id": "O-3", "qty": 1, "unit_price": 30.0},
+            ],
+            "refunds": [{"order_id": "O-3", "amount": 5.0}],
+        },
+        columns={
+            "orders": ["order_id", "segment", "created_at", "status"],
+            "order_items": ["order_id", "qty", "unit_price"],
+            "refunds": ["order_id", "amount"],
+        },
+    )
+    truth = {"completed": 15.0, "cancelled": 20.0, "refunded": 25.0}
+    methods = _methods()
+    sandbox = SQLSandbox(dataset)
+    try:
+        for status, expected in truth.items():
+            for metric in ("revenue", "order_count", "aov"):
+                independent = recompute_metric(
+                    dataset, metric=metric, status=status
+                )["value"]
+                sql_value = float(
+                    sandbox.execute(methods[metric]({"status": status})).scalar() or 0.0
+                )
+                if metric == "order_count":
+                    assert independent == sql_value == 1.0
+                elif metric == "aov":
+                    assert independent == pytest.approx(expected, abs=0.01)
+                    assert sql_value == pytest.approx(expected, abs=0.01)
+                else:
+                    assert independent == pytest.approx(expected, abs=0.01), status
+                    assert sql_value == pytest.approx(expected, abs=0.01), status
+    finally:
+        sandbox.close()

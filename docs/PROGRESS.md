@@ -1478,6 +1478,24 @@ every skill used.
 - **Verify:** 286 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 87 - a status filter
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The shared revenue definition is now controllable** instead of fixed:
+  - intent parsing recognises `completed`, `cancelled`/`canceled` and `refunded`;
+  - the SQL methods apply it in `_where` (every warehouse query joins orders);
+  - the independent recompute filters the orders it walks;
+  - the receipt records the filter, so verification re-executes with it.
+- **Tests first:** intent parses each status (and none when absent); a mixed-status
+  warehouse is checked for revenue, order count and AOV per status against values
+  known by construction, in both methods.
+- **Two mutations added** (status dropped from the SQL, status dropped from the
+  recompute), both killed. **Full catalogue: 43/43 killable mutations killed** (44
+  total, one equivalent).
+- **Verify:** 292 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

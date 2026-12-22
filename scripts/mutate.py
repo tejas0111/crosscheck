@@ -184,6 +184,19 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            return self.orchestrator.start_all(\n                question, dataset, pace_ms=pace_ms, run_id=run_id\n            )",
         "            return [\n                self.orchestrator.start(\n                    question, dataset, pace_ms=pace_ms, run_id=run_id\n                )\n            ]",
     ),
+    # -- a status filter applies in both methods ------------------------------
+    (
+        "status-filter-dropped-from-sql",
+        "src/crosscheck/agents/analyst.py",
+        '    status = filters.get("status")\n    if status:\n        parts.append(f"{alias}.status = \'{_safe(status)}\'")',
+        '    status = filters.get("status")\n    if False:\n        parts.append(f"{alias}.status = \'{_safe(status)}\'")',
+    ),
+    (
+        "status-filter-dropped-from-recompute",
+        "src/crosscheck/tools/recompute.py",
+        '        if status and order.get("status") != status:',
+        "        if False:",
+    ),
     # -- a compound question keeps every named metric -------------------------
     (
         "named-metrics-keeps-only-one",

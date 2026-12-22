@@ -35,6 +35,9 @@ def _where(filters: dict[str, str], alias: str = "o") -> str:
     end = filters.get("end")
     if end:
         parts.append(f"{alias}.created_at <= '{_safe(end)}'")
+    status = filters.get("status")
+    if status:
+        parts.append(f"{alias}.status = '{_safe(status)}'")
     return ("WHERE " + " AND ".join(parts)) if parts else ""
 
 

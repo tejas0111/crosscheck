@@ -35,3 +35,17 @@ def test_relative_dates_are_refused(question: str):
 def test_segment_spellings_are_understood(question: str, segment: str):
     """A segment the user named must not be dropped from the filters."""
     assert parse_intent(question, ("revenue",)).segment == segment
+
+
+@pytest.mark.parametrize(
+    ("question", "status"),
+    [
+        ("What was net revenue for completed orders?", "completed"),
+        ("What was net revenue for cancelled orders?", "cancelled"),
+        ("What was net revenue for canceled orders?", "cancelled"),
+        ("What was net revenue for refunded orders?", "refunded"),
+        ("What was net revenue?", None),
+    ],
+)
+def test_order_status_is_parsed(question: str, status: str | None):
+    assert parse_intent(question, ("revenue",)).status == status

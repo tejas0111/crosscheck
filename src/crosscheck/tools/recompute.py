@@ -50,6 +50,7 @@ def recompute_metric(
     segment: str | None = None,
     start: str | None = None,
     end: str | None = None,
+    status: str | None = None,
 ) -> dict[str, Any]:
     custom = custom_metric(metric)
     if custom is not None:
@@ -67,6 +68,8 @@ def recompute_metric(
         if start and created < start:
             continue
         if end and created > end:
+            continue
+        if status and order.get("status") != status:
             continue
         orders[str(order["order_id"])] = order
 

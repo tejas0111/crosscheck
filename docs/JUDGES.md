@@ -827,6 +827,15 @@ without a model. The CLI now prints why a run escalated, and the shared revenue
 definition (all order statuses count) is pinned by a contract test and stated in the
 README instead of being implicit. 286 tests.
 
+## Iteration 87 - a status filter
+
+The shared blind spot the skeptical judge raised (both methods counting every order
+status) is now a controllable filter: `completed`, `cancelled`/`canceled` and
+`refunded` are parsed from the question and applied by the SQL methods and the
+independent recompute alike, recorded in the receipt. The default stays booked revenue,
+pinned by a contract test. Two mutations (status dropped by either method) are killed.
+292 tests, 43/43 killable mutations.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

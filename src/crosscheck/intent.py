@@ -39,6 +39,13 @@ SEGMENT_ALIASES = {
     "smb": ("smb", "small business", "small-business"),
 }
 
+# Order status words, mapped to the dataset's canonical values.
+STATUS_ALIASES = {
+    "completed": ("completed", "complete"),
+    "cancelled": ("cancelled", "canceled"),
+    "refunded": ("refunded",),
+}
+
 QUARTERS = {
     "q1": ("01-01", "03-31"),
     "q2": ("04-01", "06-30"),
@@ -54,6 +61,7 @@ class Intent:
     start: str | None
     end: str | None
     raw: str
+    status: str | None = None
 
     def filters(self) -> dict[str, str]:
         out: dict[str, str] = {}
@@ -63,6 +71,8 @@ class Intent:
             out["start"] = self.start
         if self.end:
             out["end"] = self.end
+        if self.status:
+            out["status"] = self.status
         return out
 
 
@@ -117,6 +127,16 @@ def parse_filters(question: str) -> dict[str, str]:
         out["start"] = start
     if end:
         out["end"] = end
+    status = next(
+        (
+            canonical
+            for canonical, words in STATUS_ALIASES.items()
+            if any(re.search(rf"\b{word}\b", q) for word in words)
+        ),
+        None,
+    )
+    if status:
+        out["status"] = status
     return out
 
 
@@ -145,5 +165,6 @@ def parse_intent(
         segment=filters.get("segment"),
         start=filters.get("start"),
         end=filters.get("end"),
+        status=filters.get("status"),
         raw=question,
     )
