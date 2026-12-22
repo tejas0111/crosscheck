@@ -249,6 +249,15 @@ environment constraint, not a repository defect.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 16 - accessibility of the demo
+
+What changed: captions and transcripts for both videos (SRT, VTT, markdown), a soft
+subtitle track inside the MP4s, and a `<track>` on the landing player. Cue timings are
+derived from the measured beat durations and validated against the video durations.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

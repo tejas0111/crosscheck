@@ -135,6 +135,7 @@ dispute data.
 - **Video (main cut, 71s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
 - **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (63s)
 - **Technical walkthrough (1:41):** `docs/demo/crosscheck-walkthrough.mp4`
+- **Captions / transcripts:** `docs/demo/crosscheck-demo.srt`, `docs/demo/crosscheck-walkthrough.srt`, `docs/demo/TRANSCRIPT-demo.md`
 - **Architecture write-up:** `docs/ARCHITECTURE.md`
 - **Setup:** `README.md` (60-second quick start)
 
