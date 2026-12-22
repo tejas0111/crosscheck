@@ -1465,6 +1465,19 @@ every skill used.
 - **Verify:** 286 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 86 - mutations for the compound split
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Two mutations added:** `named_metrics` keeps only the first metric, and the
+  planner does not take its multi-part branch. Both killed by the compound-question
+  tests.
+- **A stale mutation repaired:** `registry-intent-ignored` no longer matched after the
+  intent rewrite; it now targets the custom-metric append and is killed again.
+- **Full catalogue: 41/41 killable mutations killed** (42 total, one equivalent).
+- **Verify:** 286 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

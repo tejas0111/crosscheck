@@ -184,6 +184,19 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            return self.orchestrator.start_all(\n                question, dataset, pace_ms=pace_ms, run_id=run_id\n            )",
         "            return [\n                self.orchestrator.start(\n                    question, dataset, pace_ms=pace_ms, run_id=run_id\n                )\n            ]",
     ),
+    # -- a compound question keeps every named metric -------------------------
+    (
+        "named-metrics-keeps-only-one",
+        "src/crosscheck/intent.py",
+        "            named.append(definition.name)\n    return named",
+        "            named.append(definition.name)\n    return named[:1]",
+    ),
+    (
+        "planner-does-not-split",
+        "src/crosscheck/agents/planner.py",
+        "        if len(named) > 1:",
+        "        if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
@@ -281,8 +294,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "registry-intent-ignored",
         "src/crosscheck/intent.py",
-        "    if declared is not None:",
-        "    if False:",
+        "            named.append(definition.name)",
+        "            pass",
     ),
 ]
 
