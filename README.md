@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 283](https://img.shields.io/badge/tests-283%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 286](https://img.shields.io/badge/tests-286%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -235,7 +235,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **283 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **286 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -338,6 +338,9 @@ Stated plainly, because an honest demo beats a polished claim:
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
    because EventSource cannot set headers). There is no multi-tenancy, and load numbers
    come from one 4-vCPU box (`docs/LOADTEST.md`).
+6. **Net revenue is booked revenue.** Every order row counts regardless of its
+   `status` - a cancelled order is not filtered out. The definition is pinned by a
+   contract test so both methods must change together; a status filter is on the roadmap.
 
 ## Roadmap
 

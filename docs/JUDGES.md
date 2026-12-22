@@ -818,6 +818,15 @@ lists them. A test drives a two-part plan through `POST /api/runs` and follows b
 runs; the mutation that keeps only the first part is killed. 283 tests, 39/39 killable
 mutations killed.
 
+## Iteration 85 - panel round 7
+
+Weighted 7.10 / 6.85 / 6.60 (top 10-12%). The sponsor judge showed that a compound
+question ("revenue and order count") was silently answered in part; the offline
+planner now splits it into one verified part per metric, so the multi-part runner works
+without a model. The CLI now prints why a run escalated, and the shared revenue
+definition (all order statuses count) is pinned by a contract test and stated in the
+README instead of being implicit. 286 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

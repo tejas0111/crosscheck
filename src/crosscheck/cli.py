@@ -60,7 +60,17 @@ def _run(args: argparse.Namespace) -> int:
             if outcome.receipt is not None:
                 print(f"Receipt: {outcome.receipt.receipt_hash}")
         else:
+            reason = next(
+                (
+                    event.payload.get("reason", "")
+                    for event in events.read(outcome.run_id)
+                    if event.type == "run.escalated"
+                ),
+                "",
+            )
             print(f"\nEscalated to a human (status {outcome.status.value}) - no answer published.")
+            if reason:
+                print(f"Why: {reason}")
     return 0 if all(o.answer is not None for o in outcomes) else 2
 
 

@@ -781,3 +781,36 @@ def test_an_unsigned_receipt_has_no_signature_check(finished):
     _, outcome, _, _ = finished
     assert outcome.receipt.signature == ""
     assert not any(c.name == "signature" for c in verify_receipt(outcome.receipt, demo_dataset()))
+
+
+def test_the_offline_planner_splits_a_compound_question():
+    """'revenue and order count' must not silently become just one of them."""
+    from crosscheck.agents.planner import Planner
+    from crosscheck.budget import Budget
+    from crosscheck.tools.registry import Toolbox
+    from crosscheck.tools.sql import SQLSandbox
+
+    dataset = demo_dataset()
+    planner = Planner(None, Budget(), Toolbox(dataset, SQLSandbox(dataset), Budget()))
+    plan = planner.plan(
+        "What was net revenue and order count in Q3 for enterprise customers?"
+    )
+    assert [sq.metric for sq in plan.sub_questions] == ["revenue", "order_count"]
+    assert all(sq.filters.get("segment") == "enterprise" for sq in plan.sub_questions)
+    assert all(sq.filters.get("start") == "2026-07-01" for sq in plan.sub_questions)
+
+
+def test_a_compound_question_answers_both_parts():
+    events, runs = EventStore(), RunStore()
+    outcomes = Orchestrator(Settings(), events, runs).start_all(
+        "What was net revenue and order count in Q3 for enterprise customers?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    assert len(outcomes) == 2
+    assert outcomes[0].answer is not None
+    assert outcomes[0].answer.value == pytest.approx(97653.58, abs=0.01)
+    assert outcomes[1].answer is not None
+    assert outcomes[1].answer.value == 55
+    for outcome in outcomes:
+        assert outcome.status is RunStatus.COMPLETED

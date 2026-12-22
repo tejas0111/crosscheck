@@ -1439,6 +1439,32 @@ every skill used.
 - **Verify:** 283 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 85 - panel round 7, compound questions, and a pinned definition
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 7** (three fresh judges): weighted **7.10 / 6.85 / 6.60**, rank
+  **top 10-12%** - flat again, at the top of the observed range.
+- **Fixed from their reports, tests first:**
+  - **A compound question was silently answered in part.** "net revenue and order
+    count" returned only the order count because the parser's if/elif chain stopped at
+    the first match, while the README promises every part is answered. The metric
+    matcher is now one table, `named_metrics` returns *all* named metrics, and the
+    offline planner emits one sub-question per metric - so the multi-part runner now
+    works with no model at all. Two tests: the plan has two parts with the same
+    filters, and `start_all` answers 97,653.58 and 55.
+  - **The escalation reason was not shown by the CLI.** It now prints `Why: ...` from
+    the `run.escalated` event.
+  - **A shared assumption was hidden:** both methods count every order status. The
+    definition (booked revenue; `status` is a label, not a filter) is now pinned by a
+    contract test with mixed statuses and stated in the README limitations, so it
+    cannot drift silently. Changing it would change the recorded demo, so it is
+    documented rather than flipped.
+- **Not addressed:** no real-model run, same-author methods, repo/video links, the
+  stale walkthrough.
+- **Verify:** 286 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

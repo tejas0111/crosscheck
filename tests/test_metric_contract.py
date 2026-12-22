@@ -439,3 +439,43 @@ def test_the_contract_holds_on_a_sqlite_source(tmp_path):
             assert sql_value == pytest.approx(truth[metric], abs=0.01), metric
     finally:
         sandbox.close()
+
+
+def test_the_revenue_definition_counts_every_order_status():
+    """Pinned definition: net revenue is booked revenue; `status` is a label, not a filter.
+
+    Both methods share this assumption, which is exactly why it is a test: changing the
+    definition must change both implementations and this test together, never one by
+    accident.
+    """
+    dataset = Dataset(
+        name="statuses",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01",
+                 "status": "completed"},
+                {"order_id": "O-2", "segment": "smb", "created_at": "2026-01-02",
+                 "status": "cancelled"},
+                {"order_id": "O-3", "segment": "smb", "created_at": "2026-01-03",
+                 "status": "refunded"},
+            ],
+            "order_items": [
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-2", "qty": 1, "unit_price": 20.0},
+                {"order_id": "O-3", "qty": 1, "unit_price": 30.0},
+            ],
+            "refunds": [{"order_id": "O-3", "amount": 5.0}],
+        },
+        columns={
+            "orders": ["order_id", "segment", "created_at", "status"],
+            "order_items": ["order_id", "qty", "unit_price"],
+            "refunds": ["order_id", "amount"],
+        },
+    )
+    assert recompute_metric(dataset, metric="revenue")["value"] == pytest.approx(55.0)
+    sandbox = SQLSandbox(dataset)
+    try:
+        sql_value = float(sandbox.execute(rigorous_revenue_sql({})).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    assert sql_value == pytest.approx(55.0)

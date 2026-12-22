@@ -17,6 +17,15 @@ _UNSUPPORTED = re.compile(
     r"month to date|quarter to date|ytd|mtd|yesterday|today|lately|recently|per|by)\b"
 )
 
+# How each metric is named in a question. One table, so "which metrics does this
+# question name?" has a single answer for the parser and the planner.
+METRIC_PATTERNS = {
+    "mrr": r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue",
+    "aov": r"average order value|\baov\b",
+    "order_count": r"how many orders|order count|number of orders|count of orders|orders were",
+    "revenue": r"\brevenue\b|\bsales\b|\bnet\b",
+}
+
 
 class UnsupportedQuestion(ValueError):
     """The question does not name a metric the dataset can verify."""
@@ -57,51 +66,38 @@ class Intent:
         return out
 
 
-def parse_intent(
-    question: str, metrics: tuple[str, ...] = ("revenue", "order_count", "aov")
-) -> Intent:
-    q = question.lower()
-    if _UNSUPPORTED.search(q):
+def check_supported(question: str, metrics: tuple[str, ...]) -> None:
+    if _UNSUPPORTED.search(question.lower()):
         raise UnsupportedQuestion(
             "This question asks for an analysis I cannot verify (grouping, ranking, a "
             "trend, a rate or a relative date). I can check a single metric: "
             f"{', '.join(metrics)}."
         )
-    declared = next(
-        (
-            d.name
-            for d in custom_metrics()
-            if d.name in metrics
-            and any(re.search(rf"\b{re.escape(k)}", q) for k in d.keywords)
-        ),
-        None,
-    )
-    if declared is not None:
-        metric = declared
-    elif "mrr" in metrics and re.search(
-        r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue", q
-    ):
-        metric = "mrr"
-    elif "aov" in metrics and re.search(r"average order value|\baov\b", q):
-        metric = "aov"
-    elif "order_count" in metrics and re.search(
-        r"how many orders|order count|number of orders|count of orders|orders were", q
-    ):
-        metric = "order_count"
-    elif "revenue" in metrics and re.search(r"\brevenue\b|\bsales\b|\bnet\b", q):
-        metric = "revenue"
-    elif len(metrics) == 1:
-        metric = metrics[0]
-    else:
-        raise UnsupportedQuestion(
-            "This question does not name something I can verify. On this dataset I can "
-            f"check: {', '.join(metrics)}."
-        )
+
+
+def named_metrics(question: str, metrics: tuple[str, ...]) -> list[str]:
+    """Every metric the question names, in the pack's order (never silently one)."""
+    q = question.lower()
+    named = [
+        metric
+        for metric in metrics
+        if metric in METRIC_PATTERNS and re.search(METRIC_PATTERNS[metric], q)
+    ]
+    for definition in custom_metrics():
+        if definition.name in metrics and any(
+            re.search(rf"\b{re.escape(keyword)}", q) for keyword in definition.keywords
+        ):
+            named.append(definition.name)
+    return named
+
+
+def parse_filters(question: str) -> dict[str, str]:
+    """The segment and period a question names, with no metric decision."""
+    q = question.lower()
     segment = next(
         (s for s in SEGMENTS if any(alias in q for alias in SEGMENT_ALIASES.get(s, (s,)))),
         None,
     )
-
     start: str | None = None
     end: str | None = None
     quarter = re.search(r"\bq([1-4])\b", q)
@@ -114,5 +110,40 @@ def parse_intent(
         months = re.search(r"between\s+(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})", q)
         if months:
             start, end = months.group(1), months.group(2)
+    out: dict[str, str] = {}
+    if segment:
+        out["segment"] = segment
+    if start:
+        out["start"] = start
+    if end:
+        out["end"] = end
+    return out
 
-    return Intent(metric=metric, segment=segment, start=start, end=end, raw=question)
+
+def parse_intent(
+    question: str, metrics: tuple[str, ...] = ("revenue", "order_count", "aov")
+) -> Intent:
+    check_supported(question, metrics)
+    named = named_metrics(question, metrics)
+    if len(named) > 1:
+        raise UnsupportedQuestion(
+            "This question names more than one metric "
+            f"({', '.join(named)}); each is verified separately. Ask them one at a time."
+        )
+    if named:
+        metric = named[0]
+    elif len(metrics) == 1:
+        metric = metrics[0]
+    else:
+        raise UnsupportedQuestion(
+            "This question does not name something I can verify. On this dataset I can "
+            f"check: {', '.join(metrics)}."
+        )
+    filters = parse_filters(question)
+    return Intent(
+        metric=metric,
+        segment=filters.get("segment"),
+        start=filters.get("start"),
+        end=filters.get("end"),
+        raw=question,
+    )
