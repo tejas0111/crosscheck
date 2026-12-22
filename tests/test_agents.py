@@ -133,6 +133,18 @@ def test_offline_analyst_retry_is_driven_by_the_critique():
     assert unrelated.proposal.sql == analyst.propose(sub, attempt=0).proposal.sql
     assert targeted.proposal.sql != unrelated.proposal.sql
     assert "ruling" in targeted.proposal.reasoning.lower()
+    # Even without a matching keyword, a ruling that blames the analyst's number
+    # must make the retry re-derive instead of repeating the query.
+    blamed = analyst.propose(
+        sub, critique="Your total does not reconcile with the evidence.", attempt=1,
+        culprit="analyst",
+    )
+    assert blamed.proposal.sql == targeted.proposal.sql
+    cleared = analyst.propose(
+        sub, critique="Your total does not reconcile with the evidence.", attempt=1,
+        culprit="verifier",
+    )
+    assert cleared.proposal.sql == unrelated.proposal.sql
 
 
 def test_a_model_ruling_is_grounded_in_the_artifacts():
@@ -174,3 +186,32 @@ def test_a_model_ruling_is_grounded_in_the_artifacts():
     )
     assert ruling.culprit == "analyst"
     assert "grounded" in ruling.critique.lower()
+
+
+def test_the_adjudicator_blames_the_analyst_without_a_multi_refund_order():
+    """One refund row still inflates the refund sum; the ruling must not need 2+."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.dataset import Dataset
+    from crosscheck.models import Challenge, Proposal
+    from crosscheck.tools.recompute import recompute_metric
+
+    dataset = Dataset(
+        name="single-refund",
+        tables={
+            "orders": [{"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01"}],
+            "order_items": [
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+            ],
+            "refunds": [{"order_id": "O-1", "amount": 3.0}],
+        },
+    )
+    evidence = recompute_metric(dataset, metric="revenue")
+    assert evidence["orders_with_multiple_refunds"] == 0
+    proposal = Proposal(
+        claim="naive", value=float(evidence["naive_join_value"]), sql="SELECT 1"
+    )
+    challenge = Challenge(agrees=False, value=float(evidence["value"]), detail=evidence)
+    ruling = Adjudicator._rule(proposal, challenge)
+    assert ruling.culprit == "analyst"
+    assert ruling.actionable

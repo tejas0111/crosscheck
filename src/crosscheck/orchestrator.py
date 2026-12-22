@@ -460,9 +460,12 @@ class Orchestrator:
         for sub_question in plan.sub_questions:
             attempt = start_attempt
             current_critique = critique
+            current_culprit: str | None = None
             rejected = list(rejected or [])
             while True:
-                result = self._attempt(ctx, deps, facts, sub_question, attempt, current_critique)
+                result = self._attempt(
+                    ctx, deps, facts, sub_question, attempt, current_critique, current_culprit
+                )
                 if result.kind == "accepted":
                     return self._finish_accepted(
                         ctx, facts, sub_question, result, attempt, rejected
@@ -472,6 +475,11 @@ class Orchestrator:
                 rejected.append(result)
                 attempt += 1
                 current_critique = result.critique
+                current_culprit = (
+                    result.ruling.culprit
+                    if result.ruling is not None and hasattr(result.ruling, "culprit")
+                    else None
+                )
         raise ProtocolViolation("plan produced no acceptable sub-question")
 
     def _resume_from(
@@ -570,6 +578,7 @@ class Orchestrator:
         sub_question: SubQuestion,
         attempt: int,
         critique: str | None,
+        culprit: str | None = None,
     ) -> _AttemptResult:
         current = facts.history[-1]
         if current is RunStatus.RETRYING:
@@ -577,7 +586,7 @@ class Orchestrator:
         elif current is not RunStatus.PROPOSING:
             raise ProtocolViolation(f"attempt from unexpected state {current.value}")
 
-        proposed: Proposed = deps.analyst.propose(sub_question, critique, attempt)
+        proposed: Proposed = deps.analyst.propose(sub_question, critique, attempt, culprit)
         if proposed.sql_result.scalar() is None:
             # SUM over no matching rows is NULL, not zero: certifying 0.00 would be a
             # confident answer to a question the data cannot answer.

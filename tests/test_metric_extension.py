@@ -54,6 +54,8 @@ def test_a_user_can_declare_a_metric_without_editing_the_package():
         )
         assert outcome.status is RunStatus.COMPLETED
         assert outcome.answer is not None
+        # the declared SQL is used on the first pass: a retry would mean it was not
+        assert outcome.answer.attempts == 1
     finally:
         metrics.unregister_metric("units")
 

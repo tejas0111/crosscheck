@@ -35,6 +35,7 @@ class Verifier(Agent):
             segment=filters.get("segment"),
             start=filters.get("start"),
             end=filters.get("end"),
+            status=filters.get("status"),
         )
         from ..tools.recompute import format_value
 

@@ -814,3 +814,42 @@ def test_a_compound_question_answers_both_parts():
     assert outcomes[1].answer.value == 55
     for outcome in outcomes:
         assert outcome.status is RunStatus.COMPLETED
+
+
+def test_a_compound_question_with_a_status_filter():
+    """Two parts, one status filter, and every value checked against the raw rows."""
+    dataset = demo_dataset()
+    events, runs = EventStore(), RunStore()
+    outcomes = Orchestrator(Settings(), events, runs).start_all(
+        "What was net revenue and order count for completed orders in Q3?",
+        dataset,
+        pace_ms=0,
+    )
+
+    start, end = "2026-07-01", "2026-09-30"
+    order_ids = {
+        o["order_id"]
+        for o in dataset.table("orders")
+        if o["status"] == "completed" and start <= o["created_at"] <= end
+    }
+    item_ids = {i["order_id"] for i in dataset.table("order_items")}
+    expected_count = len(order_ids & item_ids)
+    expected_revenue = round(
+        sum(
+            i["qty"] * i["unit_price"]
+            for i in dataset.table("order_items")
+            if i["order_id"] in order_ids
+        )
+        - sum(
+            r["amount"] for r in dataset.table("refunds") if r["order_id"] in order_ids
+        ),
+        2,
+    )
+
+    assert len(outcomes) == 2
+    assert outcomes[0].answer is not None
+    assert outcomes[0].answer.value == pytest.approx(expected_revenue, abs=0.01)
+    assert outcomes[1].answer is not None
+    assert outcomes[1].answer.value == expected_count
+    for outcome in outcomes:
+        assert outcome.status is RunStatus.COMPLETED

@@ -212,7 +212,11 @@ class Analyst(Agent):
         )
 
     def propose(
-        self, sub_question: SubQuestion, critique: str | None = None, attempt: int = 0
+        self,
+        sub_question: SubQuestion,
+        critique: str | None = None,
+        attempt: int = 0,
+        culprit: str | None = None,
     ) -> Proposed:
         if self.online:
             try:
@@ -252,7 +256,10 @@ class Analyst(Agent):
                 "sum",
             )
         )
-        revise = attempt > 0 and bool(critique_text) and targets_query
+        revise = attempt > 0 and (
+            culprit == "analyst"
+            or (culprit is None and bool(critique_text) and targets_query)
+        )
         sql = rigorous_sql(sub_question.metric, filters) if revise else naive_sql(
             sub_question.metric, filters
         )

@@ -197,6 +197,24 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '        if status and order.get("status") != status:',
         "        if False:",
     ),
+    (
+        "verifier-drops-the-status-filter",
+        "src/crosscheck/agents/verifier.py",
+        '            status=filters.get("status"),',
+        "",
+    ),
+    (
+        "adjudicator-needs-a-multi-refund-order",
+        "src/crosscheck/agents/adjudicator.py",
+        "            and abs(proposal.value - challenge.value) > TOLERANCE",
+        "            and multi_refund > 0",
+    ),
+    (
+        "retry-ignores-the-rulings-culprit",
+        "src/crosscheck/agents/analyst.py",
+        '            culprit == "analyst"',
+        "            False",
+    ),
     # -- a compound question keeps every named metric -------------------------
     (
         "named-metrics-keeps-only-one",

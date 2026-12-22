@@ -75,9 +75,11 @@ class Adjudicator(Agent):
         challenge_matches_rows = (
             row_value is not None and abs(challenge.value - float(row_value)) <= TOLERANCE
         )
-        fan_out = naive_rows > item_rows and multi_refund > 0
-
-        if proposal_matches_naive and challenge_matches_rows and fan_out:
+        if (
+            proposal_matches_naive
+            and challenge_matches_rows
+            and abs(proposal.value - challenge.value) > TOLERANCE
+        ):
             worst = (detail.get("worst_orders") or [None])[0]
             example = (
                 f" (e.g. {worst['order_id']}: {worst['item_rows']} item rows x "

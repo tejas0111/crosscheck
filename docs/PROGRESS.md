@@ -1509,6 +1509,32 @@ every skill used.
 - **Verify:** 292 tests passed, ruff clean; ffprobe reports 101.5 s for the new video.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 89 - compound plus status, and three bugs it exposed
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Test first:** "net revenue and order count for completed orders in Q3" now
+  asserts both parts against values computed from the raw rows.
+- **Three real bugs it exposed, all fixed:**
+  - **The verifier dropped the status filter.** Its recompute passed only
+    segment/start/end, so the analyst and verifier were answering different
+    questions. It now passes every filter.
+  - **The adjudicator only blamed the analyst when a multi-refund order existed.**
+    One refund row over several item rows already inflates the refund sum. The
+    decisive rule is now: the analyst's value equals the naive join, the verifier's
+    equals the row-level total, and they disagree.
+  - **The retry only acted on a keyword list.** A ruling that said "does not
+    reconcile" made the analyst repeat the same query until escalation. The
+    orchestrator now passes the ruling's culprit, and the analyst re-derives when it
+    was ruled at fault (the keyword path remains for direct callers and resumes).
+- **Mutations:** status dropped by the verifier, the adjudicator requiring a
+  multi-refund order, and the retry ignoring the culprit - the last one first
+  exposed a weak extension test (it passed because the retry repaired the first
+  attempt); the test now asserts one attempt, and all three are killed.
+- **Full catalogue: 46/46 killable mutations killed** (47 total, one equivalent).
+- **Verify:** 294 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

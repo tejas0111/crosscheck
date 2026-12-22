@@ -836,6 +836,15 @@ independent recompute alike, recorded in the receipt. The default stays booked r
 pinned by a contract test. Two mutations (status dropped by either method) are killed.
 292 tests, 43/43 killable mutations.
 
+## Iteration 89 - compound plus status
+
+A compound question with a status filter exposed three bugs: the verifier ignored
+the status filter, the adjudicator only blamed the analyst when a multi-refund order
+existed, and the retry ignored a ruling that did not match its keyword list (it now
+follows the ruling's structured culprit). All fixed with tests; the mutation pass
+also caught a weak extension test that only passed because the retry repaired the
+first attempt. 294 tests, 46/46 killable mutations.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
