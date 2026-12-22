@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture - Crosscheck</title>
+    <meta name="description" content="How Crosscheck is built: protocol engine, event-sourced state, agent roles, tool sandbox, model boundary and deployment." />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main"><a href="/console">Console</a><a href="/guide" aria-current="page">Docs</a></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/guide">Overview</a><a href="/guide/getting-started">Getting started</a>
+          <a href="/guide/concepts">Concepts</a><a href="/guide/architecture" aria-current="page">Architecture</a>
+          <a href="/guide/reference">Reference</a><a href="/guide/tutorial">Tutorial</a>
+        </nav>
+
+        <h1>Architecture</h1>
+        <p class="lede">A model can be wrong without the system being wrong. Intelligence lives in the agents; correctness lives in the protocol and the artifacts.</p>
+
+        <h2>System overview</h2>
+        <pre><code>Browser (console)
+   │  REST + SSE
+   ▼
+FastAPI ──▶ Orchestrator ──▶ Protocol (state machine + invariants)
+              │                  │
+              │                  ▼
+              │            EventStore (append-only, hash-chained SQLite)
+              │                  │
+              ├──▶ Planner ──┐   ▼
+              ├──▶ Analyst ──┤  RunStore (runs, artifacts, claims, receipts)
+              ├──▶ Verifier ─┤   │
+              └──▶ Adjudicator   ▼
+                     │       ArtifactStore (content-addressed JSON)
+                     ▼
+              ModelGateway (OpenAI-compatible | offline policy)
+                     │
+              Toolbox ──▶ SQLSandbox (read-only, row/time limits)
+                      └──▶ recompute (row-level Python, no joins)</code></pre>
+
+        <h2>The protocol engine</h2>
+        <p>
+          <code>protocol.py</code> holds an explicit adjacency map of legal states and a
+          <code>transition()</code> function that validates both the edge and the
+          invariants before it is taken. The orchestrator cannot &ldquo;just continue&rdquo;:
+          an illegal move raises <code>ProtocolViolation</code> and the run fails loudly.
+        </p>
+        <pre><code>if target is ACCEPTED:
+    require proposal_artifact and challenge_artifact
+    require proposal_method != challenge_method
+    require |proposal_value - challenge_value| &lt;= 0.01</code></pre>
+
+        <h2>Event-sourced state</h2>
+        <p>
+          Every step is appended to a hash-chained log:
+          <code>hash = sha256(canonical(run_id, seq, type, actor, payload, prev_hash, ts))</code>.
+          Run status, claims and the receipt are projections. Because the log is the
+          source of truth, <code>verify_chain()</code> detects any edit to history, and the
+          same events allow replay and resume. The <code>resume</code> path reads back the
+          completed parts of an attempt instead of redoing them.
+        </p>
+
+        <h2>Agent roles</h2>
+        <table>
+          <thead><tr><th>Role</th><th>Method</th><th>Output schema</th><th>Offline policy</th></tr></thead>
+          <tbody>
+            <tr><td>Planner</td><td>-</td><td><code>Plan</code></td><td>Intent parsing into filters (segment, quarter window).</td></tr>
+            <tr><td>Analyst</td><td><code>sql</code></td><td><code>Proposal</code></td><td>Ordinary join-first SQL on attempt 0, pre-aggregation after a critique.</td></tr>
+            <tr><td>Verifier</td><td><code>recompute</code></td><td><code>Challenge</code></td><td>Per-order Python aggregation plus fan-out quantification.</td></tr>
+            <tr><td>Adjudicator</td><td>-</td><td><code>Ruling</code></td><td>Compares each number with the evidence; declines if not decisive.</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Every agent output is validated against its pydantic schema. Invalid JSON gets one
+          repair attempt with the validation error attached, then the run fails. Values are
+          never coerced. The verifier's value is always taken from its artifact, so a model
+          cannot move a verified number.
+        </p>
+
+        <h2>Tool sandbox</h2>
+        <ul>
+          <li>A fresh in-memory SQLite copy per call - nothing an agent does can persist.</li>
+          <li>Statement allowlist: <code>SELECT</code>/<code>WITH</code> only; no DDL, DML, <code>ATTACH</code> or <code>PRAGMA</code>.</li>
+          <li><code>PRAGMA query_only</code>, extension loading disabled, a progress handler for the time limit.</li>
+          <li>A row cap with an explicit <code>truncated</code> flag instead of silently losing rows.</li>
+        </ul>
+
+        <h2>Trust boundaries</h2>
+        <table>
+          <thead><tr><th>Boundary</th><th>Control</th></tr></thead>
+          <tbody>
+            <tr><td>Model to system</td><td>JSON-schema validation, one repair, then failure.</td></tr>
+            <tr><td>Agent to data</td><td>Read-only in-memory SQL, allowlist, row/time limits.</td></tr>
+            <tr><td>Data to model</td><td>Dataset text is untrusted; prompts say so; nothing is executed as an instruction.</td></tr>
+            <tr><td>Run to wallet</td><td>Per-run model/tool/token/wall budgets with a circuit breaker.</td></tr>
+            <tr><td>Run to truth</td><td>Acceptance requires a different method; otherwise escalate with no answer.</td></tr>
+            <tr><td>Published answer</td><td>Sealed receipt, independently re-verified.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Deployment</h2>
+        <p>
+          One container, one port, SQLite on a volume. The console, the docs and the API are
+          served by the same uvicorn process. No external services are required; setting
+          <code>CROSSCHECK_MODEL_BASE_URL</code> switches the model gateway to any
+          OpenAI-compatible endpoint.
+        </p>
+        <pre><code>docker compose up --build   # http://localhost:8000</code></pre>
+      </article>
+    </main>
+  </body>
+</html>

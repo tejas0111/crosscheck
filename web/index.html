@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crosscheck - don't trust the agents, trust the protocol</title>
+    <meta
+      name="description"
+      content="Crosscheck is a multi-agent protocol that only shows a number after a second agent re-derives it by a different method - and adjudicates the disagreement when they differ."
+    />
+    <meta property="og:title" content="Crosscheck" />
+    <meta
+      property="og:description"
+      content="Proof-carrying answers from a multi-agent protocol. Every number is independently re-derived before you see it."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="/console">Console</a>
+          <a href="/guide">Docs</a>
+          <a class="hide-sm" href="#how">How it works</a>
+          <a class="hide-sm" href="#watch">Demo</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero wrap">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Multi-agent protocol &middot; open source</p>
+            <h1>Don&rsquo;t trust the agents. Trust the <em>protocol</em>.</h1>
+            <p class="lede">
+              Crosscheck only shows a number after a second agent re-derives it by a
+              <strong>different method</strong> - and when the two disagree, a third agent
+              adjudicates before anyone sees an answer.
+            </p>
+            <div class="hero-cta">
+              <a class="btn" href="/console">Open the console</a>
+              <a class="btn ghost" href="/guide/architecture">Read the architecture</a>
+            </div>
+            <div class="hero-proof">
+              <div><strong>2 methods</strong>SQL + row-level recompute</div>
+              <div><strong>0 unverified</strong>numbers ever rendered</div>
+              <div><strong>620 orders</strong>in the demo warehouse</div>
+            </div>
+          </div>
+
+          <!-- product visible above the fold: a real run, condensed -->
+          <div class="mini" aria-label="A condensed real run">
+            <div class="mini-head">
+              <span class="tag">Run &middot; real output</span>
+              <span class="tag dispute">disputed &rarr; verified</span>
+            </div>
+            <div class="mini-q">What was net revenue in Q3 for enterprise customers?</div>
+            <div class="mini-row bad"><span>analyst &middot; sql</span><span class="val">$115,722.63</span></div>
+            <div class="mini-row good"><span>verifier &middot; recompute</span><span class="val">$97,653.58</span></div>
+            <div class="mini-row"><span>delta</span><span class="val">$18,069.05</span></div>
+            <div class="mini-row"><span>join fan-out</span><span class="val">131 &rarr; 150 rows</span></div>
+            <div class="mini-row"><span>ruling</span><span class="val">analyst &middot; actionable</span></div>
+            <div class="mini-verdict">
+              <span class="mono small muted">retry &rarr; accepted</span>
+              <span class="num">$97,653.58</span>
+            </div>
+            <div style="margin-top: 10px; text-align: right">
+              <span class="stamp verdict small">Verified</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PROBLEM ================= -->
+      <section class="section wrap" id="problem">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The problem</p>
+            <h2>A confident number is not an answer.</h2>
+          </div>
+          <p>
+            AI assistants are fluent and unauditable. Multi-agent systems make it worse:
+            more agents produce more confident wrong answers, and &ldquo;the agents
+            agreed&rdquo; means nothing when they share the same blind spot. A number you
+            cannot defend is a liability, not a deliverable.
+          </p>
+        </div>
+        <div class="split">
+          <ul class="problem-list">
+            <li><span class="x">&times;</span><span>An agent returns a number with no query, no rows, no way to check it.</span></li>
+            <li><span class="x">&times;</span><span>A second agent &ldquo;confirms&rdquo; by re-running the <em>same</em> query, so the same bug passes twice.</span></li>
+            <li><span class="x">&times;</span><span>A join silently fans out rows and revenue is counted twice - everyone is confident.</span></li>
+            <li><span class="x">&times;</span><span>When agents disagree, a chat loop averages them or picks the louder one.</span></li>
+          </ul>
+          <div>
+            <p class="eyebrow">What Crosscheck does instead</p>
+            <ul class="problem-list">
+              <li><span class="y">&check;</span><span>Claims carry executable evidence: SQL text, the rows, a hash.</span></li>
+              <li><span class="y">&check;</span><span>The verifier must use a different method - the protocol rejects a repeat.</span></li>
+              <li><span class="y">&check;</span><span>Disagreement is computed from the artifacts, then adjudicated with the row counts.</span></li>
+              <li><span class="y">&check;</span><span>If it cannot be resolved, the run escalates to a human and publishes nothing.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HOW ================= -->
+      <section class="section wrap" id="how">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">How it works</p>
+            <h2>A protocol, not a chat loop.</h2>
+          </div>
+          <p>
+            Four roles, one explicit state machine, and a rule that cannot be argued
+            with: nothing is accepted until two independent methods agree.
+          </p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="n">01 / propose</span>
+            <h3>The analyst writes and runs one query.</h3>
+            <p>
+              The claim, the SQL and the result are recorded as an artifact with a
+              content hash. A stated number that does not match the artifact is
+              corrected by the protocol, not trusted from the text.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">02 / challenge</span>
+            <h3>The verifier re-derives it differently.</h3>
+            <p>
+              No SQL, no joins: raw rows grouped per order in plain Python. It reports
+              its own number and the evidence - item rows, refund rows, what a naive join
+              would have done.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">03 / adjudicate</span>
+            <h3>The adjudicator rules on the artifacts.</h3>
+            <p>
+              It compares each number with the evidence, names the culprit, and issues a
+              targeted critique. Then the analyst retries - or the run escalates and
+              publishes nothing.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= WATCH ================= -->
+      <section class="section wrap" id="watch">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The demo</p>
+            <h2>Ninety seconds, one dispute.</h2>
+          </div>
+          <p>
+            Recorded against the running product. The numbers are not a mock: they come
+            from the seed warehouse in the repository.
+          </p>
+        </div>
+        <div class="split">
+          <div class="video-frame">
+            <video
+              id="demo-video"
+              controls
+              playsinline
+              preload="metadata"
+              poster="/assets/demo-poster.png"
+              src="/assets/demo.mp4"
+            ></video>
+            <p class="small muted" style="margin: 10px 4px 2px">
+              The 90-second cut &middot; <a href="/console">run it yourself</a>
+            </p>
+          </div>
+          <div>
+            <p class="quote">&ldquo;Watch it catch itself.&rdquo;</p>
+            <p>
+              The first query joins refunds before aggregating, so a single refund
+              duplicates every item row of its order. The two methods land
+              <strong>$18,069.05</strong> apart. The adjudicator reads the row counts,
+              points at the join, and the retry lands exactly on the independent total.
+            </p>
+            <p class="small muted">
+              Same question, same data, two algorithms. When they agree, the answer is
+              shown. When they do not, you see why.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ARCHITECTURE ================= -->
+      <section class="section wrap" id="architecture">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Under the hood</p>
+            <h2>Boring where it matters.</h2>
+          </div>
+          <p>
+            An event-sourced run log, a protocol with invariants, a tool sandbox and a
+            content-addressed artifact store. Model-agnostic by design.
+          </p>
+        </div>
+        <div class="split">
+          <div class="arch">
+            <pre><code>question
+   │
+   ▼
+┌─────────────┐     ┌──────────────────────┐
+│ Planner     │────▶│ Protocol (states)    │
+└─────────────┘     │ PROPOSING            │
+                    │ EXECUTING            │
+┌─────────────┐     │ CHALLENGING          │
+│ Analyst     │────▶│ ACCEPTED / DISPUTED  │
+│ SQL sandbox │     │ ADJUDICATING         │
+└─────────────┘     │ RETRYING / ESCALATED │
+┌─────────────┐     └──────────┬───────────┘
+│ Verifier    │────────────────┘
+│ recompute   │     every event hash-chains
+└─────────────┘     to the one before it
+┌─────────────┐
+│ Adjudicator │────▶ receipt (sealed, re-runnable)
+└─────────────┘</code></pre>
+          </div>
+          <div>
+            <p>
+              <strong>State is the event log.</strong> Run state, claims and the receipt
+              are projections that can be rebuilt - which is what makes replay and
+              resume possible.
+            </p>
+            <p>
+              <strong>The model is a boundary, not the system.</strong> Any
+              OpenAI-compatible endpoint can power the agents. The protocol, the tools
+              and the evidence are the same either way.
+            </p>
+            <p>
+              <strong>Guardrails are structural.</strong> Read-only SQL with row and time
+              limits, schema-validated agent outputs with one repair, per-run budgets and
+              a circuit breaker, and a receipt that fails loudly if the data changed.
+            </p>
+            <a class="btn ghost small" href="/guide/concepts">Read the concepts</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RECEIPT ================= -->
+      <section class="section wrap">
+        <div class="split">
+          <div>
+            <p class="eyebrow">The receipt</p>
+            <h2>An answer anyone can re-run.</h2>
+            <p>
+              Every accepted run produces a sealed receipt: the question, the dataset
+              hash, both methods, both artifact hashes and the final answer. A verifier
+              re-executes each step against the data and checks the hashes.
+            </p>
+            <pre><code>$ crosscheck verify receipt.json --dataset data/demo
+[PASS] seal: receipt hash d024b0eab36e5681...
+[PASS] dataset: expected 1c0eb393dea4297e...
+[PASS] step[0].sql.hash: expected ecc0d2346fe51f65...
+[PASS] step[0].sql.value: expected 97,653.58, got 97,653.58
+[PASS] step[1].recompute.hash: expected da5f5acbc2c2f83a...
+[PASS] step[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] answer: answer 97,653.58 vs evidence 97,653.58
+
+RECEIPT VERIFIED</code></pre>
+          </div>
+          <div>
+            <div class="mini" style="transform: rotate(-0.5deg)">
+              <div class="mini-head">
+                <span class="tag">Receipt</span><span class="tag verdict">issued</span>
+              </div>
+              <div class="eyebrow" style="margin-bottom: 4px">Verified answer</div>
+              <div class="mono" style="font-size: 30px; letter-spacing: -0.02em">$97,653.58</div>
+              <div class="small muted" style="margin-bottom: 14px">verified &middot; 2 attempts</div>
+              <div class="mini-row"><span>method A</span><span class="val">sql sandbox</span></div>
+              <div class="mini-row"><span>method B</span><span class="val">row recompute</span></div>
+              <div class="mini-row"><span>receipt</span><span class="val">b604781c186364cc...</span></div>
+              <div style="margin-top: 18px; text-align: right">
+                <span class="stamp verdict">Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <section class="section wrap" style="text-align: center; padding-bottom: 96px">
+        <p class="eyebrow">Try the protocol</p>
+        <h2 style="max-width: 22ch; margin-inline: auto">One question. Two methods. A receipt.</h2>
+        <div class="hero-cta" style="justify-content: center">
+          <a class="btn" href="/console">Open the console</a>
+          <a class="btn ghost" href="/guide/getting-started">Run it locally</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="/" style="font-size: 16px"><span class="mark">X</span>Crosscheck</a>
+          <p class="small" style="margin-top: 8px">Proof-carrying answers from a multi-agent protocol.</p>
+        </div>
+        <div class="small">
+          <a href="/guide">Documentation</a> &middot; <a href="/guide/architecture">Architecture</a> &middot;
+          <a href="/console">Console</a> &middot; Apache-2.0
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

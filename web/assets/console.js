@@ -1,0 +1,499 @@
+// Crosscheck console - renders a live protocol run from the server-sent event stream.
+// No framework, no build step: the data is untrusted, so every value is inserted
+// with textContent, never innerHTML.
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const integer = new Intl.NumberFormat("en-US");
+
+const params = new URLSearchParams(location.search);
+const PACE = Math.max(0, Math.min(2000, Number(params.get("pace") || 0)));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const state = {
+  runId: null,
+  receipt: null,
+  lastSeq: 0,
+  models: 0,
+  tools: 0,
+  ended: false,
+  actorOrder: ["planner", "analyst", "verifier", "adjudicator"],
+  activeActor: null,
+};
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value === null || value === undefined) continue;
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child.nodeType ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+function actorName(actor) {
+  const map = {
+    planner: "Planner",
+    analyst: "Analyst",
+    verifier: "Verifier",
+    adjudicator: "Adjudicator",
+    "tool:sql": "SQL sandbox",
+    "tool:recompute": "Recompute",
+    protocol: "Protocol",
+    system: "System",
+    model: "Model",
+  };
+  return map[actor] || actor;
+}
+
+function actorKey(actor) {
+  return { "tool:sql": "analyst", "tool:recompute": "verifier" }[actor] || actor;
+}
+
+function touchActor(actor) {
+  const key = actorKey(actor);
+  const known = state.actorOrder.indexOf(key);
+  if (known < 0) return;
+  const activeIndex = state.actorOrder.indexOf(state.activeActor);
+  if (known <= activeIndex) return;
+  state.activeActor = key;
+  document.querySelectorAll(".actor").forEach((node) => {
+    const name = node.dataset.actor;
+    const index = state.actorOrder.indexOf(name);
+    node.classList.toggle("active", name === key);
+    node.classList.toggle("done", index < known);
+    node.classList.toggle("on", index === known);
+  });
+}
+
+function meta(ev, who) {
+  return el(
+    "div",
+    { class: "event-meta" },
+    el("span", { class: "who", text: who }),
+    el("span", { text: ev.type.replaceAll(".", " / ") }),
+    el("span", { text: `#${ev.seq}` }),
+  );
+}
+
+function nearBottom() {
+  return window.innerHeight + window.scrollY >= document.body.scrollHeight - 260;
+}
+
+function appendEvent(ev, kind = null, card = null) {
+  const shouldScroll = nearBottom() && !document.body.classList.contains("still");
+  const wrapper = el(
+    "article",
+    { class: `event rise ${kind || ""}`, tabindex: "0", "aria-label": ev.type },
+    meta(ev, actorName(ev.actor)),
+    card || "",
+  );
+  $("#transcript").append(wrapper);
+  if (shouldScroll) wrapper.scrollIntoView({ block: "end", behavior: reduced ? "auto" : "smooth" });
+  touchActor(ev.actor);
+}
+
+function detailBlock(label, text) {
+  return el(
+    "details",
+    {},
+    el("summary", { text: label }),
+    el("pre", {}, el("code", { text })),
+  );
+}
+
+function kvBlock(pairs) {
+  const row = el("div", { class: "kv" });
+  for (const [label, value] of pairs) {
+    if (value === undefined || value === null) continue;
+    row.append(el("span", {}, `${label} `, el("b", { text: String(value) })));
+  }
+  return row;
+}
+
+function artifactLine(kind, id, sha, extra) {
+  return el(
+    "div",
+    { class: "artifact" },
+    el("span", { text: `${kind} ${extra || ""}`.trim() }),
+    el("span", { text: `${id} · ${String(sha || "").slice(0, 12)}` }),
+  );
+}
+
+function renderArtifact(ev) {
+  const line = artifactLine(
+    ev.payload.kind,
+    ev.payload.artifact_id,
+    ev.payload.sha256,
+    ev.payload.row_count !== undefined ? `${ev.payload.row_count} rows · ${ev.payload.elapsed_ms} ms` : "",
+  );
+  const lastCard = $("#transcript .event:last-child .event-card");
+  if (lastCard) lastCard.append(line);
+  state.tools += 1;
+  updateBudget();
+}
+
+function renderPlan(ev) {
+  const plan = ev.payload.plan;
+  const list = el("ul", { class: "small" });
+  for (const sub of plan.sub_questions) {
+    const filters = Object.entries(sub.filters || {})
+      .map(([k, v]) => `${k}=${v}`)
+      .join(" · ");
+    list.append(el("li", {}, sub.question, filters ? el("span", { class: "muted" }, ` (${filters})`) : ""));
+  }
+  return el(
+    "div",
+    { class: "event-card" },
+    el("p", { class: "small muted", text: "Decomposed into checkable sub-questions:" }),
+    list,
+    el("p", { class: "small", text: `Success criterion: ${plan.success_criteria}` }),
+  );
+}
+
+function renderClaim(ev) {
+  const p = ev.payload;
+  return el(
+    "div",
+    { class: "event-card" },
+    el("p", { class: "claim" }, p.claim),
+    el("p", { class: "reason", text: p.reasoning || "" }),
+    detailBlock("Show the query", p.sql),
+  );
+}
+
+function renderChallenge(ev) {
+  const p = ev.payload;
+  const d = p.detail || {};
+  return el(
+    "div",
+    { class: "event-card" },
+    el(
+      "p",
+      { class: "claim" },
+      money.format(p.value),
+      " ",
+      el("span", { class: `tag ${p.agrees ? "verdict" : "dispute"}`, text: p.agrees ? "agrees" : "disagrees" }),
+    ),
+    el("p", { class: "reason", text: p.reasoning }),
+    kvBlock([
+      ["orders", d.orders_matched],
+      ["item rows", d.item_rows],
+      ["refund rows", d.refund_rows],
+      ["naive join rows", d.naive_join_rows],
+      ["duplicated", d.duplicated_rows],
+      ["multi-refund orders", d.orders_with_multiple_refunds],
+    ]),
+    detailBlock("Evidence (row-level recompute)", JSON.stringify(d, null, 2)),
+  );
+}
+
+function renderVerdict(ev) {
+  const p = ev.payload;
+  const disputed = p.kind === "DISPUTED";
+  return el(
+    "div",
+    { class: `verdict-banner ${disputed ? "dispute" : "accept"}` },
+    el("span", { class: "label", text: disputed ? "Disputed" : "Accepted" }),
+    el(
+      "span",
+      { class: "nums" },
+      el("span", {}, "A ", el("b", { text: money.format(p.proposal_value) })),
+      el("span", {}, "B ", el("b", { text: money.format(p.challenge_value) })),
+      el("span", {}, "Δ ", el("b", { text: money.format(Math.abs(p.delta)) })),
+    ),
+    el(
+      "div",
+      { style: "width:100%;margin-top:6px" },
+      el(
+        "span",
+        { class: `stamp small ${disputed ? "dispute" : "verdict"} thump`, text: disputed ? "Disputed" : "Verified" },
+      ),
+      el("span", { class: "small muted", text: ` ${p.rationale}` }),
+    ),
+  );
+}
+
+function renderRuling(ev) {
+  const p = ev.payload;
+  return el(
+    "div",
+    { class: "ruling" },
+    el("span", { class: "culprit", text: `ruling · culprit: ${p.culprit} · ${p.actionable ? "actionable" : "not actionable"}` }),
+    p.critique,
+  );
+}
+
+function renderRetry(ev) {
+  const p = ev.payload;
+  return el(
+    "div",
+    { class: "event-card" },
+    el("p", { class: "small" }, el("b", { text: `Retry #${p.attempt}` }), " requested with a targeted critique."),
+    el("p", { class: "reason", text: p.critique }),
+  );
+}
+
+function renderCorrected(ev) {
+  return el(
+    "div",
+    { class: "event-card" },
+    el(
+      "p",
+      { class: "small" },
+      "Said-vs-did guardrail: the agent stated ",
+      el("b", { text: money.format(ev.payload.stated) }),
+      " but its artifact produced ",
+      el("b", { text: money.format(ev.payload.artifact) }),
+      ". The artifact wins.",
+    ),
+  );
+}
+
+function renderFailure(ev, label) {
+  return el(
+    "div",
+    { class: "event-card" },
+    el("p", { class: "small" }, el("b", { text: label }), " ", ev.payload.reason || ev.payload.error || ""),
+  );
+}
+
+function countUp(node, value) {
+  node.classList.remove("pending");
+  if (reduced) {
+    node.textContent = money.format(value);
+    return;
+  }
+  const started = performance.now();
+  const duration = 420;
+  function tick(now) {
+    const t = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    node.textContent = money.format(value * eased);
+    if (t < 1) requestAnimationFrame(tick);
+    else node.textContent = money.format(value);
+  }
+  requestAnimationFrame(tick);
+}
+
+function updateReceipt(answer) {
+  $("#r-answer").dataset.value = String(answer.value);
+  if (document.body.classList.contains("still")) {
+    $("#r-answer").classList.remove("pending");
+    $("#r-answer").textContent = money.format(answer.value);
+  } else {
+    countUp($("#r-answer"), answer.value);
+  }
+  $("#r-confidence").textContent = `${answer.confidence} · ${answer.attempts} attempt${answer.attempts === 1 ? "" : "s"}`;
+  $("#r-attempts").textContent = String(answer.attempts);
+}
+
+function issueReceipt(ev) {
+  state.receiptHash = ev.payload.receipt_hash;
+  $("#r-hash").textContent = `${ev.payload.receipt_hash.slice(0, 16)}...`;
+  $("#r-state").textContent = "issued";
+  $("#r-seal").replaceChildren(
+    el("span", { class: "stamp verdict thump", text: "Verified" }),
+    el("span", { class: "mono small muted", text: "sealed" }),
+  );
+  $("#verify").disabled = false;
+  $("#copy").disabled = false;
+}
+
+function updateBudget() {
+  $("#b-model").textContent = `${state.models} / 24`;
+  $("#b-tool").textContent = `${state.tools} / 24`;
+  const pct = Math.min(100, Math.round(((state.models + state.tools) / 48) * 100));
+  $("#b-meter").style.width = `${pct}%`;
+}
+
+const handlers = {
+  "run.created": (ev) => {
+    $("#d-question").textContent = ev.payload.question;
+    $("#d-run").textContent = ev.payload.dataset_sha256.slice(0, 16);
+    $("#run-status").textContent = "running";
+    $("#run-status").className = "tag stamp";
+    $("#empty")?.remove();
+  },
+  "run.status": (ev) => {
+    const status = ev.payload.status;
+    $("#run-status").textContent = status.toLowerCase();
+    if (["COMPLETED", "ESCALATED", "FAILED"].includes(status)) {
+      document.querySelectorAll(".actor").forEach((node) => {
+        node.classList.remove("active", "on");
+        node.classList.add("done");
+      });
+      state.activeActor = "adjudicator";
+    }
+    $("#run-status").className = `tag ${["DISPUTED", "ESCALATED", "FAILED"].includes(status) ? "dispute" : ["ACCEPTED", "COMPLETED"].includes(status) ? "verdict" : ""}`;
+  },
+  "plan.created": (ev) => appendEvent(ev, null, renderPlan(ev)),
+  "claim.proposed": (ev) => appendEvent(ev, null, renderClaim(ev)),
+  "claim.corrected": (ev) => appendEvent(ev, "dispute", renderCorrected(ev)),
+  "challenge.issued": (ev) => appendEvent(ev, ev.payload.agrees ? "accept" : "dispute", renderChallenge(ev)),
+  "verdict.rendered": (ev) => appendEvent(ev, ev.payload.kind === "DISPUTED" ? "dispute" : "accept", renderVerdict(ev)),
+  "adjudication.ruled": (ev) => appendEvent(ev, null, renderRuling(ev)),
+  "retry.requested": (ev) => appendEvent(ev, null, renderRetry(ev)),
+  "run.escalated": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Escalated to a human.")),
+  "budget.exhausted": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Budget exhausted.")),
+  "run.failed": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Run failed.")),
+  "run.completed": (ev) => {
+    if (ev.payload.answer) updateReceipt(ev.payload.answer);
+  },
+  "receipt.issued": (ev) => issueReceipt(ev),
+  "model.called": () => {
+    state.models += 1;
+    updateBudget();
+  },
+  "artifact.created": (ev) => renderArtifact(ev),
+  "run.resumed": (ev) => appendEvent(ev, null, el("div", { class: "event-card small", text: `Resumed from ${ev.payload.from}.` })),
+};
+
+function handle(type, ev) {
+  if (ev.seq <= state.lastSeq) return;
+  state.lastSeq = ev.seq;
+  const handler = handlers[type];
+  if (handler) handler(ev);
+}
+
+function subscribe(runId) {
+  const source = new EventSource(`/api/runs/${runId}/events`);
+  for (const type of Object.keys(handlers).concat(["stream.end"])) {
+    source.addEventListener(type, (message) => {
+      if (type === "stream.end") {
+        state.ended = true;
+        source.close();
+        $("#run").disabled = false;
+        return;
+      }
+      try {
+        handle(type, JSON.parse(message.data));
+      } catch (error) {
+        console.error("bad event", type, error);
+      }
+    });
+  }
+  source.onerror = () => {
+    if (state.ended) source.close();
+  };
+}
+
+async function startRun(question) {
+  $("#run").disabled = true;
+  state.lastSeq = 0;
+  state.models = 0;
+  state.tools = 0;
+  state.activeActor = null;
+  state.ended = false;
+  document.querySelectorAll(".actor").forEach((n) => (n.className = "actor"));
+  $("#transcript").replaceChildren();
+  $("#r-answer").textContent = "—";
+  $("#r-answer").classList.add("pending");
+  $("#r-confidence").textContent = "awaiting a verified claim";
+  $("#r-hash").textContent = "—";
+  $("#r-attempts").textContent = "—";
+  $("#r-state").textContent = "unissued";
+  $("#r-seal").replaceChildren();
+  $("#checks").replaceChildren();
+  $("#verify").disabled = true;
+  $("#copy").disabled = true;
+  $("#d-question").textContent = question;
+  updateBudget();
+
+  const response = await fetch("/api/runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, pace_ms: PACE }),
+  });
+  if (!response.ok) {
+    $("#run").disabled = false;
+    appendEvent(
+      { seq: 0, type: "request.failed", actor: "system", payload: { error: `HTTP ${response.status}` } },
+      "dispute",
+      renderFailure({ payload: { error: "Could not start the run." } }, "Request failed."),
+    );
+    return;
+  }
+  const body = await response.json();
+  state.runId = body.run_id;
+  subscribe(body.run_id);
+}
+
+async function replay(runId, upto, still) {
+  if (still) document.body.classList.add("still");
+  if (params.get("bare") === "1") document.body.classList.add("bare");
+  const events = await (await fetch(`/api/runs/${runId}/events.json`)).json();
+  const slice = events.slice(0, upto > 0 ? upto : events.length);
+  document.querySelector("#empty")?.remove();
+  for (const ev of slice) handle(ev.type, ev);
+  if (still) {
+    const value = $("#r-answer").dataset.value;
+    if (value) $("#r-answer").textContent = money.format(Number(value));
+  }
+  const scroll = Number(params.get("scroll") || 0);
+  if (scroll) window.scrollTo(0, scroll);
+  document.body.dataset.replayDone = "1";
+}
+
+async function boot() {
+  const info = await (await fetch("/api/demo/dataset")).json();
+  $("#d-dataset").textContent = `${info.name} · ${Object.entries(info.tables).map(([k, v]) => `${k} ${integer.format(v)}`).join(" · ")}`;
+  const replayId = params.get("run");
+  if (replayId) {
+    await replay(replayId, Number(params.get("upto") || 0), params.get("still") === "1");
+    return;
+  }
+  if (params.get("q")) $("#q").value = params.get("q");
+  if (params.get("autorun") === "1") {
+    setTimeout(() => startRun($("#q").value), 700);
+  }
+}
+
+$("#ask").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = $("#q").value.trim();
+  if (question.length >= 8) startRun(question);
+});
+
+document.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    $("#q").value = chip.dataset.q;
+    $("#q").focus();
+  });
+});
+
+$("#verify").addEventListener("click", async () => {
+  if (!state.runId) return;
+  const result = await (await fetch(`/api/runs/${state.runId}/verify`, { method: "POST" })).json();
+  const box = $("#checks");
+  box.replaceChildren();
+  for (const check of result.checks) {
+    box.append(
+      el("div", { class: check.ok ? "ok" : "bad" }, `${check.ok ? "PASS" : "FAIL"} ${check.name} · ${check.detail}`),
+    );
+  }
+  box.append(el("div", { class: result.ok ? "ok" : "bad" }, result.ok ? "RECEIPT VERIFIED" : "RECEIPT INVALID"));
+});
+
+$("#copy").addEventListener("click", async () => {
+  if (!state.runId) return;
+  const receipt = await (await fetch(`/api/runs/${state.runId}/receipt`)).json();
+  await navigator.clipboard.writeText(JSON.stringify(receipt, null, 2));
+  $("#copy").textContent = "Copied";
+  setTimeout(() => ($("#copy").textContent = "Copy JSON"), 1200);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && document.activeElement !== $("#q")) {
+    event.preventDefault();
+    $("#q").focus();
+  }
+});
+
+boot();

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Getting started - Crosscheck</title>
+    <meta name="description" content="Run Crosscheck with Docker or a local virtualenv, then run your first verified question." />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="/console">Console</a><a href="/guide" aria-current="page">Docs</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/guide">Overview</a>
+          <a href="/guide/getting-started" aria-current="page">Getting started</a>
+          <a href="/guide/concepts">Concepts</a>
+          <a href="/guide/architecture">Architecture</a>
+          <a href="/guide/reference">Reference</a>
+          <a href="/guide/tutorial">Tutorial</a>
+        </nav>
+
+        <h1>Getting started</h1>
+        <p>You need either Docker, or Python 3.11+ with <code>uv</code>. Nothing else - the demo dataset ships with the repository.</p>
+
+        <h2>Option 1 - Docker (recommended)</h2>
+        <pre><code>docker compose up --build
+# open http://localhost:8000</code></pre>
+        <p>The image runs the API, the console and the docs on one port, with the run database on a named volume.</p>
+
+        <h2>Option 2 - local</h2>
+        <pre><code>uv venv .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
+.venv/bin/crosscheck serve --port 8000
+# open http://localhost:8000</code></pre>
+
+        <h2>Your first run</h2>
+        <p>Open <a href="/console">the console</a>, keep the sample question and press <strong>Run the protocol</strong>. You will see the analyst propose a number, the verifier disagree, the adjudicator rule, and the retry come back verified.</p>
+        <p>Or do it from the terminal:</p>
+        <pre><code>crosscheck run "What was net revenue in Q3 for enterprise customers?"</code></pre>
+        <p>To get the sealed receipt as JSON:</p>
+        <pre><code>crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
+crosscheck verify receipt.json --dataset data/demo</code></pre>
+
+        <h2>Configuration</h2>
+        <table>
+          <thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>CROSSCHECK_DB</code></td><td><code>crosscheck.db</code></td><td>SQLite file for runs, events and receipts.</td></tr>
+            <tr><td><code>CROSSCHECK_DATASET</code></td><td><code>data/demo</code></td><td>A directory of CSVs (or a CSV file).</td></tr>
+            <tr><td><code>CROSSCHECK_MODEL_BASE_URL</code></td><td><em>empty</em></td><td>OpenAI-compatible endpoint. Empty = offline policy.</td></tr>
+            <tr><td><code>CROSSCHECK_MODEL_API_KEY</code></td><td><em>empty</em></td><td>Bearer token for that endpoint. Never logged.</td></tr>
+            <tr><td><code>CROSSCHECK_MODEL</code></td><td><code>gpt-4o-mini</code></td><td>Model name passed to the endpoint.</td></tr>
+            <tr><td><code>CROSSCHECK_MAX_RETRIES</code></td><td><code>2</code></td><td>Protocol retries before escalation.</td></tr>
+            <tr><td><code>CROSSCHECK_MAX_TOOL_CALLS</code></td><td><code>24</code></td><td>Per-run tool budget.</td></tr>
+            <tr><td><code>CROSSCHECK_PACE_MS</code></td><td><code>0</code></td><td>Presentation delay between events (for recording).</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>No model configured?</strong> That is fine. The agents fall back to a
+          documented deterministic policy so the protocol, the tools and the demo are fully
+          reproducible. Configure an endpoint and the same agents switch to model calls.
+        </div>
+
+        <h2>Tests</h2>
+        <pre><code>.venv/bin/python -m pytest     # unit + API + end-to-end
+.venv/bin/ruff check src tests
+.venv/bin/mypy src</code></pre>
+      </article>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tutorial: one disputed run - Crosscheck</title>
+    <meta name="description" content="A worked example: watch Crosscheck catch a join fan-out and correct itself, with the real numbers." />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main"><a href="/console">Console</a><a href="/guide" aria-current="page">Docs</a></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/guide">Overview</a><a href="/guide/getting-started">Getting started</a>
+          <a href="/guide/concepts">Concepts</a><a href="/guide/architecture">Architecture</a>
+          <a href="/guide/reference">Reference</a><a href="/guide/tutorial" aria-current="page">Tutorial</a>
+        </nav>
+
+        <h1>One disputed run, annotated</h1>
+        <p class="lede">
+          The question: <em>&ldquo;What was net revenue in Q3 for enterprise customers?&rdquo;</em>
+          Against the seed warehouse (620 orders, 1,518 item rows, 160 refunds). Every number
+          below is real output from the run in the repository.
+        </p>
+
+        <h2>1. Plan</h2>
+        <p>The planner turns the question into one checkable sub-question with explicit filters:</p>
+        <pre><code>segment=enterprise  start=2026-07-01  end=2026-09-30
+success: the metric must be reproduced by a second, independent method
+         before any number is shown.</code></pre>
+
+        <h2>2. The first proposal (and the bug)</h2>
+        <p>The analyst writes the query most people write first - join everything, then aggregate:</p>
+        <pre><code>SELECT ROUND(SUM(oi.qty * oi.unit_price) - SUM(COALESCE(r.amount, 0)), 2)
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id
+LEFT JOIN refunds r ON r.order_id = oi.order_id
+WHERE o.segment = 'enterprise' AND o.created_at BETWEEN '2026-07-01' AND '2026-09-30';</code></pre>
+        <p>The sandbox runs it and the analyst claims <strong>$115,722.63</strong>. The SQL artifact is hashed and stored.</p>
+
+        <h2>3. The challenge</h2>
+        <p>
+          The verifier does not re-run that query. It walks the raw rows, groups them per
+          order in Python and combines the groups. Its evidence:
+        </p>
+        <table>
+          <thead><tr><th>Measure</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Enterprise Q3 orders</td><td>55</td></tr>
+            <tr><td>Item rows</td><td>131</td></tr>
+            <tr><td>Refund rows</td><td>20</td></tr>
+            <tr><td>Rows a naive join would produce</td><td>150</td></tr>
+            <tr><td>Duplicated item rows</td><td>19</td></tr>
+            <tr><td>Orders with more than one refund</td><td>8</td></tr>
+            <tr><td>Item revenue</td><td>$101,426.00</td></tr>
+            <tr><td>Refunds</td><td>$3,772.42</td></tr>
+            <tr><td><strong>Net revenue (row-level)</strong></td><td><strong>$97,653.58</strong></td></tr>
+          </tbody>
+        </table>
+        <p>The two methods differ by <strong>$18,069.05</strong>. The verdict is <code>DISPUTED</code>.</p>
+
+        <h2>4. The ruling</h2>
+        <div class="ruling">
+          <span class="culprit">ruling &middot; culprit: analyst &middot; actionable</span>
+          Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows
+          from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2
+          refunds). Every refund duplicates every item row of its order, so both the item sum and
+          the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order,
+          then combine.
+        </div>
+        <p>
+          The adjudicator did not guess. It compared the analyst's number with the naive-join
+          value and the verifier's number with the row-level total, then quoted the rows.
+        </p>
+
+        <h2>5. The retry</h2>
+        <pre><code>WITH item_totals AS (
+  SELECT order_id, SUM(qty * unit_price) AS items FROM order_items GROUP BY order_id
+), refund_totals AS (
+  SELECT order_id, SUM(amount) AS refunds FROM refunds GROUP BY order_id
+)
+SELECT ROUND(SUM(i.items) - SUM(COALESCE(rf.refunds, 0)), 2)
+FROM item_totals i JOIN orders o ON o.order_id = i.order_id
+LEFT JOIN refund_totals rf ON rf.order_id = i.order_id
+WHERE o.segment = 'enterprise' AND o.created_at BETWEEN '2026-07-01' AND '2026-09-30';</code></pre>
+        <p>This time the analyst claims <strong>$97,653.58</strong> - and the verifier agrees exactly. Verdict: <code>ACCEPTED</code>.</p>
+
+        <h2>6. The receipt</h2>
+        <p>
+          The accepted run is sealed into a receipt with both methods, both artifact hashes and
+          the dataset hash. Re-running it against the same data passes every check; against a
+          different dataset the <code>dataset</code> check fails before any number is trusted.
+        </p>
+        <pre><code>[PASS] seal: receipt hash d024b0eab36e5681...
+[PASS] dataset: expected 1c0eb393dea4297e...
+[PASS] step[0].sql.hash: expected ecc0d2346fe51f65...
+[PASS] step[0].sql.value: expected 97,653.58, got 97,653.58
+[PASS] step[1].recompute.hash: expected da5f5acbc2c2f83a...
+[PASS] step[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] answer: answer 97,653.58 vs evidence 97,653.58</code></pre>
+
+        <h2>What just happened</h2>
+        <p>
+          The system did not get lucky. A deliberately ordinary first query was caught because a
+          structurally different method had to reproduce it before it could be shown. That rule is
+          the product.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

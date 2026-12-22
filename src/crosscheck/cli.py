@@ -1,0 +1,137 @@
+"""Command line interface.
+
+    crosscheck run "What was net revenue in Q3 for enterprise customers?"
+    crosscheck verify receipt.json --dataset data/demo
+    crosscheck serve --port 8000
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .config import Settings
+from .dataset import Dataset, demo_dataset
+from .events import EventStore
+from .orchestrator import Orchestrator
+from .receipts import verify_receipt
+from .store import RunStore
+
+
+def _dataset(path: str) -> Dataset:
+    p = Path(path)
+    if p.is_dir() and any(p.glob("*.csv")):
+        return Dataset.load_csvs(p)
+    if p.is_file():
+        return Dataset.load_csvs(p.parent, name=p.stem)
+    return demo_dataset()
+
+
+def _run(args: argparse.Namespace) -> int:
+    settings = Settings()
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(settings, events, runs)
+    outcome = orchestrator.start(args.question, _dataset(args.dataset), pace_ms=args.pace_ms)
+
+    if args.json:
+        if outcome.receipt is None:
+            print(json.dumps({"status": outcome.status.value, "answer": None}, indent=2))
+            return 1
+        print(json.dumps(outcome.receipt.model_dump(), indent=2))
+        return 0
+
+    for event in events.read(outcome.run_id):
+        if event.type in {"run.status", "verdict.rendered", "adjudication.ruled"}:
+            summary = event.payload.get("status") or event.payload.get("kind") or event.payload.get(
+                "culprit"
+            )
+            print(f"  {event.seq:>2} {event.type:<20} {summary}", file=sys.stderr)
+    if outcome.answer is not None:
+        print(f"\nVerified answer: {outcome.answer.display}")
+        print(f"Attempts: {outcome.answer.attempts}")
+        if outcome.receipt is not None:
+            print(f"Receipt: {outcome.receipt.receipt_hash}")
+        return 0
+    print(f"\nEscalated to a human (status {outcome.status.value}) - no answer published.")
+    return 2
+
+
+def _verify(args: argparse.Namespace) -> int:
+    receipt = json.loads(Path(args.receipt).read_text())
+    from .models import Receipt
+
+    checks = verify_receipt(Receipt.model_validate(receipt), _dataset(args.dataset))
+    for check in checks:
+        print(check.line())
+    ok = all(c.ok for c in checks)
+    print("\nRECEIPT VERIFIED" if ok else "\nRECEIPT INVALID")
+    return 0 if ok else 1
+
+
+def _export_training(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from .training import dispute_example
+
+    events = EventStore(args.db)
+    runs = RunStore(args.db)
+    written = 0
+    with open(args.out, "w", encoding="utf-8") as fh:
+        for record in runs.list_runs(limit=args.limit):
+            run_events = events.read(record["id"])
+            question = next(
+                (e.payload.get("question", "") for e in run_events if e.type == "run.created"), ""
+            )
+            row = dispute_example(record["id"], question, run_events)
+            if row is not None:
+                fh.write(_json.dumps(row, sort_keys=True) + "\n")
+                written += 1
+    print(f"wrote {written} example(s) to {args.out}")
+    return 0
+
+
+def _serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from .api import create_app
+
+    uvicorn.run(create_app(Settings()), host=args.host, port=args.port, log_level="info")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="crosscheck", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="run the verification protocol on a question")
+    run.add_argument("question")
+    run.add_argument("--dataset", default="data/demo")
+    run.add_argument("--pace-ms", type=int, default=0)
+    run.add_argument("--json", action="store_true", help="print the receipt as JSON")
+    run.set_defaults(func=_run)
+
+    verify = sub.add_parser("verify", help="re-execute a receipt and check it")
+    verify.add_argument("receipt")
+    verify.add_argument("--dataset", default="data/demo")
+    verify.set_defaults(func=_verify)
+
+    export = sub.add_parser("export-training", help="export adjudicated disputes as JSONL")
+    export.add_argument("--db", default="crosscheck.db")
+    export.add_argument("--out", default="training.jsonl")
+    export.add_argument("--limit", type=int, default=100)
+    export.set_defaults(func=_export_training)
+
+    serve = sub.add_parser("serve", help="serve the web app and API")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--host", default="0.0.0.0")
+    serve.set_defaults(func=_serve)
+
+    args = parser.parse_args(argv)
+    result: int = args.func(args)
+    return result
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

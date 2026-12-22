@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs - Crosscheck</title>
+    <meta name="description" content="Crosscheck documentation: getting started, concepts, architecture, reference and a worked tutorial." />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="/console">Console</a>
+          <a href="/guide" aria-current="page">Docs</a>
+          <a class="hide-sm" href="/">Home</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/guide" aria-current="page">Overview</a>
+          <a href="/guide/getting-started">Getting started</a>
+          <a href="/guide/concepts">Concepts</a>
+          <a href="/guide/architecture">Architecture</a>
+          <a href="/guide/reference">Reference</a>
+          <a href="/guide/tutorial">Tutorial</a>
+        </nav>
+
+        <h1>Documentation</h1>
+        <p class="lede">
+          Crosscheck is a multi-agent protocol for answers that can be checked. These pages
+          cover how to run it, what the concepts mean, how it is built, and what every event
+          and endpoint is.
+        </p>
+
+        <h2>Start here</h2>
+        <ul>
+          <li><a href="/guide/getting-started"><strong>Getting started</strong></a> - Docker in one command, or a local virtualenv, and your first run.</li>
+          <li><a href="/guide/concepts"><strong>Concepts</strong></a> - claims, artifacts, methods, verdicts, adjudication, escalation, receipts.</li>
+          <li><a href="/guide/architecture"><strong>Architecture</strong></a> - the protocol engine, the event log, the tool sandbox and the trust boundaries.</li>
+          <li><a href="/guide/reference"><strong>Reference</strong></a> - CLI, HTTP API, event types, protocol states, environment variables.</li>
+          <li><a href="/guide/tutorial"><strong>Tutorial</strong></a> - one disputed run, annotated step by step with the real numbers.</li>
+        </ul>
+
+        <h2>The idea in five lines</h2>
+        <ol>
+          <li>An agent makes a claim and attaches the executable evidence for it.</li>
+          <li>A second agent re-derives the number with a <em>different</em> method - never the same query twice.</li>
+          <li>If the two agree, the claim is accepted and the answer is shown.</li>
+          <li>If they disagree, an adjudicator rules on the artifacts: which side is wrong, and why.</li>
+          <li>The analyst retries with that critique - or the run escalates and publishes nothing.</li>
+        </ol>
+        <blockquote>The model can be wrong. The protocol is what is right.</blockquote>
+
+        <h2>What is in the box</h2>
+        <table>
+          <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>Protocol engine</td><td>Explicit states with invariants (no acceptance without an independent method).</td></tr>
+            <tr><td>Event log</td><td>Append-only, hash-chained; the source of truth for state, replay and receipts.</td></tr>
+            <tr><td>Four agent roles</td><td>Planner, Analyst, Verifier, Adjudicator - each with a strict output schema.</td></tr>
+            <tr><td>Tool sandbox</td><td>Read-only SQL with row/time limits, plus an independent row-level recompute.</td></tr>
+            <tr><td>Model gateway</td><td>Any OpenAI-compatible endpoint, or the deterministic offline policy.</td></tr>
+            <tr><td>Receipts</td><td>Sealed, re-runnable proof of an accepted answer.</td></tr>
+            <tr><td>Console</td><td>The live docket, the transcript and the receipt.</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </main>
+  </body>
+</html>

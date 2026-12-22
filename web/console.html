@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Console - Crosscheck</title>
+    <meta
+      name="description"
+      content="Watch a multi-agent run where every number is independently verified before it is shown."
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#transcript">Skip to the transcript</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="/console" aria-current="page">Console</a>
+          <a href="/guide">Docs</a>
+          <a class="hide-sm" href="/#how">How it works</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap console-page">
+      <div class="console">
+        <aside class="panel docket" aria-label="Run docket">
+          <div class="panel-head"><span>The Docket</span><span class="tag" id="run-status">idle</span></div>
+          <div class="panel-body">
+            <dl>
+              <div>
+                <dt>Question</dt>
+                <dd id="d-question">Nothing on the docket yet.</dd>
+              </div>
+              <div>
+                <dt>Dataset</dt>
+                <dd id="d-dataset">loading...</dd>
+              </div>
+              <div>
+                <dt>Run</dt>
+                <dd class="mono small" id="d-run">-</dd>
+              </div>
+              <div>
+                <dt>Budget</dt>
+                <dd class="small">
+                  model <span class="mono" id="b-model">0 / 24</span> &middot; tool
+                  <span class="mono" id="b-tool">0 / 24</span>
+                  <div class="meter" aria-hidden="true"><i id="b-meter"></i></div>
+                </dd>
+              </div>
+            </dl>
+            <div class="actors" aria-label="Actors">
+              <div class="actor" data-actor="planner"><span class="dot"></span>Planner</div>
+              <div class="actor" data-actor="analyst"><span class="dot"></span>Analyst &middot; SQL</div>
+              <div class="actor" data-actor="verifier"><span class="dot"></span>Verifier &middot; recompute</div>
+              <div class="actor" data-actor="adjudicator"><span class="dot"></span>Adjudicator</div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="transcript" id="transcript" aria-label="Run transcript">
+          <div class="empty" id="empty">
+            <div class="big">No run on the docket.</div>
+            <p>
+              Ask a question below. Every number will be re-derived by a second method
+              before it is shown.
+            </p>
+          </div>
+        </section>
+
+        <aside class="panel receipt" id="receipt" aria-label="Receipt" aria-live="polite">
+          <div class="kicker"><span>Receipt</span><span id="r-state">unissued</span></div>
+          <div class="eyebrow">Verified answer</div>
+          <div class="answer pending" id="r-answer">&mdash;</div>
+          <div class="confidence" id="r-confidence">awaiting a verified claim</div>
+          <div class="lines">
+            <div><span>method A</span><b>sql sandbox</b></div>
+            <div><span>method B</span><b>row recompute</b></div>
+            <div><span>attempts</span><b id="r-attempts">&mdash;</b></div>
+            <div><span>receipt</span><b id="r-hash">&mdash;</b></div>
+          </div>
+          <div class="seal" id="r-seal"></div>
+          <div class="actions">
+            <button class="btn small ghost" id="verify" disabled>Verify receipt</button>
+            <button class="btn small ghost" id="copy" disabled>Copy JSON</button>
+          </div>
+          <div class="checks" id="checks"></div>
+        </aside>
+      </div>
+
+      <form class="askbar" id="ask">
+        <div style="flex: 1 1 320px">
+          <label for="q">Ask the data</label>
+          <input
+            id="q"
+            name="q"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            value="What was net revenue in Q3 for enterprise customers?"
+          />
+          <div class="chips" aria-label="Example questions">
+            <button type="button" class="chip" data-q="What was net revenue in Q3 for enterprise customers?">
+              revenue &middot; Q3 &middot; enterprise
+            </button>
+            <button type="button" class="chip" data-q="What was net revenue in Q2 for midmarket customers?">
+              revenue &middot; Q2 &middot; midmarket
+            </button>
+            <button type="button" class="chip" data-q="What was net revenue in Q4 for smb customers?">
+              revenue &middot; Q4 &middot; smb
+            </button>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="run">Run the protocol</button>
+      </form>
+    </main>
+
+    <script type="module" src="/assets/console.js"></script>
+  </body>
+</html>
