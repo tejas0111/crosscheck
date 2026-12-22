@@ -1155,6 +1155,27 @@ every skill used.
 - **Verify:** 250 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** the model path still needs a key; otherwise keep hardening.
 
+## Loop 69 - auth covers reads
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The judges' finding** - auth was optional and covered mutations only, leaving every
+  read open - addressed:
+  - when `CROSSCHECK_API_TOKEN` is set, every `/api` route now requires
+    `Authorization: Bearer <token>`; `/api/health` stays public so a probe can tell
+    "up" from "unauthorized";
+  - the query-string token is no longer accepted on ordinary routes (it used to be
+    accepted everywhere); the SSE stream keeps `?token=` as the one documented
+    exception because EventSource cannot set headers;
+  - rate limiting still applies to mutations.
+- **Tests first:** reads (`/api/runs`, `/api/datasets`, `/api/stats`) return 401 without
+  the token and 200 with it while health stays public; a query-string token is rejected
+  on `/api/runs/{id}` but accepted on the SSE endpoint.
+- **Docs:** README limitation, DEPLOYMENT, the web reference page and SECURITY.md's
+  threat model now state the policy.
+- **Verify:** 252 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep hardening; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

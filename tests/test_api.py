@@ -372,3 +372,22 @@ def test_run_list_includes_the_verified_answer(client):
     row = next(r for r in listed if r["id"] == run_id)
     assert row["answer"]["display"] == "$97,653.58"
     assert row["answer"]["confidence"] == "verified"
+
+
+def test_reads_require_the_token_when_configured(guarded):
+    headers = {"Authorization": "Bearer secret"}
+    assert guarded.get("/api/runs").status_code == 401
+    assert guarded.get("/api/datasets").status_code == 401
+    assert guarded.get("/api/stats").status_code == 401
+    assert guarded.get("/api/runs", headers=headers).status_code == 200
+    # Liveness stays reachable so a probe can tell "up" from "unauthorized".
+    assert guarded.get("/api/health").status_code == 200
+
+
+def test_the_token_is_not_taken_from_the_query_string_except_for_sse(guarded):
+    headers = {"Authorization": "Bearer secret"}
+    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+    run_id = guarded.post("/api/runs", json=payload, headers=headers).json()["run_id"]
+    assert guarded.get(f"/api/runs/{run_id}?token=secret").status_code == 401
+    # EventSource cannot set headers, so the stream is the one documented exception.
+    assert guarded.get(f"/api/runs/{run_id}/events?token=secret").status_code == 200

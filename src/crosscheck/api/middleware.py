@@ -126,8 +126,12 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
 
     - adds X-Request-ID, timing headers and security headers to every response
     - rate-limits mutations (POST/DELETE) per client
-    - optionally requires a bearer token for mutations when CROSSCHECK_API_TOKEN is set
+    - optionally requires a bearer token for every /api route when
+      CROSSCHECK_API_TOKEN is set; /api/health stays public for probes, and the SSE
+      stream may take ?token= because EventSource cannot set headers
     """
+
+    PUBLIC_API = frozenset({"/api/health"})
 
     def __init__(
         self,
@@ -148,20 +152,20 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         method = request.method
         token = request_id_var.set(request_id)
         try:
-            if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
-                if self.api_token:
-                    header = request.headers.get("authorization", "")
-                    supplied = header.removeprefix("Bearer ").strip() or request.query_params.get(
-                        "token", ""
+            if path.startswith("/api/") and path not in self.PUBLIC_API and self.api_token:
+                header = request.headers.get("authorization", "")
+                supplied = header.removeprefix("Bearer ").strip()
+                if not supplied and path.startswith("/api/runs/") and path.endswith("/events"):
+                    supplied = request.query_params.get("token", "")
+                if supplied != self.api_token:
+                    return self._finish(
+                        JSONResponse({"detail": "unauthorized"}, status_code=401),
+                        request_id,
+                        started,
+                        method,
+                        path,
                     )
-                    if supplied != self.api_token:
-                        return self._finish(
-                            JSONResponse({"detail": "unauthorized"}, status_code=401),
-                            request_id,
-                            started,
-                            method,
-                            path,
-                        )
+            if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
                 client = request.client.host if request.client else "unknown"
                 if not self.limiter.allow(client):
                     return self._finish(

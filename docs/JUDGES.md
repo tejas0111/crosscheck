@@ -740,6 +740,13 @@ The mutation catalogue now also removes the resume reconstruction and each consu
 the metric registry. All 22 killable mutations are killed, so the newest code paths are
 protected by tests that notice when the rule disappears, not just when it is present.
 
+## Iteration 69 - auth on reads
+
+The token now gates every `/api` route, not just mutations (health excepted for probes;
+the SSE stream keeps a query token because EventSource cannot send headers, and ordinary
+routes no longer accept one). Two tests cover the 401/200 split and the query-token
+policy. 252 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

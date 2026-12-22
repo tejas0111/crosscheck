@@ -22,6 +22,7 @@ published answer.
 | Silent agreement between two copies of the same mistake | The verifier's method must differ from the analyst's (protocol invariant) |
 | Tampered run history | Hash-chained event log with `verify_chain` |
 | Tampered receipt | Content hash + re-execution of every step. The hash is a checksum, not a signature - a determined forger can recompute it, so re-execution is the actual control |
+| Open API port | Set `CROSSCHECK_API_TOKEN`: every `/api` route then requires `Authorization: Bearer` (health excepted; the SSE stream may use `?token=` because EventSource cannot set headers) |
 | Secret leakage | Keys live in env only, are never logged, and are excluded from events and artifacts |
 
 ## Supported versions

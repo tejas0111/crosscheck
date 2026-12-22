@@ -82,7 +82,9 @@ Suggested alerts: `crosscheck_runs_total{status="FAILED"}` increasing,
 
 The demo defaults are open on purpose. Before putting it on the public internet:
 
-1. Set `CROSSCHECK_API_TOKEN` (mutations then require a bearer token).
+1. Set `CROSSCHECK_API_TOKEN` (then every `/api` route requires `Authorization: Bearer
+   <token>`, except `/api/health`; the SSE stream also accepts `?token=` because
+   EventSource cannot set headers).
 2. Lower `CROSSCHECK_RATE_LIMIT` for your traffic.
 3. Terminate TLS at a proxy (Caddy or nginx) and keep the app on a private network.
 4. Restrict who can upload datasets - an uploaded dataset is executed as SQL (read-only,
