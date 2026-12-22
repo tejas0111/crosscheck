@@ -551,3 +551,21 @@ def test_a_receipt_whose_rejected_attempt_agrees_fails(finished):
         step.value = bad.answer.value
     checks = verify_receipt(bad.sealed(), demo_dataset())
     assert any(c.name == "rejected.disagrees" and not c.ok for c in checks)
+
+
+def test_aov_run_disputes_and_accepts():
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    outcome = orchestrator.start(
+        "What was the average order value for enterprise customers in Q3?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer is not None
+    assert outcome.answer.attempts == 2
+    verdicts = [
+        e.payload["kind"] for e in events.read(outcome.run_id) if e.type == "verdict.rendered"
+    ]
+    assert verdicts == ["DISPUTED", "ACCEPTED"]
+    assert all(c.ok for c in verify_receipt(outcome.receipt, demo_dataset()))

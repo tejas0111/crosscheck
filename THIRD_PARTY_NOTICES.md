@@ -106,6 +106,7 @@ package ships its own license metadata.
 | httpx | BSD-3-Clause | model gateway and SDK |
 | python-multipart | Apache-2.0 | dataset uploads |
 | pytest | MIT | tests (dev) |
+| pytest-cov | MIT | coverage (dev) |
 | ruff | MIT | lint (dev) |
 | mypy | MIT | types (dev) |
 

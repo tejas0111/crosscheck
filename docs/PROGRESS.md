@@ -1029,6 +1029,31 @@ every skill used.
 - **Next cycle target:** the panel's extensibility flaw - a user cannot declare a new
   metric without writing both a SQL method and an independent implementation.
 
+## Loop 64 - what the submission actually says
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A reviewer pass over `submission/SUBMISSION.md`** (the artifact judges read) against
+  the repo found seven mismatches, all fixed:
+  - AOV had no end-to-end disputed run - added one (`test_aov_run_disputes_and_accepts`:
+    DISPUTED -> ACCEPTED, receipt verifies), so "four metrics" is now true;
+  - "uploaded CSV dataset" implied SaaS uploads - uploads are warehouse-only, corrected;
+  - the receipt was said to carry "escalation" - it carries the ruling; escalation is a
+    run status, corrected;
+  - the ruling was said to be re-executed - it is checked for presence, not re-executed,
+    corrected;
+  - the offline policy is selected by a missing model *endpoint*, not a missing key,
+    corrected;
+  - pytest-cov was missing from `THIRD_PARTY_NOTICES.md` and the credits, added;
+  - the Article 12 description overstated scope - the reference-database and
+    natural-persons clauses apply to Annex III 1(a) biometric systems, corrected.
+- **Live URL re-checked:** the reviewer saw a transient 503; `curl` now returns 200 for
+  `/console` and `/api/health` on the public URL, so the link stands.
+- **Verify:** `bash scripts/verify.sh` -> `ALL CHECKS PASSED (5)`; 240 tests, ruff and
+  mypy clean.
+- **Next cycle target:** the extensibility flaw - a user still cannot declare a metric
+  without editing the source.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

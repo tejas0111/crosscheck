@@ -699,6 +699,14 @@ naive join is wrong by construction (28 vs 14 on a two-item, two-refund order), 
 demo's dispute is a property of the join rather than of the seed. No new disagreement
 was found; the contract is there to catch one when it appears.
 
+## Iteration 64 - the submission audited against the repo
+
+A reviewer compared every concrete claim in SUBMISSION.md with the code and found seven
+mismatches (an untested AOV run, SaaS uploads implied, "escalation" in the receipt, the
+ruling described as re-executed, offline selected by key vs endpoint, a missing
+pytest-cov credit, and an overstated Article 12 scope). All are fixed; the AOV claim was
+made true with a new end-to-end test rather than weakened. 240 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
