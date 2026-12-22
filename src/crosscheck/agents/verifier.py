@@ -84,7 +84,7 @@ class Verifier(Agent):
                     update={
                         "agrees": agrees,
                         "value": independent,
-                        "method": "recompute",
+                        "method": str(evidence.get("method", "recompute")),
                         "detail": evidence,
                     }
                 )

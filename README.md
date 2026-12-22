@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 210](https://img.shields.io/badge/tests-210%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 214](https://img.shields.io/badge/tests-214%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-92%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 

@@ -9,10 +9,24 @@ A protocol violation is a hard failure, not a retry.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from .models import Event, RunStatus
 
 TOLERANCE = 0.01  # currency: half a cent
+
+# The method a result was produced by is a property of the artifact, not a label an
+# agent attaches to its prose. An agent can say anything; its artifact has a shape.
+METHOD_BY_ARTIFACT_KIND = {"sql_result": "sql", "recompute_result": "recompute"}
+
+
+def artifact_kind(content: dict[str, Any]) -> str | None:
+    """Classify a result artifact from its content alone."""
+    if {"sql", "columns", "rows"} <= content.keys():
+        return "sql_result"
+    if {"method", "metric", "value"} <= content.keys():
+        return "recompute_result"
+    return None
 
 ALLOWED: dict[RunStatus, set[RunStatus]] = {
     RunStatus.CREATED: {RunStatus.PLANNING, RunStatus.FAILED},
@@ -66,15 +80,13 @@ class RunFacts:
             p = event.payload
             if event.type == "claim.proposed":
                 facts.proposal_value = p.get("value")
-                facts.proposal_method = p.get("method")
             elif event.type == "artifact.created":
-                if p.get("kind") == "sql_result":
-                    facts.proposal_artifact = p.get("artifact_id")
-                elif p.get("kind") == "recompute_result":
-                    facts.challenge_artifact = p.get("artifact_id")
+                # The role comes from the log; the method comes from the artifact kind.
+                kind = str(p.get("kind", ""))
+                role = str(p.get("role") or ("proposal" if kind == "sql_result" else "challenge"))
+                facts.record_artifact(role, str(p.get("artifact_id", "")), kind)
             elif event.type == "challenge.issued":
                 facts.challenge_value = p.get("value")
-                facts.challenge_method = p.get("method")
             elif event.type == "retry.requested":
                 facts.retries += 1
             elif event.type == "run.status":
@@ -89,6 +101,16 @@ class RunFacts:
             elif event.type == "run.completed":
                 facts.answer_published = True
         return facts
+
+    def record_artifact(self, role: str, artifact_id: str, kind: str) -> None:
+        """Record a result artifact; its method is derived from its kind."""
+        method = METHOD_BY_ARTIFACT_KIND.get(kind, kind)
+        if role == "proposal":
+            self.proposal_artifact = artifact_id
+            self.proposal_method = method
+        else:
+            self.challenge_artifact = artifact_id
+            self.challenge_method = method
 
 
 def _agree(a: float, b: float) -> bool:

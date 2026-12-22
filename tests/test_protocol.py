@@ -113,3 +113,47 @@ def test_cannot_complete_without_acceptance():
 def test_tolerance_is_currency_precision():
     f = facts(proposal_value=100.0, challenge_value=100.005)
     assert transition(RunStatus.CHALLENGING, RunStatus.ACCEPTED, f) is RunStatus.ACCEPTED
+
+
+def test_method_facts_come_from_artifacts_not_agent_labels():
+    """An agent's word is not evidence: the artifact kind is what happened."""
+    from crosscheck.events import EventStore
+
+    store = EventStore()
+    # Both agents *claim* different methods, but both artifacts are recompute results.
+    store.append("run_1", "claim.proposed", "analyst", {"value": 10.0, "method": "sql"})
+    store.append(
+        "run_1",
+        "artifact.created",
+        "tool",
+        {"kind": "recompute_result", "artifact_id": "a", "role": "proposal"},
+    )
+    store.append("run_1", "challenge.issued", "verifier", {"value": 10.0, "method": "recompute"})
+    store.append(
+        "run_1",
+        "artifact.created",
+        "tool",
+        {"kind": "recompute_result", "artifact_id": "b", "role": "challenge"},
+    )
+    facts = RunFacts.from_events(store.read("run_1"), max_retries=2)
+    assert facts.proposal_method == "recompute" and facts.challenge_method == "recompute"
+    with pytest.raises(ProtocolViolation, match="different method"):
+        transition(RunStatus.CHALLENGING, RunStatus.ACCEPTED, facts)
+
+
+def test_record_artifact_derives_the_method_from_the_kind():
+    f = RunFacts()
+    f.record_artifact("proposal", "a", "sql_result")
+    f.record_artifact("challenge", "b", "sql_result")
+    assert f.proposal_method == "sql" and f.challenge_method == "sql"
+    assert f.proposal_artifact == "a" and f.challenge_artifact == "b"
+
+
+def test_artifact_kind_is_a_property_of_content():
+    from crosscheck.protocol import artifact_kind
+
+    sql = {"sql": "SELECT 1", "columns": ["n"], "rows": [[1]], "row_count": 1}
+    recompute = {"method": "recompute", "metric": "revenue", "value": 97.0}
+    assert artifact_kind(sql) == "sql_result"
+    assert artifact_kind(recompute) == "recompute_result"
+    assert artifact_kind({"steps": []}) is None

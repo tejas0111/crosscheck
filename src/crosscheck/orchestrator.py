@@ -36,7 +36,14 @@ from .models import (
     canonical_json,
     sha256_text,
 )
-from .protocol import TOLERANCE, ProtocolViolation, RunFacts, transition
+from .protocol import (
+    METHOD_BY_ARTIFACT_KIND,
+    TOLERANCE,
+    ProtocolViolation,
+    RunFacts,
+    artifact_kind,
+    transition,
+)
 from .receipts import sql_artifact_content
 from .store import RunStore, substantive_events
 from .tools.registry import Toolbox
@@ -166,6 +173,12 @@ class Orchestrator:
         return new
 
     def _artifact(self, ctx: _Ctx, kind: str, content: dict[str, Any]) -> Artifact:
+        if kind in METHOD_BY_ARTIFACT_KIND:
+            observed = artifact_kind(content)
+            if observed != kind:
+                raise ProtocolViolation(
+                    f"artifact kind {kind!r} does not match its content ({observed!r})"
+                )
         digest = sha256_text(canonical_json(content))
         artifact = Artifact(
             id=f"art_{digest[:12]}",
@@ -436,6 +449,7 @@ class Orchestrator:
             "tool:sql",
             {
                 "artifact_id": sql_artifact.id,
+                "role": "proposal",
                 "kind": sql_artifact.kind,
                 "sha256": sql_artifact.sha256,
                 "row_count": proposed.sql_result.row_count,
@@ -452,8 +466,7 @@ class Orchestrator:
             sql_artifact.id,
         )
         facts.proposal_value = proposal.value
-        facts.proposal_method = "sql"
-        facts.proposal_artifact = sql_artifact.id
+        facts.record_artifact("proposal", sql_artifact.id, sql_artifact.kind)
         self._transition(ctx, facts, RunStatus.EXECUTING)
         self._transition(ctx, facts, RunStatus.CHALLENGING)
 
@@ -479,6 +492,7 @@ class Orchestrator:
             "tool:recompute",
             {
                 "artifact_id": recompute_artifact.id,
+                "role": "challenge",
                 "kind": recompute_artifact.kind,
                 "sha256": recompute_artifact.sha256,
             },
@@ -493,8 +507,7 @@ class Orchestrator:
             recompute_artifact.id,
         )
         facts.challenge_value = challenge.value
-        facts.challenge_method = "recompute"
-        facts.challenge_artifact = recompute_artifact.id
+        facts.record_artifact("challenge", recompute_artifact.id, recompute_artifact.kind)
 
         if challenge.agrees:
             self._transition(ctx, facts, RunStatus.ACCEPTED)
@@ -614,13 +627,13 @@ class Orchestrator:
                 "tool:recompute",
                 {
                     "artifact_id": recompute_artifact.id,
+                    "role": "challenge",
                     "kind": recompute_artifact.kind,
                     "sha256": recompute_artifact.sha256,
                 },
             )
             facts.challenge_value = challenge.value
-            facts.challenge_method = "recompute"
-            facts.challenge_artifact = recompute_artifact.id
+            facts.record_artifact("challenge", recompute_artifact.id, recompute_artifact.kind)
             recompute_sha = recompute_artifact.sha256
 
         if challenge is not None and challenge.agrees:

@@ -905,6 +905,37 @@ every skill used.
 - **Top open risk:** no hosted-model demo (no key), same-author methods, no public repo/video.
 - **Next cycle target:** re-check rules; look for another concrete defect the panel named.
 
+## Loop 59 - method facts come from artifacts
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's tautology objection, answered structurally:**
+  - `RunFacts.from_events` no longer reads the `method` field an agent puts in
+    `claim.proposed` / `challenge.issued`. It derives each method from the kind of the
+    artifact that was actually created (`sql_result` -> `sql`, `recompute_result` ->
+    `recompute`), via `RunFacts.record_artifact`.
+  - The orchestrator no longer stamps `facts.proposal_method = "sql"` or
+    `facts.challenge_method = "recompute"`; it records the artifact and lets the kind
+    decide (three call sites removed).
+  - `artifact.created` events now carry the artifact's `role`, so the event-log
+    projection does not have to guess which side produced an artifact.
+  - `Orchestrator._artifact` rejects an artifact whose content does not match its
+    declared kind (`artifact_kind()` classifies by shape), so a kind is a property of
+    the content, not just a label at the call site.
+  - The verifier no longer overwrites a model's method with a literal; it takes the
+    evidence's own method.
+- **Tests first:** three new tests failed before the change - a lying agent's labels are
+  ignored, `record_artifact` derives the method, and `artifact_kind` classifies content.
+  The first also proves the protocol now *rejects* acceptance when both artifacts are
+  recompute results even though the agents claim different methods.
+- **Verify:** `bash scripts/verify.sh` -> `ALL CHECKS PASSED (5)`; 214 tests, ruff and
+  mypy clean.
+- **Scorecard:** the panel's ~6.1-6.7 weighted remains the working number. This removes
+  one named structural objection (asserted method labels) but not the others
+  (no hosted-model demo, same-author methods, no public repo/video).
+- **Next cycle target:** sharpen the demo or the submission's framing of what is
+  independently verified.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

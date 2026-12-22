@@ -652,6 +652,21 @@ checks the receipt's event digest against the run log.
 The structural objections (no hosted-model demo, same-author methods, no public repo or
 video) are unchanged and need resources this environment does not have.
 
+## Iteration 59 - the method invariant is structural now
+
+The second-round panel's first flaw was that the "different method" invariant was
+tautological: the orchestrator stamped `sql`/`recompute` and the verifier overwrote a
+model's method. That is now derived from artifacts:
+
+- `RunFacts` derives each method from the artifact kind, not from agent-declared labels,
+  and the event log records each artifact's role;
+- the orchestrator records artifacts instead of assigning method strings;
+- an artifact whose content does not match its declared kind is rejected;
+- a test shows two recompute artifacts are refused for acceptance even when the agents
+  claim different methods.
+
+Still open: no hosted-model demo, same-author methods, no public repo or uploaded video.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

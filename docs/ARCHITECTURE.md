@@ -162,7 +162,9 @@ stateDiagram-v2
 **Invariants enforced on every transition** (violation raises and the run fails loudly):
 
 1. A claim cannot be `ACCEPTED` unless a challenge artifact exists.
-2. A verifier's method must differ from the analyst's method (`sql` != `recompute`).
+2. A verifier's method must differ from the analyst's method - and the method is
+   derived from the artifact kind (SQL result vs recompute result), never from what an
+   agent says it used (`sql` != `recompute`).
 3. An `ESCALATED` run may never publish a numeric answer.
 4. Retries may not exceed `max_retries` or the token/time budget.
 5. Every event hash chains to its predecessor; a broken chain invalidates the run.
