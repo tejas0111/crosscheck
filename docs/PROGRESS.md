@@ -1642,6 +1642,23 @@ every skill used.
 - **Verify:** 299 tests passed twice, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 98 - the online path's failure modes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The remaining locally fixable high-weight gap:** the model path was only
+  demonstrated on the happy path. Five failure-path tests now pin what happens when a
+  real model misbehaves:
+  - invalid JSON is repaired once, with the validation error sent back;
+  - two invalid outputs fall back to the offline policy (and the run still completes);
+  - a hallucinated table (SQL error) falls back;
+  - a gateway timeout falls back;
+  - with the fallback disabled, the failure fails the run loudly (status FAILED).
+- **Mechanism:** a role-keyed `FlakyGateway` wraps the scripted model, so each test
+  fails exactly the Planner or Analyst call it is about.
+- **Verify:** 304 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

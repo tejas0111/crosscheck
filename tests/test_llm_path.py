@@ -145,3 +145,99 @@ def test_the_analyst_prompt_describes_the_dataset_it_actually_gets():
     )
     assert "subscriptions" in gateway.system and "accounts" in gateway.system
     assert "order_items" not in gateway.system
+
+
+QUESTION_TEXT = "What was net revenue in Q3 for enterprise customers?"
+
+
+class FlakyGateway:
+    """Fails the calls for one role, then behaves like the scripted model."""
+
+    name = "flaky"
+
+    def __init__(self, failures: dict[str, list]) -> None:
+        self.inner = ScriptedGateway()
+        self.failures = {role: list(items) for role, items in failures.items()}
+        self.calls = 0
+        self.prompts: list[str] = []
+
+    def complete(self, system: str, user: str) -> ModelResponse:
+        self.calls += 1
+        self.prompts.append(user)
+        for role, items in self.failures.items():
+            if f"You are the {role}" in system and items:
+                failure = items.pop(0)
+                if isinstance(failure, Exception):
+                    raise failure
+                return ModelResponse(
+                    text=failure, model="flaky", prompt_tokens=1, completion_tokens=1
+                )
+        return self.inner.complete(system, user)
+
+
+def _run(gateway, fallback: str = "policy"):
+    events, runs = EventStore(), RunStore()
+    settings = Settings(
+        model_base_url="http://scripted.invalid/v1", model_fallback=fallback
+    )
+    orchestrator = Orchestrator(settings, events, runs)
+    orchestrator._gateway = lambda: gateway  # type: ignore[method-assign]
+    outcome = orchestrator.start(QUESTION_TEXT, demo_dataset(), pace_ms=0)
+    return outcome, [e.type for e in events.read(outcome.run_id)]
+
+
+def test_invalid_json_is_repaired_once():
+    gateway = FlakyGateway({"Planner": ["this is not json"]})
+    outcome, kinds = _run(gateway)
+    assert outcome.status is RunStatus.COMPLETED
+    assert kinds.count("model.called") >= 2
+    # the repair prompt carries the validation error back to the model
+    assert "json" in gateway.prompts[1].lower()
+
+
+def test_two_invalid_outputs_fall_back_to_the_policy():
+    gateway = FlakyGateway({"Planner": ["not json", "still not json"]})
+    outcome, kinds = _run(gateway)
+    assert outcome.status is RunStatus.COMPLETED
+    assert "model.fallback" in kinds
+
+
+def test_a_hallucinated_table_falls_back_to_the_policy():
+    bad_sql = json.dumps(
+        {
+            "claim": "x",
+            "value": 1.0,
+            "unit": "USD",
+            "sql": "SELECT * FROM does_not_exist",
+            "method": "sql",
+            "reasoning": "x",
+        }
+    )
+    gateway = FlakyGateway({"Analyst": [bad_sql]})
+    outcome, kinds = _run(gateway)
+    assert outcome.status is RunStatus.COMPLETED
+    assert "model.fallback" in kinds
+
+
+def test_a_gateway_timeout_falls_back_to_the_policy():
+    from crosscheck.llm.base import ModelError
+
+    gateway = FlakyGateway({"Planner": [ModelError("upstream timeout")]})
+    outcome, kinds = _run(gateway)
+    assert outcome.status is RunStatus.COMPLETED
+    assert "model.fallback" in kinds
+
+
+def test_without_fallback_a_model_failure_fails_the_run():
+    from crosscheck.llm.base import ModelError
+
+    events, runs = EventStore(), RunStore()
+    settings = Settings(model_base_url="http://scripted.invalid/v1", model_fallback="none")
+    orchestrator = Orchestrator(settings, events, runs)
+    orchestrator._gateway = lambda: FlakyGateway(  # type: ignore[method-assign]
+        {"Planner": [ModelError("upstream timeout")]}
+    )
+    with pytest.raises(ModelError):
+        orchestrator.start(QUESTION_TEXT, demo_dataset(), pace_ms=0)
+    run_id = runs.list_runs()[0]["id"]
+    assert runs.get_run(run_id)["status"] == "FAILED"

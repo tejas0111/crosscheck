@@ -859,6 +859,13 @@ The card generator was the real source of the "109 tests" the judges kept seeing
 generated HTML had been edited instead. The card now shows the stable 5/5 gate checks
 and 6 ADRs, was re-rendered, and the walkthrough was re-rendered with it.
 
+## Iteration 98 - online failure paths
+
+The model path's error handling is now tested: invalid JSON is repaired once with the
+validation error fed back, double-invalid output and a hallucinated table and a gateway
+timeout each fall back to the offline policy, and with the fallback disabled the run
+fails loudly. 304 tests.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
