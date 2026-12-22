@@ -768,6 +768,23 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 50 - scripts are linted too
+
+- **Rules re-checked:** no change.
+- **Submission read-through:** read the whole submission against the repo - every number,
+  link and claim is current, so no edits were needed.
+- **Build:** closed the last self-documented gap ("scripts/ is not linted"). Fixed the real
+  issues (unused imports, placeholder-free f-strings, `zip(strict=True)`, a file handle and
+  a `try/except/pass`), wrapped the two long lines in operational scripts, and exempted only
+  the three video-pipeline files whose long lines are ffmpeg filter graphs and HTML
+  templates (documented in `pyproject.toml`).
+- **The gate now covers `src`, `tests` and `scripts`** (`make check` and `scripts/verify.sh`).
+- **Verified:** all scripts compile and import, a 3-run load test verified 3/3, the
+  benchmark still runs.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

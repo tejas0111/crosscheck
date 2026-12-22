@@ -25,7 +25,6 @@ from crosscheck.dataset import demo_dataset  # noqa: E402
 from crosscheck.events import EventStore  # noqa: E402
 from crosscheck.orchestrator import Orchestrator  # noqa: E402
 from crosscheck.store import RunStore  # noqa: E402
-from crosscheck.warehouse import Warehouse  # noqa: E402
 
 QUESTIONS = {
     "revenue": "What was net revenue in Q3 for enterprise customers?",

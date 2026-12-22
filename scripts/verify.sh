@@ -48,7 +48,7 @@ mcp_smoke() {
 
 echo "Crosscheck verification ($ROOT)"
 echo
-step "lint (ruff)"        .venv/bin/ruff check src tests
+step "lint (ruff)"        .venv/bin/ruff check src tests scripts
 step "types (mypy)"       .venv/bin/mypy src
 step "tests (pytest)"     "$PY" -m pytest -q
 step "protocol run"      demo_run

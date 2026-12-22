@@ -65,13 +65,13 @@ def build(which: str) -> tuple[list[tuple[float, float, str]], float]:
     assert len(beats) == len(durations), f"{which}: {len(beats)} beats vs {len(durations)} durations"
     cues: list[tuple[float, float, str]] = []
     cursor = 0.0
-    for beat, duration in zip(beats, durations):
+    for beat, duration in zip(beats, durations, strict=True):
         parts = split_cues(beat["line"])
         weights = [max(len(p), 12) for p in parts]
         total = sum(weights)
         offset = cursor + 0.15
         usable = duration - 0.35
-        for part, weight in zip(parts, weights):
+        for part, weight in zip(parts, weights, strict=True):
             span = usable * weight / total
             cues.append((offset, min(offset + span - 0.08, cursor + duration - 0.05), part))
             offset += span
@@ -97,8 +97,8 @@ def transcript(which: str, cues: list[tuple[float, float, str]]) -> str:
     lines = [
         f"# Transcript - {FILES[which]}",
         "",
-        f"Narration with cue timings. The captions are embedded in the MP4 as a soft subtitle",
-        f"track and exported as `.srt` / `.vtt` next to it.",
+        "Narration with cue timings. The captions are embedded in the MP4 as a soft subtitle",
+        "track and exported as `.srt` / `.vtt` next to it.",
         "",
         "| Time | Narration |",
         "| --- | --- |",

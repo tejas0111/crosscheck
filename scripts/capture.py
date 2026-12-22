@@ -72,7 +72,9 @@ def main() -> int:
     parser.add_argument("--width", type=int, default=1440)
     parser.add_argument("--height", type=int, default=1000)
     parser.add_argument("--port", type=int, default=9222)
-    parser.add_argument("--wait-for", default="", help="JS expression that becomes true when the run is done")
+    parser.add_argument(
+        "--wait-for", default="", help="JS expression that becomes true when the run is done"
+    )
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -81,6 +83,7 @@ def main() -> int:
     out.mkdir(parents=True)
 
     env = dict(os.environ, INSTABOX_HEADLESS="1")
+    log_file = open(out / "chromium.log", "wb")  # noqa: SIM115 - closed after the process
     browser = subprocess.Popen(
         [
             "chromium",
@@ -96,7 +99,7 @@ def main() -> int:
         ],
         env=env,
         stdout=subprocess.DEVNULL,
-        stderr=open(out / "chromium.log", "wb"),
+        stderr=log_file,
     )
     try:
         cdp = CDP(page_target(args.port))
@@ -122,6 +125,7 @@ def main() -> int:
         print(f"captured {frame} frames; cards={events}; status={errors}")
         cdp.close()
     finally:
+        log_file.close()
         browser.terminate()
         try:
             browser.wait(timeout=5)

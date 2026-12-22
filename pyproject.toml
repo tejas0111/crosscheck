@@ -52,3 +52,9 @@ skip_covered = true
 testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# Video tooling embeds ffmpeg filter graphs and HTML templates: long lines are the medium.
+"scripts/make_cards.py" = ["E501"]
+"scripts/make_video.py" = ["E501"]
+"scripts/make_subtitles.py" = ["E501"]

@@ -8,7 +8,7 @@ test:
 	.venv/bin/python -m pytest
 
 lint:
-	.venv/bin/ruff check src tests
+	.venv/bin/ruff check src tests scripts
 
 typecheck:
 	.venv/bin/mypy src

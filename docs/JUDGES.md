@@ -555,6 +555,14 @@ event, both when started and when resumed.
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 50 - the tooling is linted too
+
+What changed: `scripts/` joined the lint gate. Real issues were fixed and only the video
+pipeline's inherently long ffmpeg/HTML lines are exempted, with the reason recorded.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

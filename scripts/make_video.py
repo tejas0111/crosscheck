@@ -15,7 +15,6 @@ into the frames by hand.
 from __future__ import annotations
 
 import argparse
-import shutil
 import subprocess
 import time
 from pathlib import Path
