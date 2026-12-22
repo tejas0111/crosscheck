@@ -1925,6 +1925,26 @@ every skill used.
 - **Verify:** 338 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 118 - panel round 14
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 14** (three fresh judges): weighted **7.70 / 7.10 / 6.70**, rank
+  **top 3-10%** - the best round so far (the veteran gave 9 for architecture and 8 for
+  innovation).
+- **Fixed from their reports:**
+  - **the API bearer token was compared with `!=`**; it now uses
+    `hmac.compare_digest`;
+  - **the submission's mutation numbers were stale** (55/54 while the catalogue is
+    57/56); corrected;
+  - **the adjudicator's "third computation"** was described more strongly than it is:
+    it computes the naive value itself but takes the row-level value from the metric's
+    shared independent implementation. Its docstring now says exactly that instead of
+    adding a fourth copy for appearance.
+- **No test count change** (the fixes are a constant-time compare and documentation).
+- **Verify:** 338 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

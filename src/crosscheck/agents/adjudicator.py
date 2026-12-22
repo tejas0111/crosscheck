@@ -132,7 +132,13 @@ class Adjudicator(Agent):
         return round(naive_net, 2)
 
     def _own_numbers(self, sub_question: SubQuestion) -> tuple[float | None, float | None]:
-        """Re-derive both sides' numbers here instead of trusting one side's payload."""
+        """Re-derive both sides' numbers here instead of trusting one side's payload.
+
+        The naive value is computed in this class (see `_naive_join_value`); the
+        row-level value comes from the metric's shared independent implementation,
+        which is the same code the verifier uses - the adjudicator does not pretend
+        to a fourth implementation.
+        """
         dataset = self.toolbox.dataset
         filters = sub_question.filters
         try:

@@ -7,6 +7,7 @@ numbers you need to operate it.
 
 from __future__ import annotations
 
+import hmac
 import re
 import threading
 import time
@@ -157,7 +158,7 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                 supplied = header.removeprefix("Bearer ").strip()
                 if not supplied and path.startswith("/api/runs/") and path.endswith("/events"):
                     supplied = request.query_params.get("token", "")
-                if supplied != self.api_token:
+                if not hmac.compare_digest(supplied, self.api_token):
                     return self._finish(
                         JSONResponse({"detail": "unauthorized"}, status_code=401),
                         request_id,
