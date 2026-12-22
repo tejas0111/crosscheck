@@ -15,6 +15,9 @@ typecheck:
 
 check: lint typecheck test
 
+coverage:
+	.venv/bin/python -m pytest --cov=crosscheck --cov-report=term-missing
+
 verify:
 	bash scripts/verify.sh
 

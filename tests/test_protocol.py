@@ -22,6 +22,24 @@ def facts(**kwargs) -> RunFacts:
     return base
 
 
+def test_facts_are_projected_from_events():
+    from crosscheck.events import EventStore
+
+    store = EventStore()
+    store.append("run_1", "claim.proposed", "analyst", {"value": 10.0, "method": "sql"})
+    store.append("run_1", "artifact.created", "tool:sql", {"kind": "sql_result", "artifact_id": "a"})
+    store.append("run_1", "challenge.issued", "verifier", {"value": 9.0, "method": "recompute"})
+    store.append("run_1", "artifact.created", "tool", {"kind": "recompute_result", "artifact_id": "b"})
+    store.append("run_1", "retry.requested", "protocol", {})
+    store.append("run_1", "adjudication.ruled", "adjudicator", {"actionable": False})
+    facts = RunFacts.from_events(store.read("run_1"), max_retries=2)
+    assert facts.proposal_value == 10.0 and facts.challenge_value == 9.0
+    assert facts.proposal_method == "sql" and facts.challenge_method == "recompute"
+    assert facts.proposal_artifact == "a" and facts.challenge_artifact == "b"
+    assert facts.retries == 1
+    assert facts.no_actionable_ruling is True
+
+
 def test_happy_path_transitions():
     f = facts()
     assert transition(RunStatus.CHALLENGING, RunStatus.ACCEPTED, f) is RunStatus.ACCEPTED

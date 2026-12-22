@@ -122,6 +122,7 @@ def test_stdio_transport(tmp_path):
             ),
             json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
             json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+            "this is not json",
         ]
     )
     process = subprocess.run(
@@ -134,5 +135,6 @@ def test_stdio_transport(tmp_path):
         timeout=60,
     )
     lines = [json.loads(line) for line in process.stdout.splitlines() if line.strip()]
-    assert [m["id"] for m in lines] == [1, 2]
+    assert [m["id"] for m in lines] == [1, 2, None]
     assert lines[1]["result"]["tools"]
+    assert lines[2]["error"]["code"] == -32700  # a bad line does not kill the server

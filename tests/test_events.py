@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from crosscheck.events import GENESIS, EventStore
 
 
@@ -50,6 +52,25 @@ def test_events_hash_changes_with_content():
     first = store.events_hash("run_1")
     store.append("run_1", "b", "system", {"x": 2})
     assert store.events_hash("run_1") != first
+
+
+def test_counts_by_type():
+    store = EventStore()
+    store.append("run_1", "a", "system", {})
+    store.append("run_1", "a", "system", {})
+    store.append("run_1", "b", "system", {})
+    assert store.counts_by_type() == {"a": 2, "b": 1}
+
+
+def test_tail_streams_then_stops_when_done():
+    store = EventStore()
+    store.append("run_1", "a", "system", {})
+    finished = {"value": False}
+    stream = store.tail("run_1", done=lambda: finished["value"])
+    assert next(stream).type == "a"
+    finished["value"] = True
+    with pytest.raises(StopIteration):
+        next(stream)
 
 
 def test_read_after_seq():
