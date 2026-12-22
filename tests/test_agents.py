@@ -247,3 +247,40 @@ def test_the_adjudicator_recomputes_instead_of_trusting_the_verifier_facts():
     adjudicator = Adjudicator(None, Budget(), Toolbox(dataset, SQLSandbox(dataset), Budget()))
     ruling = adjudicator._rule(proposal, challenge, sub)
     assert ruling.culprit == "analyst"
+
+
+@pytest.mark.parametrize("metric", ["revenue", "order_count", "aov"])
+def test_the_adjudicators_naive_value_matches_the_ordinary_query(metric: str):
+    """Its own Python computation must agree with the query it replaces."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.agents.analyst import naive_sql
+    from crosscheck.tools.sql import SQLSandbox
+
+    dataset = demo_dataset()
+    filters = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
+    sandbox = SQLSandbox(dataset)
+    try:
+        expected = float(sandbox.execute(naive_sql(metric, filters)).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    assert Adjudicator._naive_join_value(dataset, metric, filters) == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def test_the_adjudicators_naive_mrr_matches_the_ordinary_query():
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.agents.analyst import naive_mrr_sql
+    from crosscheck.dataset import demo_saas_dataset
+    from crosscheck.tools.sql import SQLSandbox
+
+    dataset = demo_saas_dataset()
+    filters = {"segment": "enterprise"}
+    sandbox = SQLSandbox(dataset)
+    try:
+        expected = float(sandbox.execute(naive_mrr_sql(filters)).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    assert Adjudicator._naive_join_value(dataset, "mrr", filters) == pytest.approx(
+        expected, abs=0.01
+    )

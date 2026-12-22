@@ -263,6 +263,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            except (ModelError, AgentError, SQLError) as exc:",
         "            except (ModelError, AgentError) as exc:",
     ),
+    (
+        "adjudicator-naive-ignores-fan-out",
+        "src/crosscheck/agents/adjudicator.py",
+        "            repeats = max(1, refund_rows.get(oid, 0))",
+        "            repeats = 1",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

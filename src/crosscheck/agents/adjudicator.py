@@ -7,13 +7,15 @@ total. If the evidence is not decisive it refuses to guess and the run escalates
 
 from __future__ import annotations
 
+from collections import defaultdict
+
+from ..dataset import Dataset
 from ..llm.base import ModelError
 from ..llm.prompts import adjudicator_system, adjudicator_user
 from ..models import Challenge, Proposal, Ruling, SubQuestion
 from ..protocol import TOLERANCE
 from ..tools.recompute import recompute_metric
-from ..tools.sql import SQLResult, SQLSandbox
-from .analyst import naive_sql
+from ..tools.sql import SQLResult
 from .base import Agent, AgentError
 
 
@@ -60,18 +62,81 @@ class Adjudicator(Agent):
             )
         return ruling
 
+    @staticmethod
+    def _naive_join_value(dataset: Dataset, metric: str, filters: dict[str, str]) -> float:
+        """What the ordinary joined query would return, computed here in Python.
+
+        The adjudicator's own third computation: it neither runs the analyst's SQL
+        nor reads the verifier's evidence payload.
+        """
+        segment, start = filters.get("segment"), filters.get("start")
+        end, status = filters.get("end"), filters.get("status")
+
+        if metric == "mrr":
+            accounts = {
+                str(a["account_id"])
+                for a in dataset.table("accounts")
+                if not segment or a.get("segment") == segment
+            }
+            return round(
+                sum(
+                    float(s["mrr"])
+                    for s in dataset.table("subscriptions")
+                    if str(s["account_id"]) in accounts
+                ),
+                2,
+            )
+
+        orders: set[str] = set()
+        for order in dataset.table("orders"):
+            if segment and order.get("segment") != segment:
+                continue
+            created = str(order.get("created_at", ""))
+            if start and created < start:
+                continue
+            if end and created > end:
+                continue
+            if status and order.get("status") != status:
+                continue
+            orders.add(str(order["order_id"]))
+
+        item_rows: dict[str, int] = defaultdict(int)
+        item_total: dict[str, float] = defaultdict(float)
+        for item in dataset.table("order_items"):
+            oid = str(item["order_id"])
+            if oid in orders:
+                item_rows[oid] += 1
+                item_total[oid] += float(item["qty"]) * float(item["unit_price"])
+        refund_rows: dict[str, int] = defaultdict(int)
+        refund_total: dict[str, float] = defaultdict(float)
+        for refund in dataset.table("refunds"):
+            oid = str(refund["order_id"])
+            if oid in orders:
+                refund_rows[oid] += 1
+                refund_total[oid] += float(refund["amount"])
+
+        naive_rows = 0
+        naive_items = 0.0
+        naive_refunds = 0.0
+        for oid in orders:
+            rows = item_rows.get(oid, 0)
+            repeats = max(1, refund_rows.get(oid, 0))
+            naive_rows += rows * repeats
+            naive_items += item_total.get(oid, 0.0) * repeats
+            naive_refunds += refund_total.get(oid, 0.0) * rows
+        naive_net = naive_items - naive_refunds
+        if metric == "order_count":
+            return float(naive_rows)
+        if metric == "aov":
+            return round(naive_net / naive_rows, 2) if naive_rows else 0.0
+        return round(naive_net, 2)
+
     def _own_numbers(self, sub_question: SubQuestion) -> tuple[float | None, float | None]:
         """Re-derive both sides' numbers here instead of trusting one side's payload."""
         dataset = self.toolbox.dataset
         filters = sub_question.filters
         try:
-            sandbox = SQLSandbox(dataset)
-            try:
-                naive = float(
-                    sandbox.execute(naive_sql(sub_question.metric, filters)).scalar() or 0.0
-                )
-            finally:
-                sandbox.close()
+            naive = self._naive_join_value(dataset, sub_question.metric, filters)
             row = float(
                 recompute_metric(
                     dataset,

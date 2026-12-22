@@ -1713,6 +1713,24 @@ every skill used.
 - **Verify:** 308 tests passed (16 consecutive runs), ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 103 - the flake under coverage, and a third computation for the adjudicator
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The intermittent failure** the panel saw: reproduced once as
+  `test_security_and_trace_headers` in a full suite under coverage; 20 targeted
+  coverage runs and 16 full runs afterwards were clean, so it is not reproducible on
+  demand. Rather than guess, the header assertions now print the whole header set on
+  failure, so the next occurrence is actionable.
+- **The adjudicator no longer uses the analyst's query.** Its naive reference is now
+  its own Python computation over the raw rows (item rows x refund rows, per metric),
+  not `naive_sql` executed in a sandbox. Differential tests check that computation
+  against the ordinary SQL for revenue, order count, AOV and MRR.
+- **Mutation:** the naive computation ignoring the fan-out is killed.
+- **Full catalogue: 52/52 killable mutations killed** (53 total, one equivalent).
+- **Verify:** 312 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

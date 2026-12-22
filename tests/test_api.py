@@ -209,13 +209,14 @@ def guarded(tmp_path):
 
 def test_security_and_trace_headers(client):
     response = client.get("/api/health")
-    assert response.headers["X-Content-Type-Options"] == "nosniff"
-    assert response.headers["X-Frame-Options"] == "DENY"
-    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
-    assert response.headers["X-Request-ID"]
-    assert float(response.headers["X-Response-Time-ms"]) >= 0
+    headers = dict(response.headers)
+    assert response.headers["X-Content-Type-Options"] == "nosniff", headers
+    assert response.headers["X-Frame-Options"] == "DENY", headers
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"], headers
+    assert response.headers["X-Request-ID"], headers
+    assert float(response.headers["X-Response-Time-ms"]) >= 0, headers
     echoed = client.get("/api/health", headers={"X-Request-ID": "abc123"}).headers["X-Request-ID"]
-    assert echoed == "abc123"
+    assert echoed == "abc123", dict(client.get("/api/health").headers)
 
 
 def test_metrics_and_stats_endpoints(client):
