@@ -868,6 +868,22 @@ every skill used.
 - **Next cycle target:** re-judge after the fixes, and close the highest-scoring fixable
   flaw (architecture deductions).
 
+## Loop 57 - the sandbox builds its database once per run
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Highest remaining architecture deduction** (from the independent panel): "the whole
+  dataset is rebuilt into a fresh SQLite DB on every query". Fixed: the sandbox now builds
+  its read-only in-memory database once per run and reuses it; the per-query deadline
+  handler is reset so it cannot leak into the next query, and the sandbox is closed when
+  the run ends (and by the receipt verifier).
+- **Measured:** median disputed run 11 ms -> **9 ms**; 8 concurrent runs 0.27 s -> **0.12 s**
+  (**29 -> 65.5 runs/s**). `docs/BENCHMARK.md` regenerated; README and submission updated.
+- **Tests:** three new sandbox tests (built once, still read-only, per-query time limit).
+- **Scorecard:** the panel's ~6.7-7.25 remains the working number until the re-judge.
+- **Top open risk:** structural (model, independence, public links).
+- **Next cycle target:** re-judge on this clean HEAD.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

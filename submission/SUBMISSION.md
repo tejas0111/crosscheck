@@ -107,8 +107,8 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.
-- Measured performance on a 4-vCPU box: a full disputed run is a median 11 ms, and eight
-  concurrent runs finish in about 0.3 s (docs/BENCHMARK.md; numbers vary with load). An
+- Measured performance on a 4-vCPU box: a full disputed run is a median 9 ms, and eight
+  concurrent runs finish in about 0.12 s (docs/BENCHMARK.md; numbers vary with load). An
   HTTP load test of the running service (20 runs x 3 rounds at concurrency 5) completed
   and verified all 60 runs at 8.3 runs/s, with a 37 ms median start latency
   (docs/LOADTEST.md).
