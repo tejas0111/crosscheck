@@ -328,3 +328,18 @@ def test_runs_are_paginated(client):
     assert second and second[0]["id"] != page.json()[0]["id"]
     assert client.get("/api/runs", params={"limit": 0}).status_code == 422
     assert client.get("/api/runs", params={"offset": -1}).status_code == 422
+
+
+def test_openapi_documents_typed_errors(client):
+    spec = client.get("/api/openapi.json").json()
+    assert "ErrorOut" in spec["components"]["schemas"]
+
+    def error_ref(path: str, method: str, code: str) -> str:
+        responses = spec["paths"][path][method]["responses"]
+        schema = responses[code]["content"]["application/json"]["schema"]
+        return schema.get("$ref", "")
+
+    assert error_ref("/api/runs/{run_id}", "get", "404").endswith("ErrorOut")
+    assert error_ref("/api/runs", "post", "404").endswith("ErrorOut")
+    assert error_ref("/api/runs", "post", "429").endswith("ErrorOut")
+    assert error_ref("/api/runs/{run_id}/receipt", "get", "404").endswith("ErrorOut")

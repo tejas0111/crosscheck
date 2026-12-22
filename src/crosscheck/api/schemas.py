@@ -14,6 +14,12 @@ from pydantic import BaseModel, Field
 from ..models import Event, FinalAnswer, Receipt
 
 
+class ErrorOut(BaseModel):
+    """The body of every error response (`{"detail": "..."}`)."""
+
+    detail: str
+
+
 class HealthOut(BaseModel):
     ok: bool
     dataset: str
@@ -99,6 +105,7 @@ __all__ = [
     "ClaimOut",
     "DatasetDeletedOut",
     "DatasetOut",
+    "ErrorOut",
     "DemoDatasetOut",
     "Event",
     "HealthOut",

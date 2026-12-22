@@ -34,6 +34,7 @@ from .schemas import (
     DatasetDeletedOut,
     DatasetOut,
     DemoDatasetOut,
+    ErrorOut,
     HealthOut,
     ResumeOut,
     RunCreatedOut,
@@ -41,6 +42,14 @@ from .schemas import (
     RunRecordOut,
     VerifyOut,
 )
+
+# Declared on routes so the OpenAPI contract covers failures, not just successes.
+NOT_FOUND: dict = {404: {"model": ErrorOut, "description": "Not found"}}
+MUTATION_ERRORS: dict = {
+    401: {"model": ErrorOut, "description": "Missing or invalid bearer token"},
+    404: {"model": ErrorOut, "description": "Unknown dataset"},
+    429: {"model": ErrorOut, "description": "Rate limit exceeded"},
+}
 
 TERMINAL = {
     RunStatus.COMPLETED.value,
@@ -212,7 +221,7 @@ def create_app(
     def list_datasets() -> list[dict[str, Any]]:
         return [info.to_dict() for info in warehouse.list()]
 
-    @app.get("/api/datasets/{name}", response_model=DatasetOut)
+    @app.get("/api/datasets/{name}", response_model=DatasetOut, responses=NOT_FOUND)
     def get_dataset(name: str) -> dict[str, Any]:
         for info in warehouse.list():
             if info.name == name:
@@ -236,7 +245,7 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return info.to_dict()
 
-    @app.delete("/api/datasets/{name}", response_model=DatasetDeletedOut)
+    @app.delete("/api/datasets/{name}", response_model=DatasetDeletedOut, responses=NOT_FOUND)
     def delete_dataset(name: str) -> dict[str, str]:
         try:
             deleted = warehouse.delete(name)
@@ -298,7 +307,7 @@ def create_app(
             "sample_question": "What was net revenue in Q3 for enterprise customers?",
         }
 
-    @app.post("/api/runs", response_model=RunCreatedOut)
+    @app.post("/api/runs", response_model=RunCreatedOut, responses=MUTATION_ERRORS)
     def create_run(
         request: RunRequest,
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
@@ -328,7 +337,7 @@ def create_app(
         response.headers["X-Total-Count"] = str(runs.count_runs())
         return runs.list_runs(limit=limit, offset=offset)
 
-    @app.get("/api/runs/{run_id}", response_model=RunDetailOut)
+    @app.get("/api/runs/{run_id}", response_model=RunDetailOut, responses=NOT_FOUND)
     def get_run(run_id: str) -> dict[str, Any]:
         record = runs.get_run(run_id)
         if record is None:
@@ -341,7 +350,11 @@ def create_app(
             "claims": runs.claims_for(run_id),
         }
 
-    @app.post("/api/runs/{run_id}/resume", response_model=ResumeOut)
+    @app.post(
+        "/api/runs/{run_id}/resume",
+        response_model=ResumeOut,
+        responses={**NOT_FOUND, 409: {"model": ErrorOut, "description": "Resume failed"}},
+    )
     def resume_run(run_id: str) -> dict[str, Any]:
         if runs.get_run(run_id) is None:
             raise HTTPException(status_code=404, detail="run not found")
@@ -383,20 +396,20 @@ def create_app(
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
-    @app.get("/api/runs/{run_id}/events.json", response_model=list[Event])
+    @app.get("/api/runs/{run_id}/events.json", response_model=list[Event], responses=NOT_FOUND)
     def events_json(run_id: str) -> list[dict[str, Any]]:
         if runs.get_run(run_id) is None:
             raise HTTPException(status_code=404, detail="run not found")
         return [event.model_dump() for event in events.read(run_id)]
 
-    @app.get("/api/runs/{run_id}/receipt", response_model=Receipt)
+    @app.get("/api/runs/{run_id}/receipt", response_model=Receipt, responses=NOT_FOUND)
     def get_receipt(run_id: str) -> dict[str, Any]:
         receipt = runs.get_receipt(run_id)
         if receipt is None:
             raise HTTPException(status_code=404, detail="no receipt for this run")
         return receipt.model_dump()
 
-    @app.get("/api/runs/{run_id}/training-example")
+    @app.get("/api/runs/{run_id}/training-example", responses=NOT_FOUND)
     def training_example(run_id: str) -> dict[str, Any]:
         from ..training import dispute_example
 
@@ -408,7 +421,7 @@ def create_app(
             raise HTTPException(status_code=404, detail="no adjudicated dispute in this run")
         return row
 
-    @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut)
+    @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut, responses=NOT_FOUND)
     def verify(run_id: str) -> dict[str, Any]:
         receipt = runs.get_receipt(run_id)
         if receipt is None:
