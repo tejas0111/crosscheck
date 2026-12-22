@@ -1858,6 +1858,26 @@ every skill used.
 - **Verify:** 329 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 113 - the resume branches are tested
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's finding** that the resume path has uncovered branches is addressed
+  with crash-injection tests at four points in the log:
+  - before `EXECUTING` (resume re-proposes);
+  - after `EXECUTING` (the recorded state is EXECUTING and the resume moves on to
+    the challenge);
+  - before `ACCEPTED` on a dataset where the first challenge already agrees (the
+    resumed-accept path);
+  - before `ESCALATED` with `max_retries=0` (the resumed-escalation path).
+- **`orchestrator.py` line coverage: 93% -> 96%** (28 missed lines -> 18). The
+  remaining gaps are error and fallback branches, not the resume flow.
+- **Not done:** the duplicated attempt/resume logic was left alone - a refactor of a
+  1,000-line module is a bigger risk than the duplication, and the branches it hides
+  are now exercised.
+- **Verify:** 333 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

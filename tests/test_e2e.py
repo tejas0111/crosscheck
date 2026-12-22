@@ -853,3 +853,98 @@ def test_a_compound_question_with_a_status_filter():
     assert outcomes[1].answer.value == expected_count
     for outcome in outcomes:
         assert outcome.status is RunStatus.COMPLETED
+
+
+class SimulatedCrash(BaseException):
+    """Stands in for the process being killed: no exception handler runs."""
+
+
+def _crash_on_transition(orchestrator, target, after: bool = False):
+    original = orchestrator._transition
+
+    def transition(ctx, facts, to):
+        if to is target and not after:
+            raise SimulatedCrash(f"simulated death before {to.value}")
+        result = original(ctx, facts, to)
+        if to is target:
+            raise SimulatedCrash(f"simulated death after {to.value}")
+        return result
+
+    orchestrator._transition = transition  # type: ignore[method-assign]
+
+
+def test_resume_from_executing_completes():
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(Settings(), events, runs)
+    _crash_on_transition(first, RunStatus.EXECUTING)
+    with pytest.raises(SimulatedCrash):
+        first.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    resumed = Orchestrator(Settings(), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.receipt is not None
+    assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))
+
+
+def _agreeing_dataset():
+    from crosscheck.dataset import Dataset
+
+    return Dataset(
+        name="agreeing",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "smb", "created_at": "2026-01-01"},
+                {"order_id": "O-2", "segment": "smb", "created_at": "2026-01-02"},
+            ],
+            "order_items": [
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-2", "qty": 1, "unit_price": 20.0},
+            ],
+            "refunds": [
+                {"order_id": "O-1", "amount": 2.0},
+                {"order_id": "O-2", "amount": 5.0},
+            ],
+        },
+    )
+
+
+def test_resume_after_the_challenge_agrees_accepts():
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(Settings(), events, runs)
+    _crash_on_transition(first, RunStatus.ACCEPTED)
+    with pytest.raises(SimulatedCrash):
+        first.start("What was net revenue?", _agreeing_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    resumed = Orchestrator(Settings(), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.answer is not None
+    assert resumed.answer.value == pytest.approx(23.0)
+
+
+def test_resume_before_escalation_escalates_cleanly():
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(Settings(max_retries=0), events, runs)
+    _crash_on_transition(first, RunStatus.ESCALATED)
+    with pytest.raises(SimulatedCrash):
+        first.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    resumed = Orchestrator(Settings(max_retries=0), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.ESCALATED
+    assert resumed.answer is None
+
+
+def test_resume_when_the_log_ends_at_executing_completes():
+    """The recorded state is EXECUTING: the resume must move on to the challenge."""
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(Settings(), events, runs)
+    _crash_on_transition(first, RunStatus.EXECUTING, after=True)
+    with pytest.raises(SimulatedCrash):
+        first.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    assert runs.get_run(run_id)["status"] == RunStatus.EXECUTING.value
+    resumed = Orchestrator(Settings(), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
