@@ -154,8 +154,8 @@ the project itself. No third-party source code was copied into the application.
 - **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (runs while the review sandbox is up; `docker compose up --build` is the durable path)
 - **Video (main cut, 73s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
-- **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (63s)
-- **Technical walkthrough (1:41):** `docs/demo/crosscheck-walkthrough.mp4`
+- **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (62.6s)
+- **Technical walkthrough (1:42):** `docs/demo/crosscheck-walkthrough.mp4`
 - **What the videos show:** the deterministic offline policy, not a hosted LLM -
   there is no model key in the recording environment, and the videos never pretend
   otherwise (see `docs/demo/NOTES.md`).

@@ -216,6 +216,15 @@ def engineering() -> str:
     )
 
 
+def source_rows() -> int:
+    """Rows in the shipped demo warehouse - counted, never typed in by hand."""
+    total = 0
+    for path in sorted((ROOT / "data/demo").glob("*.csv")):
+        with path.open(encoding="utf-8") as fh:
+            total += max(sum(1 for _ in fh) - 1, 0)
+    return total
+
+
 def close() -> str:
     return page(
         """
@@ -225,7 +234,9 @@ def close() -> str:
     <div class="big" style="font-size:190px">Crosscheck</div>
     <div class="big" style="font-size:76px;color:var(--ink-2);margin-top:28px;font-weight:400;font-family:'Inter'">Don&rsquo;t trust the agents. Trust the protocol.</div>
   </div>
-  <div class="footer"><span>Apache-2.0 &middot; multi-agent protocol</span><span class="mono">99,999 rows checked &middot; 0 unverified numbers</span></div>
+  <div class="footer"><span>Apache-2.0 &middot; multi-agent protocol</span><span class="mono">"""
+        + f"{source_rows():,} source rows checked"
+        + """ &middot; 0 unverified numbers</span></div>
 </div>"""
     )
 
