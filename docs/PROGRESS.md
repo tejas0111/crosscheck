@@ -1589,6 +1589,23 @@ every skill used.
 - **Verify:** tests pass, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 94 - SSE wakes on append instead of polling
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's finding** that the event stream is a 50 ms poll loop with a thread per
+  stream, addressed: `EventStore` keeps a per-run version and a condition variable.
+  An append bumps the version and notifies; the SSE generator waits on it instead of
+  sleeping and re-querying. The one-second timeout is the fallback for appends from
+  another process, which cannot notify this one.
+- **Tests first:** an append from another thread wakes the waiter well before its
+  five-second timeout; with no append the wait returns after the timeout.
+- **Mutation:** removing `notify_all` - killed by the wake test (it would take the
+  full timeout).
+- **Full catalogue: 48/48 killable mutations killed** (49 total, one equivalent).
+- **Verify:** 297 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

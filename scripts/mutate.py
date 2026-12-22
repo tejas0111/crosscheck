@@ -190,6 +190,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '        row_value = row_own if row_own is not None else detail.get("value")',
         '        row_value = detail.get("value")',
     ),
+    (
+        "sse-waits-without-a-wakeup",
+        "src/crosscheck/events.py",
+        "            self._condition.notify_all()",
+        "            pass",
+    ),
     # -- a status filter applies in both methods ------------------------------
     (
         "status-filter-dropped-from-sql",

@@ -52,6 +52,9 @@ class EventStore:
         self._conn = sqlite3.connect(path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._lock = threading.RLock()
+        # In-process wakeups for SSE: an append bumps the run's version and notifies.
+        self._condition = threading.Condition()
+        self._versions: dict[str, int] = {}
         with self._lock, self._conn:
             self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.execute("PRAGMA busy_timeout=5000")
@@ -80,6 +83,9 @@ class EventStore:
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (run_id, seq, type_, actor, canonical_json(payload), prev_hash, digest, ts),
             )
+        with self._condition:
+            self._versions[run_id] = self._versions.get(run_id, 0) + 1
+            self._condition.notify_all()
         return Event(
             run_id=run_id,
             seq=seq,
@@ -129,6 +135,22 @@ class EventStore:
                     yield event
                 return
             time.sleep(0.05)
+
+    def version(self, run_id: str) -> int:
+        with self._condition:
+            return self._versions.get(run_id, 0)
+
+    def wait_for_change(self, run_id: str, seen: int, timeout: float = 1.0) -> int:
+        """Block until the run has new events (or the timeout); returns the version.
+
+        The timeout is the fallback for appends from another process, which cannot
+        notify this one.
+        """
+        with self._condition:
+            self._condition.wait_for(
+                lambda: self._versions.get(run_id, 0) != seen, timeout=timeout
+            )
+            return self._versions.get(run_id, 0)
 
     def verify_chain(self, run_id: str) -> bool:
         prev = GENESIS

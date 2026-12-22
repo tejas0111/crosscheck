@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 import uuid
 from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
@@ -387,6 +386,7 @@ def create_app(
 
         def generate():
             seq = int(request.headers.get("last-event-id") or 0)
+            version = events.version(run_id)
             while True:
                 batch = events.read(run_id, seq)
                 for event in batch:
@@ -400,7 +400,8 @@ def create_app(
                 if status in TERMINAL and not batch:
                     yield "event: stream.end\ndata: {}\n\n"
                     return
-                time.sleep(0.05)
+                # Woken by the next append; the timeout covers another process.
+                version = events.wait_for_change(run_id, version, timeout=1.0)
 
         return StreamingResponse(
             generate(),

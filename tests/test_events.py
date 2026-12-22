@@ -100,3 +100,31 @@ def test_the_chain_check_is_available_from_the_cli(tmp_path, capsys):
         )
     assert main(["verify-chain", "--db", db]) == 1
     assert "CHAIN BROKEN run_1" in capsys.readouterr().out
+
+
+def test_waiting_for_new_events_wakes_on_append():
+    """SSE should be woken by an append, not poll for it."""
+    import threading
+    import time
+
+    store = EventStore()
+    seen = store.version("run_1")
+    writer = threading.Thread(
+        target=lambda: (time.sleep(0.05), store.append("run_1", "step", "system", {}))
+    )
+    writer.start()
+    started = time.perf_counter()
+    version = store.wait_for_change("run_1", seen, timeout=5.0)
+    elapsed = time.perf_counter() - started
+    writer.join()
+    assert version != seen
+    assert elapsed < 4.0
+
+
+def test_waiting_for_new_events_times_out():
+    import time
+
+    store = EventStore()
+    started = time.perf_counter()
+    assert store.wait_for_change("run_1", store.version("run_1"), timeout=0.1) == 0
+    assert time.perf_counter() - started >= 0.09
