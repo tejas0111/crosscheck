@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 import uuid
 from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
@@ -75,6 +76,8 @@ class RunManager:
         self.pool = ThreadPoolExecutor(
             max_workers=max(1, workers), thread_name_prefix="crosscheck-run"
         )
+        self._resuming: set[str] = set()
+        self._resume_lock = threading.Lock()
 
     def submit(self, request: RunRequest, run_id: str | None = None) -> str:
         dataset = self.warehouse.get(request.dataset)  # raises DatasetError if unknown
@@ -86,6 +89,24 @@ class RunManager:
         )
         self.pool.submit(self._execute, run_id, request.question, request.pace_ms, dataset)
         return run_id
+
+    def submit_resume(self, run_id: str) -> bool:
+        """Queue a resume; False if one is already in flight for this run."""
+        with self._resume_lock:
+            if run_id in self._resuming:
+                return False
+            self._resuming.add(run_id)
+        self.pool.submit(self._resume, run_id)
+        return True
+
+    def _resume(self, run_id: str) -> RunOutcome | None:
+        try:
+            return self.orchestrator.resume(run_id)
+        except Exception:  # noqa: BLE001 - already recorded as run.failed events
+            return None
+        finally:
+            with self._resume_lock:
+                self._resuming.discard(run_id)
 
     def _execute(
         self, run_id: str, question: str, pace_ms: int, dataset: Dataset
@@ -364,20 +385,21 @@ def create_app(
     @app.post(
         "/api/runs/{run_id}/resume",
         response_model=ResumeOut,
-        responses={**NOT_FOUND, 409: {"model": ErrorOut, "description": "Resume failed"}},
+        status_code=202,
+        responses={
+            **NOT_FOUND,
+            409: {"model": ErrorOut, "description": "Run finished or already resuming"},
+        },
     )
     def resume_run(run_id: str) -> dict[str, Any]:
-        if runs.get_run(run_id) is None:
+        record = runs.get_run(run_id)
+        if record is None:
             raise HTTPException(status_code=404, detail="run not found")
-        try:
-            outcome = orchestrator.resume(run_id)
-        except Exception as exc:  # noqa: BLE001 - surfaced with the recorded failure
-            raise HTTPException(status_code=409, detail=f"resume failed: {exc}") from exc
-        return {
-            "run_id": run_id,
-            "status": outcome.status.value,
-            "answer": outcome.answer.model_dump() if outcome.answer else None,
-        }
+        if record["status"] in TERMINAL:
+            raise HTTPException(status_code=409, detail="run already finished")
+        if not manager.submit_resume(run_id):
+            raise HTTPException(status_code=409, detail="run is already resuming")
+        return {"run_id": run_id, "status": "resuming", "answer": None}
 
     @app.get("/api/runs/{run_id}/events")
     def stream_events(run_id: str, request: Request) -> StreamingResponse:

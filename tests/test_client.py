@@ -98,8 +98,9 @@ def test_resume_and_stats(live_url):
     with Client(live_url) as cc:
         result = cc.ask("What was net revenue in Q3 for enterprise customers?")
         resumed = cc.resume(result.run_id)
-        assert resumed["status"] == "COMPLETED"
-        assert resumed["answer"]["display"] == "$97,653.58"
+        assert resumed.status == "COMPLETED"
+        assert resumed.answer is not None
+        assert resumed.answer["display"] == "$97,653.58"
         stats = cc.stats()
         assert stats["runs"]["receipts"] >= 1
         assert stats["process"]["requests"]

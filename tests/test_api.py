@@ -445,3 +445,49 @@ def test_the_api_runs_every_part_of_a_multi_part_plan(client):
     assert first["run"]["status"] == "COMPLETED"
     part = _wait_for(client, f"{run_id}-p1")
     assert part["run"]["status"] == "COMPLETED"
+
+
+def test_resume_runs_off_the_request_thread(client):
+    """A resume returns immediately and the run finishes in the worker pool."""
+    import time
+
+    class Crash(BaseException):
+        """Stands in for the process being killed: no exception handler runs."""
+
+    orchestrator = client.app.state.manager.orchestrator
+    original_deps = orchestrator._deps
+    state = {"crashed": False}
+
+    def flaky_deps(ctx, budget):
+        deps = original_deps(ctx, budget)
+        real = deps.verifier.challenge
+
+        def challenge(*args, **kwargs):
+            if not state["crashed"]:
+                state["crashed"] = True
+                raise Crash("simulated process death")
+            return real(*args, **kwargs)
+
+        deps.verifier.challenge = challenge
+        return deps
+
+    orchestrator._deps = flaky_deps  # type: ignore[method-assign]
+    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+    run_id = client.post("/api/runs", json=payload).json()["run_id"]
+    deadline = time.monotonic() + 20
+    while not state["crashed"] and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert state["crashed"]
+
+    response = client.post(f"/api/runs/{run_id}/resume")
+    assert response.status_code == 202
+    assert response.json()["status"] == "resuming"
+    record = _wait_for(client, run_id)
+    assert record["run"]["status"] == "COMPLETED"
+    assert record["answer"]["value"] == pytest.approx(97653.58, abs=0.01)
+
+
+def test_resuming_a_finished_run_is_rejected(client):
+    run_id = _start_and_wait(client)
+    response = client.post(f"/api/runs/{run_id}/resume")
+    assert response.status_code == 409

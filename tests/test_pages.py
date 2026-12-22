@@ -86,25 +86,11 @@ def test_dataset_error_paths(client):
     assert "only .csv" in bad.json()["detail"]
 
 
-def test_resume_failure_is_a_409(client):
+def test_a_second_resume_while_one_is_in_flight_is_a_409(client):
     run_id = client.post(
         "/api/runs", json={"question": "What was net revenue in Q3 for enterprise customers?"}
     ).json()["run_id"]
-    import time
-
-    for _ in range(100):
-        if client.get(f"/api/runs/{run_id}").json()["run"]["status"] in {
-            "COMPLETED",
-            "ESCALATED",
-            "FAILED",
-        }:
-            break
-        time.sleep(0.05)
-
-    def boom(_run_id: str):
-        raise RuntimeError("simulated resume failure")
-
-    client.app.state.orchestrator.resume = boom  # type: ignore[union-attr]
+    client.app.state.manager.submit_resume = lambda _run_id: False
     response = client.post(f"/api/runs/{run_id}/resume")
     assert response.status_code == 409
-    assert "resume failed" in response.json()["detail"]
+    assert "already resuming" in response.json()["detail"]

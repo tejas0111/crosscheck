@@ -1606,6 +1606,22 @@ every skill used.
 - **Verify:** 297 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 95 - resume off the request thread
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's finding** that `POST /api/runs/{id}/resume` runs the whole resume in
+  the request thread is fixed: the endpoint now queues the resume on the run manager's
+  pool and returns **202** with `status: resuming`. It returns 409 if the run already
+  finished or a resume is already in flight, and the SDK's `resume` waits for the
+  result (returning a finished run's result rather than a 409).
+- **Tests first:** a crashed run resumed through the API returns 202 and completes in
+  the pool with a verified answer; a finished run is a 409; a second in-flight resume
+  is a 409. The SDK and page tests were updated for the new contract.
+- **Docs:** the API reference describes the 202 and the 409s.
+- **Verify:** 299 tests passed, ruff clean, mypy clean (`--cache-dir=/dev/null`).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

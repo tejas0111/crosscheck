@@ -61,7 +61,7 @@
             <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash and claims.</td></tr>
             <tr><td><code>GET /api/runs/{id}/events</code></td><td>Server-sent events. Frames carry <code>id: &lt;seq&gt;</code>, so reconnects resume via <code>Last-Event-ID</code>.</td></tr>
             <tr><td><code>GET /api/runs/{id}/events.json</code></td><td>The event log as JSON (used by the console replay).</td></tr>
-            <tr><td><code>POST /api/runs/{id}/resume</code></td><td>Continue a crashed run.</td></tr>
+            <tr><td><code>POST /api/runs/{id}/resume</code></td><td>Queue a resume and return 202; poll the run for the result. 409 if the run finished or is already resuming.</td></tr>
             <tr><td><code>GET /api/runs/{id}/receipt</code></td><td>The receipt as JSON (404 if the run escalated).</td></tr>
             <tr><td><code>GET /api/runs/{id}/training-example</code></td><td>The dispute as a provenance-carrying training row.</td></tr>
             <tr><td><code>POST /api/runs/{id}/verify</code></td><td>Re-executes the receipt and returns every check.</td></tr>

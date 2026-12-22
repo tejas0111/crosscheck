@@ -148,5 +148,13 @@ class Client:
     ) -> RunResult:
         return self.wait(self.create_run(question, dataset), timeout=timeout)
 
-    def resume(self, run_id: str) -> dict[str, Any]:
-        return self._json(self._http.post(f"/api/runs/{run_id}/resume"))
+    def resume(self, run_id: str, timeout: float = 30.0) -> RunResult:
+        """Request a resume (202) and wait for the run to finish.
+
+        Resuming a finished run is a no-op: its result is returned instead of a 409.
+        """
+        current = self.get_run(run_id)
+        if current.status in TERMINAL:
+            return current
+        self._json(self._http.post(f"/api/runs/{run_id}/resume"))
+        return self.wait(run_id, timeout=timeout)
