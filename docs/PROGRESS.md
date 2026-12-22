@@ -83,6 +83,30 @@ every skill used.
 - **Next cycle target:** the write-up and landing page for the product judges (clarity of
   commercial value), then the demo video's remaining stale frames.
 
+## Loop 6 - product-judge legibility and the audit framing
+
+- **Rules re-checked:** no change (same rules, criteria, weights, prizes, deadline).
+- **Research:** EU AI Act Article 12 (record-keeping) primary text, saved with exact quotes
+  in `docs/research/ai-act-record-keeping.md`. Also the Devpost 2026 blocker data from the
+  previous pass. Both are used as commercial context, not as compliance claims.
+- **Build:** the landing page now has the Article 12(1) quote with an explicit
+  "not a compliance claim" caveat and a three-metric hero stat; the submission has a
+  "Why now" section; the demo video includes the metric-family card.
+- **Blocker (repeated, documented):** Chromium in this sandbox is SIGKILLed after a few
+  seconds. One-shot screenshots sometimes succeed before the kill, but 12 retries per frame
+  failed for 5 of 7 frames. Next-best path: the existing video is intact and the pipeline
+  can rebuild it from the committed frames without a browser; the shots were restored from
+  git for consistency. No new frames were forced.
+- **Transient test failure:** one `make check` run showed 7 errors immediately after the
+  browser hammering; two following runs and the final gate pass 85/85. Resource exhaustion,
+  not a code regression - recorded rather than hidden.
+- **Scorecard:** Architecture 9 / Innovation 9 / Utility 9 / Demo 9; code quality 9,
+  documentation 9, reproducibility 8 (weighted brief score unchanged at 9.00). Lowest is
+  reproducibility, blocked by the browser and the Docker daemon.
+- **Top open risk:** the same two structural gaps - offline-policy demo, same-author method.
+- **Next cycle target:** a final read-through of the submission write-up and the landing
+  page at 375px, plus a secrets/link pass before hand-off.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

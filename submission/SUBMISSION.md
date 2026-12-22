@@ -22,6 +22,15 @@ errors (40%) and unpredictable outputs (32%) among the top three blockers for te
 building with AI. We wanted a system where a model can be wrong without the system being
 wrong.
 
+## Why now
+
+Teams deploying AI into regulated work are being asked to show their reasoning. The EU AI
+Act's Article 12, for example, requires high-risk AI systems to allow automatic event
+logging, the reference database behind an output, and the humans involved in verification.
+Crosscheck is not a certified system and makes no compliance claim - but the receipt it
+produces (methods, artifacts, dataset identity, escalation) is the shape of that record,
+built at the protocol level rather than bolted on afterwards.
+
 ## What it does
 
 Crosscheck is a multi-agent runtime for answers that can be checked.

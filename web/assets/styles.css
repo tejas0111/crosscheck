@@ -1288,3 +1288,24 @@ label.inline {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+/* regulatory tailwind quote */
+.law {
+  margin: 0 0 16px;
+  padding: 4px 0 4px 16px;
+  border-left: 3px solid var(--stamp);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.35;
+  color: #3d352c;
+}
+.law cite {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}

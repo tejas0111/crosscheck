@@ -101,6 +101,35 @@ verification method, no hosted-model demo). Two environment limits are recorded,
 hidden: the Docker image could not be built in this sandbox (no daemon), and no hosted
 model key exists here.
 
+## Iteration 6 - product-judge legibility + audit framing
+
+Changed this cycle: the problem framing cites Devpost's 2026 blocker data; the landing page
+and submission add the Article 12 record-keeping framing with an explicit "not a
+compliance claim"; the demo video includes the metric-family card; the shots were refreshed
+where the browser allowed it.
+
+| Criterion | A (sponsor eng) | B (senior dev) | C (product) | Avg |
+| --- | ---: | ---: | ---: | ---: |
+| Architecture (35%) | 9 | 9 | 8 | 8.7 |
+| Innovation (25%) | 9 | 9 | 9 | 9.0 |
+| Utility (25%) | 9 | 9 | 9 | 9.0 |
+| Demo clarity (15%) | 9 | 9 | 9 | 9.0 |
+| Code quality | 9 | 9 | 8 | 8.7 |
+| Documentation | 9 | 9 | 9 | 9.0 |
+| Reproducibility | 8 | 8 | 8 | 8.0 |
+
+**Biggest objection per persona**
+
+- A: "No hosted-model run: I cannot watch a frontier model reason inside the product."
+- B: "The independent method is same-author - structural independence, not organizational."
+- C: "No public repo and no durable live URL, so I cannot check it after the sandbox stops."
+
+**Prioritize:** reproducibility (8) is the lowest, and every remaining point depends on the
+same two blocked resources (a model key and a stable browser/GitHub access). The next-best
+path was to make the video rebuildable from committed frames (done: the pipeline no longer
+needs a browser once the shots exist) and to document the limits instead of hiding them.
+The next cycle target is the submission write-up's final read-through.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |
