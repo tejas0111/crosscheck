@@ -18,6 +18,7 @@ from collections import defaultdict
 from typing import Any
 
 from ..dataset import Dataset
+from ..metrics import custom_metric, metric_unit
 
 METRICS = ("revenue", "order_count", "aov", "mrr")
 
@@ -32,10 +33,14 @@ METRIC_UNITS = {"revenue": "USD", "order_count": "orders", "aov": "USD", "mrr": 
 
 
 def format_value(metric: str, value: float, with_unit: bool = True) -> str:
-    """Counts are counts, not dollars."""
+    """Counts are counts, not dollars; a declared metric brings its own unit."""
     if metric == "order_count":
         text = f"{int(round(value)):,}"
         return f"{text} orders" if with_unit else text
+    if custom_metric(metric) is not None:
+        text = f"{value:,.0f}" if float(value).is_integer() else f"{value:,.2f}"
+        unit = metric_unit(metric)
+        return f"{text} {unit}".rstrip() if with_unit else text
     return f"${value:,.2f}"
 
 
@@ -46,6 +51,9 @@ def recompute_metric(
     start: str | None = None,
     end: str | None = None,
 ) -> dict[str, Any]:
+    custom = custom_metric(metric)
+    if custom is not None:
+        return custom.independent(dataset, segment=segment, start=start, end=end)
     if metric == "mrr":
         return recompute_mrr(dataset, segment=segment, start=start, end=end)
     if metric not in ("revenue", "order_count", "aov"):

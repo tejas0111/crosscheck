@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 240](https://img.shields.io/badge/tests-240%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 242](https://img.shields.io/badge/tests-242%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-92%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -225,13 +225,41 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **240 tests** and **92% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **242 tests** and **92% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
 - One command runs the same checks locally and in CI: `bash scripts/verify.sh`
   (lint, types, tests, a protocol run with receipt verification, and the MCP server).
 - CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+## Declaring a metric
+
+A metric is one declaration, not edits across the package:
+
+```python
+from crosscheck.metrics import MetricDefinition, register_metric
+
+register_metric(MetricDefinition(
+    name="units",
+    label="Units sold",
+    unit="items",
+    tables=frozenset({"orders", "order_items", "refunds"}),
+    first_pass_sql=lambda f: "SELECT COUNT(*) AS units FROM order_items",
+    verified_sql=lambda f: "SELECT COUNT(*) AS units FROM order_items",
+    independent=lambda ds, **f: {
+        "method": "recompute", "metric": "units",
+        "value": float(len(ds.table("order_items"))),
+    },
+    keywords=("units", "items sold"),
+))
+```
+
+The planner routes the metric to the pack that supports its tables, the analyst uses
+its SQL, the verifier uses the independent method, and the receipt verifier re-executes
+both. The two methods still have to be written - independence cannot be declared, only
+implemented - but nothing else in the package changes. `tests/test_metric_extension.py`
+runs a declared metric end to end.
 
 ## Repository layout
 

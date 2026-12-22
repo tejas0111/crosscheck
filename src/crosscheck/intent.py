@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 
 from .dataset import SEGMENTS
+from .metrics import custom_metrics
 
 # Questions that ask for analysis the single-metric protocol cannot do: grouping,
 # ranking, trends, rates or relative dates. Refusing beats certifying a wrong number.
@@ -56,7 +57,18 @@ def parse_intent(
             "trend, a rate or a relative date). I can check a single metric: "
             f"{', '.join(metrics)}."
         )
-    if "mrr" in metrics and re.search(
+    declared = next(
+        (
+            d.name
+            for d in custom_metrics()
+            if d.name in metrics
+            and any(re.search(rf"\b{re.escape(k)}", q) for k in d.keywords)
+        ),
+        None,
+    )
+    if declared is not None:
+        metric = declared
+    elif "mrr" in metrics and re.search(
         r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue", q
     ):
         metric = "mrr"

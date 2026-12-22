@@ -707,6 +707,15 @@ ruling described as re-executed, offline selected by key vs endpoint, a missing
 pytest-cov credit, and an overstated Article 12 scope). All are fixed; the AOV claim was
 made true with a new end-to-end test rather than weakened. 240 tests.
 
+## Iteration 65 - the metric registry
+
+The extensibility flaw is answered with `MetricDefinition` + `register_metric`: a
+metric declared in one place is picked up by the planner, the analyst's SQL, the
+independent recompute, intent parsing, formatting and the verifier's evidence text.
+`tests/test_metric_extension.py` runs a declared metric end to end and proves a
+built-in name cannot be shadowed. The honest limit stays in the docs: independence is
+still something you implement, not something you declare.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

@@ -8,8 +8,9 @@ inside a query.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
+from typing import Any
 
 
 class UnsupportedDataset(ValueError):
@@ -45,6 +46,94 @@ SAAS_PACK = MetricPack(
 )
 
 PACKS: tuple[MetricPack, ...] = (WAREHOUSE_PACK, SAAS_PACK)
+
+BUILTIN_LABELS = {
+    "revenue": "Net revenue",
+    "order_count": "Order count",
+    "aov": "Average order value",
+    "mrr": "MRR",
+}
+BUILTIN_UNITS = {"revenue": "USD", "order_count": "orders", "aov": "USD", "mrr": "USD"}
+
+
+@dataclass(frozen=True)
+class MetricDefinition:
+    """A metric declared once: its two methods, its pack and how it is recognised.
+
+    Declaring a metric is the extension point - `register_metric` wires it into the
+    planner, the analyst's SQL, the independent recompute and the receipt verifier
+    without editing the package.
+    """
+
+    name: str
+    label: str
+    unit: str
+    tables: frozenset[str]
+    first_pass_sql: Callable[[dict[str, str]], str]
+    verified_sql: Callable[[dict[str, str]], str]
+    independent: Callable[..., dict[str, Any]]
+    keywords: tuple[str, ...] = ()
+    summary: Callable[[dict[str, Any]], str] | None = None
+
+
+_CUSTOM: dict[str, MetricDefinition] = {}
+
+
+def register_metric(definition: MetricDefinition) -> None:
+    """Add a metric to the pack that supports its tables."""
+    if definition.name in BUILTIN_LABELS or any(
+        definition.name in pack.metrics for pack in PACKS
+    ):
+        raise ValueError(f"metric {definition.name!r} already exists")
+    if not any(pack.supports(definition.tables) for pack in PACKS):
+        raise ValueError(
+            f"no pack supports tables {sorted(definition.tables)}; expected one of "
+            f"{[sorted(pack.requires) for pack in PACKS]}"
+        )
+    _CUSTOM[definition.name] = definition
+    _rebuild_packs()
+
+
+def unregister_metric(name: str) -> None:
+    _CUSTOM.pop(name, None)
+    _rebuild_packs()
+
+
+def custom_metric(name: str) -> MetricDefinition | None:
+    return _CUSTOM.get(name)
+
+
+def custom_metrics() -> tuple[MetricDefinition, ...]:
+    return tuple(_CUSTOM.values())
+
+
+def _rebuild_packs() -> None:
+    global PACKS
+    if not _CUSTOM:
+        PACKS = (WAREHOUSE_PACK, SAAS_PACK)
+        return
+    PACKS = tuple(
+        replace(
+            pack,
+            metrics=pack.metrics
+            + tuple(d.name for d in _CUSTOM.values() if pack.supports(d.tables)),
+        )
+        for pack in (WAREHOUSE_PACK, SAAS_PACK)
+    )
+
+
+def metric_label(name: str) -> str:
+    custom = _CUSTOM.get(name)
+    if custom is not None:
+        return custom.label
+    return BUILTIN_LABELS.get(name, name.replace("_", " ").title())
+
+
+def metric_unit(name: str) -> str:
+    custom = _CUSTOM.get(name)
+    if custom is not None:
+        return custom.unit
+    return BUILTIN_UNITS.get(name, "")
 
 
 def pack_for(tables: Iterable[str]) -> MetricPack:

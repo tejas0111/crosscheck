@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from ..llm.base import ModelError
 from ..llm.prompts import analyst_system, analyst_user
+from ..metrics import custom_metric, metric_label, metric_unit
 from ..models import Proposal, SubQuestion
 from ..tools.sql import SQLError, SQLResult
 from .base import Agent, AgentError
@@ -166,6 +167,9 @@ def rigorous_mrr_sql(filters: dict[str, str]) -> str:
 
 
 def naive_sql(metric: str, filters: dict[str, str]) -> str:
+    custom = custom_metric(metric)
+    if custom is not None:
+        return custom.first_pass_sql(filters)
     if metric == "mrr":
         return naive_mrr_sql(filters)
     if metric == "order_count":
@@ -176,6 +180,9 @@ def naive_sql(metric: str, filters: dict[str, str]) -> str:
 
 
 def rigorous_sql(metric: str, filters: dict[str, str]) -> str:
+    custom = custom_metric(metric)
+    if custom is not None:
+        return custom.verified_sql(filters)
     if metric == "mrr":
         return rigorous_mrr_sql(filters)
     if metric == "order_count":
@@ -250,17 +257,17 @@ class Analyst(Agent):
                 "Kept the query: the ruling did not identify a change to it "
                 f"({critique_text[:120]})."
             )
-        from ..tools.recompute import METRIC_LABELS, METRIC_UNITS, format_value
+        from ..tools.recompute import format_value
 
         metric = sub_question.metric
         return Proposed(
             proposal=Proposal(
                 claim=(
-                    f"{METRIC_LABELS[metric]} is "
+                    f"{metric_label(metric)} is "
                     f"{format_value(metric, value, with_unit=False)}"
                 ),
                 value=value,
-                unit=METRIC_UNITS.get(metric, "USD"),
+                unit=metric_unit(metric) or "USD",
                 sql=sql,
                 reasoning=reasoning,
             ),

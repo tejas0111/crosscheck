@@ -1054,6 +1054,30 @@ every skill used.
 - **Next cycle target:** the extensibility flaw - a user still cannot declare a metric
   without editing the source.
 
+## Loop 65 - a metric is a declaration
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panel's extensibility flaw** - "adding a metric requires hand-writing both a SQL
+  generator and an independent implementation, with no interface for a user" - the
+  interface now exists:
+  - `metrics.MetricDefinition` declares a metric once: label, unit, tables, first-pass
+    SQL, verified SQL, independent method, trigger keywords and an optional evidence
+    summary;
+  - `register_metric` routes it into the matching pack, so the planner can select it,
+    and `unregister_metric` restores the built-in packs exactly;
+  - the analyst's SQL dispatch, the independent recompute, intent parsing, value
+    formatting and the verifier's evidence text all consult the registry;
+  - a name that already exists is rejected.
+- **Tests first:** `tests/test_metric_extension.py` declares a `units` metric and runs it
+  end to end - intent -> plan -> SQL -> independent recompute -> receipt verified -
+  then unregisters it; a second test proves a built-in name cannot be shadowed.
+- **Honest limit:** independence still has to be implemented, not declared; the
+  interface removes the package edits, not the need for a genuinely different method.
+- **Verify:** `bash scripts/verify.sh` -> `ALL CHECKS PASSED (5)`; 242 tests, ruff and
+  mypy clean.
+- **Next cycle target:** keep closing the panel's concrete findings.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

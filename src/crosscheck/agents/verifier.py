@@ -13,6 +13,7 @@ from typing import Any
 
 from ..llm.base import ModelError
 from ..llm.prompts import verifier_system, verifier_user
+from ..metrics import custom_metric
 from ..models import Challenge, Proposal, SubQuestion
 from ..protocol import TOLERANCE
 from .base import Agent, AgentError
@@ -41,7 +42,14 @@ class Verifier(Agent):
         independent = float(evidence["value"])
         agrees = abs(independent - proposal.value) <= TOLERANCE
         delta = round(independent - proposal.value, 2)
-        if metric == "mrr":
+        custom = custom_metric(metric)
+        if custom is not None:
+            evidence_text = (
+                custom.summary(evidence)
+                if custom.summary is not None
+                else f"independent value {format_value(metric, independent)}"
+            )
+        elif metric == "mrr":
             evidence_text = (
                 f"{evidence['accounts_matched']} accounts, {evidence['subscription_rows']} "
                 f"subscription rows ({evidence['accounts_with_multiple_rows']} accounts with "

@@ -69,6 +69,9 @@ at the join, and the retry lands exactly on the independent total.
   detection and resume possible.
 - **Agent layer** (`agents/`): four roles with pydantic output contracts, one repair
   attempt on invalid JSON, and values always taken from artifacts.
+- **Extension point** (`metrics.py`): a metric is one `MetricDefinition` - SQL for both
+  passes plus the independent method - and `register_metric` wires it into the planner,
+  the analyst, the verifier and the receipt verifier without editing the package.
 - **Tool sandbox** (`tools/`): one read-only in-memory SQLite per run, statement allowlist,
   `PRAGMA query_only`, row/time limits, plus the independent row-level recompute.
 - **Model boundary** (`llm/`): any OpenAI-compatible endpoint; a deterministic offline
@@ -104,7 +107,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 240 tests at 92% line coverage, including tamper detection,
+- A working protocol with 242 tests at 92% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.
