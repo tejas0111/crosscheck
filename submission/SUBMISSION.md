@@ -101,11 +101,11 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 85 tests, including tamper detection, sandbox escapes, the LLM
-  path end to end, MCP framing, the SDK against a real server, crash-resume, and full
-  disputed runs on three metrics.
-- Measured performance: a full disputed run is a median 13 ms, and 8 concurrent runs
-  sustain 15.6 runs/s on a 4-vCPU box.
+- A working protocol with 95 tests, including tamper detection, sandbox escapes, the LLM
+  path end to end, MCP framing, the SDK against a real server, crash-resume, static
+  mobile/accessibility checks, and full disputed runs on three metrics.
+- Measured performance on a 4-vCPU box: a full disputed run is a median 11 ms, and eight
+  concurrent runs finish in about 0.3 s (see docs/BENCHMARK.md; numbers vary with load).
 - A demo where the system catches its own wrong answer and explains why - with every
   number computed from shipped seed data.
 - A receipt that a third party can re-run.

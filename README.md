@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 74](https://img.shields.io/badge/tests-85%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 74](https://img.shields.io/badge/tests-95%20passing-1E5B45.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the 90-second demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -151,8 +151,8 @@ flowchart LR
   verification and resume. See [`docs/sdk.md`](docs/sdk.md).
 - **Crash-safe runs**: the event log is a write-ahead log, and `crosscheck resume <run_id>`
   continues a killed run from where it stopped (covered by a test that crashes mid-challenge).
-- **Measured, not claimed**: a full disputed run is a median **13 ms** on this 4-vCPU box,
-  and 8 concurrent runs sustain **15.6 runs/s**. See [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
+- **Measured, not claimed**: a full disputed run is a median **11 ms** on this 4-vCPU box,
+  and 8 concurrent runs finish in about **0.3 s** (~29 runs/s). See [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ## Why this is not self-consistency (or an LLM judge)
 
@@ -211,7 +211,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **85 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
+- **95 tests**: every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

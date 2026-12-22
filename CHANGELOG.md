@@ -29,8 +29,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 - Python SDK (`crosscheck.client`) and an integration test against a real uvicorn server.
 - Resume is exposed (`crosscheck resume`, `POST /api/runs/{id}/resume`) and tested by
   crashing a run mid-challenge and completing it from the event log.
-- A reproducible benchmark (`scripts/bench.py` -> `docs/BENCHMARK.md`): median 13 ms per
-  full disputed run, 15.6 runs/s at concurrency 8.
+- A reproducible benchmark (`scripts/bench.py` -> `docs/BENCHMARK.md`): a measured full disputed run (see
+  `docs/BENCHMARK.md`).
 
 - `crosscheck list` and `crosscheck show <run_id>` for inspecting stored runs.
 - Deployment guide, pre-commit hooks, Dependabot, CodeQL, EditorConfig and gitattributes.

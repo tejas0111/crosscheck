@@ -20,7 +20,7 @@ No API key, GPU, database or network access is needed after installation.
 bash scripts/verify.sh
 ```
 
-It runs, in order: `ruff`, `mypy`, the 85-test suite, a real protocol run whose receipt
+It runs, in order: `ruff`, `mypy`, the 95-test suite, a real protocol run whose receipt
 is re-verified, and an MCP server smoke test. Success looks like:
 
 ```
@@ -74,7 +74,7 @@ python scripts/bench.py         # writes docs/BENCHMARK.md
 ```
 
 Numbers are machine-dependent; the committed `docs/BENCHMARK.md` records the 4-vCPU
-sandbox run (median 13 ms per disputed run, 15.6 runs/s at concurrency 8).
+sandbox run (median 11 ms per disputed run, ~29 runs/s at concurrency 8; these vary with load).
 
 ## 6. What cannot be reproduced in the review sandbox
 

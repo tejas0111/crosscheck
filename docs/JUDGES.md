@@ -200,6 +200,17 @@ Scores hold at 9/9/9/9 (code 9, docs 9, reproducibility 9). The product persona'
 is softened (there is now a two-minute path), but the structural objections stand: no
 hosted-model run, same-author verification method, no public repo or durable URL.
 
+## Iteration 11 - submission read-through
+
+What changed: the submission was read line by line against the current repo. It claimed 85
+tests (now 95) and quoted an older benchmark (median 13 ms, 15.6 runs/s - now 11 ms and
+~29 runs/s on a quieter box). Both were corrected in the submission, the README, the judge
+pack and the reproduce guide; the changelog now points at `docs/BENCHMARK.md` instead of
+freezing a number.
+
+Scores hold at 9/9/9/9 (code 9, docs 9, reproducibility 9). The objections are unchanged:
+no hosted-model run, same-author verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

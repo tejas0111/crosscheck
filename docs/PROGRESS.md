@@ -183,6 +183,18 @@ every skill used.
 - **Next cycle target:** re-check rules; polish only, or refresh the video if a browser
   becomes stable.
 
+## Loop 11 - submission read-through
+
+- **Rules re-checked:** no change (deadline Dec 31 2026, participants 1,250, same criteria).
+- **Read-through:** corrected a stale test count (85 -> 95) in the submission, README,
+  judge pack and reproduce guide, and refreshed the benchmark numbers after re-running
+  `scripts/bench.py` (median 11 ms per disputed run, ~29 runs/s at concurrency 8; the
+  previous figures were from a busier box). `docs/BENCHMARK.md` was regenerated.
+- **Verify:** verification gate green; 33 markdown files checked for broken links - none.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
