@@ -470,6 +470,18 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 30 - clean-room re-verification of HEAD
+
+- **Rules re-checked:** no change.
+- **Verify:** cloned HEAD (`6f8fe44`) into a clean directory, created a brand-new venv,
+  installed with `uv pip install -e ".[dev]"` and ran `bash scripts/verify.sh`:
+  **ALL CHECKS PASSED (5)** (lint, types, 109 tests, protocol run, MCP). This is the
+  strongest end-to-end check that the package a judge clones actually works.
+- **Consistency:** swept the docs for stale test counts - none (all say 109).
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
