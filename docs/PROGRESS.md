@@ -267,6 +267,19 @@ every skill used.
 - **Top open risk:** the structural gaps and the external hand-offs.
 - **Next cycle target:** re-check rules; polish only.
 
+## Loop 17 - walkthrough and captions on the site
+
+- **Rules re-checked:** no change.
+- **Build:** the technical walkthrough and both caption sets are now served by the app:
+  the landing page links the 71s cut, the 1:41 walkthrough and the console; the docs index
+  has a "Watch it" block (demo, walkthrough, VTT captions); the judge pack's media line is
+  current.
+- **Verify:** ALL CHECKS PASSED (5); submission audit 16/16 references resolve; link crawl
+  19 resources, no broken links, the walkthrough is reached; secret scan clean.
+- **Scorecard:** unchanged 9/9/9/9 (weighted 9.00); code 9, docs 9, reproducibility 9.
+- **Top open risk:** the structural gaps and the external hand-offs.
+- **Next cycle target:** re-check rules; polish only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

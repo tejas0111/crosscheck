@@ -258,6 +258,15 @@ derived from the measured beat durations and validated against the video duratio
 Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
 verification method, no public repo or durable URL.
 
+## Iteration 17 - media discoverability
+
+What changed: the walkthrough and captions are served by the product itself and linked from
+the landing page, the docs index and the judge pack - a judge no longer has to browse the
+repository to find the technical explanation of the system.
+
+Scores hold at 9/9/9/9. Objections unchanged: no hosted-model run, same-author
+verification method, no public repo or durable URL.
+
 ## Final scorecard
 
 | Criterion | Weight | Score | Justification |

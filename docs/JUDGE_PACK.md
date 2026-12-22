@@ -36,7 +36,8 @@ bash scripts/verify.sh         # lint, types, 95 tests, a real run + receipt, MC
 .venv/bin/crosscheck serve --port 8000
 ```
 
-No API key is needed. The live console is at `/console`; `docs/demo/` has the 71-second video.
+No API key is needed. The live console is at `/console`; `docs/demo/` has the 71-second demo,
+ the 1:41 technical walkthrough, and captions/transcripts for both.
 
 ## Rubric map
 
