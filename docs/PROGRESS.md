@@ -2595,6 +2595,18 @@ every skill used.
 - **Verify:** 406 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 176 - rules re-checked against the live page
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** the official Devpost page (read via the r.jina.ai reader, as
+  before) is unchanged - the same four criteria and weights (including the duplicated
+  25% row), the same December 31 deadline, prizes and required deliverables. Nothing to
+  act on.
+- **No code change.**
+- **Blocking state:** the remaining cited gaps need the user - a public repository
+  (`GITHUB_TOKEN` is not set here), a hosted video, a model API key for a real-model
+  run, and the Devpost filing itself.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
