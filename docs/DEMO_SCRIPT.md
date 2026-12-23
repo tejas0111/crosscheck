@@ -23,11 +23,11 @@ no customer or metric is claimed.
 The hero cut without the breadth beat, with its own captions
 (`docs/demo/crosscheck-demo-60s.srt`).
 
-## Technical walkthrough - 102.2 s (`docs/demo/crosscheck-walkthrough.mp4`)
+## Technical walkthrough - 127.5 s (`docs/demo/crosscheck-walkthrough.mp4`)
 
-Eleven beats: what it is, the protocol, the claim, the challenge, the dispute, the
-ruling, the retry, the receipt, MCP, the engineering, close. Captions and transcript
-next to it.
+Fourteen beats: what it is, the protocol, the claim, the challenge, the dispute, the
+ruling, the retry, the receipt, receipt re-execution, the evaluation, sources, MCP, the
+engineering, close. Captions and transcript next to it.
 
 ## Earlier plan
 

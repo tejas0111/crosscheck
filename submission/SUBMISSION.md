@@ -189,7 +189,7 @@ the project itself. No third-party source code was copied into the application.
   (runs while the review sandbox is up; `docker compose up --build` is the durable path)
 - **Video (main cut, 73.5s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
 - **Video (60s cut):** `docs/demo/crosscheck-demo-60s.mp4` (64.5s)
-- **Technical walkthrough (1:42):** `docs/demo/crosscheck-walkthrough.mp4`
+- **Technical walkthrough (2:07):** `docs/demo/crosscheck-walkthrough.mp4`
 - **What the videos show:** the deterministic offline policy, not a hosted LLM -
   there is no model key in the recording environment, and the videos never pretend
   otherwise (see `docs/demo/NOTES.md`).

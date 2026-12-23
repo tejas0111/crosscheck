@@ -37,7 +37,7 @@ bash scripts/verify.sh         # lint, types, 409 tests, a real run + receipt, M
 ```
 
 No API key is needed. The live console is at `/console`; `docs/demo/` has the 73-second demo,
- the 1:41 technical walkthrough, and captions/transcripts for both.
+ the 2:07 technical walkthrough, and captions/transcripts for both.
 
 ## Rubric map
 

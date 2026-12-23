@@ -171,6 +171,30 @@ BEATS_WALKTHROUGH: list[dict] = [
         "visual": ("card", "proof"),
     },
     {
+        "id": "w-receipt-check",
+        "line": (
+            "Verify re-executes both methods, including the rejected attempt. Change one "
+            "value and it fails: the seal and the answer."
+        ),
+        "visual": ("card", "proof"),
+    },
+    {
+        "id": "w-eval",
+        "line": (
+            "On four hundred plan-built runs the first method was wrong every time, the "
+            "protocol caught every dispute, and no wrong answer was accepted."
+        ),
+        "visual": ("card", "metrics"),
+    },
+    {
+        "id": "w-sources",
+        "line": (
+            "Point it at CSV, an existing SQLite database or DuckDB. Declare a metric once "
+            "and both methods pick it up."
+        ),
+        "visual": ("card", "architecture"),
+    },
+    {
         "id": "w-mcp",
         "line": (
             "It is also a tool for other agents: an MCP server exposing ask data, verify "

@@ -30,11 +30,18 @@ track and exported as `.srt` / `.vtt` next to it.
 | 01:08 | The answer is sealed in a receipt. |
 | 01:10 | Anyone can re-run it: verify re-executes both methods, including the rejected |
 | 01:16 | attempt and the ruling. |
-| 01:17 | It is also a tool for other agents: an MCP server |
-| 01:21 | exposing ask data, verify receipt and list datasets. |
-| 01:25 | And the engineering is checkable: a test suite for every protocol |
-| 01:30 | invariant, a CI matrix, Docker, per-run budgets and crash-resume. |
-| 01:34 | One command runs exactly what CI runs. |
-| 01:37 | Crosscheck. |
-| 01:38 | Don't trust the agents. |
-| 01:40 | Trust the protocol. |
+| 01:17 | Verify re-executes both methods, including the rejected attempt. |
+| 01:22 | Change one value and it fails: the seal and the answer. |
+| 01:26 | On four hundred plan-built runs the first method was wrong every |
+| 01:30 | time, the protocol caught every dispute, and no wrong answer was |
+| 01:33 | accepted. |
+| 01:35 | Point it at CSV, an existing SQLite database or DuckDB. |
+| 01:39 | Declare a metric once and both methods pick it up. |
+| 01:43 | It is also a tool for other agents: an MCP server |
+| 01:46 | exposing ask data, verify receipt and list datasets. |
+| 01:51 | And the engineering is checkable: a test suite for every protocol |
+| 01:55 | invariant, a CI matrix, Docker, per-run budgets and crash-resume. |
+| 01:59 | One command runs exactly what CI runs. |
+| 02:02 | Crosscheck. |
+| 02:03 | Don't trust the agents. |
+| 02:05 | Trust the protocol. |

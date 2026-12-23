@@ -2754,6 +2754,15 @@ every skill used.
   2-4 minute target. Queued.
 - **No code change.**
 
+## Loop 190 - the walkthrough reaches the brief's target
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A concrete deliverable gap fixed:** the technical walkthrough was 1:42, below the brief's 2-4 minute target. Three beats were added - receipt re-execution (and tamper failure), the measured evaluation, and the sources/extension point - producing **127.5 s (2:07)** with regenerated captions (40 cues) and transcript.
+- **Durations updated** in the submission, the judge pack and the demo script.
+- **Verify:** 409 tests passed, ruff clean; submission audit 26/26.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
