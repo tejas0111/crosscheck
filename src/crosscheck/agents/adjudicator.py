@@ -70,12 +70,14 @@ class Adjudicator(Agent):
         """
         segment, start = filters.get("segment"), filters.get("start")
         end, status = filters.get("end"), filters.get("status")
+        region = filters.get("region")
 
         if metric == "mrr":
             accounts = {
                 str(a["account_id"])
                 for a in dataset.table("accounts")
-                if not segment or a.get("segment") == segment
+                if (not segment or a.get("segment") == segment)
+                and (not region or a.get("region") == region)
             }
             return round(
                 sum(
@@ -96,6 +98,8 @@ class Adjudicator(Agent):
             if end and created > end:
                 continue
             if status and order.get("status") != status:
+                continue
+            if region and order.get("region") != region:
                 continue
             orders.add(str(order["order_id"]))
 
@@ -177,12 +181,16 @@ class Adjudicator(Agent):
             clauses.append(f"o.created_at <= '{self._literal(filters['end'])}'")
         if filters.get("status"):
             clauses.append(f"o.status = '{self._literal(filters['status'])}'")
+        if filters.get("region"):
+            clauses.append(f"o.region = '{self._literal(filters['region'])}'")
         clause = (" WHERE " + " AND ".join(clauses)) if clauses else ""
 
         if metric == "mrr":
-            account_clause = (
-                f" AND a.segment = '{self._literal(segment)}'" if segment else ""
-            )
+            account_clause = ""
+            if segment:
+                account_clause += f" AND a.segment = '{self._literal(segment)}'"
+            if filters.get("region"):
+                account_clause += f" AND a.region = '{self._literal(filters['region'])}'"
             sql = (
                 "WITH ranked AS (SELECT account_id, mrr, ROW_NUMBER() OVER ("
                 "PARTITION BY account_id "

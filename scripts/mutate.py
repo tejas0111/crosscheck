@@ -359,6 +359,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '    region = filters.get("region")\n    if region:\n        parts.append(f"{alias}.region = \'{_safe(region)}\'")',
         '    region = None\n    if region:\n        parts.append(f"{alias}.region = \'{_safe(region)}\'")',
     ),
+    (
+        "adjudicator-drops-the-region",
+        "src/crosscheck/agents/adjudicator.py",
+        '            if region and order.get("region") != region:',
+        "            if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

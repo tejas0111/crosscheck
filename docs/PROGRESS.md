@@ -2313,6 +2313,25 @@ every skill used.
 - **Verify:** 372 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 150 - region was not applied everywhere
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 22** (three fresh judges): weighted **6.80 / 7.10 / 6.40**, rank
+  **top 10-15%**.
+- **A regression from the region cycle, found by the sponsor judge:** the analyst and
+  verifier applied `region`, but the adjudicator's own computations did not, so a
+  region-filtered dispute escalated with "no evidence". The naive and row-level
+  computations (and the MRR branches) now apply it.
+- **Test first:** a two-region dataset where ignoring region changes both numbers; it
+  also asserts the adjudicator's naive value equals the query's.
+- **Mutation:** dropping region from the adjudicator is killed - after the first
+  version survived, which showed the test only checked the ruling, not the number
+  (another branch still blamed the analyst). The test now checks the number too.
+- **Catalogue:** 68 total, 67 killable, all killed (the newest verified individually).
+- **Verify:** 373 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

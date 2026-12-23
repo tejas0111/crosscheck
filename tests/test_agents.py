@@ -360,3 +360,49 @@ def test_the_projection_understands_every_recorded_fact():
     assert facts.budget_exhausted is True
     assert facts.no_actionable_ruling is True
     assert facts.answer_published is True
+
+
+def test_the_adjudicator_applies_the_region_filter():
+    """A region-filtered dispute must still reach a culprit, not 'no evidence'."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.dataset import Dataset
+    from crosscheck.models import Challenge, Proposal, SubQuestion
+    from crosscheck.tools.recompute import recompute_metric
+
+    dataset = Dataset(
+        name="regions",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "smb", "region": "EMEA",
+                 "created_at": "2026-01-01"},
+                {"order_id": "O-2", "segment": "smb", "region": "NA",
+                 "created_at": "2026-01-02"},
+            ],
+            "order_items": [
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-2", "qty": 1, "unit_price": 100.0},
+            ],
+            "refunds": [{"order_id": "O-1", "amount": 3.0}],
+        },
+    )
+    filters = {"region": "EMEA"}
+    evidence = recompute_metric(dataset, metric="revenue", **filters)
+    assert evidence["value"] == 17.0
+    proposal = Proposal(
+        claim="naive", value=float(evidence["naive_join_value"]), sql="SELECT 1"
+    )
+    challenge = Challenge(agrees=False, value=float(evidence["value"]), detail=evidence)
+    toolbox = Toolbox(dataset, SQLSandbox(dataset), Budget())
+    sub = SubQuestion(
+        id="sq-1", question="What was net revenue in EMEA?", metric="revenue",
+        filters=filters,
+    )
+    adjudicator = Adjudicator(None, Budget(), toolbox)
+    # its own naive computation must honour the same filter as the query
+    assert adjudicator._naive_join_value(dataset, "revenue", filters) == pytest.approx(
+        evidence["naive_join_value"]
+    )
+    ruling = adjudicator._rule(proposal, challenge, sub)
+    assert ruling.culprit == "analyst"
+    assert ruling.actionable
