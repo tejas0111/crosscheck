@@ -2558,6 +2558,19 @@ every skill used.
 - **Verify:** 401 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 172 - release check at HEAD
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **What was verified, from the handoff bundle rather than the working tree:** a clean
+  clone at `3d65974`, imports resolving to the clone's `src/`, the full suite
+  (**401 passed**), the README's terminal example (`$97,653.58`, 2 attempts, a
+  receipt), and `verify-chain` on a fresh database (no runs, exit 0). The temporary
+  clone was deleted afterwards.
+- **Submission audit:** 21/21 references resolve (checked in the previous cycle; the
+  submission has not changed since).
+- **No code change.**
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
