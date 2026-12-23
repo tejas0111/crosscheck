@@ -26,6 +26,7 @@ class HealthOut(BaseModel):
     dataset_sha256: str
     datasets: int
     model: str
+    model_name: str = ""
 
 
 class DatasetOut(BaseModel):

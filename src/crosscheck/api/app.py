@@ -297,6 +297,7 @@ def create_app(
             "dataset_sha256": default.sha256(),
             "datasets": len(warehouse.list()),
             "model": "online" if settings.online_model else "offline-policy",
+            "model_name": settings.model_name if settings.online_model else "offline-policy",
         }
 
     @app.get("/api/stats")

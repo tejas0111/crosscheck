@@ -18,8 +18,8 @@ The model gateway is a boundary with two implementations:
    (intent parsing, ordinary-then-corrected SQL, row-level recompute, evidence-based ruling).
 
 The offline path is labelled as a policy everywhere it can be seen: in the README, the
-docs, the demo notes, `/api/health` (`"model": "offline-policy"`) and the code
-docstrings. It is never presented
+docs, the demo notes, `/api/health` (`"model": "offline-policy"`), the console header
+(`model: offline-policy`) and the code docstrings. It is never presented
 as a language model.
 
 ## Consequences

@@ -403,6 +403,17 @@ function showError(message, ok = false) {
   node.classList.toggle("ok", Boolean(ok));
 }
 
+async function loadModelMode() {
+  const node = $("#model-mode");
+  try {
+    const health = await (await fetch("/api/health")).json();
+    node.textContent = `model: ${health.model === "offline-policy" ? health.model : health.model_name}`;
+    if (health.model === "offline-policy") node.classList.add("dispute");
+  } catch {
+    node.textContent = "model: unknown";
+  }
+}
+
 async function loadDatasets(selected) {
   const response = await fetch("/api/datasets");
   if (!response.ok) {
@@ -510,6 +521,7 @@ async function replay(runId, upto, still) {
 }
 
 async function boot() {
+  await loadModelMode();
   await loadDatasets(params.get("dataset") || undefined);
   $("#ds-upload").addEventListener("click", uploadDataset);
   const info = await (await fetch("/api/demo/dataset")).json();

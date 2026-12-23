@@ -218,3 +218,11 @@ def test_replay_receipt_still_verifies():
     receipt = Receipt.model_validate(load()["receipt"])
     checks = verify_receipt(receipt, demo_dataset())
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+
+
+def test_the_console_shows_the_model_mode():
+    """The ADR promises the mode is visible; the console must actually render it."""
+    html = (ROOT / "web/console.html").read_text()
+    js = (ROOT / "web/assets/console.js").read_text()
+    assert 'id="model-mode"' in html
+    assert "/api/health" in js

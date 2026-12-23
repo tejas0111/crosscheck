@@ -2126,6 +2126,23 @@ every skill used.
 - **Verify:** 352 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 137 - the console shows the model mode
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The repeatedly cited model-mode indicator** now exists: the console header shows
+  `model: offline-policy` (or the configured model name), fetched from
+  `/api/health`. The health contract gained `model_name`, and ADR 0004's claim is true
+  again.
+- **Test:** a static-asset test requires the element in the console HTML and the
+  health fetch in its JS.
+- **Boundary:** the screenshots and videos were not re-captured. The badge is a new
+  header element, the video frames come from pre-captured console images, and the
+  full capture + re-render pipeline needs more than the ~85 MB left on the disk.
+  The videos therefore show the console without it; the live console has it.
+- **Verify:** 353 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
