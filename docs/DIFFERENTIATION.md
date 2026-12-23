@@ -24,7 +24,7 @@ datasets and pipelines, not per question.
   *and* the rejected attempt, and the chain is checkable from the CLI and the API.
 - The claims are checked against a construction-known truth: the metric contract, a
   DuckDB cross-engine run, and a shadow-mode evaluation of the whole protocol
-  (**80 runs, 80 disputes caught and resolved, 0 accepted wrong answers** -
+  (**400 runs, every dispute caught and resolved, 0 accepted wrong answers** -
   `docs/EVALUATION.md`).
 - The rules themselves are fault-injected: the mutation catalogue removes each
   promised rule and the suite must fail (`scripts/mutate.py`, run sharded in CI).

@@ -74,7 +74,7 @@ python scripts/bench.py         # writes docs/BENCHMARK.md
 ```
 
 Numbers are machine-dependent; the committed `docs/BENCHMARK.md` records the 4-vCPU
-sandbox run (median 8-11 ms per disputed run, ~33 runs/s at concurrency 8; these vary with load).
+sandbox run (median about 10 ms per disputed run; 8 concurrent runs vary with load - the committed `docs/BENCHMARK.md` has the current figures).
 
 ## 6. What cannot be reproduced in the review sandbox
 

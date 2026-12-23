@@ -24,7 +24,7 @@ perfection.
 ## What this shows
 
 On data the two methods were not written around, the first (naive) method was wrong in
-all 80 runs, the protocol caught every one, adjudicated, and accepted the retry only
+all 400 runs, the protocol caught every one, adjudicated, and accepted the retry only
 after the independent method agreed - and every accepted number equalled the plan's
 truth (a value neither method produced).
 

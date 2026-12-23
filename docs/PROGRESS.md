@@ -2711,6 +2711,25 @@ every skill used.
 - **Verify:** 409 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 186 - a second documentation audit
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **An independent auditor re-checked every concrete claim** in the docs, ADRs, web
+  docs, README and submission against the code. Eleven were false or stale, all fixed:
+  - the evaluation was quoted as 80 runs in three documents (it is 400);
+  - the test count in the business case (406 -> 409);
+  - performance phrases (an 8 ms lower bound that appeared in no measurement) now
+    say "about 10 ms" and defer to `docs/BENCHMARK.md`;
+  - the tutorial's verify transcript used the pre-rename check names;
+  - the roadmap listed DuckDB and CSV upload as future (both ship);
+  - the coverage badge's alt text (93 -> 94);
+  - the walkthrough's captions link pointed at the demo's file;
+  - `DEPLOYMENT.md` suggested deriving p95 from a metric that is only a sum and count;
+  - `SCALE.md`'s per-row memory figure (0.9 -> 0.7 KB, from its own table).
+- **Verify:** 409 tests passed, ruff clean; submission audit 26/26.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

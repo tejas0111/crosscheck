@@ -75,8 +75,9 @@ tar czf datasets.tgz var/datasets
   `X-Request-ID` and `Server-Timing` for correlation.
 
 Suggested alerts: `crosscheck_runs_total{status="FAILED"}` increasing,
-`crosscheck_runs_total{status="ESCALATED"}` increasing quickly, or p95 latency from
-`crosscheck_http_request_duration_ms_sum`.
+`crosscheck_runs_total{status="ESCALATED"}` increasing quickly, or mean latency from
+`crosscheck_http_request_duration_ms_sum / crosscheck_http_requests_total` (the
+middleware exports a cumulative sum and a count, not a histogram, so there is no p95).
 
 ## Exposing it safely
 

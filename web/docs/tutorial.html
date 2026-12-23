@@ -101,12 +101,18 @@ WHERE o.segment = 'enterprise' AND o.created_at BETWEEN '2026-07-01' AND '2026-0
           the dataset hash. Re-running it against the same data passes every check; against a
           different dataset the <code>dataset</code> check fails before any number is trusted.
         </p>
-        <pre><code>[PASS] seal: receipt hash d024b0eab36e5681...
+        <pre><code>[PASS] seal: receipt hash ...
 [PASS] dataset: expected 1c0eb393dea4297e...
-[PASS] step[0].sql.hash: expected ecc0d2346fe51f65...
-[PASS] step[0].sql.value: expected 97,653.58, got 97,653.58
-[PASS] step[1].recompute.hash: expected da5f5acbc2c2f83a...
-[PASS] step[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] rejected[0].sql.value: expected 115,722.63, got 115,722.63
+[PASS] rejected[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] accepted[0].sql.hash: ...
+[PASS] accepted[0].sql.value: expected 97,653.58, got 97,653.58
+[PASS] accepted[1].recompute.hash: ...
+[PASS] accepted[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] methods: accepted methods: sql, recompute (need sql and recompute)
+[PASS] agreement: accepted values span 0.00
+[PASS] rejected.disagrees: 1 of 2 rejected step(s) differ from the answer 97,653.58
+[PASS] rulings: 1 ruling(s) explain 2 rejected step(s)
 [PASS] answer: answer 97,653.58 vs evidence 97,653.58</code></pre>
 
         <h2>A second domain: MRR</h2>
