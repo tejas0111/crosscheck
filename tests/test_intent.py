@@ -148,3 +148,26 @@ def test_a_region_it_cannot_filter_is_refused(question: str):
     """Only NA, EMEA and APAC exist as filters; another place must not be dropped."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue",))
+
+
+def test_two_segments_are_refused():
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(
+            "What was net revenue in Q3 for enterprise and SMB customers?",
+            ("revenue", "order_count", "aov"),
+        )
+
+
+def test_two_quarters_are_refused():
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(
+            "What was net revenue in Q3 2025 and Q4 2026 for enterprise customers?",
+            ("revenue",),
+        )
+
+
+def test_an_explicit_range_across_years_is_still_supported():
+    intent = parse_intent(
+        "What was net revenue between 2025-12-01 and 2026-01-31?", ("revenue",)
+    )
+    assert (intent.start, intent.end) == ("2025-12-01", "2026-01-31")

@@ -253,7 +253,7 @@ class Orchestrator:
             return body()
         except BudgetExceeded as exc:
             return self._finish_budget(ctx, facts, deps, str(exc))
-        except (ProtocolViolation, Exception) as exc:  # noqa: BLE001 - recorded, then re-raised
+        except Exception as exc:  # noqa: BLE001 - recorded, then re-raised
             self._emit(
                 ctx,
                 "run.failed",

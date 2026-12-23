@@ -2361,6 +2361,23 @@ every skill used.
 - **Verify:** 377 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 155 - one segment and one period at a time
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 24** (three fresh judges): weighted **7.70 / 7.25 / 6.00**, rank
+  **top 5-15%** - the veteran gave 9 for architecture and 8 for innovation.
+- **Fixed from the skeptical judge's demonstration, tests first:** "enterprise and SMB"
+  was answered as enterprise-only, and "Q3 2025 and Q4 2026" was reduced to the first
+  quarter. Both are now refused with what was named: one claim is verified per run.
+  An explicit date range that crosses a year boundary still works (tested).
+- **Also:** a meaningless `except (ProtocolViolation, Exception)` became `except
+  Exception` (ProtocolViolation is an Exception).
+- **Mutation:** allowing multiple segments is killed.
+- **Catalogue:** 71 total, 70 killable, all killed (the newest verified individually).
+- **Verify:** 380 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

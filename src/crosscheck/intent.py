@@ -150,21 +150,36 @@ def parse_filters(question: str) -> dict[str, str]:
             "That order status is not supported; I can filter completed, cancelled or "
             "refunded orders."
         )
-    segment = next(
-        (s for s in SEGMENTS if any(alias in q for alias in SEGMENT_ALIASES.get(s, (s,)))),
-        None,
-    )
+    segments = [
+        s for s in SEGMENTS if any(alias in q for alias in SEGMENT_ALIASES.get(s, (s,)))
+    ]
+    if len(segments) > 1:
+        raise UnsupportedQuestion(
+            f"This question names more than one segment ({', '.join(segments)}); each is "
+            "verified separately. Ask them one at a time, or group by segment."
+        )
+    segment = segments[0] if segments else None
     start: str | None = None
     end: str | None = None
-    quarter = re.search(r"\bq([1-4])\b", q)
-    spelled = re.search(r"\b(first|1st|second|2nd|third|3rd|fourth|4th)\s+quarter\b", q)
-    quarter_key = (
-        f"q{quarter.group(1)}"
-        if quarter
-        else SPELLED_QUARTERS[spelled.group(1)]
-        if spelled
-        else None
-    )
+    quarters = {f"q{value}" for value in re.findall(r"\bq([1-4])\b", q)}
+    quarters |= {
+        SPELLED_QUARTERS[value]
+        for value in re.findall(
+            r"\b(first|1st|second|2nd|third|3rd|fourth|4th)\s+quarter\b", q
+        )
+    }
+    if len(quarters) > 1:
+        raise UnsupportedQuestion(
+            f"This question names more than one quarter ({', '.join(sorted(quarters))}); "
+            "I verify one claim at a time."
+        )
+    quarter_key = next(iter(quarters), None)
+    years = set(re.findall(r"\b(20\d\d)\b", q))
+    if quarter_key and len(years) > 1:
+        raise UnsupportedQuestion(
+            f"This question names more than one year ({', '.join(sorted(years))}); "
+            "I verify one claim at a time."
+        )
     year_match = re.search(r"\b(20\d\d)\b", q)
     if quarter_key:
         year = year_match.group(1) if year_match else "2026"

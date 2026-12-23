@@ -377,6 +377,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    if OTHER_REGIONS.search(q):",
         "    if False:",
     ),
+    (
+        "multiple-segments-allowed",
+        "src/crosscheck/intent.py",
+        "    if len(segments) > 1:",
+        "    if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
