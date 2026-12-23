@@ -393,3 +393,13 @@ def test_an_upload_or_delete_replaces_the_cache(warehouse):
     assert warehouse.delete("cached") is True
     with pytest.raises(DatasetError):
         warehouse.get("cached")
+
+
+def test_exists_never_reports_a_dataset_outside_the_runtime_directory(tmp_path):
+    runtime = tmp_path / "datasets"
+    runtime.mkdir()
+    (tmp_path / "meta.json").write_text("{}")  # the parent looks like a dataset
+    warehouse = Warehouse(Path("data/demo"), runtime)
+    assert warehouse.exists("..") is False
+    assert warehouse.exists("../..") is False
+    assert warehouse.exists("demo") is True  # the seed still resolves

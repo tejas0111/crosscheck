@@ -216,7 +216,11 @@ class Warehouse:
     def exists(self, name: str) -> bool:
         if name in self._seed_dirs():
             return True
-        return (self._runtime_path(name) / "meta.json").exists()
+        try:
+            path = self._checked_runtime_path(name)
+        except DatasetError:
+            return False
+        return (path / "meta.json").exists()
 
     def get(self, name: str) -> Dataset:
         if name in self._cache:

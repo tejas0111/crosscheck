@@ -2784,6 +2784,15 @@ every skill used.
 - **Verify:** 410 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 193 - exists is contained too
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A leftover from the traversal fix:** `Warehouse.get` and `delete` were contained, but `exists` still joined the raw name - so `exists("..")` could report a dataset if the parent directory happened to contain `meta.json`. It now uses the same checked path and returns False on an invalid name.
+- **Test first:** with a `meta.json` planted in the parent, `exists("..")` and `exists("../..")` are False while the seed still resolves (it failed before the fix).
+- **Verify:** 411 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
