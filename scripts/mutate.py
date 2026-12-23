@@ -335,6 +335,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '        if filters.get("start"):',
         "        if False:",
     ),
+    (
+        "duplicate-ids-allowed",
+        "src/crosscheck/warehouse.py",
+        "        if duplicates:",
+        "        if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

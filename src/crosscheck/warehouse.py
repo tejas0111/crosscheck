@@ -41,6 +41,14 @@ SAAS_REQUIRED: dict[str, list[str]] = {
     "subscriptions": ["subscription_id", "account_id", "mrr", "effective_at"],
 }
 SAAS_NUMERIC: dict[str, list[str]] = {"subscriptions": ["mrr"]}
+
+# A duplicated key makes the joined SQL and the row-level walk disagree.
+UNIQUE_IDS: dict[str, str] = {
+    "orders": "order_id",
+    "order_items": "item_id",
+    "accounts": "account_id",
+    "subscriptions": "subscription_id",
+}
 SAAS_DATE_COLUMNS: dict[str, list[str]] = {"subscriptions": ["effective_at"]}
 
 
@@ -113,17 +121,35 @@ def _validate_tables(
                     ) from None
 
 
+def _validate_unique(dataset: Dataset) -> None:
+    from collections import Counter
+
+    for table, column in UNIQUE_IDS.items():
+        rows = dataset.tables.get(table)
+        if not rows:
+            continue
+        counts = Counter(str(row.get(column)) for row in rows)
+        duplicates = sorted(value for value, count in counts.items() if count > 1)
+        if duplicates:
+            raise DatasetError(
+                f"{table}.csv has duplicate {column} values (e.g. {duplicates[0]!r}); "
+                "every row must be identifiable"
+            )
+
+
 def validate_dataset(dataset: Dataset) -> None:
     """Accept either verified shape - warehouse or SaaS - and check it fully."""
     tables = set(dataset.tables)
     if tables & set(SAAS_REQUIRED) and not tables & set(REQUIRED):
         _validate_tables(dataset, SAAS_REQUIRED, SAAS_NUMERIC, SAAS_DATE_COLUMNS)
+        _validate_unique(dataset)
         if not dataset.tables["accounts"]:
             raise DatasetError("accounts.csv has no rows")
         if not dataset.tables["subscriptions"]:
             raise DatasetError("subscriptions.csv has no rows")
         return
     _validate_tables(dataset, REQUIRED, NUMERIC, DATE_COLUMNS)
+    _validate_unique(dataset)
     if not dataset.tables["orders"]:
         raise DatasetError("orders.csv has no rows")
     if not dataset.tables["order_items"]:

@@ -2171,6 +2171,22 @@ every skill used.
 - **Verify:** 357 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** duplicate-id validation, then keep going.
 
+## Loop 139 - duplicate ids are rejected
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The reviewer's queued finding:** a duplicated key makes the joined SQL and the
+  row-level walk disagree (orders, items, accounts, subscriptions). Upload validation
+  now rejects duplicate `order_id`, `item_id`, `account_id` and `subscription_id`
+  values with the offending value named.
+- **Tests first:** duplicating the first row of each table is rejected for the
+  warehouse and SaaS shapes.
+- **Mutation:** allowing duplicates is killed.
+- **Catalogue:** 64 total, 63 killable, all killed (the newest verified
+  individually; restarts still prevent one continuous run).
+- **Verify:** 361 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -305,3 +305,25 @@ def test_a_saas_upload_missing_its_history_is_explained(warehouse):
     del files["subscriptions.csv"]
     with pytest.raises(DatasetError, match="missing subscriptions.csv"):
         warehouse.save_upload("saas-upload", files)
+
+
+def _duplicate_first_row(files: dict[str, bytes], table: str) -> dict[str, bytes]:
+    rows = list(csv.DictReader(io.StringIO(files[f"{table}.csv"].decode())))
+    rows.append(dict(rows[0]))
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0].keys()))
+    writer.writeheader()
+    writer.writerows(rows)
+    return {**files, f"{table}.csv": buffer.getvalue().encode()}
+
+
+@pytest.mark.parametrize("table", ["orders", "order_items"])
+def test_a_warehouse_upload_with_duplicate_ids_is_rejected(warehouse, table):
+    with pytest.raises(DatasetError, match="duplicate"):
+        warehouse.save_upload("dup", _duplicate_first_row(csv_files(), table))
+
+
+@pytest.mark.parametrize("table", ["accounts", "subscriptions"])
+def test_a_saas_upload_with_duplicate_ids_is_rejected(warehouse, table):
+    with pytest.raises(DatasetError, match="duplicate"):
+        warehouse.save_upload("dup", _duplicate_first_row(saas_csv_files(), table))
