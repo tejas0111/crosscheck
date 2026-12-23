@@ -228,3 +228,10 @@ def test_the_console_shows_the_model_mode():
     assert "/api/health" in js
     # the badge is only real if boot() actually asks for it
     assert "await loadModelMode()" in js
+
+
+def test_the_console_dataset_line_follows_the_selection():
+    """It used to come from /api/demo/dataset, which is always the default."""
+    js = (ROOT / "web/assets/console.js").read_text()
+    assert "/api/demo/dataset" not in js
+    assert "showDatasetInfo" in js

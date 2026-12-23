@@ -2772,6 +2772,18 @@ every skill used.
 - **Verify:** 409 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 192 - the console shows the dataset you selected
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Found while reading the console:** its dataset line came from `/api/demo/dataset`,
+  which always describes the default dataset, while the selector can pick another - so
+  choosing the SaaS dataset still showed the warehouse's tables. The line now follows
+  the selection (and updates on change), and a static test keeps the stale fetch out.
+- **Verified:** `node --check` on the console script, and the suite.
+- **Verify:** 410 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

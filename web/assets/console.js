@@ -433,6 +433,19 @@ async function loadDatasets(selected) {
     }),
   );
   if (selected) select.value = selected;
+  datasetIndex = Object.fromEntries(datasets.map((d) => [d.name, d]));
+  showDatasetInfo(datasetIndex[select.value]);
+}
+
+let datasetIndex = {};
+
+function showDatasetInfo(dataset) {
+  if (!dataset) return;
+  const rows = Object.entries(dataset.tables || {})
+    .map(([table, count]) => `${table} ${integer.format(count)}`)
+    .join(" · ");
+  const metrics = (dataset.metrics || []).join(", ");
+  $("#d-dataset").textContent = `${dataset.name} · ${rows}${metrics ? ` · verifies ${metrics}` : ""}`;
 }
 
 async function uploadDataset() {
@@ -524,8 +537,7 @@ async function boot() {
   await loadModelMode();
   await loadDatasets(params.get("dataset") || undefined);
   $("#ds-upload").addEventListener("click", uploadDataset);
-  const info = await (await fetch("/api/demo/dataset")).json();
-  $("#d-dataset").textContent = `${info.name} · ${Object.entries(info.tables).map(([k, v]) => `${k} ${integer.format(v)}`).join(" · ")}`;
+  $("#dataset").addEventListener("change", () => showDatasetInfo(datasetIndex[$("#dataset").value]));
   const replayId = params.get("run");
   if (replayId) {
     await replay(replayId, Number(params.get("upto") || 0), params.get("still") === "1");
