@@ -2879,6 +2879,19 @@ every skill used.
 - **Verify:** 424 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 207 - panel round 35, and the counts reconciled
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 35** (three fresh judges): weighted **7.20 / 7.10 / 7.00**, rank
+  **top 10%** - flat. All three verified the gate, the live deployment and a receipt.
+- **Fixed from their reports:** the business case still said 409 tests (424 now), and
+  the mutation catalogue had grown to 80 entries while the README said 79 - now
+  reconciled from `scripts/mutate.py --check` (80/80 apply and compile, 79 killable).
+- **Not addressed:** no real-model run, same-author independence, unpublished links.
+- **Verify:** 424 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
