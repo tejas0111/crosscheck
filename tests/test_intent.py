@@ -206,3 +206,18 @@ def test_supported_phrasings_still_parse(question: str):
         question, ("revenue", "order_count", "aov") if "MRR" not in question else ("mrr",)
     )
     assert intent.metric
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "July revenue",  # a month outside a filter position
+        "Sep revenue",  # an abbreviated month, guarded by a separate pattern
+        "LATAM revenue",  # a region outside a filter position
+        "top customers revenue",  # a qualifier outside a filter position
+    ],
+)
+def test_unhandled_words_are_refused_outside_filter_positions_too(question: str):
+    """The general filter check only sees words after a preposition; these do not."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count", "aov"))

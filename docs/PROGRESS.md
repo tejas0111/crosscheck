@@ -2539,6 +2539,25 @@ every skill used.
 - **Next cycle target:** verify the mutation catalogue at its current count, then keep
   going.
 
+## Loop 171 - the mutation catalogue's own audit
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The full catalogue run reported 70/73**, and the details were worth having:
+  - two mutations no longer matched the source (one after the region rewrite, one
+    after the DuckDB seed change) - a stale entry is a lie, so the duplicate was
+    removed and the SQLite-seed one was repaired;
+  - one survived: the abbreviated-month guard, because every month test used a full
+    name and the full names are guarded by a separate pattern.
+- **Tests added:** "Sep revenue" (an abbreviated month outside a filter position),
+  "July revenue", "LATAM revenue" and "top customers revenue" (guards outside filter
+  positions, where the general check cannot see them), and a receipt whose step has
+  the right artifact hash but the wrong value.
+- **Result after the repairs:** the catalogue is 73 entries (72 killable, one
+  equivalent), and a full re-run is in flight to confirm all 72 are killed.
+- **Verify:** 401 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

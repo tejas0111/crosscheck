@@ -1025,3 +1025,12 @@ def test_a_resumed_retry_keeps_its_evidence():
     assert len(resumed.receipt.rejected_steps) == 2
     assert resumed.receipt.rulings
     assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))
+
+
+def test_the_receipt_checks_values_not_only_artifact_hashes(finished):
+    """A step can carry the right artifact hash and the wrong claimed value."""
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.steps[0].value = bad.steps[0].value + 1
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(c.name == "accepted[0].sql.value" and not c.ok for c in checks)

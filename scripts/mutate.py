@@ -276,12 +276,6 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            repeats = 1",
     ),
     (
-        "intent-drops-a-named-region",
-        "src/crosscheck/intent.py",
-        '    if UNSUPPORTED_REGIONS.search(q):',
-        "    if False:",
-    ),
-    (
         "intent-substitutes-another-metric",
         "src/crosscheck/intent.py",
         '        if asked:\n            raise UnsupportedQuestion(',
@@ -442,7 +436,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "warehouse-ignores-sqlite-seed",
         "src/crosscheck/warehouse.py",
-        '                elif path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}:\n                    seeds[path.stem] = path',
+        '                elif path.suffix.lower() in {".db", ".sqlite", ".sqlite3", ".duckdb", ".ddb"}:\n                    seeds[path.stem] = path',
         '                elif False:\n                    seeds[path.stem] = path',
     ),
     (
