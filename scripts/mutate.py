@@ -365,6 +365,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '            if region and order.get("region") != region:',
         "            if False:",
     ),
+    (
+        "resumed-retry-drops-its-ruling",
+        "src/crosscheck/orchestrator.py",
+        "            recompute_sha=recompute_sha,\n            ruling=ruling,\n        )",
+        "            recompute_sha=recompute_sha,\n            ruling=None,\n        )",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

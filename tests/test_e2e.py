@@ -1006,3 +1006,20 @@ def test_a_question_grouped_by_segment_runs_one_verified_part_per_segment():
     total = orchestrator.start("What was net revenue in Q3?", demo_dataset(), pace_ms=0)
     assert total.answer is not None
     assert per_segment == pytest.approx(total.answer.value, abs=0.02)
+
+
+def test_a_resumed_retry_keeps_its_evidence():
+    """The resumed retry must carry its artifacts and ruling into the receipt."""
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(Settings(), events, runs)
+    _crash_on_transition(first, RunStatus.RETRYING)
+    with pytest.raises(SimulatedCrash):
+        first.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    resumed = Orchestrator(Settings(), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.receipt is not None
+    assert len(resumed.receipt.rejected_steps) == 2
+    assert resumed.receipt.rulings
+    assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))

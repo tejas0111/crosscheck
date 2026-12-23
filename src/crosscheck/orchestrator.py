@@ -754,40 +754,17 @@ class Orchestrator:
         )
         self.runs.set_claim_verdict(f"claim_{ctx.run_id}_{attempt}_analyst", "DISPUTED")
         self._transition(ctx, facts, RunStatus.ADJUDICATING)
-        ruling = deps.adjudicator.adjudicate(sub_question, proposal, proposed.sql_result, challenge)
-        self._emit(ctx, "adjudication.ruled", "adjudicator", ruling.model_dump())
-        facts.no_actionable_ruling = not ruling.actionable
-
-        if not ruling.actionable or attempt >= self.settings.max_retries:
-            self._transition(ctx, facts, RunStatus.ESCALATED)
-            self._emit(
-                ctx,
-                "run.escalated",
-                "protocol",
-                {
-                    "reason": ruling.critique,
-                    "attempts": attempt + 1,
-                },
-            )
-            return _AttemptResult(kind="escalated")
-
-        self._transition(ctx, facts, RunStatus.RETRYING)
-        self._emit(
+        return self._rule_and_decide(
             ctx,
-            "retry.requested",
-            "protocol",
-            {"attempt": attempt + 1, "critique": ruling.critique},
-        )
-        facts.retries += 1
-        facts.no_actionable_ruling = False
-        return _AttemptResult(
-            kind="retry",
-            critique=ruling.critique,
-            proposal=proposal,
-            challenge=challenge,
-            sql_sha=sql_artifact.sha256,
-            recompute_sha=recompute_sha,
-            ruling=ruling,
+            deps,
+            facts,
+            sub_question,
+            proposal,
+            challenge,
+            proposed.sql_result,
+            attempt,
+            sql_artifact.sha256,
+            recompute_sha,
         )
 
     def _continue_attempt(
@@ -854,12 +831,37 @@ class Orchestrator:
             )
         if facts.history[-1] is RunStatus.DISPUTED:
             self._transition(ctx, facts, RunStatus.ADJUDICATING)
-        ruling = deps.adjudicator.adjudicate(
+        return self._rule_and_decide(
+            ctx,
+            deps,
+            facts,
             sub_question,
             proposal,
-            self._sql_result_from(events),
             challenge or Challenge(agrees=False, value=0.0),
+            self._sql_result_from(events),
+            attempt,
+            sql_sha,
+            recompute_sha,
         )
+
+    def _rule_and_decide(
+        self,
+        ctx: _Ctx,
+        deps: _Deps,
+        facts: RunFacts,
+        sub_question: SubQuestion,
+        proposal: Proposal,
+        challenge: Challenge,
+        sql_result: SQLResult,
+        attempt: int,
+        sql_sha: str,
+        recompute_sha: str,
+    ) -> _AttemptResult:
+        """Adjudicate a dispute and either escalate or hand back a retry.
+
+        Shared by the fresh and the resumed path, so the two cannot drift.
+        """
+        ruling = deps.adjudicator.adjudicate(sub_question, proposal, sql_result, challenge)
         self._emit(ctx, "adjudication.ruled", "adjudicator", ruling.model_dump())
         facts.no_actionable_ruling = not ruling.actionable
         if not ruling.actionable or attempt >= self.settings.max_retries:
@@ -880,7 +882,15 @@ class Orchestrator:
         )
         facts.retries += 1
         facts.no_actionable_ruling = False
-        return _AttemptResult(kind="retry", critique=ruling.critique)
+        return _AttemptResult(
+            kind="retry",
+            critique=ruling.critique,
+            proposal=proposal,
+            challenge=challenge,
+            sql_sha=sql_sha,
+            recompute_sha=recompute_sha,
+            ruling=ruling,
+        )
 
     def _sql_result_from(self, events: list[Any]) -> SQLResult:
         """The recorded query result, so a resumed ruling sees the same evidence."""

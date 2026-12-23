@@ -2332,6 +2332,22 @@ every skill used.
 - **Verify:** 373 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 151 - the adjudication tail is shared too
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The remaining duplication** between the fresh and resumed paths is reduced:
+  `_rule_and_decide` now holds the adjudication tail both used to copy - ruling,
+  emission, escalation or retry.
+- **A gap it closed:** the resumed retry used to return only the critique, so its
+  rejected attempt carried no artifacts or ruling into the receipt. It now carries
+  them, and a test crashes before the retry transition, resumes, and requires the
+  resumed receipt to contain both rejected steps and the ruling and to verify.
+- **Mutation:** the resumed retry dropping its ruling is killed.
+- **Catalogue:** 69 total, 68 killable, all killed (the newest verified individually).
+- **Verify:** 374 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
