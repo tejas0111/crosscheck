@@ -42,3 +42,9 @@ def test_only_one_mutation_run_at_a_time(tmp_path):
     third = mutate.hold_lock(lock_path)
     assert third is not None
     third.close()
+
+
+def test_the_mutation_catalogue_applies_and_compiles():
+    """A rotted entry is a lie in the README's count - catch it without running."""
+    mutate = _mutate_module()
+    assert mutate.check_catalogue() == []

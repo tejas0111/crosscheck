@@ -2804,6 +2804,19 @@ every skill used.
 - **Verify:** the evaluation ran 400 standard + 15 adversarial runs; ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 196 - the catalogue checks itself
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The recurring rotted-mutation problem** (a pattern that no longer matches, or a
+  mutation that is a syntax error counted as a kill) now has a fast guard:
+  `scripts/mutate.py --check` verifies that every entry matches its source exactly once
+  and compiles, in under a second, and CI runs it before the shards. The catalogue is
+  74/74 valid right now.
+- **Test:** the real catalogue passes `check_catalogue()`.
+- **Verify:** 412 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

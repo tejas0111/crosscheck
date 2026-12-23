@@ -510,6 +510,23 @@ EQUIVALENT = {
 }
 
 
+def check_catalogue(
+    mutations: list[tuple[str, str, str, str]] = MUTATIONS, root: Path = ROOT
+) -> list[str]:
+    """Every mutation must still match its source exactly once and compile."""
+    problems: list[str] = []
+    for name, relative, old, new in mutations:
+        source = (root / relative).read_text()
+        if source.count(old) != 1:
+            problems.append(f"{name}: pattern matches {source.count(old)} times in {relative}")
+            continue
+        try:
+            compile(source.replace(old, new), relative, "exec")
+        except SyntaxError:
+            problems.append(f"{name}: the mutation does not compile")
+    return problems
+
+
 def hold_lock(lock_path: Path = LOCK):
     """One mutation run at a time. The kernel releases it even on SIGKILL."""
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -556,6 +573,9 @@ def main() -> int:
     parser.add_argument(
         "--shard", default="", help="i/n: run every n-th mutation, offset i (0-based)"
     )
+    parser.add_argument(
+        "--check", action="store_true", help="only validate that each mutation applies and compiles"
+    )
     args = parser.parse_args()
 
     lock = hold_lock()
@@ -570,6 +590,13 @@ def main() -> int:
 
 def _run(args: argparse.Namespace) -> int:
     restore_leftovers()
+    if args.check:
+        problems = check_catalogue()
+        for problem in problems:
+            print(f"[BROKEN] {problem}")
+        print(f"{len(MUTATIONS) - len(problems)}/{len(MUTATIONS)} mutations apply and compile")
+        return 1 if problems else 0
+
     selected = [m for m in MUTATIONS if args.only in m[0]]
     if args.shard:
         index, count = (int(part) for part in args.shard.split("/"))

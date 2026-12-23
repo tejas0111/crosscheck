@@ -44,6 +44,8 @@ jobs:
         run: |
           uv venv .venv
           uv pip install --python .venv/bin/python -e ".[dev,signing]"
+      - name: Catalogue is valid
+        run: .venv/bin/python scripts/mutate.py --check
       - name: Mutation shard ${{ matrix.shard }}/5
         run: .venv/bin/python scripts/mutate.py --shard ${{ matrix.shard }}/5
 
