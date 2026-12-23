@@ -221,3 +221,22 @@ def test_unhandled_words_are_refused_outside_filter_positions_too(question: str)
     """The general filter check only sees words after a preposition; these do not."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue", "order_count", "aov"))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was revenue for customer O-1137?",
+        "What was revenue for account A-42?",
+        "What was revenue for product PRO-01?",
+    ],
+)
+def test_an_entity_id_it_cannot_filter_is_refused(question: str):
+    """Dropping the id would answer the global total as if it were the customer's."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count", "aov"))
+
+
+def test_quarters_and_years_are_not_mistaken_for_entity_ids():
+    intent = parse_intent("What was net revenue in Q3 2025?", ("revenue",))
+    assert (intent.start, intent.end) == ("2025-07-01", "2025-09-30")

@@ -173,6 +173,22 @@ def _check_filter_words(question: str) -> None:
             )
 
 
+_ENTITY_ID = re.compile(r"\b[A-Za-z]{1,6}[-_]?\d{1,6}\b")
+
+
+def _check_entity_ids(question: str) -> None:
+    """Refuse an identifier the protocol cannot filter (it would answer the total)."""
+    for match in _ENTITY_ID.finditer(question):
+        token = match.group(0)
+        lowered = token.lower()
+        if re.fullmatch(r"q[1-4]", lowered) or re.fullmatch(r"20\d\d", token):
+            continue
+        raise UnsupportedQuestion(
+            f"I do not understand {token!r} as an entity; I can verify segment, region, "
+            "order status and a period."
+        )
+
+
 def parse_filters(question: str) -> dict[str, str]:
     """The segment and period a question names, with no metric decision."""
     q = question.lower()
@@ -247,6 +263,7 @@ def parse_filters(question: str) -> dict[str, str]:
     if region:
         out["region"] = region
     _check_filter_words(question)
+    _check_entity_ids(question)
     return out
 
 

@@ -395,6 +395,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        for attempt in range(5):",
         "        for attempt in range(1):",
     ),
+    (
+        "entity-id-allowed",
+        "src/crosscheck/intent.py",
+        "    for match in _ENTITY_ID.finditer(question):",
+        "    for match in []:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

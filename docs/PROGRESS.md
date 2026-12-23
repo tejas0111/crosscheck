@@ -2579,6 +2579,22 @@ every skill used.
 - **Verify:** 402 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 175 - an entity id is not a filter
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 28** (three fresh judges): weighted **7.25 / 7.50 / 6.50**, rank
+  **top 8-15%**.
+- **Fixed from the skeptical judge's demonstration, tests first:** "revenue for
+  customer O-1137" returned the global all-time total. The general filter check only looks at the
+  word right after a preposition, so an identifier further along was dropped. Any
+  letter+digit token that is not a quarter or a year (an entity id) is now refused;
+  "Q3 2025" still parses.
+- **Mutation:** allowing the entity id is killed.
+- **Catalogue:** 74 total, 73 killable, all killed (the newest verified individually).
+- **Verify:** 406 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
