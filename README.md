@@ -306,6 +306,9 @@ forbids the path it guards.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
 the same constructed truth, so the SQL is checked by an engine the project does not ship.
+A shadow-mode evaluation (`scripts/evaluate.py`, results in `docs/EVALUATION.md`) runs
+the protocol on plan-built datasets and counts false accepts: 80 runs, 80 disputes
+caught and resolved, **0 accepted wrong answers**.
 
 ## Repository layout
 

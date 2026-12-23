@@ -2607,6 +2607,31 @@ every skill used.
   (`GITHUB_TOKEN` is not set here), a hosted video, a model API key for a real-model
   run, and the Devpost filing itself.
 
+## Loop 178 - a measured false-accept rate
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The user-pain research record** (`docs/research/user-pain-2026.md`) ranked a
+  shadow-mode evaluation with a false-accept rate third. That is buildable here, so it
+  was built:
+  - the plan-based dataset generator moved from the tests into
+    `src/crosscheck/synthetic.py`, so the contract tests and the evaluation share one
+    construction-known truth;
+  - `scripts/evaluate.py` runs the full protocol on 20 seeds x (revenue, order count,
+    AOV, MRR) and classifies each run as accepted-correct, accepted-wrong, escalated
+    or failed, exiting non-zero on any accepted-wrong.
+- **Measured: 80 runs, 80 disputes caught and resolved, 0 accepted wrong answers
+  (false-accept rate 0.0%), 0 escalated, 0 failed.** The naive first method was wrong
+  in every run; the protocol caught every one and accepted only after the independent
+  method agreed with the plan's truth.
+- **Documented limits** (`docs/EVALUATION.md`): the truth shares the plan, a shared
+  wrong definition is not measured, and 80 runs is a sample.
+- **The competitor research record** (`docs/research/competitors-2026.md`) found no
+  product enforcing an independent second derivation of a specific answer with
+  adjudication and a re-runnable receipt - useful positioning evidence.
+- **Verify:** 406 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** fold in the remaining research records and keep improving.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

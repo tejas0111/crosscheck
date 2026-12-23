@@ -8,8 +8,6 @@ method and the independent recompute are checked against it.
 
 from __future__ import annotations
 
-import random
-
 import pytest
 
 from crosscheck.agents.analyst import (
@@ -19,60 +17,10 @@ from crosscheck.agents.analyst import (
     rigorous_revenue_sql,
 )
 from crosscheck.dataset import Dataset
+from crosscheck.synthetic import synthetic_saas as build_saas
+from crosscheck.synthetic import synthetic_warehouse as build_warehouse
 from crosscheck.tools.recompute import recompute_metric
 from crosscheck.tools.sql import SQLSandbox
-
-PRICES = (10.0, 25.5, 99.99, 240.0)
-
-
-def build_warehouse(seed: int, n_orders: int = 30) -> tuple[Dataset, dict[str, float]]:
-    """Build orders/items/refunds from a plan and return the plan's own totals."""
-    rng = random.Random(seed)
-    orders, items, refunds = [], [], []
-    revenue = 0.0
-    counted = 0
-    for i in range(n_orders):
-        oid = f"O-{i:04d}"
-        segment = rng.choice(["enterprise", "midmarket", "smb"])
-        created = f"2026-{rng.randint(1, 6):02d}-{rng.randint(1, 28):02d}"
-        orders.append(
-            {
-                "order_id": oid,
-                "segment": segment,
-                "created_at": created,
-                "status": rng.choice(["completed", "cancelled", "refunded"]),
-                "region": rng.choice(["NA", "EMEA", "APAC"]),
-            }
-        )
-        item_total = 0.0
-        for _ in range(rng.randint(0, 3)):
-            qty = rng.randint(1, 4)
-            price = rng.choice(PRICES)
-            items.append(
-                {"order_id": oid, "qty": qty, "unit_price": price, "product_id": "P"}
-            )
-            item_total += qty * price
-        refund_total = 0.0
-        # Refunds only attach to real (item-bearing) orders, plus one anomaly below.
-        if item_total and rng.random() < 0.5:
-            for _ in range(rng.randint(1, 3)):
-                amount = round(rng.uniform(5, 60), 2)
-                refunds.append({"order_id": oid, "amount": amount, "reason": "damaged"})
-                refund_total += amount
-        if item_total:
-            counted += 1
-            revenue += item_total - refund_total
-    return (
-        Dataset(
-            name=f"contract-{seed}",
-            tables={"orders": orders, "order_items": items, "refunds": refunds},
-        ),
-        {
-            "revenue": revenue,
-            "order_count": float(counted),
-            "aov": revenue / counted if counted else 0.0,
-        },
-    )
 
 
 @pytest.mark.parametrize("seed", [1, 2, 3, 7, 11])
@@ -119,36 +67,6 @@ def test_a_refund_without_items_is_visible_and_handled_the_same_way():
     assert independent["refunds_without_items"] == 1
     assert independent["value"] == pytest.approx(15.0, abs=0.01)  # 20 - 5
     assert sql_value == pytest.approx(independent["value"], abs=0.01)
-
-
-def build_saas(seed: int) -> tuple[Dataset, float]:
-    rng = random.Random(seed)
-    accounts, subscriptions = [], []
-    expected = 0.0
-    for i in range(15):
-        aid = f"A-{i:03d}"
-        accounts.append({"account_id": aid, "segment": rng.choice(["enterprise", "smb"])})
-        latest_key = ("", "")
-        latest_mrr = 0.0
-        for k in range(rng.randint(1, 4)):
-            sid = f"S-{i}-{k}"
-            effective = f"2026-0{rng.randint(1, 9)}-{rng.randint(1, 28):02d}"
-            mrr = round(rng.uniform(10, 500), 2)
-            subscriptions.append(
-                {
-                    "subscription_id": sid,
-                    "account_id": aid,
-                    "mrr": mrr,
-                    "effective_at": effective,
-                }
-            )
-            if (effective, sid) > latest_key:
-                latest_key, latest_mrr = (effective, sid), mrr
-        expected += latest_mrr
-    return (
-        Dataset(name=f"saas-{seed}", tables={"accounts": accounts, "subscriptions": subscriptions}),
-        expected,
-    )
 
 
 @pytest.mark.parametrize("seed", [3, 5, 8])
