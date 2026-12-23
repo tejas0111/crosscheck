@@ -138,6 +138,41 @@ def named_metrics(question: str, metrics: tuple[str, ...]) -> list[str]:
     return named
 
 
+# Words that may follow a filter preposition. Anything else would have to be
+# dropped to answer, so it is refused instead.
+_FILTER_POSITION = re.compile(
+    r"\b(?:in|for|from|with|excluding|except)\s+(?:the\s+|our\s+|a\s+|an\s+|their\s+)?"
+    r"([a-z0-9][a-z0-9_-]*)"
+)
+_FILTER_WORDS = frozenset(
+    """
+    the a an our their all each every
+    customers customer accounts account orders order subscriptions subscription users user
+    segments segment regions region status data dataset warehouse demo
+    quarter quarters average mean total value number count
+    mrr aov revenue sales net recurring monthly saas
+    completed cancelled canceled refunded
+    enterprise midmarket smb mid-market mid small business
+    na emea apac
+    q1 q2 q3 q4 first second third fourth 1st 2nd 3rd 4th
+    how many
+    """.split()  # noqa: SIM905 - a word list is easier to extend as text
+)
+
+
+def _check_filter_words(question: str) -> None:
+    """Refuse a filter value the parser does not understand (it would be dropped)."""
+    for match in _FILTER_POSITION.finditer(question.lower()):
+        word = match.group(1)
+        if word.isdigit() or re.fullmatch(r"20\d\d(?:-\d\d(?:-\d\d)?)?", word):
+            continue
+        if word not in _FILTER_WORDS:
+            raise UnsupportedQuestion(
+                f"I do not understand {word!r} as a filter; I can verify segment, region, "
+                "order status and a period."
+            )
+
+
 def parse_filters(question: str) -> dict[str, str]:
     """The segment and period a question names, with no metric decision."""
     q = question.lower()
@@ -211,6 +246,7 @@ def parse_filters(question: str) -> dict[str, str]:
     region = next((r for r in REGIONS if re.search(rf"\b{r.lower()}\b", q)), None)
     if region:
         out["region"] = region
+    _check_filter_words(question)
     return out
 
 

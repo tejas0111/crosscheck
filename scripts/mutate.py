@@ -389,6 +389,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '    if path.suffix.lower() in DUCKDB_SUFFIXES:\n        return Dataset.load_duckdb(path, name=name)',
         "    if False:\n        return Dataset.load_duckdb(path, name=name)",
     ),
+    (
+        "unknown-filter-word-allowed",
+        "src/crosscheck/intent.py",
+        "        if word not in _FILTER_WORDS:",
+        "        if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

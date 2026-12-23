@@ -171,3 +171,17 @@ def test_an_explicit_range_across_years_is_still_supported():
         "What was net revenue between 2025-12-01 and 2026-01-31?", ("revenue",)
     )
     assert (intent.start, intent.end) == ("2025-12-01", "2026-01-31")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was net revenue in Atlantis?",
+        "What was net revenue for Acme customers?",
+        "What was net revenue in Q3 for our biggest client?",
+    ],
+)
+def test_an_unknown_filter_value_is_refused(question: str):
+    """A word in a filter position that the parser does not know must not be dropped."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count", "aov"))

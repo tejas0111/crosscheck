@@ -2393,6 +2393,23 @@ every skill used.
 - **Verify:** 382 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 157 - the parser closes the class, not one instance
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The panels kept finding the same bug one instance at a time** (months, regions, two
+  segments, gross, top). This cycle the class is closed: a word in a filter position
+  after `in/for/from/with/excluding/except` that the parser does not know is refused
+  instead of dropped. "in Atlantis" and "for Acme customers" are now refused; every
+  supported phrasing still parses (the full suite passes).
+- **Tests first:** three unknown filter values, plus the whole existing suite as the
+  regression net ("mid market" and "small business" exposed two missing vocabulary
+  words).
+- **Mutation:** allowing the unknown word is killed.
+- **Catalogue:** 73 total, 72 killable, all killed (the newest verified individually).
+- **Verify:** 385 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
