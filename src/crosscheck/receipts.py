@@ -15,6 +15,8 @@ from .protocol import within_tolerance
 from .tools.recompute import recompute_metric
 from .tools.sql import SQLSandbox
 
+FILTER_KEYS = ("segment", "start", "end", "status", "region")
+
 
 @dataclass
 class Check:
@@ -54,8 +56,27 @@ def _verify_with(steps, dataset: Dataset, sandbox: SQLSandbox, label: str) -> li
             except Exception as exc:  # noqa: BLE001 - report, never crash the verifier
                 checks.append(Check(f"{name}.sql", False, f"query failed: {exc}"))
                 continue
+            if not sandbox.uses_dataset(str(step.inputs.get("sql", ""))):
+                checks.append(
+                    Check(
+                        f"{name}.sql.uses-dataset",
+                        False,
+                        "the query reads no table of the dataset",
+                    )
+                )
             content = sql_artifact_content(result.to_dict())
-            value = float(result.scalar() or 0.0)
+            scalar = result.scalar()
+            if scalar is None:
+                checks.append(
+                    Check(
+                        f"{name}.sql.no-data",
+                        False,
+                        "the query returned no rows; NULL is not zero",
+                    )
+                )
+                value = 0.0
+            else:
+                value = float(scalar)
         elif step.method == "recompute":
             try:
                 evidence = recompute_metric(dataset, **step.inputs)
@@ -111,6 +132,25 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
 
     # A receipt is only evidence if it carries both methods and they agree: a resealed
     # file with the independent method deleted would otherwise pass every per-step check.
+    if receipt.metric:
+        recompute_steps = [step for step in receipt.steps if step.method == "recompute"]
+        bound = bool(recompute_steps) and all(
+            str(step.inputs.get("metric", "")) == receipt.metric
+            and all(
+                step.inputs.get(key) == value
+                for key, value in receipt.filters.items()
+                if key in FILTER_KEYS
+            )
+            for step in recompute_steps
+        )
+        checks.append(
+            Check(
+                "metric",
+                bound,
+                f"steps must compute {receipt.metric} with "
+                f"{receipt.filters or 'no filters'}",
+            )
+        )
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

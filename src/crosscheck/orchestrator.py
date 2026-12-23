@@ -46,7 +46,7 @@ from .protocol import (
     artifact_kind,
     transition,
 )
-from .receipts import sql_artifact_content
+from .receipts import FILTER_KEYS, sql_artifact_content
 from .store import RunStore, substantive_events
 from .tools.registry import Toolbox
 from .tools.sql import SQLResult, SQLSandbox
@@ -1016,6 +1016,12 @@ class Orchestrator:
                 for rejected_attempt in (rejected or [])
                 if rejected_attempt.ruling is not None
             ],
+            metric=sub_question.metric,
+            filters={
+                key: value
+                for key, value in sub_question.filters.items()
+                if key in FILTER_KEYS
+            },
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(self.events.read(ctx.run_id)))
             ),

@@ -15,7 +15,7 @@ from ..llm.base import ModelError
 from ..llm.prompts import verifier_system, verifier_user
 from ..metrics import custom_metric
 from ..models import Challenge, Proposal, SubQuestion
-from ..protocol import TOLERANCE
+from ..protocol import TOLERANCE, within_tolerance
 from .base import Agent, AgentError
 
 
@@ -42,7 +42,7 @@ class Verifier(Agent):
 
         metric = sub_question.metric
         independent = float(evidence["value"])
-        agrees = abs(independent - proposal.value) <= TOLERANCE
+        agrees = within_tolerance(independent, proposal.value)
         delta = round(independent - proposal.value, 2)
         custom = custom_metric(metric)
         if custom is not None:

@@ -192,19 +192,29 @@ class Receipt(BaseModel):
     rejected_steps: list[ReceiptStep] = Field(default_factory=list)
     rulings: list[Ruling] = Field(default_factory=list)
     events_hash: str
+    metric: str = ""
+    filters: dict[str, str] = Field(default_factory=dict)
     receipt_hash: str = ""
     signature: str = ""
     signature_algorithm: str = ""
 
     _UNSIGNED = {"receipt_hash", "signature", "signature_algorithm"}
 
-    def sealed(self) -> Receipt:
+    def _body(self) -> dict:
+        """The sealed body. Empty binding fields are left out, so old receipts keep
+        the hash they were sealed with."""
         body = self.model_dump(exclude=self._UNSIGNED)
-        return self.model_copy(update={"receipt_hash": sha256_text(canonical_json(body))})
+        if not self.metric:
+            body.pop("metric", None)
+        if not self.filters:
+            body.pop("filters", None)
+        return body
+
+    def sealed(self) -> Receipt:
+        return self.model_copy(update={"receipt_hash": sha256_text(canonical_json(self._body()))})
 
     def verify_seal(self) -> bool:
-        body = self.model_dump(exclude=self._UNSIGNED)
-        return self.receipt_hash == sha256_text(canonical_json(body))
+        return self.receipt_hash == sha256_text(canonical_json(self._body()))
 
     def signed(self, key: str) -> Receipt:
         """Sign the receipt hash.

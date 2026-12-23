@@ -1157,3 +1157,104 @@ def test_a_yearless_quarter_is_refused_when_the_data_spans_years():
     )
     with pytest.raises(UnsupportedQuestion):
         _planner_for(dataset).plan("What was net revenue in Q3?")
+
+
+def test_a_one_cent_gap_does_not_crash_the_run():
+    """The verifier and the protocol must use the same tolerance predicate."""
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        "What was the average order value for NA customers between 2026-01-15 and 2026-01-22?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    assert outcome.status in {RunStatus.COMPLETED, RunStatus.ESCALATED}
+
+
+def test_the_receipt_verifier_does_not_certify_null_as_zero():
+    """The run path refuses NULL ("no data"); the receipt verifier must too."""
+    from crosscheck.models import ReceiptStep, canonical_json, sha256_text
+    from crosscheck.receipts import _verify_with, sql_artifact_content
+    from crosscheck.tools.sql import SQLSandbox
+
+    sql = "SELECT SUM(amount) FROM refunds WHERE order_id = 'does-not-exist'"
+    sandbox = SQLSandbox(demo_dataset())
+    try:
+        result = sandbox.execute(sql)
+        assert result.scalar() is None
+        step = ReceiptStep(
+            claim="no data",
+            method="sql",
+            value=0.0,
+            artifact_sha256=sha256_text(canonical_json(sql_artifact_content(result.to_dict()))),
+            inputs={"sql": sql},
+        )
+        checks = _verify_with([step], demo_dataset(), sandbox, "accepted")
+    finally:
+        sandbox.close()
+    assert any(not check.ok and "no-data" in check.name for check in checks)
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["What was MRR in Q3 2030?", "What was MRR for refunded orders?"],
+)
+def test_a_period_or_status_filter_on_mrr_is_refused(question: str):
+    """MRR is point-in-time; the filter used to be dropped and the answer certified."""
+    from crosscheck.dataset import demo_saas_dataset
+    from crosscheck.intent import UnsupportedQuestion
+
+    with pytest.raises(UnsupportedQuestion):
+        _planner_for(demo_saas_dataset()).plan(question)
+
+
+def test_a_relabelled_receipt_fails_its_metric_binding(finished):
+    """The steps must compute the metric the receipt says it answered."""
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(deep=True)
+    bad.metric = "order_count"  # the steps are still revenue
+    checks = verify_receipt(bad.sealed(), demo_dataset())
+    assert any(c.name == "metric" and not c.ok for c in checks)
+
+
+def test_a_sql_step_that_reads_no_table_fails(finished):
+    """A constant is not the SQL method, in a receipt too."""
+    from crosscheck.models import ReceiptStep, canonical_json, sha256_text
+    from crosscheck.receipts import _verify_with
+    from crosscheck.tools.sql import SQLSandbox
+
+    _, outcome, _, _ = finished
+    sql = "SELECT 97653.58 AS net_revenue"
+    sandbox = SQLSandbox(demo_dataset())
+    try:
+        result = sandbox.execute(sql)
+        content = dict(result.to_dict())
+        content.pop("elapsed_ms", None)
+        step = ReceiptStep(
+            claim="constant",
+            method="sql",
+            value=float(result.scalar() or 0.0),
+            artifact_sha256=sha256_text(canonical_json(content)),
+            inputs={"sql": sql},
+        )
+        checks = _verify_with([step], demo_dataset(), sandbox, "accepted")
+    finally:
+        sandbox.close()
+    assert any(not c.ok and "uses-dataset" in c.name for c in checks)
+
+
+def test_cli_verify_rejects_a_receipt_that_is_not_the_runs(tmp_path):
+    """A genuine receipt relabelled and resealed is not the run's receipt."""
+    from crosscheck.cli import main
+
+    db = str(tmp_path / "cli.db")
+    events, runs = EventStore(db), RunStore(db)
+    outcome = Orchestrator(Settings(db_path=db), events, runs).start(QUESTION, demo_dataset())
+    receipt = outcome.receipt
+    path = tmp_path / "receipt.json"
+    path.write_text(receipt.model_dump_json())
+    assert main(["verify", str(path), "--dataset", "data/demo", "--db", db]) == 0
+
+    relabelled = receipt.model_copy(deep=True)
+    relabelled.question = "What is my bank balance?"
+    path.write_text(relabelled.sealed().model_dump_json())
+    assert main(["verify", str(path), "--dataset", "data/demo", "--db", db]) == 1

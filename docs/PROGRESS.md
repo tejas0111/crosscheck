@@ -2837,6 +2837,28 @@ every skill used.
   targets. The checkpoint was due at cycle 200.
 - **No code change.**
 
+## Loop 201 - the red-team's findings
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Strategy change:** full panels had converged on the same structural objections, so this round was a focused red-team of the trust core (receipts, verifier, adjudicator, protocol). It confirmed **seven** findings; five are fixed with tests:
+  - a receipt could certify an order count as the answer to a revenue question: the receipt now records its metric and filters, verification checks the recompute step against them, and a SQL step must read a dataset table;
+  - a genuine receipt could be relabelled and resealed: `verify --db` now also compares its hash with the run's stored receipt;
+  - a one-cent gap crashed a run on the shipped demo data: the verifier uses the same tolerance predicate as the protocol (and a comment said "half a cent" for one cent);
+  - MRR silently ignored period and status filters: refused now instead of dropped;
+  - the receipt verifier certified SQL `NULL` as `0.00` while the run path refuses it: a no-data FAIL now.
+- **Not fixed, documented:** the protocol's ACCEPTED invariant is derived from agent-written event payloads (the chain is an unkeyed hash chain), and a signed receipt can be stripped back to unsigned (the signature sits outside the seal). Both are already in "What this cannot catch".
+- **Verify:** 421 tests passed, ruff clean, mypy clean.
+
+## Loop 202 - mutations for the receipt guards
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Four mutations added** for the new receipt checks - metric binding, table-less SQL, NULL-as-zero, stored-receipt comparison - each verified killed.
+- **Catalogue:** 78 entries, 77 killable, all killed (the newest four verified individually).
+- **Verify:** the suite is green before the commit (421 passed, ruff and mypy clean).
+- **Next cycle target:** a fresh panel on the committed HEAD.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

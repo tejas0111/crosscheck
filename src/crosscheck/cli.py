@@ -97,6 +97,15 @@ def _verify(args: argparse.Namespace) -> int:
                 f"expected {receipt.events_hash[:16]}..., got {expected[:16]}...",
             )
         )
+        stored = RunStore(args.db).get_receipt(receipt.run_id)
+        checks.append(
+            Check(
+                "stored",
+                stored is not None and stored.receipt_hash == receipt.receipt_hash,
+                f"the run's stored receipt is "
+                f"{stored.receipt_hash[:16] + '...' if stored else 'missing'}",
+            )
+        )
     for check in checks:
         print(check.line())
     ok = all(c.ok for c in checks)

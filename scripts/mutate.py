@@ -407,6 +407,31 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        default_year = next(iter(years)) if len(years) == 1 else None",
         "        default_year = 2026",
     ),
+    # -- the receipt's own binding and data checks ----------------------------
+    (
+        "receipt-metric-binding-skipped",
+        "src/crosscheck/receipts.py",
+        "    if receipt.metric:",
+        "    if False:",
+    ),
+    (
+        "receipt-sql-needs-no-table",
+        "src/crosscheck/receipts.py",
+        '            if not sandbox.uses_dataset(str(step.inputs.get("sql", ""))):',
+        "            if False:",
+    ),
+    (
+        "null-certified-as-zero",
+        "src/crosscheck/receipts.py",
+        "            if scalar is None:",
+        "            if False:",
+    ),
+    (
+        "stored-receipt-not-checked",
+        "src/crosscheck/cli.py",
+        "                stored is not None and stored.receipt_hash == receipt.receipt_hash,",
+        "                True,",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

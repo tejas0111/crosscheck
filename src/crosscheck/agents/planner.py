@@ -20,6 +20,15 @@ from ..models import Plan, SubQuestion
 from .base import Agent, AgentError
 
 
+def _check_point_in_time(filters: dict[str, str], pack_name: str) -> None:
+    """MRR is point in time: a period or order status would be dropped, so refuse."""
+    if pack_name != "warehouse" and {"start", "end", "status"} & set(filters):
+        raise UnsupportedQuestion(
+            "MRR is point in time: I can filter it by segment or region, not by a "
+            "period or order status."
+        )
+
+
 class Planner(Agent):
     role = "planner"
 
@@ -63,9 +72,7 @@ class Planner(Agent):
                     f"{', '.join(pack.metrics)}."
                 )
             filters = parse_filters(stripped, default_year)
-            if pack.name != "warehouse":
-                filters.pop("start", None)
-                filters.pop("end", None)
+            _check_point_in_time(filters, pack.name)
             table = "orders" if pack.name == "warehouse" else "accounts"
             present = {
                 str(row.get("segment"))
@@ -95,9 +102,7 @@ class Planner(Agent):
             # the first match that the parser happens to check.
             check_supported(question, pack.metrics)
             filters = parse_filters(question, default_year)
-            if pack.name != "warehouse":
-                filters.pop("start", None)
-                filters.pop("end", None)
+            _check_point_in_time(filters, pack.name)
             return Plan(
                 sub_questions=[
                     SubQuestion(
@@ -115,9 +120,7 @@ class Planner(Agent):
             )
         intent = parse_intent(question, pack.metrics, default_year)
         filters = intent.filters()
-        if pack.name != "warehouse":
-            filters.pop("start", None)
-            filters.pop("end", None)
+        _check_point_in_time(filters, pack.name)
         return Plan(
             sub_questions=[
                 SubQuestion(

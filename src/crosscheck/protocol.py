@@ -13,7 +13,7 @@ from typing import Any
 
 from .models import Event, RunStatus
 
-TOLERANCE = 0.01  # currency: half a cent
+TOLERANCE = 0.01  # currency: one cent
 
 # The method a result was produced by is a property of the artifact, not a label an
 # agent attaches to its prose. An agent can say anything; its artifact has a shape.
