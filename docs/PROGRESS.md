@@ -2267,6 +2267,22 @@ every skill used.
 - **Verify:** 363 tests passed.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 145 - the thinnest modules
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A measured look at coverage** showed the thinnest modules were `budget.py`
+  (87%), `agents/planner.py` (87%) and `agents/verifier.py` (95%), not the core
+  protocol.
+- **Two tests added:**
+  - every budget dimension stops work when exhausted (model calls, tool calls,
+    tokens, wall clock);
+  - the event projection understands every recorded fact: a bad status value is
+    skipped, and budget exhaustion, a non-actionable ruling and completion all set
+    their fields.
+- **Verify:** 365 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

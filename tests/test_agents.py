@@ -329,3 +329,34 @@ def test_the_adjudicator_admits_when_it_cannot_recompute_a_metric():
     assert adjudicator._own_numbers(sub) == (None, None)
     with pytest.raises(ValueError):
         adjudicator._row_level_value(dataset, "units", {})
+
+
+def test_each_budget_limit_stops_work():
+    from crosscheck.budget import Budget, BudgetExceeded
+
+    with pytest.raises(BudgetExceeded, match="model call"):
+        Budget(max_model_calls=0).spend_model()
+    with pytest.raises(BudgetExceeded, match="tool call"):
+        Budget(max_tool_calls=0).spend_tool()
+    with pytest.raises(BudgetExceeded, match="token"):
+        Budget(max_tokens=10).record_tokens(11)
+    with pytest.raises(BudgetExceeded, match="wall-clock"):
+        Budget(max_wall_seconds=-1).spend_tool()
+
+
+def test_the_projection_understands_every_recorded_fact():
+    from crosscheck.events import EventStore
+    from crosscheck.models import RunStatus
+    from crosscheck.protocol import RunFacts
+
+    store = EventStore()
+    store.append("run_1", "run.status", "protocol", {"status": "ADJUDICATING"})
+    store.append("run_1", "run.status", "protocol", {"status": "not-a-state"})
+    store.append("run_1", "budget.exhausted", "protocol", {"reason": "time"})
+    store.append("run_1", "adjudication.ruled", "adjudicator", {"actionable": False})
+    store.append("run_1", "run.completed", "system", {})
+    facts = RunFacts.from_events(store.read("run_1"), max_retries=2)
+    assert facts.history == [RunStatus.ADJUDICATING]  # the bad value is skipped
+    assert facts.budget_exhausted is True
+    assert facts.no_actionable_ruling is True
+    assert facts.answer_published is True
