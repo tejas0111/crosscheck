@@ -2817,6 +2817,16 @@ every skill used.
 - **Verify:** 412 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 198 - a bare quarter means the data's year
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A shared blind spot found by the sponsor judge:** a yearless "Q3" was hard-coded to 2026 whatever the data, so a dataset spanning years would have certified the wrong year in both methods. The planner now derives the year from the dataset's dates: the only year if there is one, and a refusal ("name it, e.g. Q3 2025") when there are several or none.
+- **Tests first:** a 2025-only dataset resolves "Q3" to 2025, and a two-year dataset refuses it.
+- **Mutation:** forcing 2026 is killed.
+- **Verify:** 414 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
