@@ -159,6 +159,10 @@ stateDiagram-v2
   COMPLETED --> [*]
 ```
 
+Adjudication runs **only after a disagreement**: if the two methods agree, the run is
+accepted without a third check. The adjudicator's own recomputation is therefore a
+dispute tool, not an acceptance gate.
+
 **Invariants enforced on every transition** (violation raises and the run fails loudly):
 
 1. A claim cannot be `ACCEPTED` unless a challenge artifact exists.

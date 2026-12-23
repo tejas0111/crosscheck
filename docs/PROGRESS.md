@@ -2111,6 +2111,21 @@ every skill used.
 - **Verify:** 352 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 136 - panel round 19, and two assumptions written down
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 19** (three fresh judges): weighted **7.25 / 7.10 / 7.10**, rank
+  **top 5-10%** - flat, with two judges putting the entry in the finalist band.
+- **No new code bug this round.** Two judged assumptions were only in the code and
+  are now stated:
+  - adjudication runs only after a disagreement - agreement accepts without a third
+    check (`docs/ARCHITECTURE.md`);
+  - a refund on an order with no item rows is ignored by both methods and reported in
+    the evidence (`README.md` limitations).
+- **Verify:** 352 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

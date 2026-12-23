@@ -347,7 +347,9 @@ Stated plainly, because an honest demo beats a polished claim:
 6. **Net revenue is booked revenue by default.** Every order row counts regardless of
    `status`; a question that names one (`completed`, `cancelled`, `refunded`) filters
    both methods. The default is pinned by a contract test so the definition cannot
-   drift silently.
+   drift silently. A refund attached to an order with no item rows is ignored by both
+   methods (an order is a row with items) and reported as `refunds_without_items` in
+   the evidence.
 
 ## Roadmap
 
