@@ -2687,6 +2687,15 @@ every skill used.
 - **Verify:** 406 tests passed, ruff clean; ffprobe reports 73.5 s and 64.5 s.
 - **Next cycle target:** keep improving; a real-model run still needs a key.
 
+## Loop 182 - the submission leads with the result
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Why not fresh console captures:** Chromium in this sandbox is killed after rendering, the video's state shots came from a verified UI, and a replacement image cannot be checked visually here - a blind swap could make the video worse. Documented and skipped.
+- **Instead, the submission was sharpened** per the past-winners record: a one-line identity and the measured result (80 runs, 0 accepted wrong answers) sit at the top; exact test/mutation counts stay out of the hero section so they cannot go stale. The submission audit still resolves 26/26.
+- **Verify:** 406 tests passed (no code change).
+- **Next cycle target:** keep improving; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
