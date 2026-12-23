@@ -8,7 +8,7 @@ disagreement is adjudicated before you ever see a number.
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
 [![Tests: 363](https://img.shields.io/badge/tests-363%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
+[![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -213,10 +213,16 @@ and an event digest. Verification re-executes each method:
 ```
 [PASS] seal: receipt hash ...
 [PASS] dataset: expected 1c0eb393dea4297e...
-[PASS] step[0].sql.hash: ...
-[PASS] step[0].sql.value: expected 97,653.58, got 97,653.58
-[PASS] step[1].recompute.hash: ...
-[PASS] step[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] rejected[0].sql.value: expected 115,722.63, got 115,722.63
+[PASS] rejected[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] accepted[0].sql.hash: ...
+[PASS] accepted[0].sql.value: expected 97,653.58, got 97,653.58
+[PASS] accepted[1].recompute.hash: ...
+[PASS] accepted[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] methods: accepted methods: sql, recompute (need sql and recompute)
+[PASS] agreement: accepted values span 0.00
+[PASS] rejected.disagrees: 1 of 2 rejected step(s) differ from the answer 97,653.58
+[PASS] rulings: 1 ruling(s) explain 2 rejected step(s)
 [PASS] answer: answer 97,653.58 vs evidence 97,653.58
 
 RECEIPT VERIFIED

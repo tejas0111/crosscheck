@@ -32,7 +32,7 @@
         <table>
           <thead><tr><th>Command</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>crosscheck run &lt;question&gt; [--dataset PATH] [--pace-ms N] [--json]</code></td><td>Run the protocol once. <code>--json</code> prints the sealed receipt. Exit 0 verified, 2 escalated, 1 failed.</td></tr>
+            <tr><td><code>crosscheck run &lt;question&gt; [--dataset PATH] [--pace-ms N] [--json]</code></td><td>Run the protocol once. <code>--json</code> prints the sealed receipt. Exit 0 verified; 2 when a run ends without an answer (escalated or failed); 1 with <code>--json</code> when no receipt was produced.</td></tr>
             <tr><td><code>crosscheck verify &lt;receipt.json&gt; [--dataset PATH]</code></td><td>Re-execute both methods and check hashes and values. Exit 1 if any check fails.</td></tr>
             <tr><td><code>crosscheck serve [--port 8000] [--host 0.0.0.0]</code></td><td>Serve the console, docs and API.</td></tr>
             <tr><td><code>crosscheck verify-chain [RUN_ID] [--db PATH]</code></td><td>Re-check the event log's hash chain for one run or all stored runs. Exit 1 if any chain is broken.</td></tr>

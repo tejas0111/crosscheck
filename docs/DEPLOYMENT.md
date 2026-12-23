@@ -48,7 +48,7 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_MODEL_API_KEY` | empty | Never logged |
 | `CROSSCHECK_MODEL` | `gpt-4o-mini` | Model name for the endpoint |
 | `CROSSCHECK_MODEL_FALLBACK` | `policy` | `policy` degrades to the offline policy on model failure, `fail` aborts |
-| `CROSSCHECK_API_TOKEN` | empty | When set, mutations require `Authorization: Bearer <token>` |
+| `CROSSCHECK_API_TOKEN` | empty | When set, every `/api` route requires `Authorization: Bearer <token>` (health stays public; SSE may use `?token=`) |
 | `CROSSCHECK_RATE_LIMIT` | `120` | Mutations per client per minute |
 | `CROSSCHECK_MAX_RETRIES` | `2` | Protocol retries before escalation |
 | `CROSSCHECK_MAX_MODEL_CALLS` | `24` | Per run |

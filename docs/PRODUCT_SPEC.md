@@ -59,11 +59,10 @@ green - with the reason and the receipt. In five seconds: **the system caught it
 
 In: CSV/SQLite datasets, one question per run, planner/analyst/verifier/adjudicator roles,
 sandboxed read-only SQL, independent recomputation, dispute/retry loop, event-sourced run
-log with resume, receipt export and verification, live event stream, replay/fork from the UI,
+log with resume, receipt export and verification, live event stream, replay from the UI,
 single-user, deterministic seed, Docker.
 
-**Cut line (out of scope for v1):** database connectors other than SQLite/CSV, auth and
-multi-tenancy, natural-language follow-up chat, automatic chart building, model fine-tuning,
+**Cut line (out of scope for v1):** database connectors other than SQLite/CSV, multi-tenancy, natural-language follow-up chat, automatic chart building, model fine-tuning,
 browser automation, mobile-native app, team collaboration, billing.
 
 ## Success criteria

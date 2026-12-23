@@ -2245,6 +2245,28 @@ every skill used.
 - **Verify:** 363 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 144 - a documentation audit against the code
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **An independent auditor subagent checked every concrete claim** in `docs/`, the ADRs,
+  the web docs, the README and the submission against the code. Ten were false or
+  stale, all now fixed:
+  - `DEPLOYMENT.md` said auth covered mutations only (it covers every `/api` route);
+  - `JUDGE_PACK.md` said 4 ADRs (there are 6) and six docs pages (there are 8);
+  - `SCALE.md` said 0.8 KB peak RSS per order - it is ~0.9 KB per *row*;
+  - `PRODUCT_SPEC.md` claimed UI fork (there is replay) and listed auth as out of scope
+    (optional bearer auth shipped);
+  - the API reference said `crosscheck run` exits 1 on failure (it exits 2; 1 is
+    `--json` without a receipt);
+  - the README's verify transcript used the old check names - regenerated from a
+    current run;
+  - `concepts.html` said seven concepts (there are eight);
+  - the coverage badge's alt text said 92% (it is 93%).
+- **Submission audit:** 21/21 references resolve.
+- **Verify:** 363 tests passed.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

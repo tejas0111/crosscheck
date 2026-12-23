@@ -14,8 +14,8 @@ retry, accept).
 
 ## How to read it
 
-- Cost is close to linear in rows: roughly 0.04 ms and 0.8 KB of peak RSS per
-  order, on one core.
+- Cost is close to linear in rows: roughly 0.04 ms per order, and peak RSS grows
+  by about 0.9 KB per row, on one core.
 - 50,000 orders (188,656 rows) still complete in about two seconds with a
   164 MB peak. The 620-order demo is 16 ms and 43 MB.
 - These numbers are the **offline policy**. A model-backed run adds the
