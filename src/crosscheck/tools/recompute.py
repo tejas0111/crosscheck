@@ -56,7 +56,12 @@ def recompute_metric(
     custom = custom_metric(metric)
     if custom is not None:
         return custom.independent(
-            dataset, segment=segment, start=start, end=end, status=status
+            dataset,
+            segment=segment,
+            start=start,
+            end=end,
+            status=status,
+            region=region,
         )
     if metric == "mrr":
         return recompute_mrr(dataset, segment=segment, start=start, end=end, region=region)

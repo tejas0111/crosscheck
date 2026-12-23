@@ -17,13 +17,16 @@ def _units_definition() -> metrics.MetricDefinition:
     def sql(filters: dict[str, str]) -> str:
         return "SELECT COUNT(*) AS units FROM order_items"
 
-    def independent(dataset, segment=None, start=None, end=None, status=None) -> dict:
+    def independent(
+        dataset, segment=None, start=None, end=None, status=None, region=None
+    ) -> dict:
         rows = dataset.table("order_items")
         return {
             "method": "recompute",
             "metric": "units",
             "value": float(len(rows)),
             "saw_status": status or "",
+            "saw_region": region or "",
         }
 
     return metrics.MetricDefinition(
@@ -53,6 +56,7 @@ def test_a_user_can_declare_a_metric_without_editing_the_package():
         assert recompute_metric(dataset, metric="units", status="completed")["saw_status"] == (
             "completed"
         )
+        assert recompute_metric(dataset, metric="units", region="EMEA")["saw_region"] == "EMEA"
 
         events, runs = EventStore(), RunStore()
         outcome = Orchestrator(Settings(), events, runs).start(

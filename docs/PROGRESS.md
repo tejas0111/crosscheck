@@ -2763,6 +2763,15 @@ every skill used.
 - **Verify:** 409 tests passed, ruff clean; submission audit 26/26.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 191 - every filter reaches a declared metric
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A residual inconsistency fixed:** the independent method of a registered metric received `status` but not `region`, so a custom metric with a region filter would silently drop it. All five parsed filters now reach it.
+- **Test first:** the extension test asserts that a region given to the run is seen by the declared method (it failed before the fix).
+- **Verify:** 409 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
