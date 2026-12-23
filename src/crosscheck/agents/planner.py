@@ -81,7 +81,8 @@ class Planner(Agent):
                 ],
                 success_criteria=(
                     "Every segment must be reproduced by a second, independent "
-                    "method; the parts reconcile to the unfiltered total."
+                    "method. The segments partition the orders, so their verified "
+                    "sum is the unfiltered total by construction."
                 ),
             )
         named = named_metrics(question, pack.metrics)

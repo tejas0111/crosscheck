@@ -2467,6 +2467,27 @@ every skill used.
 - **Verify:** 396 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 165 - two claims that were stronger than the code
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 26** (three fresh judges): weighted **7.15 / 7.10 / 6.30**, rank
+  **top 8-10%**.
+- **Fixed from their reports:**
+  - **`--dataset one.csv` loads every CSV in its directory.** That is the design (a
+    dataset is a set of tables, and a file is a handle to its directory), but the
+    README said "a single CSV". The README now says exactly what happens.
+  - **The grouped plan claimed a reconciliation nothing checks.** The success text
+    said "the parts reconcile to the unfiltered total" while no code compares them.
+    It now states what is true: the segments partition the orders, so their verified
+    sum is the total by construction.
+- **Residual, not fixed:** a grouped question's first part is a run whose answer is
+  one segment's number, and the console shows that run without a "part 1 of 3" label.
+  Fixing it means changing the console and re-recording the videos; the plan event
+  does list every part and the README explains the part naming.
+- **Verify:** 396 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

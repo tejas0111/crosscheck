@@ -83,7 +83,8 @@ crosscheck verify-chain            # re-check every stored run's event hash chai
 No API key is needed. With `CROSSCHECK_MODEL_BASE_URL` (+ key) set, the same agents use any
 OpenAI-compatible model endpoint instead of the built-in deterministic policy.
 
-`--dataset` accepts a directory of CSVs, a single CSV, a **SQLite database** (`.db`,
+`--dataset` accepts a directory of CSVs, a CSV file (which selects its directory - a
+dataset is a set of tables), a **SQLite database** (`.db`,
 `.sqlite`, `.sqlite3`) or a **DuckDB database** (`.duckdb`, `.ddb`, with the `duckdb`
 extra) - an existing warehouse is read in place, read-only, without an export step.
 Uploads accept either verified shape, warehouse or SaaS.
