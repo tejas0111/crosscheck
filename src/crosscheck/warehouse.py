@@ -177,6 +177,9 @@ class Warehouse:
         self.seed_dir = seed_dir
         self.runtime_dir = runtime_dir
         self.seed_name = seed_name
+        # Parsing the CSVs costs ~10 ms; a run should not pay it every time.
+        # Seeds never change; runtime datasets are dropped on save and delete.
+        self._cache: dict[str, Dataset] = {}
 
     # -- lookup ----------------------------------------------------------------
     def _runtime_path(self, name: str) -> Path:
@@ -216,13 +219,18 @@ class Warehouse:
         return (self._runtime_path(name) / "meta.json").exists()
 
     def get(self, name: str) -> Dataset:
+        if name in self._cache:
+            return self._cache[name]
         seeds = self._seed_dirs()
         if name in seeds:
-            return load_dataset(seeds[name], name=name)
-        path = self._checked_runtime_path(name)
-        if not (path / "meta.json").exists():
-            raise DatasetError(f"unknown dataset {name!r}")
-        return Dataset.load_csvs(path, name=name)
+            dataset = load_dataset(seeds[name], name=name)
+        else:
+            path = self._checked_runtime_path(name)
+            if not (path / "meta.json").exists():
+                raise DatasetError(f"unknown dataset {name!r}")
+            dataset = Dataset.load_csvs(path, name=name)
+        self._cache[name] = dataset
+        return dataset
 
     def default(self) -> Dataset:
         if self.exists(self.seed_name):
@@ -294,6 +302,7 @@ class Warehouse:
         if target.exists():
             shutil.rmtree(target)
         staging.rename(target)
+        self._cache.pop(name, None)
         return DatasetInfo(
             name=name,
             sha256=meta["sha256"],
@@ -309,4 +318,5 @@ class Warehouse:
         if not (path / "meta.json").exists():
             return False
         shutil.rmtree(path)
+        self._cache.pop(name, None)
         return True

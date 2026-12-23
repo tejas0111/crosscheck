@@ -373,3 +373,23 @@ def test_the_warehouse_serves_a_duckdb_seed(tmp_path):
     warehouse = Warehouse(db, tmp_path / "runtime", seed_name="warehouse")
     assert warehouse.exists("warehouse")
     assert warehouse.get("warehouse").sha256() == demo_dataset().sha256()
+
+
+def test_the_warehouse_reuses_a_loaded_dataset(warehouse):
+    first = warehouse.get("demo")
+    second = warehouse.get("demo")
+    assert first is second
+
+
+def test_an_upload_or_delete_replaces_the_cache(warehouse):
+    first = warehouse.save_upload("cached", csv_files())
+    assert warehouse.get("cached").sha256() == first.sha256  # now cached
+
+    changed = replace_column(csv_files(), "refunds", "amount", "0.01")
+    second = warehouse.save_upload("cached", changed)
+    assert second.sha256 != first.sha256
+    assert warehouse.get("cached").sha256() == second.sha256  # not the cached first
+
+    assert warehouse.delete("cached") is True
+    with pytest.raises(DatasetError):
+        warehouse.get("cached")

@@ -2457,6 +2457,16 @@ every skill used.
 - **The README and submission now quote the new numbers** and point at `docs/LOADTEST.md`, which the script regenerated. The box is shared, so the numbers vary; nothing was tuned to make them look better.
 - **No code change.**
 
+## Loop 163 - the dataset is parsed once per process
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Measured first:** `Warehouse.get` spent ~10.8 ms parsing the CSVs on every run and every API call that asks for the dataset.
+- **Fixed:** the Warehouse caches loaded datasets. Seeds never change; a runtime dataset is evicted on upload and delete. After the first load, `get` is effectively free.
+- **Tests first:** two calls return the same object; re-uploading an already-cached dataset returns the new content (a test that first only checked a brand-new name, which proved nothing about invalidation, was corrected), and a deleted dataset cannot be fetched.
+- **Verify:** 396 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
