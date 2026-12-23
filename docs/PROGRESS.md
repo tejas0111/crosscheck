@@ -2571,6 +2571,14 @@ every skill used.
   submission has not changed since).
 - **No code change.**
 
+## Loop 173 - the tolerance's assumption is now a test
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The one-cent tolerance** assumes Python's `round` and SQLite's `ROUND` agree on money. A test now checks them against each other over 5,000 values with a third decimal; they agree. If an engine ever changes, the contract fails instead of the protocol quietly disputing.
+- **Verify:** 402 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

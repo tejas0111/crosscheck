@@ -714,3 +714,16 @@ def test_mrr_region_filter_agrees():
     independent, sql_value = _mrr_pair(dataset, {"region": "EMEA"})
     assert independent == 100.0
     assert sql_value == independent
+
+
+def test_the_two_engines_round_money_the_same_way():
+    """The one-cent tolerance assumes Python's round and SQLite's ROUND agree."""
+    import sqlite3
+
+    conn = sqlite3.connect(":memory:")
+    try:
+        for value in (n / 10 for n in range(1, 5000)):
+            sql = conn.execute("SELECT ROUND(?, 2)", (value,)).fetchone()[0]
+            assert abs(round(value, 2) - sql) < 1e-9, value
+    finally:
+        conn.close()
