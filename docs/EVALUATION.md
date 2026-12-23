@@ -5,17 +5,21 @@ whose answer is known by construction and classify every result. The number that
 matters is the **false-accept count** - an accepted wrong answer is the failure the
 product exists to prevent.
 
-20 seeds x (revenue, order count, AOV, MRR) = 80 runs:
+100 seeds x (revenue, order count, AOV, MRR) = 400 runs:
 
 | metric | accepted-correct | accepted-wrong | escalated | failed |
 | --- | ---: | ---: | ---: | ---: |
-| revenue | 20 | 0 | 0 | 0 |
-| order_count | 20 | 0 | 0 | 0 |
-| aov | 20 | 0 | 0 | 0 |
-| mrr | 20 | 0 | 0 | 0 |
+| revenue | 100 | 0 | 0 | 0 |
+| order_count | 100 | 0 | 0 | 0 |
+| aov | 100 | 0 | 0 | 0 |
+| mrr | 100 | 0 | 0 | 0 |
 
-**80 accepted, 0 wrong (false-accept rate 0.0%), 0 escalated, 0 failed; 80 needed a
+**400 accepted, 0 wrong (false-accept rate 0.0%), 0 escalated, 0 failed; 400 needed a
 dispute and retry.**
+
+With zero failures in 400 accepted runs, the 95% upper bound on the false-accept rate
+is about 3/400 = **0.75%** (the rule of three). It is a bound, not a point estimate of
+perfection.
 
 ## What this shows
 
@@ -31,8 +35,8 @@ truth (a value neither method produced).
   catch".
 - These are small synthetic datasets running the offline policy. No model-backed run
   is included.
-- 80 runs is a sample, not a proof: the claim is "no false accepts observed", not
-  "none is possible".
+- 400 runs is a sample, not a proof: the claim is "no false accepts observed" with a
+  0.75% upper bound, not "none is possible".
 
-Regenerate with `.venv/bin/python scripts/evaluate.py --seeds 20`; it exits non-zero if
+Regenerate with `.venv/bin/python scripts/evaluate.py --seeds 100`; it exits non-zero if
 anything is falsely accepted.

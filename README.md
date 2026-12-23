@@ -8,7 +8,7 @@ disagreement is adjudicated before you ever see a number.
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
 [![Tests: 406](https://img.shields.io/badge/tests-406%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
+[![Coverage: 93%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -247,7 +247,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **406 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **406 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -307,8 +307,8 @@ forbids the path it guards.
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
 the same constructed truth, so the SQL is checked by an engine the project does not ship.
 A shadow-mode evaluation (`scripts/evaluate.py`, results in `docs/EVALUATION.md`) runs
-the protocol on plan-built datasets and counts false accepts: 80 runs, 80 disputes
-caught and resolved, **0 accepted wrong answers**.
+the protocol on plan-built datasets and counts false accepts: 400 runs, every dispute
+caught and resolved, **0 accepted wrong answers** (95% upper bound 0.75%).
 
 ## Repository layout
 

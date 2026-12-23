@@ -124,7 +124,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 406 tests at 93% line coverage, including tamper detection,
+- A working protocol with 406 tests at 94% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.
@@ -144,9 +144,9 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 - A metric contract that checks both methods against an answer computed from the plan
   that built the data - a third source of truth - under segment, date and status
   filters, on MRR ties and orphan rows, on edge cases and through a SQLite source.
-- A shadow-mode evaluation on plan-built datasets: 80 runs, the first method wrong in
+- A shadow-mode evaluation on plan-built datasets: 400 runs, the first method wrong in
   every one, every dispute caught and resolved, and **0 accepted wrong answers**
-  (`scripts/evaluate.py`, `docs/EVALUATION.md`).
+  (95% upper bound 0.75%; `scripts/evaluate.py`, `docs/EVALUATION.md`).
 - Mutation testing of the rules that matter: a fault-injection catalogue over the
   protocol, the receipt verifier, the resume path, the metric registry, the SQLite
   source, dataset path containment, receipt signing, intent parsing, the no-data
