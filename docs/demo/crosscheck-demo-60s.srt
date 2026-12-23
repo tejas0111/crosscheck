@@ -1,0 +1,91 @@
+1
+00:00:00,150 --> 00:00:03,053
+This agent almost shipped a wrong number.
+
+2
+00:00:03,133 --> 00:00:04,290
+It caught itself.
+
+3
+00:00:04,720 --> 00:00:06,759
+Crosscheck makes agents prove it.
+
+4
+00:00:06,839 --> 00:00:10,741
+The analyst proposes a number with the query that produced it.
+
+5
+00:00:10,821 --> 00:00:13,374
+A verifier re-derives it a different way.
+
+6
+00:00:13,454 --> 00:00:14,980
+Not the same query twice.
+
+7
+00:00:15,410 --> 00:00:20,124
+When they disagree, the adjudicator reads both artifacts, names the culprit,
+
+8
+00:00:20,204 --> 00:00:22,332
+and sends a targeted critique back.
+
+9
+00:00:22,412 --> 00:00:24,350
+Before anything is shown to you.
+
+10
+00:00:24,780 --> 00:00:25,473
+Watch.
+
+11
+00:00:25,553 --> 00:00:29,400
+The join duplicated item rows for every refund: a hundred and
+
+12
+00:00:29,480 --> 00:00:32,169
+thirty-one rows became a hundred and fifty.
+
+13
+00:00:32,249 --> 00:00:35,260
+The system noticed, explained why, and fixed it.
+
+14
+00:00:35,690 --> 00:00:40,441
+The same rule catches four different bugs: inflated sums, double-counted rows,
+
+15
+00:00:40,521 --> 00:00:44,653
+an average that inherited both, and a subscription history summed as
+
+16
+00:00:44,733 --> 00:00:45,830
+if it were current.
+
+17
+00:00:46,260 --> 00:00:48,643
+Two independent methods, one number.
+
+18
+00:00:48,723 --> 00:00:51,380
+That is the only way an answer gets out.
+
+19
+00:00:51,810 --> 00:00:54,080
+The answer ships with a receipt.
+
+20
+00:00:54,510 --> 00:00:57,470
+Anyone can re-run it and check the math.
+
+21
+00:00:57,900 --> 00:00:58,822
+Crosscheck.
+
+22
+00:00:58,902 --> 00:01:00,743
+Don't trust the agents.
+
+23
+00:01:00,823 --> 00:01:02,330
+Trust the protocol.

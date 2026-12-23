@@ -31,10 +31,12 @@ step() {
 }
 
 demo_run() {
+  receipt="$(mktemp "${TMPDIR:-/tmp}/crosscheck-receipt.XXXXXX.json")"
+  trap 'rm -f "$receipt"' RETURN
   "$PY" -m crosscheck.cli run \
     "What was net revenue in Q3 for enterprise customers?" \
-    --dataset data/demo --json >/tmp/crosscheck-receipt.json 2>/dev/null || return 1
-  "$PY" -m crosscheck.cli verify /tmp/crosscheck-receipt.json --dataset data/demo \
+    --dataset data/demo --json >"$receipt" 2>/dev/null || return 1
+  "$PY" -m crosscheck.cli verify "$receipt" --dataset data/demo \
     | grep -q "RECEIPT VERIFIED"
 }
 

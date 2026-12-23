@@ -2513,6 +2513,20 @@ every skill used.
   (no GitHub Actions).
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 168 - a hermetic gate and captions for the 60 s cut
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **`scripts/verify.sh` is hermetic now:** it wrote its receipt to a fixed
+  `/tmp/crosscheck-receipt.json` (a judge noted this); it uses `mktemp` and removes the
+  file afterwards. The gate still passes 5/5.
+- **The 60 s cut has captions:** it was the one video without an SRT/VTT/transcript.
+  Since it is the demo minus one beat, its timeline is derived from the measured demo
+  timeline rather than guessed; `make_subtitles.py demo-60s` generated the captions,
+  the transcript and the embedded soft-subtitle track. The submission lists them.
+- **Verify:** 396 tests passed; `bash scripts/verify.sh` -> ALL CHECKS PASSED (5).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

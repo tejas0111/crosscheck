@@ -34,6 +34,16 @@ TIMELINES = {
 SOURCES = {"demo": BEATS, "walkthrough": BEATS_WALKTHROUGH}
 FILES = {"demo": "crosscheck-demo.mp4", "walkthrough": "crosscheck-walkthrough.mp4"}
 
+# The 60 s cut is the demo without the "problem" beat, rendered from the same
+# synthesised speech - so its timeline is the demo's minus that beat.
+SOURCES["demo-60s"] = [beat for beat in BEATS if beat["id"] != "problem"]
+TIMELINES["demo-60s"] = [
+    duration
+    for beat, duration in zip(BEATS, TIMELINES["demo"], strict=True)
+    if beat["id"] != "problem"
+]
+FILES["demo-60s"] = "crosscheck-demo-60s.mp4"
+
 
 def split_cues(line: str, max_words: int = MAX_WORDS) -> list[str]:
     """Split narration into readable cues, preferring sentence boundaries."""
