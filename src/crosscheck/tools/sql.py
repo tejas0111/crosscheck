@@ -113,12 +113,17 @@ class SQLSandbox:
             columns = self._dataset.columns_for(table)
             if not columns:
                 continue
+            # Infer from the values that exist: a NULL must not force a numeric
+            # column to TEXT (which would sort lexicographically).
+            present = {
+                col: [r.get(col) for r in rows if r.get(col) is not None] for col in columns
+            }
             types = {
                 col: (
                     "INTEGER"
-                    if rows and all(isinstance(r.get(col), int) for r in rows)
+                    if present[col] and all(isinstance(v, int) for v in present[col])
                     else "REAL"
-                    if rows and all(isinstance(r.get(col), (int, float)) for r in rows)
+                    if present[col] and all(isinstance(v, (int, float)) for v in present[col])
                     else "TEXT"
                 )
                 for col in columns

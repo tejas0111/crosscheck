@@ -2859,6 +2859,15 @@ every skill used.
 - **Verify:** the suite is green before the commit (421 passed, ruff and mypy clean).
 - **Next cycle target:** a fresh panel on the committed HEAD.
 
+## Loop 204 - NULLs no longer make a numeric column text
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A sandbox bug the sponsor judge reproduced:** type inference looked at every row, so a numeric column containing one NULL was created as TEXT - which sorts lexicographically and changes comparisons. It now infers from the non-null values and keeps NULL as NULL.
+- **Test first:** `[10.0, None]` must stay REAL, sort numerically, and keep the NULL.
+- **Verify:** 422 tests passed, ruff clean.
+- **Next cycle target:** the closed-vocabulary parser guard.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

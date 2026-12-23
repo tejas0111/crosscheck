@@ -198,3 +198,22 @@ def test_a_query_that_does_not_read_the_dataset_is_rejected():
             Toolbox(demo_dataset(), sandbox, Budget()).run_sql("SELECT 97653.58 AS net_revenue")
     finally:
         sandbox.close()
+
+
+def test_a_numeric_column_with_nulls_stays_numeric():
+    """A NULL must not turn a numeric column into TEXT (which sorts lexicographically)."""
+    from crosscheck.dataset import Dataset
+
+    dataset = Dataset(
+        name="nulls",
+        tables={"t": [{"id": 1, "x": 10.0}, {"id": 2, "x": None}]},
+    )
+    sandbox = SQLSandbox(dataset)
+    try:
+        rows = sandbox.execute("SELECT x FROM t ORDER BY x").rows
+        assert rows[0][0] is None
+        assert rows[1][0] == 10.0
+        kind = sandbox.execute("SELECT typeof(x) FROM t WHERE x IS NOT NULL").rows[0][0]
+        assert kind == "real"
+    finally:
+        sandbox.close()
