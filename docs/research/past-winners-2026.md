@@ -38,10 +38,10 @@ explicit read on the winner-vs-finalist gap for Crosscheck.
   ([event page](https://zyrelyx-global-ai-hackathon.devpost.com/)). Everything below comes from
   comparable events and should be read as probability, not as a Zyrelyx judge's stated
   preference.
-- **Noise.** Judging is human and noisy. Even a $100K event can produce a public complaint about
-  evaluation consistency, and a four-persona analysis of 400 projects found judges agreeing on
-  only about 14% of them as top tier (see the analysis below, labelled secondary). Treat the
-  patterns as repeated signals, not laws.
+- **Noise.** Judging is human and noisy. A four-persona analysis of 400 projects placed only
+  about 14% of them in the top tier, and its "systems engineer" persona was the lowest scorer on
+  40-52% of projects (see the analysis below, labelled secondary). Treat the patterns as repeated
+  signals, not laws.
 
 ## The events surveyed
 
@@ -51,13 +51,18 @@ explicit read on the winner-vs-finalist gap for Crosscheck.
 | [Gemini 3 Hackathon](https://gemini3.devpost.com/) | Jan-Apr 2026 | more than 35,000 developers ([Devpost](https://info.devpost.com/customer-stories/google-hackathons-on-devpost)); 4,499 projects (*team-reported* in the [Globot README](https://github.com/Vector897/Globot)); $100K | Globot (Grand Prize), Aegis, Netra |
 | [All Things Agentic](https://allthingsagentichackathon.devpost.com/) | Aug-Oct 2026 | 12,248 shown on the [event page](https://allthingsagentichackathon.devpost.com/updates/45669-the-moment-you-ve-long-awaited-winners-are-here); $180K; 16 winners | Plant Debugger (Grand Prize), Latch, UpRabbit, EIR |
 | [GitLab AI Hackathon](https://about.gitlab.com/blog/gitlab-ai-hackathon-2026-meet-the-winners/) | Feb-Mar 2026 | nearly 7,000 developers; 600+ agents; 19 judges; $65K | LORE (Grand Prize), Gitdefender, GraphDev, Time-Traveler |
-| [Anthropic "Built with Opus" events](https://claude.com/blog/meet-the-winners-of-built-with-opus-4-7-claude-code-hackathon) | 2026 | invited cohorts (one organizer post says 500 invited from 20k applications for 4.7) | Medkit, Wrench Board, Maieutic, CrossBeam, Tekton |
+| [Anthropic "Built with Opus" events](https://claude.com/blog/meet-the-winners-of-built-with-opus-4-7-claude-code-hackathon) | 2026 | invited cohorts (an [organizer post](https://www.linkedin.com/posts/jason-bigman-a134a024_the-winners-of-the-built-with-opus-47-hackathon-activity-7456823272182009856-zOSP) says 500 invited from 20k applications for 4.7) | Medkit, Wrench Board, Maieutic, CrossBeam, Tekton |
 | [AWS AI Agent Global Hackathon](https://aws-agent-hackathon.devpost.com/) | 2025 | 9,500+ builders from 127 countries (*organizer-reported*) | Ecolafaek, AegisAgent, Province |
 | [Microsoft AI Agents Hackathon](https://microsoft.github.io/AI_Agents_Hackathon/winners/) | Apr 2025 | 18,000+ registered; 570 submissions | RiskWise (Best Overall), ModelProof, Apollo, Konveyor |
 | [Agents in the Loop](https://agents-in-the-loop-2025.devpost.com/) | Aug 2025 | 105 participants; $4,500 | Raincheck, LoopAI, RainforceN8N, FleetAgents |
 | [Deep Agents Hackathon](https://deep-agents-hackathon.devpost.com/) | Mar 2026 | in-person; 3-minute demos | criteria only: autonomy, idea, technical implementation, tool use, presentation (20% each) |
 | [Hack the Bay](https://ai-by-the-bay-hackathon-26958.devpost.com/rules) | Nov 2025 | in-person; rubric only | production readiness, security, observability, verifiable reasoning, multi-agent and validation bonuses |
 | [Biggest AI hackathons of 2024](https://info.devpost.com/customer-stories/ai-hackathons-on-devpost-2024) | 2024 | PartyRock 7,660; Google AI 15,587; Microsoft AI Classroom 3,706 | Parable Rhythm, Nested, ChatEDU |
+
+Read across the years (*inference*): the 2024 winners were apps - a crime-thriller game, a
+moving assistant, a tutor. The 2025-2026 winners are agents with tools, state and a workflow, and
+the judging vocabulary moved with them: autonomy, tool use, state and memory, guardrails. That is
+the same vocabulary the Zyrelyx rubric uses.
 
 ---
 
@@ -84,7 +89,7 @@ Vietnamese tones" (Dấu), "scan MCP servers for security holes before you ship"
 
 ### 1.2 A demo that actually runs, end to end, on screen
 
-This is the most consistently repeated differentiator, from judges and winners alike.
+This is the most consistently repeated differentiator, from judges and participants alike.
 
 - The same judge: "Whether the demo ran ... is the single largest score differentiator I saw. A
   working demo, live ... beats a more ambitious project shown as slides almost every time"
@@ -103,9 +108,9 @@ This is the most consistently repeated differentiator, from judges and winners a
 
 ### 1.3 The builder owns the problem
 
-The Anthropic winners are a physician-turned-engineer (Medkit), a former microsoldering
-technician (Wrench Board), a teacher (Maieutic), an attorney (CrossBeam), a cardiologist
-(PostVisit) and a carpenter (MaestrIA)
+Across Anthropic's 2026 "Built with Opus" events, the winners include a physician-turned-engineer
+(Medkit), a former microsoldering technician (Wrench Board), a teacher (Maieutic), an attorney
+(CrossBeam) and a carpenter (MaestrIA)
 ([Anthropic winners, Opus 4.7](https://claude.com/blog/meet-the-winners-of-built-with-opus-4-7-claude-code-hackathon);
 [Opus 4.6](https://claude.com/blog/meet-the-winners-of-our-built-with-opus-4-6-claude-code-hackathon);
 [EdTech Innovation Hub recap](https://www.edtechinnovationhub.com/news/a-doctor-a-carpenter-and-a-teacher-win-anthropics-global-opus-47-hackathon)).
@@ -161,7 +166,7 @@ Judges repeatedly say they grade evidence, not polish. A SANS hackathon judge: "
 grade on polish. I wanted to grade on evidence", and the demo video is "the least trustworthy
 artifact in the package"
 ([Kenneth Hartman](https://kennethghartman.com/blog/judging-find-evil-with-an-ai-panel)).
-A GitLab/Anthropic judge on LORE's 43 tests: "This feels like a product, not a hackathon project"
+April Guo (Anthropic), judging GitLab's hackathon, on LORE's 43 tests: "This feels like a product, not a hackathon project"
 ([GitLab](https://about.gitlab.com/blog/gitlab-ai-hackathon-2026-meet-the-winners/)). A Devpost
 judge names "ambiguity" and "projects that lack detail and code" as red flags - a slick homepage
 with a thin GitHub is worse than a plain one with substance
@@ -179,8 +184,9 @@ finished properly" ([fikarnot](https://fikarnot.online/Encyc/2026/10/24/ai-hacka
 
 ### 1.8 Story first, honesty second, polish third
 
-- **Story.** "The pitch multiplies every one of them, because judges only score what they
-  understood" ([Socia](https://socia.ae/blog/how-to-win-your-first-hackathon)). A Devpost judge:
+- **Story.** Socia calls the pitch "the multiplier on all four" criteria, "because the judges only
+  score what they understood"
+  ([Socia](https://socia.ae/blog/how-to-win-your-first-hackathon)). A Devpost judge:
   "Presentation and storytelling matters and it can be a huge part of your success"
   ([Devpost](https://info.devpost.com/blog/hackathon-judging-tips)).
 - **Honesty.** The dev.to judge: admitting a limitation "raised scores in my sheets"; teams that
@@ -197,7 +203,7 @@ finished properly" ([fikarnot](https://fikarnot.online/Encyc/2026/10/24/ai-hacka
 | Dimension | What the winners do | How much it decided the outcome |
 | --- | --- | --- |
 | Demo quality | A live, unedited, end-to-end run; app on screen in seconds; one failure path | **Highest.** It gates every other criterion. |
-| Story / real user | One named person, often the builder's own domain; a journey, not a feature list | **High.** It is how judges remember and defend you. |
+| Story | One named person, often the builder's own domain; a journey, not a feature list | **High.** It is how judges remember and defend you. |
 | Technical depth | One deep mechanism (protocol, verifier, constraint, state machine), not many features | **High but rarely the differentiator.** Most finalists have it. |
 | Novelty | A named pattern or a new combination; not a framework wrapper | **Medium.** It gets you the second look; the demo gets you the win. |
 | Real users | Domain expertise, a pilot, or a named person who would use it next week; not necessarily paying customers | **Medium-high.** It is the credibility multiplier. |
@@ -218,7 +224,7 @@ participant post-mortems and inference. Each row says which.
 | 5 | **A result big enough to be a result** | "One event is not a result. My headline number was one silent failure out of 21 ... Winners showed big counts or physical results: tens of thousands of rows checked, over a thousand tests, a real pull request opened" | Participant-reported ([Carson](https://carsonrodrigues.com/blog/attest-fleet-all-things-agentic)) |
 | 6 | **Finished submission artifacts** | The same team wrote a blog and a social post as drafts and never published them - "a draft earns nothing". A Devpost judge: "surprising to see how many submissions did not fulfill the basic requirements" | Participant + judge ([Carson](https://carsonrodrigues.com/blog/attest-fleet-all-things-agentic); [Devpost](https://info.devpost.com/blog/hackathon-judging-tips)) |
 | 7 | **Substance under the polish** | "The video intro looked really cool ... but when you dug into the project or their GitHub, it was a lot lighter on code" | Judge-stated ([Devpost](https://info.devpost.com/blog/hackathon-judging-tips)) |
-| 8 | **Balance across criteria, or a non-polarizing idea** | "The one that really negatively impacts the score is when they over-indexed on one particular criteria at the detriment of the rest". The 400-project analysis names four losing archetypes: Universal Rejection, Polarized Reception, Overreached Ambition, Demo Trap | Judge-stated + secondary analysis ([Devpost](https://info.devpost.com/blog/hackathon-judging-tips); [Zerve](https://michiyamamoto.substack.com/p/the-sacrifice-equation-why-86-of)) |
+| 8 | **Balance across criteria, or a non-polarizing idea** | "The one that really negatively impacts the score is when they over-indexed on one particular criteria at the detriment of the rest of their submission". The 400-project analysis names four losing archetypes: Universal Rejection, Polarized Reception, Overreached Ambition, Demo Trap | Judge-stated + secondary analysis ([Devpost](https://info.devpost.com/blog/hackathon-judging-tips); [Zerve](https://michiyamamoto.substack.com/p/the-sacrifice-equation-why-86-of)) |
 | 9 | **A production path and a "who pays" answer** | Judges ask who this is for specifically and what breaks first at scale; an organizer lists feasibility (who pays, where data comes from, what happens at 1,000 users) as one of four things judges weigh | Judge/organizer-stated ([dev.to](https://dev.to/kurbaitaev/what-judges-actually-score-notes-from-a-year-of-hackathon-judging-3p4l); [Socia](https://socia.ae/blog/how-to-win-your-first-hackathon)) |
 
 **The common thread (inference):** losing finalists are usually not worse technically. They are
@@ -264,8 +270,9 @@ This is not a matter of taste. The Zyrelyx overview requires a **technical walkt
 ([event page](https://zyrelyx-global-ai-hackathon.devpost.com/)). The rules, as quoted in
 `docs/challenge-brief.md`, say entries "missing required links, repositories, or media after the
 deadline may be disqualified"
-([rules](https://zyrelyx-global-ai-hackathon.devpost.com/rules)), and the Devpost resources ask for
-a public repo and a YouTube/Vimeo video that is public or unlisted.
+([rules](https://zyrelyx-global-ai-hackathon.devpost.com/rules)), and the event's Devpost
+resources ask for a public repo and a public-or-unlisted YouTube/Vimeo video (quoted in
+`docs/challenge-brief.md`).
 
 The mechanism matters: on Devpost, judges score each criterion 1-5 stars and there is no other
 feedback channel
@@ -314,7 +321,7 @@ compelling: it has to be shown as a product moment
 ### 3.6 Gaps that do NOT apply
 
 Depth, tests, documentation, honest limits and a working deployment are not Crosscheck's problems.
-In the 2026 fields, 406 tests and mutation testing would be at the top of the distribution -
+In the 2026 fields, 406 tests and mutation testing would be well above the typical entry -
 GitLab's grand prize entry was praised for 43 tests. More engineering is not the marginal move.
 
 Also low priority: the same-author verification method. It is a real epistemic limit, but the
@@ -335,9 +342,9 @@ Ordered by leverage. Each one names the evidence it rests on and the rubric it m
   already has a `git bundle` and a push recipe (`submission/SUBMISSION.md`).
 - Upload the 73-second demo and the 1:41 walkthrough to YouTube or Vimeo, unlisted allowed.
 - Replace both `[TO CONFIRM]` placeholders in `submission/SUBMISSION.md` and in the Devpost form.
-- Point "Try it out" at the **landing-page replay that works without the backend**
-  (`web/assets/demo-run.json`) as the primary link, and the live console as the secondary. Say
-  that the console URL lives while the sandbox runs.
+- Point "Try it out" at a **statically hosted landing page**: it replays a real run from
+  `web/assets/demo-run.json` and needs no backend. Keep the live console as the secondary link,
+  labelled as running while the sandbox is up.
 - Add a QR code to the static replay and a one-command Docker line.
 
 **Why.** Devpost judges score from the submission page with 1-5 stars and no comments
@@ -448,7 +455,8 @@ marginal point is in the other three.
 
 ## Sources
 
-All accessed 2026-12-23 unless noted. Devpost pages were read through the `r.jina.ai` reader or
+All accessed 2026-12-23 unless noted. Everything below was consulted; inline links in the body
+point to the source for each claim. Devpost pages were read through the `r.jina.ai` reader or
 search extracts because Devpost returns 403 to plain fetchers.
 
 **Zyrelyx**

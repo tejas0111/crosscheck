@@ -2632,6 +2632,22 @@ every skill used.
 - **Verify:** 406 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** fold in the remaining research records and keep improving.
 
+## Loop 179 - the buyer, the wedge and the price (as hypotheses)
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **From the judging-signals record** (`docs/research/judging-signals.md`, committed):
+  the top product gap for this judge mix is that there is no buyer, price or adoption
+  path. `submission/BUSINESS_CASE.md` now states one ICP (a regulated mid-market
+  fintech analytics team), the job, the wedge (per-answer receipt), the route to market
+  (open-source core + hosted verification + MCP/SDK integrations), a pricing
+  hypothesis, the pilot criterion and what is explicitly **not** validated (no users,
+  no revenue, no model-backed demo, no warehouse connector).
+- **Why it is honest:** every number is either measured in the repo or labelled a
+  hypothesis; it is written to be attacked, not to imply traction.
+- **Verify:** 406 tests passed (no code change), submission audit re-run.
+- **Next cycle target:** fold in the past-winners record and improve the demo.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

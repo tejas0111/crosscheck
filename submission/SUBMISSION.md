@@ -180,6 +180,7 @@ the project itself. No third-party source code was copied into the application.
   otherwise (see `docs/demo/NOTES.md`).
 - **Captions / transcripts:** `docs/demo/crosscheck-demo.srt`, `docs/demo/crosscheck-demo-60s.srt`, `docs/demo/crosscheck-walkthrough.srt`, `docs/demo/TRANSCRIPT-demo.md`, `docs/demo/TRANSCRIPT-demo-60s.md`
 - **Architecture write-up:** `docs/ARCHITECTURE.md`
+- **Business case (unvalidated, one page):** `submission/BUSINESS_CASE.md`
 - **Setup:** `README.md` (60-second quick start)
 
 ## Required Devpost fields
