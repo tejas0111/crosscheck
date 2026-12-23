@@ -2430,6 +2430,15 @@ every skill used.
 - **Verify:** 386 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 160 - strict must not mean brittle
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A regression guard for the stricter parser:** eight ordinary supported phrasings (each metric, a SaaS segment, a status, an explicit cross-year range, a spelled quarter, a hyphenated segment) must still parse. They do.
+- **Why:** the last two cycles closed a class of bugs by refusing more, and over-refusal would be its own failure. This pins the boundary.
+- **Verify:** 394 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

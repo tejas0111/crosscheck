@@ -185,3 +185,24 @@ def test_an_unknown_filter_value_is_refused(question: str):
     """A word in a filter position that the parser does not know must not be dropped."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue", "order_count", "aov"))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was net revenue in Q3 for enterprise customers?",
+        "How many orders were there in Q3 for enterprise customers?",
+        "What was the average order value in Q3 for enterprise customers?",
+        "What was MRR for enterprise accounts in EMEA?",
+        "What was net revenue for completed orders in 2025?",
+        "What was net revenue in the third quarter for mid-market customers?",
+        "What was net revenue between 2025-12-01 and 2026-01-31?",
+        "What was net revenue in Q3 2025 for small business customers?",
+    ],
+)
+def test_supported_phrasings_still_parse(question: str):
+    """Being strict must not turn ordinary supported questions into refusals."""
+    intent = parse_intent(
+        question, ("revenue", "order_count", "aov") if "MRR" not in question else ("mrr",)
+    )
+    assert intent.metric
