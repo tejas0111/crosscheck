@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 361](https://img.shields.io/badge/tests-361%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 363](https://img.shields.io/badge/tests-363%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 92%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -239,7 +239,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **361 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **363 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -284,7 +284,7 @@ both. The two methods still have to be written - independence cannot be declared
 implemented - but nothing else in the package changes. `tests/test_metric_extension.py`
 runs a declared metric end to end.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 64 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 65 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -292,8 +292,8 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 63 are killable
-and all 63 are killed; the 64th is equivalent because the transition table already
+one method, reads left open) and requires the suite to fail for each. 64 are killable
+and all 64 are killed; the 65th is equivalent because the transition table already
 forbids the path it guards.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
@@ -352,6 +352,26 @@ Stated plainly, because an honest demo beats a polished claim:
    drift silently. A refund attached to an order with no item rows is ignored by both
    methods (an order is a row with items) and reported as `refunds_without_items` in
    the evidence.
+
+## What this cannot catch
+
+Stated because the protocol's value depends on knowing its edges:
+
+- **A shared wrong definition.** Both methods were written by the same author against
+  the same semantics; a wrong business definition (what counts as revenue, which
+  status, refund timing) passes both. The construction-known oracle, the second SQL
+  engine in tests and mutation testing mitigate this - they do not cure it.
+- **A misparse no rule covers.** The parser refuses what it does not understand, but a
+  phrasing it silently maps to the wrong metric or period is agreed on by both methods.
+- **A wrong model interpretation.** The model writes the SQL; the protocol checks that
+  the query's result is reproduced, not that the query answers the question.
+- **A forger with write access.** The receipt hash is a checksum, not a signature.
+  Verification re-executes the steps, but someone who can rebuild a valid receipt for a
+  correct answer is indistinguishable from the original run. Signing is optional:
+  HMAC by default, Ed25519 when an Ed25519 key is configured.
+- **A compromised host or dataset.** The hash chain detects edits, not a full rewrite
+  by someone who controls the store.
+- **Scale.** The whole dataset is held in memory; `docs/SCALE.md` measures the envelope.
 
 ## Roadmap
 

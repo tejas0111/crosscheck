@@ -72,6 +72,14 @@ class SQLSandbox:
             self.builds += 1
         return self._conn
 
+    def uses_dataset(self, sql: str) -> bool:
+        """True when the query names at least one of the dataset's tables."""
+        lowered = sql.lower()
+        return any(
+            re.search(rf"\b{re.escape(table.lower())}\b", lowered)
+            for table in self._dataset.table_names
+        )
+
     def close(self) -> None:
         if self._conn is not None:
             self._conn.close()

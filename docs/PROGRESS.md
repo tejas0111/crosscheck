@@ -2220,6 +2220,31 @@ every skill used.
 - **Verify:** 361 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 143 - panel round 20, a constant is not a method, and stated limits
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 20** (three fresh judges): weighted **7.10 / 6.75 / 6.20**, rank
+  **top 8-15%** - flat.
+- **Fixed from their reports, tests first:**
+  - **A constant SQL was accepted as a method.** A judge injected
+    `SELECT 97653.58 AS net_revenue` and got a verified answer, because the constant
+    happened to equal the recompute. `Toolbox.run_sql` now rejects a query that names
+    none of the dataset's tables (`SQLSandbox.uses_dataset`), which sends it back for
+    the one repair, then to the policy. Tests: the sandbox classifies the queries, the
+    toolbox rejects the constant, and a scripted model returning it is repaired (two
+    Analyst calls, no fallback).
+  - **Two tests had to change** because their queries were constants or missing
+    tables; they now use real queries with a bad column, which is what they meant.
+  - **"Bugs this cannot catch" section added to the README** (shared wrong
+    definition, unhandled misparse, wrong model interpretation, a forger with write
+    access, a compromised host, scale), as the veteran judge asked.
+- **Mutation:** allowing a constant query is killed.
+- **Catalogue:** 65 total, 64 killable, all killed (the newest verified
+  individually).
+- **Verify:** 363 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

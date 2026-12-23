@@ -127,7 +127,7 @@ def test_the_analyst_prompt_describes_the_dataset_it_actually_gets():
                         "claim": "MRR",
                         "value": 1.0,
                         "unit": "USD",
-                        "sql": "SELECT 1",
+                        "sql": "SELECT COUNT(*) FROM subscriptions",
                         "method": "sql",
                         "reasoning": "x",
                     }
@@ -160,11 +160,14 @@ class FlakyGateway:
         self.failures = {role: list(items) for role, items in failures.items()}
         self.calls = 0
         self.prompts: list[str] = []
+        self.role_calls: list[str] = []
 
     def complete(self, system: str, user: str) -> ModelResponse:
         self.calls += 1
         self.prompts.append(user)
         for role, items in self.failures.items():
+            if f"You are the {role}" in system:
+                self.role_calls.append(role)
             if f"You are the {role}" in system and items:
                 failure = items.pop(0)
                 if isinstance(failure, Exception):
@@ -211,7 +214,7 @@ def test_two_hallucinated_queries_fall_back_to_the_policy():
             "claim": "x",
             "value": 1.0,
             "unit": "USD",
-            "sql": "SELECT * FROM does_not_exist",
+            "sql": "SELECT * FROM orders WHERE does_not_exist = 1",
             "method": "sql",
             "reasoning": "x",
         }
@@ -253,7 +256,7 @@ def test_a_model_sql_error_is_repaired_once():
             "claim": "x",
             "value": 1.0,
             "unit": "USD",
-            "sql": "SELECT * FROM does_not_exist",
+            "sql": "SELECT * FROM orders WHERE does_not_exist = 1",
             "method": "sql",
             "reasoning": "x",
         }
@@ -263,7 +266,24 @@ def test_a_model_sql_error_is_repaired_once():
     assert outcome.status is RunStatus.COMPLETED
     assert "model.fallback" not in kinds
     # the repair prompt carries the database's error
-    assert any(
-        "does_not_exist" in prompt or "no such table" in prompt
-        for prompt in gateway.prompts
+    assert any("no such column" in prompt for prompt in gateway.prompts)
+
+
+def test_a_constant_sql_is_not_accepted_as_a_method():
+    """A query that reads no table cannot be the analyst's method, even if it matches."""
+    constant = json.dumps(
+        {
+            "claim": "x",
+            "value": 97653.58,
+            "unit": "USD",
+            "sql": "SELECT 97653.58 AS net_revenue",
+            "method": "sql",
+            "reasoning": "x",
+        }
     )
+    gateway = FlakyGateway({"Analyst": [constant]})
+    outcome, kinds = _run(gateway)
+    assert outcome.status is RunStatus.COMPLETED
+    # it was sent back for repair, not accepted on the first try
+    assert gateway.role_calls.count("Analyst") >= 2
+    assert "model.fallback" not in kinds

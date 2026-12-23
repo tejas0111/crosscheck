@@ -19,6 +19,12 @@ class Toolbox:
 
     def run_sql(self, sql: str) -> SQLResult:
         self.budget.spend_tool()
+        if not self.sql.uses_dataset(sql):
+            # A query that reads no table can only return a constant: it is not a
+            # method, even when the constant happens to be the right number.
+            from .sql import SQLError
+
+            raise SQLError("the query does not read any of the dataset's tables")
         return self.sql.execute(sql)
 
     def recompute(self, **filters: str | None) -> dict[str, Any]:

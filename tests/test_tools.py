@@ -181,3 +181,20 @@ def test_time_limit_applies_to_each_query_on_a_reused_sandbox(dataset):
     # the deadline handler must not leak into the next query
     assert sandbox.execute("SELECT 2").scalar() == 2
     sandbox.close()
+
+
+def test_a_query_that_does_not_read_the_dataset_is_rejected():
+    """A constant that happens to equal the answer is not a method."""
+    from crosscheck.budget import Budget
+    from crosscheck.tools.registry import Toolbox
+    from crosscheck.tools.sql import SQLError
+
+    sandbox = SQLSandbox(demo_dataset())
+    try:
+        assert sandbox.uses_dataset("SELECT 1") is False
+        assert sandbox.uses_dataset("SELECT 97653.58 AS net_revenue") is False
+        assert sandbox.uses_dataset("SELECT COUNT(*) FROM orders") is True
+        with pytest.raises(SQLError, match="does not read"):
+            Toolbox(demo_dataset(), sandbox, Budget()).run_sql("SELECT 97653.58 AS net_revenue")
+    finally:
+        sandbox.close()

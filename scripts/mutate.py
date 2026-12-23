@@ -341,6 +341,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if duplicates:",
         "        if False:",
     ),
+    (
+        "constant-query-allowed",
+        "src/crosscheck/tools/registry.py",
+        "        if not self.sql.uses_dataset(sql):",
+        "        if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
