@@ -2827,6 +2827,16 @@ every skill used.
 - **Verify:** 414 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 199 - checkpoint 5
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **`docs/checkpoint-5.md` written** (cycles 151-200): product surface, evidence
+  (414 tests, 94% coverage, mutation catalogue, evaluation, scale, fresh clone),
+  what changed since checkpoint 4, six open risks, the panel scorecard and the next
+  targets. The checkpoint was due at cycle 200.
+- **No code change.**
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
