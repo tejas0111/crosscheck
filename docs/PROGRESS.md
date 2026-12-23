@@ -2378,6 +2378,21 @@ every skill used.
 - **Verify:** 380 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 156 - a DuckDB source
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A second real engine as a source:** `--dataset` now also accepts a DuckDB database
+  (`.duckdb`, `.ddb`), read-only, when the optional `duckdb` dependency is installed.
+  The CLI, the orchestrator's resume path and the Warehouse seed all handle it, and
+  the dataset keeps the same identity as the CSV seed.
+- **Tests first:** a DuckDB copy of the demo warehouse loads with the same sha256, and a
+  Warehouse seeded with the file serves it. Both skip cleanly if duckdb is absent.
+- **Mutation:** ignoring the DuckDB suffix is killed.
+- **Catalogue:** 72 total, 71 killable, all killed (the newest verified individually).
+- **Verify:** 382 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

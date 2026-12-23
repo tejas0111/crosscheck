@@ -206,7 +206,7 @@ class Warehouse:
                     continue
                 if path.is_dir() and any(path.glob("*.csv")):
                     seeds[path.name] = path
-                elif path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}:
+                elif path.suffix.lower() in {".db", ".sqlite", ".sqlite3", ".duckdb", ".ddb"}:
                     seeds[path.stem] = path
         return seeds
 

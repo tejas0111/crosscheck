@@ -107,7 +107,7 @@ package ships its own license metadata.
 | python-multipart | Apache-2.0 | dataset uploads |
 | pytest | MIT | tests (dev) |
 | pytest-cov | MIT | coverage (dev) |
-| duckdb | MIT | cross-engine differential tests (dev) |
+| duckdb | MIT | cross-engine differential tests (dev); optional DuckDB source (`duckdb` extra) |
 | cryptography | Apache-2.0 OR BSD-3-Clause | optional Ed25519 receipt signing (`signing` extra) |
 | pycparser | BSD-3-Clause | transitive dependency of cryptography |
 | ruff | MIT | lint (dev) |

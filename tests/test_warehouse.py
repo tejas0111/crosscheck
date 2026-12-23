@@ -327,3 +327,49 @@ def test_a_warehouse_upload_with_duplicate_ids_is_rejected(warehouse, table):
 def test_a_saas_upload_with_duplicate_ids_is_rejected(warehouse, table):
     with pytest.raises(DatasetError, match="duplicate"):
         warehouse.save_upload("dup", _duplicate_first_row(saas_csv_files(), table))
+
+
+def _write_duckdb(path: Path) -> None:
+    duckdb = pytest.importorskip("duckdb")
+    source = demo_dataset()
+    conn = duckdb.connect(str(path))
+    try:
+        for table, rows in source.tables.items():
+            columns = source.columns_for(table)
+            typed = []
+            for column in columns:
+                values = [row.get(column) for row in rows]
+                if values and all(isinstance(v, int) for v in values):
+                    typed.append(f'"{column}" BIGINT')
+                elif values and all(isinstance(v, (int, float)) for v in values):
+                    typed.append(f'"{column}" DOUBLE')
+                else:
+                    typed.append(f'"{column}" VARCHAR')
+            conn.execute(f'CREATE TABLE "{table}" ({", ".join(typed)})')
+            placeholders = ", ".join("?" for _ in columns)
+            conn.executemany(
+                f'INSERT INTO "{table}" VALUES ({placeholders})',
+                [tuple(row[c] for c in columns) for row in rows],
+            )
+    finally:
+        conn.close()
+
+
+def test_a_dataset_can_be_read_from_a_duckdb_database(tmp_path):
+    pytest.importorskip("duckdb")
+    from crosscheck.dataset import load_dataset
+
+    db = tmp_path / "warehouse.duckdb"
+    _write_duckdb(db)
+    loaded = load_dataset(db)
+    assert loaded.table_names == demo_dataset().table_names
+    assert loaded.sha256() == demo_dataset().sha256()
+
+
+def test_the_warehouse_serves_a_duckdb_seed(tmp_path):
+    pytest.importorskip("duckdb")
+    db = tmp_path / "warehouse.duckdb"
+    _write_duckdb(db)
+    warehouse = Warehouse(db, tmp_path / "runtime", seed_name="warehouse")
+    assert warehouse.exists("warehouse")
+    assert warehouse.get("warehouse").sha256() == demo_dataset().sha256()

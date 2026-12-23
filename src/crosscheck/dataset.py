@@ -90,6 +90,40 @@ class Dataset:
         return cls(name=name or path.stem, tables=rows, columns=columns)
 
     @classmethod
+    def load_duckdb(cls, path: Path, name: str | None = None) -> Dataset:
+        """Read every table out of a DuckDB database, opened read-only.
+
+        Needs the optional `duckdb` dependency.
+        """
+        try:
+            import duckdb
+        except ImportError as exc:  # pragma: no cover - depends on the install
+            raise RuntimeError("reading DuckDB needs the 'duckdb' dependency") from exc
+        if not path.is_file():
+            raise FileNotFoundError(f"no DuckDB database at {path}")
+        conn = duckdb.connect(str(path), read_only=True)
+        try:
+            tables = [
+                row[0]
+                for row in conn.execute(
+                    "SELECT table_name FROM information_schema.tables "
+                    "WHERE table_schema = 'main' ORDER BY table_name"
+                ).fetchall()
+            ]
+            rows: dict[str, list[dict[str, Any]]] = {}
+            columns: dict[str, list[str]] = {}
+            for table in tables:
+                quoted = table.replace('"', '""')
+                cursor = conn.execute(f'SELECT * FROM "{quoted}"')
+                columns[table] = [d[0] for d in cursor.description]
+                rows[table] = [
+                    dict(zip(columns[table], row, strict=True)) for row in cursor.fetchall()
+                ]
+        finally:
+            conn.close()
+        return cls(name=name or path.stem, tables=rows, columns=columns)
+
+    @classmethod
     def load_csvs(cls, directory: Path, name: str | None = None) -> Dataset:
         tables: dict[str, list[dict[str, Any]]] = {}
         columns: dict[str, list[str]] = {}
@@ -104,6 +138,7 @@ class Dataset:
 
 
 SQLITE_SUFFIXES = {".db", ".sqlite", ".sqlite3"}
+DUCKDB_SUFFIXES = {".duckdb", ".ddb"}
 
 
 def load_dataset(path: Path, name: str | None = None) -> Dataset:
@@ -114,6 +149,8 @@ def load_dataset(path: Path, name: str | None = None) -> Dataset:
         raise FileNotFoundError(f"no dataset at {path}")
     if path.suffix.lower() in SQLITE_SUFFIXES:
         return Dataset.load_sqlite(path, name=name)
+    if path.suffix.lower() in DUCKDB_SUFFIXES:
+        return Dataset.load_duckdb(path, name=name)
     return Dataset.load_csvs(path.parent, name=name or path.stem)
 
 

@@ -383,6 +383,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    if len(segments) > 1:",
         "    if False:",
     ),
+    (
+        "duckdb-source-ignored",
+        "src/crosscheck/dataset.py",
+        '    if path.suffix.lower() in DUCKDB_SUFFIXES:\n        return Dataset.load_duckdb(path, name=name)',
+        "    if False:\n        return Dataset.load_duckdb(path, name=name)",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
