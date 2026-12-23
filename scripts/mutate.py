@@ -401,6 +401,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    for match in _ENTITY_ID.finditer(question):",
         "    for match in []:",
     ),
+    (
+        "yearless-quarter-always-2026",
+        "src/crosscheck/agents/planner.py",
+        "        default_year = next(iter(years)) if len(years) == 1 else None",
+        "        default_year = 2026",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

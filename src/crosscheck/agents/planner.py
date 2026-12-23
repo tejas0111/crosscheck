@@ -8,6 +8,7 @@ from ..dataset import SEGMENTS
 from ..intent import (
     UnsupportedQuestion,
     check_supported,
+    dataset_years,
     named_metrics,
     parse_filters,
     parse_intent,
@@ -46,6 +47,9 @@ class Planner(Agent):
         # Offline policy: a transparent, rule-based decomposition. It is a policy, not a
         # model - the same Plan schema and the same downstream protocol are used either way.
         pack = pack_for(self.toolbox.dataset.table_names)
+        years = dataset_years(self.toolbox.dataset)
+        # A bare "Q3" means the data's only year; with several, it is ambiguous.
+        default_year = next(iter(years)) if len(years) == 1 else None
         # "by segment" is answerable as one verified run per segment - the parts
         # reconcile to the total because each is the same metric with one filter.
         grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", question.lower())
@@ -58,7 +62,7 @@ class Planner(Agent):
                     "A grouped question must name exactly one metric: "
                     f"{', '.join(pack.metrics)}."
                 )
-            filters = parse_filters(stripped)
+            filters = parse_filters(stripped, default_year)
             if pack.name != "warehouse":
                 filters.pop("start", None)
                 filters.pop("end", None)
@@ -90,7 +94,7 @@ class Planner(Agent):
             # A compound question becomes one verified part per metric, never just
             # the first match that the parser happens to check.
             check_supported(question, pack.metrics)
-            filters = parse_filters(question)
+            filters = parse_filters(question, default_year)
             if pack.name != "warehouse":
                 filters.pop("start", None)
                 filters.pop("end", None)
@@ -109,7 +113,7 @@ class Planner(Agent):
                     "before any number is shown."
                 ),
             )
-        intent = parse_intent(question, pack.metrics)
+        intent = parse_intent(question, pack.metrics, default_year)
         filters = intent.filters()
         if pack.name != "warehouse":
             filters.pop("start", None)

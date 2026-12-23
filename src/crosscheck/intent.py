@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .dataset import REGIONS, SEGMENTS
+from .dataset import REGIONS, SEGMENTS, Dataset
 from .metrics import custom_metrics
 
 # Questions that ask for analysis the single-metric protocol cannot do: grouping,
@@ -189,8 +189,26 @@ def _check_entity_ids(question: str) -> None:
         )
 
 
-def parse_filters(question: str) -> dict[str, str]:
-    """The segment and period a question names, with no metric decision."""
+DATE_COLUMNS = (("orders", "created_at"), ("subscriptions", "effective_at"))
+
+
+def dataset_years(dataset: Dataset) -> set[int]:
+    """The calendar years the dataset's date columns mention."""
+    years: set[int] = set()
+    for table, column in DATE_COLUMNS:
+        for row in dataset.tables.get(table, []):
+            match = re.match(r"(\d{4})-", str(row.get(column, "")))
+            if match:
+                years.add(int(match.group(1)))
+    return years
+
+
+def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, str]:
+    """The segment and period a question names, with no metric decision.
+
+    `default_year` is the year a bare "Q3" means; None refuses it because the data
+    cannot say which year is meant.
+    """
     q = question.lower()
     if OTHER_REGIONS.search(q):
         raise UnsupportedQuestion(
@@ -233,7 +251,14 @@ def parse_filters(question: str) -> dict[str, str]:
         )
     year_match = re.search(r"\b(20\d\d)\b", q)
     if quarter_key:
-        year = year_match.group(1) if year_match else "2026"
+        if year_match:
+            year = year_match.group(1)
+        elif default_year is None:
+            raise UnsupportedQuestion(
+                "I cannot tell which year that quarter is in; name it (e.g. Q3 2025)."
+            )
+        else:
+            year = str(default_year)
         suffix_start, suffix_end = QUARTERS[quarter_key]
         start, end = f"{year}-{suffix_start}", f"{year}-{suffix_end}"
     else:
@@ -268,7 +293,9 @@ def parse_filters(question: str) -> dict[str, str]:
 
 
 def parse_intent(
-    question: str, metrics: tuple[str, ...] = ("revenue", "order_count", "aov")
+    question: str,
+    metrics: tuple[str, ...] = ("revenue", "order_count", "aov"),
+    default_year: int | None = 2026,
 ) -> Intent:
     check_supported(question, metrics)
     q = question.lower()
@@ -293,7 +320,7 @@ def parse_intent(
             "This question does not name something I can verify. On this dataset I can "
             f"check: {', '.join(metrics)}."
         )
-    filters = parse_filters(question)
+    filters = parse_filters(question, default_year)
     return Intent(
         metric=metric,
         segment=filters.get("segment"),

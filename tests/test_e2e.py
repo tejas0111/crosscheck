@@ -1109,3 +1109,51 @@ def test_an_adversarial_first_query_is_never_accepted(wrong_sql: str):
     outcome = _run_with_a_wrong_first_query(orchestrator, wrong_sql)
     if outcome.answer is not None:
         assert outcome.answer.value == pytest.approx(97653.58, abs=0.01)
+
+
+def _planner_for(dataset):
+    from crosscheck.agents.planner import Planner
+    from crosscheck.budget import Budget
+    from crosscheck.tools.registry import Toolbox
+    from crosscheck.tools.sql import SQLSandbox
+
+    return Planner(None, Budget(), Toolbox(dataset, SQLSandbox(dataset), Budget()))
+
+
+def test_a_yearless_quarter_uses_the_only_year_in_the_data():
+    from crosscheck.dataset import Dataset
+
+    dataset = Dataset(
+        name="one-year",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "smb", "created_at": "2025-03-01"},
+            ],
+            "order_items": [{"order_id": "O-1", "qty": 1, "unit_price": 10.0}],
+            "refunds": [],
+        },
+    )
+    plan = _planner_for(dataset).plan("What was net revenue in Q3?")
+    assert plan.sub_questions[0].filters["start"] == "2025-07-01"
+
+
+def test_a_yearless_quarter_is_refused_when_the_data_spans_years():
+    from crosscheck.dataset import Dataset
+    from crosscheck.intent import UnsupportedQuestion
+
+    dataset = Dataset(
+        name="two-years",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "smb", "created_at": "2025-03-01"},
+                {"order_id": "O-2", "segment": "smb", "created_at": "2026-03-01"},
+            ],
+            "order_items": [
+                {"order_id": "O-1", "qty": 1, "unit_price": 10.0},
+                {"order_id": "O-2", "qty": 1, "unit_price": 10.0},
+            ],
+            "refunds": [],
+        },
+    )
+    with pytest.raises(UnsupportedQuestion):
+        _planner_for(dataset).plan("What was net revenue in Q3?")
