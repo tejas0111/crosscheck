@@ -21,6 +21,14 @@ With zero failures in 400 accepted runs, the 95% upper bound on the false-accept
 is about 3/400 = **0.75%** (the rule of three). It is a bound, not a point estimate of
 perfection.
 
+## Adversarial openings
+
+The protocol is also run with the analyst's first query replaced by three
+deliberately wrong queries that are *not* the policy's own seeded mistake - gross
+revenue without refunds, all-time revenue, and the wrong segment - five seeds each.
+**15 runs, 0 accepted wrong.** So the result does not depend on the demo's
+choreography.
+
 ## Cross-engine agreement
 
 Every accepted answer is re-computed by a second SQL engine (DuckDB, a dev

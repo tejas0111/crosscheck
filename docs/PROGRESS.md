@@ -2793,6 +2793,17 @@ every skill used.
 - **Verify:** 411 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 195 - panel round 32, and the evaluation's adversarial phase
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 32** (three fresh judges): weighted **6.95 / 7.10 / 6.70**, rank
+  **top 10%** - flat.
+- **The judges' recurring point** that the evaluation is circular (the opening query is always the policy's own naive one) is now answered in the published evaluation, not just in a test: `scripts/evaluate.py` also runs 15 adversarial openings (gross without refunds, all-time, wrong segment; five seeds) and reports **0 accepted wrong**. `docs/EVALUATION.md` records it.
+- **Not addressed:** no real-model run, same-author independence, unpublished repo/video.
+- **Verify:** the evaluation ran 400 standard + 15 adversarial runs; ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

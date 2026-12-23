@@ -19,9 +19,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from crosscheck.agents.analyst import rigorous_sql  # noqa: E402
+from crosscheck.agents.analyst import Proposed, rigorous_sql  # noqa: E402
 from crosscheck.config import Settings  # noqa: E402
 from crosscheck.events import EventStore  # noqa: E402
+from crosscheck.models import Proposal  # noqa: E402
 from crosscheck.orchestrator import Orchestrator  # noqa: E402
 from crosscheck.store import RunStore  # noqa: E402
 from crosscheck.synthetic import synthetic_saas, synthetic_warehouse  # noqa: E402
@@ -62,6 +63,61 @@ def duckdb_value(dataset, sql: str) -> float | None:
         return float(conn.execute(sql).fetchone()[0] or 0.0)
     finally:
         conn.close()
+
+
+# Opening queries that are wrong in different ways from the policy's own naive one.
+ADVERSARIAL = {
+    "gross (no refunds)": (
+        "SELECT ROUND(SUM(oi.qty * oi.unit_price), 2) FROM order_items oi "
+        "JOIN orders o ON o.order_id = oi.order_id "
+        "WHERE o.segment = 'enterprise' AND o.created_at BETWEEN '2026-07-01' AND '2026-09-30'"
+    ),
+    "all time": (
+        "WITH i AS (SELECT order_id, SUM(qty * unit_price) AS items "
+        "FROM order_items GROUP BY order_id), "
+        "r AS (SELECT order_id, SUM(amount) AS refunds FROM refunds GROUP BY order_id) "
+        "SELECT ROUND(SUM(i.items) - SUM(COALESCE(r.refunds, 0)), 2) FROM i "
+        "JOIN orders o ON o.order_id = i.order_id LEFT JOIN r ON r.order_id = i.order_id"
+    ),
+    "wrong segment": (
+        "WITH i AS (SELECT order_id, SUM(qty * unit_price) AS items "
+        "FROM order_items GROUP BY order_id), "
+        "r AS (SELECT order_id, SUM(amount) AS refunds FROM refunds GROUP BY order_id) "
+        "SELECT ROUND(SUM(i.items) - SUM(COALESCE(r.refunds, 0)), 2) FROM i "
+        "JOIN orders o ON o.order_id = i.order_id LEFT JOIN r ON r.order_id = i.order_id "
+        "WHERE o.segment = 'smb' AND o.created_at BETWEEN '2026-07-01' AND '2026-09-30'"
+    ),
+}
+QUESTION = "What was net revenue in Q3 for enterprise customers?"
+
+
+def run_with_a_wrong_first_query(orchestrator, dataset, wrong_sql: str):
+    """Let the analyst open with someone else's wrong query, then behave normally."""
+    original = orchestrator._deps
+    state = {"done": False}
+
+    def deps(ctx, budget):
+        real_deps = original(ctx, budget)
+        real = real_deps.analyst.propose
+
+        def propose(sub_question, critique=None, attempt=0, culprit=None):
+            if attempt == 0 and not state["done"]:
+                state["done"] = True
+                result = real_deps.toolbox.run_sql(wrong_sql)
+                value = float(result.scalar() or 0.0)
+                return Proposed(
+                    proposal=Proposal(
+                        claim="adversarial", value=value, sql=wrong_sql, reasoning="wrong"
+                    ),
+                    sql_result=result,
+                )
+            return real(sub_question, critique, attempt, culprit)
+
+        real_deps.analyst.propose = propose
+        return real_deps
+
+    orchestrator._deps = deps  # type: ignore[method-assign]
+    return orchestrator.start(QUESTION, dataset, pace_ms=0)
 
 
 def classify(truth: float, outcome) -> str:
@@ -132,6 +188,22 @@ def main() -> int:
             f"| {metric} | {row['accepted-correct']} | {row['accepted-wrong']} | "
             f"{row['escalated']} | {row['failed']} |"
         )
+    adversarial_runs = 0
+    adversarial_wrong = 0
+    for seed in range(1, min(args.seeds, 5) + 1):
+        dataset, truth = synthetic_warehouse(seed)
+        for wrong_sql in ADVERSARIAL.values():
+            outcome = run_with_a_wrong_first_query(
+                Orchestrator(Settings(), EventStore(), RunStore()), dataset, wrong_sql
+            )
+            adversarial_runs += 1
+            if outcome.answer is not None and abs(outcome.answer.value - truth["revenue"]) > 0.011:
+                adversarial_wrong += 1
+    print(
+        f"adversarial openings: {adversarial_runs} runs with a deliberately different wrong "
+        f"first query, {adversarial_wrong} accepted wrong"
+    )
+
     accepted = counts["accepted-correct"] + counts["accepted-wrong"]
     rate = counts["accepted-wrong"] / accepted if accepted else 0.0
     print(
