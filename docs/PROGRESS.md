@@ -2410,6 +2410,26 @@ every skill used.
 - **Verify:** 385 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 159 - concurrent writers and a claimed missing timeout
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 25** (three fresh judges): weighted **7.10 / 6.85 / 6.85**, rank
+  **top 10%**.
+- **Fixed from the sponsor judge's report:** the event append allocated its sequence
+  under a process-local lock, so two processes could pick the same `seq` and one
+  would crash on the primary key. It now retries with a fresh read when SQLite
+  reports the collision (five attempts, then it raises).
+- **Test first:** a connection proxy fails the first INSERT with the real
+  `IntegrityError`; the append must retry and store exactly one event.
+- **Checked, not fixed because it is not true:** the report said model calls have no
+  timeout; `llm/openai_compat.py` already passes `timeout=self.timeout_s` to
+  `httpx.post`.
+- **Mutation:** limiting the retry to one attempt is killed.
+- **Catalogue:** 74 total, 73 killable, all killed (the newest verified individually).
+- **Verify:** 386 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

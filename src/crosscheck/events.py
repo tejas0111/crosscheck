@@ -69,20 +69,40 @@ class EventStore:
         self, run_id: str, type_: str, actor: str, payload: dict[str, Any] | None = None
     ) -> Event:
         payload = payload or {}
-        with self._lock, self._conn:
-            row = self._conn.execute(
-                "SELECT seq, hash FROM events WHERE run_id = ? ORDER BY seq DESC LIMIT 1",
-                (run_id,),
-            ).fetchone()
-            seq = int(row["seq"]) + 1 if row else 1
-            prev_hash = str(row["hash"]) if row else GENESIS
-            ts = utcnow()
-            digest = event_hash(run_id, seq, type_, actor, payload, prev_hash, ts)
-            self._conn.execute(
-                "INSERT INTO events (run_id, seq, type, actor, payload, prev_hash, hash, ts) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (run_id, seq, type_, actor, canonical_json(payload), prev_hash, digest, ts),
-            )
+        # The process-local lock does not stop a second process from allocating the
+        # same seq; the primary key does, and the loser retries with a fresh read.
+        seq, prev_hash, ts, digest = 0, GENESIS, "", ""
+        for attempt in range(5):
+            try:
+                with self._lock, self._conn:
+                    row = self._conn.execute(
+                        "SELECT seq, hash FROM events WHERE run_id = ? "
+                        "ORDER BY seq DESC LIMIT 1",
+                        (run_id,),
+                    ).fetchone()
+                    seq = int(row["seq"]) + 1 if row else 1
+                    prev_hash = str(row["hash"]) if row else GENESIS
+                    ts = utcnow()
+                    digest = event_hash(run_id, seq, type_, actor, payload, prev_hash, ts)
+                    self._conn.execute(
+                        "INSERT INTO events "
+                        "(run_id, seq, type, actor, payload, prev_hash, hash, ts) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            run_id,
+                            seq,
+                            type_,
+                            actor,
+                            canonical_json(payload),
+                            prev_hash,
+                            digest,
+                            ts,
+                        ),
+                    )
+                break
+            except sqlite3.IntegrityError:
+                if attempt == 4:
+                    raise
         with self._condition:
             self._versions[run_id] = self._versions.get(run_id, 0) + 1
             self._condition.notify_all()

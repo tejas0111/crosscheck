@@ -128,3 +128,38 @@ def test_waiting_for_new_events_times_out():
     started = time.perf_counter()
     assert store.wait_for_change("run_1", store.version("run_1"), timeout=0.1) == 0
     assert time.perf_counter() - started >= 0.09
+
+
+def test_an_append_retries_after_a_sequence_collision(tmp_path, monkeypatch):
+    """Two processes can allocate the same seq; the loser must retry, not crash."""
+    import sqlite3
+
+    class FlakyConnection:
+        """Delegates to the real connection but fails the first INSERT once."""
+
+        def __init__(self, conn) -> None:
+            self._conn = conn
+            self.collided = False
+
+        def execute(self, sql, *args):
+            if sql.strip().startswith("INSERT INTO events") and not self.collided:
+                self.collided = True
+                raise sqlite3.IntegrityError(
+                    "UNIQUE constraint failed: events.run_id, events.seq"
+                )
+            return self._conn.execute(sql, *args)
+
+        def __enter__(self):
+            return self._conn.__enter__()
+
+        def __exit__(self, *exc):
+            return self._conn.__exit__(*exc)
+
+        def __getattr__(self, name):
+            return getattr(self._conn, name)
+
+    store = EventStore(str(tmp_path / "shared.db"))
+    monkeypatch.setattr(store, "_conn", FlakyConnection(store._conn))
+    event = store.append("run_1", "step", "system", {"i": 0})
+    assert event.seq == 1
+    assert [e.seq for e in store.read("run_1")] == [1]

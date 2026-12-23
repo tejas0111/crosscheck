@@ -395,6 +395,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if word not in _FILTER_WORDS:",
         "        if False:",
     ),
+    (
+        "append-does-not-retry-a-collision",
+        "src/crosscheck/events.py",
+        "        for attempt in range(5):",
+        "        for attempt in range(1):",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",
