@@ -655,3 +655,22 @@ def test_duckdb_agrees_on_mrr():
     finally:
         conn.close()
     assert value == pytest.approx(expected, abs=0.01)
+
+
+def test_mrr_ties_break_the_same_way_with_numeric_ids():
+    """CSV ids may load as ints; the SQL must order them as text, like the recompute."""
+    dataset = Dataset(
+        name="numeric-ties",
+        tables={
+            "accounts": [{"account_id": "A-1", "segment": "smb"}],
+            "subscriptions": [
+                {"subscription_id": 9, "account_id": "A-1", "mrr": 100.0,
+                 "effective_at": "2026-01-01"},
+                {"subscription_id": 10, "account_id": "A-1", "mrr": 200.0,
+                 "effective_at": "2026-01-01"},
+            ],
+        },
+    )
+    independent, sql_value = _mrr_pair(dataset)
+    assert independent == 100.0  # "9" > "10" as text
+    assert sql_value == independent

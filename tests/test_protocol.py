@@ -157,3 +157,12 @@ def test_artifact_kind_is_a_property_of_content():
     assert artifact_kind(sql) == "sql_result"
     assert artifact_kind(recompute) == "recompute_result"
     assert artifact_kind({"steps": []}) is None
+
+
+def test_a_cent_is_within_tolerance_even_when_the_float_is_not_exact():
+    """100.01 - 100.0 is 0.010000000000005; that is still one cent."""
+    from crosscheck.protocol import within_tolerance
+
+    assert abs(100.01 - 100.0) > 0.01  # the trap itself
+    assert within_tolerance(100.0, 100.01)
+    assert within_tolerance(100.0, 100.02) is False

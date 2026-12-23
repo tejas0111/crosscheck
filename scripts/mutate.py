@@ -105,7 +105,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-step-value",
         "src/crosscheck/receipts.py",
-        "abs(value - step.value) <= TOLERANCE,",
+        "within_tolerance(value, step.value),",
         "True,",
     ),
     (
@@ -117,7 +117,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-agreement",
         "src/crosscheck/receipts.py",
-        "len(values) >= 2 and max(values) - min(values) <= TOLERANCE,",
+        "len(values) >= 2 and within_tolerance(max(values), min(values)),",
         "True,",
     ),
     (
@@ -228,7 +228,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "adjudicator-needs-a-multi-refund-order",
         "src/crosscheck/agents/adjudicator.py",
-        "            and abs(proposal.value - challenge.value) > TOLERANCE",
+        "            and not within_tolerance(proposal.value, challenge.value)",
         "            and multi_refund > 0",
     ),
     (
@@ -266,8 +266,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "sql-error-not-caught",
         "src/crosscheck/agents/analyst.py",
-        "            except (ModelError, AgentError, SQLError) as exc:",
-        "            except (ModelError, AgentError) as exc:",
+        "                except (ModelError, AgentError, SQLError) as repair_exc:",
+        "                except (ModelError, AgentError) as repair_exc:",
     ),
     (
         "adjudicator-naive-ignores-fan-out",
@@ -291,7 +291,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "intent-drops-a-qualifier",
         "src/crosscheck/intent.py",
         '    r"largest|smallest|top|bottom|excluding|except|only|more than|less than|at least|"',
-        '    r"',
+        '    r""',
     ),
     (
         "ed25519-signature-check-skipped",
@@ -315,7 +315,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "gross-revenue-allowed",
         "src/crosscheck/intent.py",
         '    r"gross|profit|margin|"',
-        '    r"',
+        '    r""',
     ),
     (
         "sql-error-not-repaired",
@@ -327,7 +327,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "month-or-season-allowed",
         "src/crosscheck/intent.py",
         '    r"december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|"',
-        '    r"',
+        '    r""',
     ),
     (
         "adjudicator-row-level-ignores-dates",
@@ -427,7 +427,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "registry-independent-ignored",
         "src/crosscheck/tools/recompute.py",
         "    custom = custom_metric(metric)\n    if custom is not None:\n        return custom.independent(",
-        "    custom = None\n    if custom is not None:\n        return custom.independent(dataset, segment=segment, start=start, end=end)",
+        "    custom = None\n    if custom is not None:\n        return custom.independent(", 
     ),
     (
         "registry-intent-ignored",
@@ -525,6 +525,12 @@ def _run(args: argparse.Namespace) -> int:
         backup.write_text(original)
         try:
             path.write_text(original.replace(old, new))
+            try:
+                compile(path.read_text(), str(path), "exec")
+            except SyntaxError:
+                print(f"[INVALID]  {name}: the mutation does not compile")
+                survivors.append(name)
+                continue
             code = run_suite()
         finally:
             path.write_text(original)

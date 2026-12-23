@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from .dataset import Dataset
 from .models import Receipt, canonical_json, sha256_text
-from .protocol import TOLERANCE
+from .protocol import within_tolerance
 from .tools.recompute import recompute_metric
 from .tools.sql import SQLSandbox
 
@@ -78,7 +78,7 @@ def _verify_with(steps, dataset: Dataset, sandbox: SQLSandbox, label: str) -> li
         checks.append(
             Check(
                 f"{name}.{step.method}.value",
-                abs(value - step.value) <= TOLERANCE,
+                within_tolerance(value, step.value),
                 f"expected {step.value:,.2f}, got {value:,.2f}",
             )
         )
@@ -123,7 +123,7 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
     checks.append(
         Check(
             "agreement",
-            len(values) >= 2 and max(values) - min(values) <= TOLERANCE,
+            len(values) >= 2 and within_tolerance(max(values), min(values)),
             f"accepted values span {max(values) - min(values):,.2f}"
             if values
             else "no accepted steps",
@@ -132,7 +132,7 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
     disagreements = [
         step
         for step in receipt.rejected_steps
-        if abs(step.value - receipt.answer.value) > TOLERANCE
+        if not within_tolerance(step.value, receipt.answer.value)
     ]
     if receipt.rejected_steps:
         checks.append(
@@ -157,7 +157,7 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
         checks.append(
             Check(
                 "answer",
-                abs(receipt.answer.value - receipt.steps[-1].value) <= TOLERANCE,
+                within_tolerance(receipt.answer.value, receipt.steps[-1].value),
                 f"answer {receipt.answer.value:,.2f} vs evidence {receipt.steps[-1].value:,.2f}",
             )
         )

@@ -13,7 +13,7 @@ from ..dataset import Dataset
 from ..llm.base import ModelError
 from ..llm.prompts import adjudicator_system, adjudicator_user
 from ..models import Challenge, Proposal, Ruling, SubQuestion
-from ..protocol import TOLERANCE
+from ..protocol import within_tolerance
 from ..tools.sql import SQLResult, SQLSandbox
 from .base import Agent, AgentError
 
@@ -130,6 +130,8 @@ class Adjudicator(Agent):
             return round(naive_net / naive_rows, 2) if naive_rows else 0.0
         return round(naive_net, 2)
 
+    BUILTIN_METRICS = frozenset({"revenue", "order_count", "aov", "mrr"})
+
     def _own_numbers(self, sub_question: SubQuestion) -> tuple[float | None, float | None]:
         """Re-derive both sides' numbers here instead of trusting one side's payload.
 
@@ -138,6 +140,10 @@ class Adjudicator(Agent):
         which is the same code the verifier uses - the adjudicator does not pretend
         to a fourth implementation.
         """
+        if sub_question.metric not in self.BUILTIN_METRICS:
+            # A declared metric has its own independent method; this class has no
+            # business pretending revenue's SQL is it. Rely on the recorded artifact.
+            return None, None
         dataset = self.toolbox.dataset
         filters = sub_question.filters
         try:
@@ -159,6 +165,8 @@ class Adjudicator(Agent):
         A different engine from the verifier's Python walk, with its own query text:
         it does not call the verifier's implementation.
         """
+        if metric not in self.BUILTIN_METRICS:
+            raise ValueError(f"no independent row-level method for metric {metric!r}")
         segment = filters.get("segment")
         clauses: list[str] = []
         if segment:
@@ -177,7 +185,8 @@ class Adjudicator(Agent):
             )
             sql = (
                 "WITH ranked AS (SELECT account_id, mrr, ROW_NUMBER() OVER ("
-                "PARTITION BY account_id ORDER BY effective_at DESC, subscription_id DESC"
+                "PARTITION BY account_id "
+                "ORDER BY effective_at DESC, CAST(subscription_id AS TEXT) DESC"
                 ") AS rn FROM subscriptions) "
                 "SELECT COALESCE(SUM(r.mrr), 0) FROM ranked r "
                 "JOIN accounts a ON a.account_id = r.account_id "
@@ -223,15 +232,15 @@ class Adjudicator(Agent):
         multi_refund = int(detail.get("orders_with_multiple_refunds", 0))
 
         proposal_matches_naive = (
-            naive_value is not None and abs(proposal.value - float(naive_value)) <= TOLERANCE
+            naive_value is not None and within_tolerance(proposal.value, float(naive_value))
         )
         challenge_matches_rows = (
-            row_value is not None and abs(challenge.value - float(row_value)) <= TOLERANCE
+            row_value is not None and within_tolerance(challenge.value, float(row_value))
         )
         if (
             proposal_matches_naive
             and challenge_matches_rows
-            and abs(proposal.value - challenge.value) > TOLERANCE
+            and not within_tolerance(proposal.value, challenge.value)
         ):
             worst = (detail.get("worst_orders") or [None])[0]
             example = (
@@ -316,8 +325,8 @@ class Adjudicator(Agent):
         worst = (detail.get("worst_accounts") or [None])[0]
 
         if (
-            abs(proposal.value - naive_value) <= TOLERANCE
-            and abs(challenge.value - row_value) <= TOLERANCE
+            within_tolerance(proposal.value, naive_value)
+            and within_tolerance(challenge.value, row_value)
             and multi
         ):
             example = (
@@ -338,8 +347,8 @@ class Adjudicator(Agent):
                 ),
             )
         if (
-            abs(challenge.value - row_value) <= TOLERANCE
-            and abs(proposal.value - naive_value) > TOLERANCE
+            within_tolerance(challenge.value, row_value)
+            and not within_tolerance(proposal.value, naive_value)
         ):
             return Ruling(
                 culprit="analyst",
@@ -350,8 +359,8 @@ class Adjudicator(Agent):
                 ),
             )
         if (
-            abs(proposal.value - naive_value) <= TOLERANCE
-            and abs(challenge.value - row_value) > TOLERANCE
+            within_tolerance(proposal.value, naive_value)
+            and not within_tolerance(challenge.value, row_value)
         ):
             return Ruling(
                 culprit="verifier",

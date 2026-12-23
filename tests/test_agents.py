@@ -315,3 +315,17 @@ def test_the_adjudicators_row_level_value_matches_for_mrr():
     assert adjudicator._row_level_value(dataset, "mrr", filters) == pytest.approx(
         expected, abs=0.01
     )
+
+
+def test_the_adjudicator_admits_when_it_cannot_recompute_a_metric():
+    """A declared metric has no built-in row-level SQL: say so, never use revenue's."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.models import SubQuestion
+
+    dataset = demo_dataset()
+    toolbox = Toolbox(dataset, SQLSandbox(dataset), Budget())
+    adjudicator = Adjudicator(None, Budget(), toolbox)
+    sub = SubQuestion(id="sq-1", question="How many units?", metric="units")
+    assert adjudicator._own_numbers(sub) == (None, None)
+    with pytest.raises(ValueError):
+        adjudicator._row_level_value(dataset, "units", {})

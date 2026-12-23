@@ -158,7 +158,7 @@ def rigorous_mrr_sql(filters: dict[str, str]) -> str:
         "  SELECT account_id, mrr,\n"
         "         ROW_NUMBER() OVER (\n"
         "           PARTITION BY account_id\n"
-        "           ORDER BY effective_at DESC, subscription_id DESC\n"
+        "           ORDER BY effective_at DESC, CAST(subscription_id AS TEXT) DESC\n"
         "         ) AS rn\n"
         "  FROM subscriptions\n"
         ")\n"

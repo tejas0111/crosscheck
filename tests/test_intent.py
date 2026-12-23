@@ -115,6 +115,7 @@ def test_a_revenue_qualifier_it_cannot_represent_is_refused(question: str):
         "What was revenue in July?",
         "What was revenue in March?",
         "What was revenue in summer?",
+        "What was revenue in Sep?",
     ],
 )
 def test_a_month_or_season_is_refused_not_dropped(question: str):

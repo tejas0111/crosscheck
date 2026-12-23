@@ -113,8 +113,13 @@ class RunFacts:
             self.challenge_method = method
 
 
+def within_tolerance(a: float, b: float) -> bool:
+    """One cent, with a hair of slack for binary floats (100.01 - 100.0 > 0.01)."""
+    return abs(a - b) <= TOLERANCE + 1e-9
+
+
 def _agree(a: float, b: float) -> bool:
-    return abs(a - b) <= TOLERANCE
+    return within_tolerance(a, b)
 
 
 def transition(current: RunStatus, target: RunStatus, facts: RunFacts) -> RunStatus:

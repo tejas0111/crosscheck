@@ -226,3 +226,5 @@ def test_the_console_shows_the_model_mode():
     js = (ROOT / "web/assets/console.js").read_text()
     assert 'id="model-mode"' in html
     assert "/api/health" in js
+    # the badge is only real if boot() actually asks for it
+    assert "await loadModelMode()" in js

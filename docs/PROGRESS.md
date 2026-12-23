@@ -2143,6 +2143,34 @@ every skill used.
 - **Verify:** 353 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 138 - an independent code review, and what it found
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A strict reviewer subagent audited the last 12 commits** for bugs (not style). Its
+  findings, all now fixed with tests:
+  - **The mutation harness counted syntax errors as kills.** Several mutations
+    produced invalid Python, pytest died at collection, and any nonzero exit was
+    counted as "killed". The harness now compiles each mutated file and reports
+    `[INVALID]` instead; eight rotted mutations were repaired and each re-run to a
+    real kill (`gross-revenue`, `month-or-season`, `intent-drops-a-qualifier`,
+    `receipt-step-value`, `receipt-agreement`, `adjudicator-needs`,
+    `registry-independent`, `sql-error-not-caught`).
+  - **The adjudicator treated any non-MRR metric as revenue** in its own SQL. It now
+    refuses to recompute metrics it has no method for and leaves the ruling to the
+    recorded artifact (test).
+  - **Half a cent could exceed the tolerance:** `100.01 - 100.0` is
+    `0.010000000000005`. One `within_tolerance` helper (one cent plus a hair) is now
+    used by the protocol, the adjudicator and receipt checks (test).
+  - **MRR tie-breaks differed** between the SQL (numeric affinity) and the Python
+    (text): both now `CAST(subscription_id AS TEXT)` (test with ids 9 and 10).
+  - **The model-mode test only checked strings.** It now requires boot() to call the
+    loader, and the month test includes an abbreviated month.
+- **Not fixed:** duplicate `account_id` rows are still accepted by upload validation
+  (the reviewer's related note); queued.
+- **Verify:** 357 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** duplicate-id validation, then keep going.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
