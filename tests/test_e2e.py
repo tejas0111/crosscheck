@@ -707,6 +707,8 @@ def test_a_multi_part_question_runs_every_part():
     for outcome in outcomes:
         assert outcome.status is RunStatus.COMPLETED
         assert outcome.receipt is not None
+        # a part is labelled as such: its number is not the whole answer
+        assert "(part " in outcome.answer.display
         assert all(c.ok for c in verify_receipt(outcome.receipt, demo_dataset()))
 
 

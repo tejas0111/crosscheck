@@ -82,6 +82,7 @@ class _Ctx:
     question: str
     dataset: Dataset
     pace_ms: int = 0
+    part: str = ""
 
 
 @dataclass
@@ -215,12 +216,14 @@ class Orchestrator:
         dataset: Dataset,
         pace_ms: int | None,
         run_id: str | None,
+        part: str = "",
     ) -> _Ctx:
         ctx = _Ctx(
             run_id=run_id or f"run_{uuid.uuid4().hex[:12]}",
             question=question,
             dataset=dataset,
             pace_ms=self.settings.pace_ms if pace_ms is None else pace_ms,
+            part=part,
         )
         if self.runs.get_run(ctx.run_id) is None:
             self.runs.create_run(ctx.run_id, question, dataset.name, self.config_for(dataset))
@@ -310,6 +313,7 @@ class Orchestrator:
                     )
                 _remaining.extend(plan.sub_questions[1:])
                 plan = plan.model_copy(update={"sub_questions": plan.sub_questions[:1]})
+                ctx.part = "1"
             return self._execute(ctx, deps, facts, plan)
 
         return self._guarded(ctx, deps, facts, body)
@@ -320,9 +324,10 @@ class Orchestrator:
         dataset: Dataset,
         pace_ms: int | None = None,
         run_id: str | None = None,
+        part: str = "",
     ) -> RunOutcome:
         """Run one already-planned part of a larger question as its own verified run."""
-        ctx = self._new_run(sub_question.question, dataset, pace_ms, run_id)
+        ctx = self._new_run(sub_question.question, dataset, pace_ms, run_id, part=part)
         deps = self._open(ctx)
         facts = RunFacts(max_retries=self.settings.max_retries)
 
@@ -355,7 +360,11 @@ class Orchestrator:
         """
         remaining: list[SubQuestion] = []
         first = self.start(
-            question, dataset, pace_ms=pace_ms, run_id=run_id, _remaining=remaining
+            question,
+            dataset,
+            pace_ms=pace_ms,
+            run_id=run_id,
+            _remaining=remaining,
         )
         outcomes = [first]
         while remaining:
@@ -366,6 +375,7 @@ class Orchestrator:
                     dataset,
                     pace_ms=pace_ms,
                     run_id=f"{first.run_id}-p{len(outcomes)}",
+                    part=str(len(outcomes) + 1),
                 )
             )
         return outcomes
@@ -958,7 +968,8 @@ class Orchestrator:
         answer = FinalAnswer(
             value=proposal.value,
             unit=proposal.unit,
-            display=format_value(sub_question.metric, proposal.value),
+            display=format_value(sub_question.metric, proposal.value)
+            + (f" (part {ctx.part})" if ctx.part else ""),
             confidence="verified",
             attempts=attempt + 1,
         )

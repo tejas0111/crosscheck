@@ -2488,6 +2488,16 @@ every skill used.
 - **Verify:** 396 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 166 - a part says it is a part
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The skeptical judge's concern** - a segment's number could be lifted as the whole answer - is addressed in the answer itself: a run that is one part of a multi-part plan now displays `$97,653.58 (part 1)`, and so on (the console renders that display, so no UI change and no stale video).
+- **Only real parts are labelled:** a single-part run stays unlabelled, which the first attempt got wrong (six API/SDK tests caught it). The label is set when the plan actually splits.
+- **Example:** "net revenue by segment in Q3" -> `$97,653.58 (part 1)`, `$107,655.67 (part 2)`, `$88,172.10 (part 3)`.
+- **Verify:** 396 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
