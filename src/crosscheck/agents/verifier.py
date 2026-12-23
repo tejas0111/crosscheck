@@ -36,6 +36,7 @@ class Verifier(Agent):
             start=filters.get("start"),
             end=filters.get("end"),
             status=filters.get("status"),
+            region=filters.get("region"),
         )
         from ..tools.recompute import format_value
 

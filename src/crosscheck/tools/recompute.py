@@ -51,6 +51,7 @@ def recompute_metric(
     start: str | None = None,
     end: str | None = None,
     status: str | None = None,
+    region: str | None = None,
 ) -> dict[str, Any]:
     custom = custom_metric(metric)
     if custom is not None:
@@ -58,7 +59,7 @@ def recompute_metric(
             dataset, segment=segment, start=start, end=end, status=status
         )
     if metric == "mrr":
-        return recompute_mrr(dataset, segment=segment, start=start, end=end)
+        return recompute_mrr(dataset, segment=segment, start=start, end=end, region=region)
     if metric not in ("revenue", "order_count", "aov"):
         raise ValueError(f"unknown metric {metric!r}; expected one of {METRICS}")
 
@@ -72,6 +73,8 @@ def recompute_metric(
         if end and created > end:
             continue
         if status and order.get("status") != status:
+            continue
+        if region and order.get("region") != region:
             continue
         orders[str(order["order_id"])] = order
 
@@ -180,6 +183,7 @@ def recompute_mrr(
     segment: str | None = None,
     start: str | None = None,
     end: str | None = None,
+    region: str | None = None,
 ) -> dict[str, Any]:
     """Latest subscription row per account, in plain Python.
 
@@ -190,6 +194,8 @@ def recompute_mrr(
     accounts: dict[str, dict[str, Any]] = {}
     for account in dataset.table("accounts"):
         if segment and account.get("segment") != segment:
+            continue
+        if region and account.get("region") != region:
             continue
         accounts[str(account["account_id"])] = account
 

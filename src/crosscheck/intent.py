@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .dataset import SEGMENTS
+from .dataset import REGIONS, SEGMENTS
 from .metrics import custom_metrics
 
 # Questions that ask for analysis the single-metric protocol cannot do: grouping,
@@ -67,7 +67,6 @@ SPELLED_QUARTERS = {
 
 # Dimensions a user may name that the protocol cannot filter. Dropping them would
 # answer a different question, so they are refused instead.
-UNSUPPORTED_REGIONS = re.compile(r"\b(na|emea|apac)\b", re.IGNORECASE)
 UNSUPPORTED_STATUSES = re.compile(
     r"\b(pending|shipped|paid|open|closed|processing)\b", re.IGNORECASE
 )
@@ -88,6 +87,7 @@ class Intent:
     end: str | None
     raw: str
     status: str | None = None
+    region: str | None = None
 
     def filters(self) -> dict[str, str]:
         out: dict[str, str] = {}
@@ -99,6 +99,8 @@ class Intent:
             out["end"] = self.end
         if self.status:
             out["status"] = self.status
+        if self.region:
+            out["region"] = self.region
         return out
 
 
@@ -130,11 +132,6 @@ def named_metrics(question: str, metrics: tuple[str, ...]) -> list[str]:
 def parse_filters(question: str) -> dict[str, str]:
     """The segment and period a question names, with no metric decision."""
     q = question.lower()
-    if UNSUPPORTED_REGIONS.search(q):
-        raise UnsupportedQuestion(
-            "I cannot filter by region; the protocol verifies segment, period and order "
-            "status."
-        )
     if UNSUPPORTED_STATUSES.search(q):
         raise UnsupportedQuestion(
             "That order status is not supported; I can filter completed, cancelled or "
@@ -183,6 +180,9 @@ def parse_filters(question: str) -> dict[str, str]:
     )
     if status:
         out["status"] = status
+    region = next((r for r in REGIONS if re.search(rf"\b{r.lower()}\b", q)), None)
+    if region:
+        out["region"] = region
     return out
 
 
@@ -219,5 +219,6 @@ def parse_intent(
         start=filters.get("start"),
         end=filters.get("end"),
         status=filters.get("status"),
+        region=filters.get("region"),
         raw=question,
     )

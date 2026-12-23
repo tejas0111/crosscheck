@@ -64,7 +64,6 @@ def test_a_bare_year_becomes_the_whole_year():
 @pytest.mark.parametrize(
     "question",
     [
-        "What was net revenue in EMEA?",
         "What was net revenue for pending orders?",
         "What was net revenue for shipped orders?",
     ],
@@ -122,3 +121,16 @@ def test_a_month_or_season_is_refused_not_dropped(question: str):
     """Only quarters, explicit dates and years are understood; say so otherwise."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue",))
+
+
+@pytest.mark.parametrize(
+    ("question", "region"),
+    [
+        ("What was net revenue in EMEA?", "EMEA"),
+        ("What was net revenue for APAC customers?", "APAC"),
+        ("What was net revenue in NA?", "NA"),
+        ("What was net revenue?", None),
+    ],
+)
+def test_a_region_is_parsed(question: str, region: str | None):
+    assert parse_intent(question, ("revenue",)).region == region

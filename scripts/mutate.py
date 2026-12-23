@@ -353,6 +353,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '                and (request.client.host if request.client else "") not in self.LOCAL_HOSTS',
         "                and False",
     ),
+    (
+        "region-dropped-from-sql",
+        "src/crosscheck/agents/analyst.py",
+        '    region = filters.get("region")\n    if region:\n        parts.append(f"{alias}.region = \'{_safe(region)}\'")',
+        '    region = None\n    if region:\n        parts.append(f"{alias}.region = \'{_safe(region)}\'")',
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

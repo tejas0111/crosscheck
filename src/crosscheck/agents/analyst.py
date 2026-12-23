@@ -38,6 +38,9 @@ def _where(filters: dict[str, str], alias: str = "o") -> str:
     status = filters.get("status")
     if status:
         parts.append(f"{alias}.status = '{_safe(status)}'")
+    region = filters.get("region")
+    if region:
+        parts.append(f"{alias}.region = '{_safe(region)}'")
     return ("WHERE " + " AND ".join(parts)) if parts else ""
 
 
@@ -130,10 +133,14 @@ def rigorous_aov_sql(filters: dict[str, str]) -> str:
 
 
 def _account_where(filters: dict[str, str]) -> str:
+    parts: list[str] = []
     segment = filters.get("segment")
     if segment and segment in KNOWN_SEGMENTS:
-        return f"WHERE a.segment = '{_safe(segment)}'"
-    return ""
+        parts.append(f"a.segment = '{_safe(segment)}'")
+    region = filters.get("region")
+    if region:
+        parts.append(f"a.region = '{_safe(region)}'")
+    return ("WHERE " + " AND ".join(parts)) if parts else ""
 
 
 def _and_account(filters: dict[str, str]) -> str:

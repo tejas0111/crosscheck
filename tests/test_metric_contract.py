@@ -41,6 +41,7 @@ def build_warehouse(seed: int, n_orders: int = 30) -> tuple[Dataset, dict[str, f
                 "segment": segment,
                 "created_at": created,
                 "status": rng.choice(["completed", "cancelled", "refunded"]),
+                "region": rng.choice(["NA", "EMEA", "APAC"]),
             }
         )
         item_total = 0.0
@@ -166,7 +167,7 @@ def test_mrr_methods_match_the_constructed_truth(seed: int):
 def expected_from_rows(dataset: Dataset, filters: dict[str, str]) -> dict[str, float]:
     """The definition written straight from the business rules, not from either method."""
     segment, start, end = filters.get("segment"), filters.get("start"), filters.get("end")
-    status = filters.get("status")
+    status, region = filters.get("status"), filters.get("region")
     orders = {
         str(o["order_id"]): o
         for o in dataset.table("orders")
@@ -174,6 +175,7 @@ def expected_from_rows(dataset: Dataset, filters: dict[str, str]) -> dict[str, f
         and (not start or str(o.get("created_at", "")) >= start)
         and (not end or str(o.get("created_at", "")) <= end)
         and (not status or o.get("status") == status)
+        and (not region or o.get("region") == region)
     }
     item_totals: dict[str, float] = {}
     item_rows: dict[str, int] = {}
@@ -673,4 +675,42 @@ def test_mrr_ties_break_the_same_way_with_numeric_ids():
     )
     independent, sql_value = _mrr_pair(dataset)
     assert independent == 100.0  # "9" > "10" as text
+    assert sql_value == independent
+
+
+@pytest.mark.parametrize("seed", [1, 4])
+def test_both_methods_agree_on_a_region_filter(seed: int):
+    dataset, _ = build_warehouse(seed)
+    filters = {"region": "EMEA", "status": "completed"}
+    truth = expected_from_rows(dataset, filters)
+    assert truth["order_count"] > 0
+    sandbox = SQLSandbox(dataset)
+    try:
+        for metric, sql in _methods().items():
+            independent = recompute_metric(dataset, metric=metric, **filters)["value"]
+            assert independent == pytest.approx(truth[metric], abs=0.01), metric
+            sql_value = float(sandbox.execute(sql(filters)).scalar() or 0.0)
+            assert sql_value == pytest.approx(truth[metric], abs=0.01), metric
+    finally:
+        sandbox.close()
+
+
+def test_mrr_region_filter_agrees():
+    dataset = Dataset(
+        name="regions",
+        tables={
+            "accounts": [
+                {"account_id": "A-1", "segment": "smb", "region": "EMEA"},
+                {"account_id": "A-2", "segment": "smb", "region": "NA"},
+            ],
+            "subscriptions": [
+                {"subscription_id": "S-1", "account_id": "A-1", "mrr": 100.0,
+                 "effective_at": "2026-01-01"},
+                {"subscription_id": "S-2", "account_id": "A-2", "mrr": 40.0,
+                 "effective_at": "2026-01-01"},
+            ],
+        },
+    )
+    independent, sql_value = _mrr_pair(dataset, {"region": "EMEA"})
+    assert independent == 100.0
     assert sql_value == independent

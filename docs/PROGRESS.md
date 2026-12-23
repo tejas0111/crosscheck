@@ -2296,6 +2296,23 @@ every skill used.
 - **Verify:** 366 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 148 - region is a filter, not a refusal
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A repeated refusal removed:** "in EMEA" used to be refused even though `region` is a
+  real column in both datasets. It is now parsed and applied:
+  - the warehouse SQL filters `orders.region`, the independent walk filters the same;
+  - the SaaS SQL filters `accounts.region`, and the MRR recompute does too;
+  - the verifier passes it and the receipt records it, so verification re-executes it.
+- **Tests first:** intent parses each region (and none when absent); the named-dimension
+  refusal test now covers only genuinely unsupported dimensions; the contract checks
+  region combined with status over two seeds, and MRR by account region.
+- **Mutation:** dropping region from the SQL is killed.
+- **Catalogue:** 67 total, 66 killable, all killed (the newest verified individually).
+- **Verify:** 372 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
