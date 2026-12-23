@@ -23,9 +23,29 @@ jobs:
       - name: Install
         run: |
           uv venv --python ${{ matrix.python-version }} .venv
-          uv pip install --python .venv/bin/python -e ".[dev]"
+          uv pip install --python .venv/bin/python -e ".[dev,signing]"
       - name: Verify (lint, types, tests, protocol run, MCP)
         run: bash scripts/verify.sh
+
+  mutation:
+    # Every promised rule removed on purpose must make the suite fail. Sharded
+    # because each mutation runs the whole suite.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Install
+        run: |
+          uv venv .venv
+          uv pip install --python .venv/bin/python -e ".[dev,signing]"
+      - name: Mutation shard ${{ matrix.shard }}/5
+        run: .venv/bin/python scripts/mutate.py --shard ${{ matrix.shard }}/5
 
   docker:
     runs-on: ubuntu-latest

@@ -2498,6 +2498,21 @@ every skill used.
 - **Verify:** 396 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 167 - mutation testing in CI
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The harness is now enforced, not just available:** a `mutation` CI job runs the
+  catalogue as five shards in parallel (`scripts/mutate.py --shard i/5`), so a rule
+  whose removal no test notices fails the build. The test job installs the `signing`
+  extra too, so the Ed25519 path is exercised in CI instead of skipped.
+- **Makefile:** added `mutate`, `scale` and `bench` targets so the harness and the
+  measurements are one word away.
+- **Checked the workflow parses** (three jobs: test, mutation with five shards, docker).
+- **Verify:** 396 tests passed locally; the workflow itself cannot run in this sandbox
+  (no GitHub Actions).
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

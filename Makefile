@@ -1,4 +1,4 @@
-.PHONY: install test lint typecheck check verify run serve docker
+.PHONY: install test lint typecheck check verify run serve docker mutate scale bench
 
 install:
 	uv venv .venv
@@ -29,3 +29,12 @@ serve:
 
 docker:
 	docker compose up --build
+
+mutate:
+	.venv/bin/python scripts/mutate.py
+
+scale:
+	.venv/bin/python scripts/scale.py
+
+bench:
+	.venv/bin/python scripts/bench.py
