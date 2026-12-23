@@ -27,7 +27,9 @@ with Client("http://localhost:8000") as cc:
 | `ask(question, dataset="demo", timeout=30)` | create + wait |
 | `receipt(run_id)` | the sealed receipt JSON |
 | `verify(run_id)` | `{ok, checks}` |
-| `resume(run_id)` | continue a crashed run |
+| `resume(run_id, timeout=30)` | request a resume and wait for the result |
+| `delete_dataset(name)` | remove an uploaded dataset |
+| `close()` / `with Client(...)` | release the HTTP connection |
 | `stats()` | process and run metrics |
 
 `RunResult` has `run_id`, `status`, `answer`, `receipt_hash`, `claims` and a
