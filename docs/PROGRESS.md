@@ -2696,6 +2696,21 @@ every skill used.
 - **Verify:** 406 tests passed (no code change).
 - **Next cycle target:** keep improving; the model path still needs a key.
 
+## Loop 185 - adversarial first queries
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 30** (three fresh judges): weighted **7.35 / 7.25 / 6.80**, rank
+  **top 5-10%**.
+- **The sponsor judge's sharpest point** - the evaluation uses the author's own seeded
+  bug, so it shows the loop runs, not that unknown errors are caught - addressed with
+  an adversarial set: the analyst's first query is replaced by three different wrong
+  ones (gross revenue with no refunds, all-time revenue, the wrong segment), each
+  verified to differ from the truth, and the protocol must never accept the result.
+  All three end with the correct answer (or an escalation).
+- **Verify:** 409 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

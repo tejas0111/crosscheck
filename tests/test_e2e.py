@@ -1034,3 +1034,78 @@ def test_the_receipt_checks_values_not_only_artifact_hashes(finished):
     bad.steps[0].value = bad.steps[0].value + 1
     checks = verify_receipt(bad.sealed(), demo_dataset())
     assert any(c.name == "accepted[0].sql.value" and not c.ok for c in checks)
+
+
+ADVERSARIAL_FIRST_QUERIES = {
+    "gross (no refunds)": (
+        "SELECT ROUND(SUM(oi.qty * oi.unit_price), 2) FROM order_items oi "
+        "JOIN orders o ON o.order_id = oi.order_id "
+        "WHERE o.segment = 'enterprise' AND o.created_at BETWEEN '2026-07-01' AND '2026-09-30'"
+    ),
+    "all time": (
+        "WITH i AS (SELECT order_id, SUM(qty * unit_price) AS items "
+        "FROM order_items GROUP BY order_id), "
+        "r AS (SELECT order_id, SUM(amount) AS refunds FROM refunds GROUP BY order_id) "
+        "SELECT ROUND(SUM(i.items) - SUM(COALESCE(r.refunds, 0)), 2) FROM i "
+        "JOIN orders o ON o.order_id = i.order_id LEFT JOIN r ON r.order_id = i.order_id"
+    ),
+    "wrong segment": (
+        "WITH i AS (SELECT order_id, SUM(qty * unit_price) AS items "
+        "FROM order_items GROUP BY order_id), "
+        "r AS (SELECT order_id, SUM(amount) AS refunds FROM refunds GROUP BY order_id) "
+        "SELECT ROUND(SUM(i.items) - SUM(COALESCE(r.refunds, 0)), 2) FROM i "
+        "JOIN orders o ON o.order_id = i.order_id LEFT JOIN r ON r.order_id = i.order_id "
+        "WHERE o.segment = 'smb' AND o.created_at BETWEEN '2026-07-01' AND '2026-09-30'"
+    ),
+}
+
+
+def _run_with_a_wrong_first_query(orchestrator, wrong_sql: str):
+    from crosscheck.agents.analyst import Proposed
+    from crosscheck.models import Proposal
+
+    original = orchestrator._deps
+    state = {"done": False}
+
+    def deps(ctx, budget):
+        real_deps = original(ctx, budget)
+        real = real_deps.analyst.propose
+
+        def propose(sub_question, critique=None, attempt=0, culprit=None):
+            if attempt == 0 and not state["done"]:
+                state["done"] = True
+                result = real_deps.toolbox.run_sql(wrong_sql)
+                value = float(result.scalar() or 0.0)
+                return Proposed(
+                    proposal=Proposal(
+                        claim="adversarial", value=value, sql=wrong_sql, reasoning="wrong"
+                    ),
+                    sql_result=result,
+                )
+            return real(sub_question, critique, attempt, culprit)
+
+        real_deps.analyst.propose = propose
+        return real_deps
+
+    orchestrator._deps = deps  # type: ignore[method-assign]
+    return orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)
+
+
+@pytest.mark.parametrize(
+    "wrong_sql", ADVERSARIAL_FIRST_QUERIES.values(), ids=ADVERSARIAL_FIRST_QUERIES
+)
+def test_an_adversarial_first_query_is_never_accepted(wrong_sql: str):
+    """Not just the seeded naive query: any wrong opening query must be caught."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    sandbox = SQLSandbox(demo_dataset())
+    try:
+        wrong_value = float(sandbox.execute(wrong_sql).scalar() or 0.0)
+    finally:
+        sandbox.close()
+    assert abs(wrong_value - 97653.58) > 0.01  # the case is actually adversarial
+
+    orchestrator = Orchestrator(Settings(), EventStore(), RunStore())
+    outcome = _run_with_a_wrong_first_query(orchestrator, wrong_sql)
+    if outcome.answer is not None:
+        assert outcome.answer.value == pytest.approx(97653.58, abs=0.01)
