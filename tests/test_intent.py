@@ -134,3 +134,17 @@ def test_a_month_or_season_is_refused_not_dropped(question: str):
 )
 def test_a_region_is_parsed(question: str, region: str | None):
     assert parse_intent(question, ("revenue",)).region == region
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was net revenue in LATAM?",
+        "What was net revenue in Europe?",
+        "What was net revenue for USA customers?",
+    ],
+)
+def test_a_region_it_cannot_filter_is_refused(question: str):
+    """Only NA, EMEA and APAC exist as filters; another place must not be dropped."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue",))

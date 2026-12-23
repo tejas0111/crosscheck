@@ -67,6 +67,15 @@ SPELLED_QUARTERS = {
 
 # Dimensions a user may name that the protocol cannot filter. Dropping them would
 # answer a different question, so they are refused instead.
+# Places the data might name that are not the NA / EMEA / APAC regions the
+# protocol can filter. Dropping them would answer a different question.
+OTHER_REGIONS = re.compile(
+    r"\b(latam|eu|usa|uk|europe|asia|africa|americas|middle east|nordics|apj|"
+    r"india|china|japan|australia|canada|mexico|brazil|germany|france|spain|italy|"
+    r"netherlands|singapore|uae|ksa)\b",
+    re.IGNORECASE,
+)
+
 UNSUPPORTED_STATUSES = re.compile(
     r"\b(pending|shipped|paid|open|closed|processing)\b", re.IGNORECASE
 )
@@ -132,6 +141,10 @@ def named_metrics(question: str, metrics: tuple[str, ...]) -> list[str]:
 def parse_filters(question: str) -> dict[str, str]:
     """The segment and period a question names, with no metric decision."""
     q = question.lower()
+    if OTHER_REGIONS.search(q):
+        raise UnsupportedQuestion(
+            "I can filter region only by NA, EMEA or APAC; that place is not one of them."
+        )
     if UNSUPPORTED_STATUSES.search(q):
         raise UnsupportedQuestion(
             "That order status is not supported; I can filter completed, cancelled or "

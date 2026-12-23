@@ -371,6 +371,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            recompute_sha=recompute_sha,\n            ruling=ruling,\n        )",
         "            recompute_sha=recompute_sha,\n            ruling=None,\n        )",
     ),
+    (
+        "unknown-region-allowed",
+        "src/crosscheck/intent.py",
+        "    if OTHER_REGIONS.search(q):",
+        "    if False:",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

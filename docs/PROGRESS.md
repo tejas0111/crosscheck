@@ -2348,6 +2348,19 @@ every skill used.
 - **Verify:** 374 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 153 - a place it cannot filter is refused
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 23** (three fresh judges): weighted **7.10 / 7.10 / 6.60**, rank
+  **top 8-12%**.
+- **Fixed from their reports, tests first:** "in LATAM" (or Europe, USA) was silently dropped and the all-region total was certified. A region the protocol cannot filter is now refused with the three it supports; NA/EMEA/APAC still parse.
+- **Residual, documented:** an invented place name ("Atlantis") is not caught by the list - the README's "What this cannot catch" covers unhandled qualifiers.
+- **Mutation:** allowing the unknown region is killed.
+- **Catalogue:** 70 total, 69 killable, all killed (the newest verified individually).
+- **Verify:** 377 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
