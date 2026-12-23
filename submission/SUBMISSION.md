@@ -12,6 +12,21 @@
 Ask your data a question. Get an answer with a receipt. If the agents disagree, the
 disagreement is adjudicated before you ever see a number.
 
+## One-line identity
+
+**Crosscheck is a verification protocol for AI analytics: a number is shown only when a
+second agent re-derives it a different way, and every answer ships with a receipt anyone
+can re-run.**
+
+## Result so far
+
+- On 80 plan-built runs (20 datasets x 4 metrics) the first method was wrong every
+  time, the protocol caught every dispute, and **0 wrong answers were accepted**
+  (false-accept rate 0.0%) - `scripts/evaluate.py`, `docs/EVALUATION.md`.
+- A test suite and a mutation catalogue over the protocol, the receipt verifier, the
+  resume path and the parser (`scripts/mutate.py`, run sharded in CI).
+- A live deployment and three narrated videos (the links are at the end).
+
 ## Inspiration
 
 AI assistants are fluent and unauditable. A number arrives with total confidence and no
