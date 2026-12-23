@@ -2204,6 +2204,22 @@ every skill used.
 - **Verify:** scale run completed at every size.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 141 - one challenge-recording path instead of two
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The repeatedly cited duplication** between the fresh attempt and the resumed
+  attempt is reduced: both now call `_record_challenge`, which runs the verifier,
+  records its artifact and claim, emits the events and updates the facts. The
+  orchestrator is 9 lines shorter net (59 added, 68 removed) and the two paths can no
+  longer drift; the resumed path now also saves the verifier claim, which it used to
+  skip.
+- **A mistake worth recording:** the first extraction matched the helper's own body
+  because the anchor was not unique, and broke 43 tests. It was reverted and redone
+  anchoring on the blocks in order. All 361 tests pass now.
+- **Verify:** 361 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

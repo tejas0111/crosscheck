@@ -570,6 +570,59 @@ class Orchestrator:
             if index in retried and entry.get("ruling") is not None
         ]
 
+    def _record_challenge(
+        self,
+        ctx: _Ctx,
+        deps: _Deps,
+        facts: RunFacts,
+        sub_question: SubQuestion,
+        proposal: Proposal,
+        attempt: int,
+    ) -> tuple[Challenge, str]:
+        """Run the verifier, record its artifact and claim, and update the facts.
+
+        Shared by the fresh and the resumed attempt so the two paths cannot drift.
+        """
+        challenged: Challenged = deps.verifier.challenge(sub_question, proposal)
+        challenge = challenged.challenge
+        recompute_artifact = self._artifact(ctx, "recompute_result", challenged.evidence)
+        self._emit(
+            ctx,
+            "challenge.issued",
+            "verifier",
+            {
+                "agrees": challenge.agrees,
+                "value": challenge.value,
+                "method": challenge.method,
+                "reasoning": challenge.reasoning,
+                "detail": challenge.detail,
+                "attempt": attempt,
+            },
+        )
+        self._emit(
+            ctx,
+            "artifact.created",
+            "tool:recompute",
+            {
+                "artifact_id": recompute_artifact.id,
+                "role": "challenge",
+                "kind": recompute_artifact.kind,
+                "sha256": recompute_artifact.sha256,
+            },
+        )
+        self.runs.save_claim(
+            f"claim_{ctx.run_id}_{attempt}_verifier",
+            ctx.run_id,
+            attempt,
+            "verifier",
+            challenge.method,
+            challenge.reasoning,
+            recompute_artifact.id,
+        )
+        facts.challenge_value = challenge.value
+        facts.record_artifact("challenge", recompute_artifact.id, recompute_artifact.kind)
+        return challenge, recompute_artifact.sha256
+
     def _attempt(
         self,
         ctx: _Ctx,
@@ -659,44 +712,9 @@ class Orchestrator:
         self._transition(ctx, facts, RunStatus.EXECUTING)
         self._transition(ctx, facts, RunStatus.CHALLENGING)
 
-        challenged: Challenged = deps.verifier.challenge(sub_question, proposal)
-        challenge = challenged.challenge
-        recompute_artifact = self._artifact(ctx, "recompute_result", challenged.evidence)
-        self._emit(
-            ctx,
-            "challenge.issued",
-            "verifier",
-            {
-                "agrees": challenge.agrees,
-                "value": challenge.value,
-                "method": challenge.method,
-                "reasoning": challenge.reasoning,
-                "detail": challenge.detail,
-                "attempt": attempt,
-            },
+        challenge, recompute_sha = self._record_challenge(
+            ctx, deps, facts, sub_question, proposal, attempt
         )
-        self._emit(
-            ctx,
-            "artifact.created",
-            "tool:recompute",
-            {
-                "artifact_id": recompute_artifact.id,
-                "role": "challenge",
-                "kind": recompute_artifact.kind,
-                "sha256": recompute_artifact.sha256,
-            },
-        )
-        self.runs.save_claim(
-            f"claim_{ctx.run_id}_{attempt}_verifier",
-            ctx.run_id,
-            attempt,
-            "verifier",
-            challenge.method,
-            challenge.reasoning,
-            recompute_artifact.id,
-        )
-        facts.challenge_value = challenge.value
-        facts.record_artifact("challenge", recompute_artifact.id, recompute_artifact.kind)
 
         if challenge.agrees:
             self._transition(ctx, facts, RunStatus.ACCEPTED)
@@ -718,7 +736,7 @@ class Orchestrator:
                 proposal=proposal,
                 challenge=challenge,
                 sql_sha=sql_artifact.sha256,
-                recompute_sha=recompute_artifact.sha256,
+                recompute_sha=recompute_sha,
             )
 
         self._transition(ctx, facts, RunStatus.DISPUTED)
@@ -768,7 +786,7 @@ class Orchestrator:
             proposal=proposal,
             challenge=challenge,
             sql_sha=sql_artifact.sha256,
-            recompute_sha=recompute_artifact.sha256,
+            recompute_sha=recompute_sha,
             ruling=ruling,
         )
 
@@ -794,36 +812,9 @@ class Orchestrator:
             self._transition(ctx, facts, RunStatus.CHALLENGING)
             current = RunStatus.CHALLENGING
         if current is RunStatus.CHALLENGING and challenge is None:
-            challenged = deps.verifier.challenge(sub_question, proposal)
-            challenge = challenged.challenge
-            recompute_artifact = self._artifact(ctx, "recompute_result", challenged.evidence)
-            self._emit(
-                ctx,
-                "challenge.issued",
-                "verifier",
-                {
-                    "agrees": challenge.agrees,
-                    "value": challenge.value,
-                    "method": challenge.method,
-                    "reasoning": challenge.reasoning,
-                    "detail": challenge.detail,
-                    "attempt": attempt,
-                },
+            challenge, recompute_sha = self._record_challenge(
+                ctx, deps, facts, sub_question, proposal, attempt
             )
-            self._emit(
-                ctx,
-                "artifact.created",
-                "tool:recompute",
-                {
-                    "artifact_id": recompute_artifact.id,
-                    "role": "challenge",
-                    "kind": recompute_artifact.kind,
-                    "sha256": recompute_artifact.sha256,
-                },
-            )
-            facts.challenge_value = challenge.value
-            facts.record_artifact("challenge", recompute_artifact.id, recompute_artifact.kind)
-            recompute_sha = recompute_artifact.sha256
 
         if challenge is not None and challenge.agrees:
             self._transition(ctx, facts, RunStatus.ACCEPTED)
