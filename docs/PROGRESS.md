@@ -2730,6 +2730,16 @@ every skill used.
 - **Verify:** 409 tests passed, ruff clean; submission audit 26/26.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 187 - a cross-engine check over the evaluation
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A cited ask** ("a DuckDB-backed check of the independent method"): the evaluation now re-computes every accepted answer in DuckDB over the same tables. **0 of 400 accepted answers disagreed.**
+- **Why in the evaluation, not the runtime:** making DuckDB a runtime dependency would change the deployment and the memory envelope (it copies the dataset again per run); as a dev-only cross-check it gives the assurance without that cost. Stated in `docs/EVALUATION.md`.
+- **Not changed:** the independent method is still same-author; this rules out engine-specific quirks, not shared semantics.
+- **Verify:** the evaluation ran 400 runs with 0 disagreements; ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

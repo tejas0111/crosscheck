@@ -15,11 +15,18 @@ product exists to prevent.
 | mrr | 100 | 0 | 0 | 0 |
 
 **400 accepted, 0 wrong (false-accept rate 0.0%), 0 escalated, 0 failed; 400 needed a
-dispute and retry.**
+dispute and retry; 0 of 400 accepted answers disagreed with DuckDB.**
 
 With zero failures in 400 accepted runs, the 95% upper bound on the false-accept rate
 is about 3/400 = **0.75%** (the rule of three). It is a bound, not a point estimate of
 perfection.
+
+## Cross-engine agreement
+
+Every accepted answer is re-computed by a second SQL engine (DuckDB, a dev
+dependency) over the same tables: 0 of 400 disagreed. That does not make the methods
+independent of their author, but it does rule out an engine-specific quirk in the
+accepted numbers.
 
 ## What this shows
 

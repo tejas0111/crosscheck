@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from crosscheck.agents.analyst import rigorous_sql  # noqa: E402
 from crosscheck.config import Settings  # noqa: E402
 from crosscheck.events import EventStore  # noqa: E402
 from crosscheck.orchestrator import Orchestrator  # noqa: E402
@@ -30,6 +31,37 @@ QUESTIONS = {
     "order_count": "How many orders were there?",
     "aov": "What was the average order value?",
 }
+
+
+def duckdb_value(dataset, sql: str) -> float | None:
+    """The same query in a second engine, or None when DuckDB is not installed."""
+    try:
+        import duckdb
+    except ImportError:
+        return None
+    conn = duckdb.connect()
+    try:
+        for table, rows in dataset.tables.items():
+            columns = dataset.columns_for(table)
+            types = []
+            for column in columns:
+                values = [row.get(column) for row in rows]
+                if values and all(isinstance(v, int) for v in values):
+                    types.append(f'"{column}" BIGINT')
+                elif values and all(isinstance(v, (int, float)) for v in values):
+                    types.append(f'"{column}" DOUBLE')
+                else:
+                    types.append(f'"{column}" VARCHAR')
+            conn.execute(f'CREATE TABLE "{table}" ({", ".join(types)})')
+            if rows:
+                placeholders = ", ".join("?" for _ in columns)
+                conn.executemany(
+                    f'INSERT INTO "{table}" VALUES ({placeholders})',
+                    [tuple(row.get(c) for c in columns) for row in rows],
+                )
+        return float(conn.execute(sql).fetchone()[0] or 0.0)
+    finally:
+        conn.close()
 
 
 def classify(truth: float, outcome) -> str:
@@ -47,6 +79,17 @@ def main() -> int:
 
     counts = {"accepted-correct": 0, "accepted-wrong": 0, "escalated": 0, "failed": 0}
     disputed = 0
+    cross_checked = 0
+    cross_disagreements = 0
+
+    def cross_engine(dataset, metric: str, answer: float) -> None:
+        nonlocal cross_checked, cross_disagreements
+        value = duckdb_value(dataset, rigorous_sql(metric, {}))
+        if value is None:
+            return
+        cross_checked += 1
+        if abs(value - answer) > 0.011:
+            cross_disagreements += 1
     per_metric: dict[str, dict[str, int]] = {
         metric: dict.fromkeys(counts, 0) for metric in (*QUESTIONS, "mrr")
     }
@@ -64,6 +107,8 @@ def main() -> int:
             per_metric[metric][verdict] += 1
             counts[verdict] += 1
             disputed += bool(outcome.answer and outcome.answer.attempts > 1)
+            if verdict == "accepted-correct":
+                cross_engine(dataset, metric, outcome.answer.value)
 
         saas, expected_mrr = synthetic_saas(seed)
         orchestrator = Orchestrator(Settings(), EventStore(), RunStore())
@@ -77,6 +122,8 @@ def main() -> int:
         per_metric["mrr"][verdict] += 1
         counts[verdict] += 1
         disputed += bool(outcome.answer and outcome.answer.attempts > 1)
+        if verdict == "accepted-correct":
+            cross_engine(saas, "mrr", outcome.answer.value)
 
     print("| metric | accepted-correct | accepted-wrong | escalated | failed |")
     print("| --- | ---: | ---: | ---: | ---: |")
@@ -90,7 +137,8 @@ def main() -> int:
     print(
         f"\n{accepted} accepted, {counts['accepted-wrong']} wrong "
         f"(false-accept rate {rate:.1%}), {counts['escalated']} escalated, "
-        f"{counts['failed']} failed; {disputed} needed a dispute and retry"
+        f"{counts['failed']} failed; {disputed} needed a dispute and retry; "
+        f"{cross_disagreements} of {cross_checked} accepted answers disagreed with DuckDB"
     )
     return 1 if counts["accepted-wrong"] else 0
 
