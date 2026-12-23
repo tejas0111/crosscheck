@@ -2648,6 +2648,27 @@ every skill used.
 - **Verify:** 406 tests passed (no code change), submission audit re-run.
 - **Next cycle target:** fold in the past-winners record and improve the demo.
 
+## Loop 180 - the three-level differentiation read
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **`docs/DIFFERENTIATION.md` written** from the four research records and the panels,
+  at three levels:
+  - **concept** - a verification gate rather than consensus; the competitor scan found
+    no product enforcing an independent second derivation per answer with adjudication
+    and a re-runnable receipt;
+  - **engineering** - enforced protocol, hash-chained state, re-executable receipts,
+    a measured 0-false-accept evaluation, mutation-tested rules, two SQL engines;
+  - **product** - the receipt wedge, MCP/SDK, declarable metrics, an honest business
+    case, and the gaps (no public links, no model on camera, no warehouse connector,
+    single tenant, ephemeral URL).
+  It also states where the project is *not* different (NL-to-SQL surface, trust
+  language, run history, agent visuals).
+- **All four research records are committed** (`docs/research/`).
+- **Verify:** 406 tests passed (no code change).
+- **Next cycle target:** re-cut the demo around one analyst and one wrong number, as
+  the past-winners record recommends.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

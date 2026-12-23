@@ -1,0 +1,62 @@
+# Differentiation, at three levels
+
+What is actually different from the field, and what is not. Each level cites evidence
+in this repository or the research records in `docs/research/`.
+
+## 1. Concept - it is a verification gate, not a consensus mechanism
+
+Most "AI analytics" products produce an answer and then attach confidence; most
+"multi-agent" systems let agents agree. Crosscheck's acceptance rule is a protocol
+invariant: a number is shown only when a *different method* reproduces it, a
+disagreement is adjudicated on artifacts, and an unresolved run publishes nothing
+(`src/crosscheck/protocol.py`, `README.md` "Why this is not self-consistency").
+
+The competitor scan (`docs/research/competitors-2026.md`, 19 products) found no
+product in AI analytics, data quality or LLM evaluation that enforces an independent
+second derivation of a *specific answer*, adjudicates disagreement, and issues a
+re-runnable receipt. The closest cousins - data diff and dbt unit tests - operate on
+datasets and pipelines, not per question.
+
+## 2. Engineering - the protocol is enforced, and the evidence is measured
+
+- Method identity comes from the artifact's shape, not the agent's prose.
+- State is an append-only hash-chained log; receipts re-execute the accepted methods
+  *and* the rejected attempt, and the chain is checkable from the CLI and the API.
+- The claims are checked against a construction-known truth: the metric contract, a
+  DuckDB cross-engine run, and a shadow-mode evaluation of the whole protocol
+  (**80 runs, 80 disputes caught and resolved, 0 accepted wrong answers** -
+  `docs/EVALUATION.md`).
+- The rules themselves are fault-injected: the mutation catalogue removes each
+  promised rule and the suite must fail (`scripts/mutate.py`, run sharded in CI).
+- The SQL runs in a read-only sandbox (`src/crosscheck/tools/sql.py`) and datasets can
+  be read from CSV, SQLite or DuckDB without an export step.
+
+This is the level where the entry is strongest, and it is the level the judges scored
+highest (architecture 8-9).
+
+## 3. Product - a receipt per answer, embeddable, with honest gaps
+
+- The wedge is the per-answer receipt, exposed through an MCP server and a Python SDK
+  as well as the CLI and API.
+- Metrics are declarable (`MetricDefinition`), so a team can add one without editing
+  the package.
+- The business case is written down as a hypothesis with one ICP and no claimed
+  traction (`submission/BUSINESS_CASE.md`).
+
+Gaps a buyer will see immediately: no public repository or hosted video yet, no real
+model on camera, no warehouse connector with pushdown, single-tenant auth, and a live
+URL that lasts only while the sandbox runs.
+
+## Where it is *not* different
+
+The natural-language-to-SQL surface, the trust language, run history/replay and the
+multi-agent visuals are common. An LLM adjudicator is still a judge unless it is
+grounded by deterministic checks - which is why the adjudicator here computes its own
+numbers. The differentiation is the enforced second method and the receipt, not the
+chat interface or the agent names.
+
+## The honest summary
+
+Strong at levels 1 and 2, partially at level 3. The panels' remaining objections -
+a real model in the demo, semantic independence of the second method, and the
+unpublished links - are exactly the gaps between level 2 and level 3.
