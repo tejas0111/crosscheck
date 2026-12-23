@@ -2187,6 +2187,23 @@ every skill used.
 - **Verify:** 361 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 140 - the measured envelope, not just the toy benchmark
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **A repeated panel objection** ("every number is on a 620-order toy"): added
+  `scripts/scale.py`, which builds the same synthetic warehouse at 620 / 5,000 /
+  20,000 / 50,000 orders and runs one full disputed run at each size.
+- **Measured** (offline policy, 4 vCPU): 620 orders 16 ms / 43 MB; 5,000 orders
+  237 ms / 52 MB; 20,000 orders 728 ms / 84 MB; 50,000 orders (188,656 rows)
+  2,094 ms / 164 MB. All COMPLETED. Cost is close to linear, ~0.04 ms and
+  ~0.8 KB peak RSS per order.
+- **Documented honestly** in `docs/SCALE.md`: these are the offline policy, memory
+  is dominated by holding the dataset plus an in-memory SQLite copy per run, and a
+  real warehouse deployment would push down and stream instead.
+- **Verify:** scale run completed at every size.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
