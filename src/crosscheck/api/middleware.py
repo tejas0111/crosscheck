@@ -133,6 +133,8 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
     """
 
     PUBLIC_API = frozenset({"/api/health"})
+    # Without a configured token, only a local client may change datasets.
+    LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
 
     def __init__(
         self,
@@ -166,6 +168,27 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                         method,
                         path,
                     )
+            if (
+                path.startswith("/api/datasets")
+                and method in {"POST", "PUT", "PATCH", "DELETE"}
+                and not self.api_token
+                and (request.client.host if request.client else "") not in self.LOCAL_HOSTS
+            ):
+                return self._finish(
+                    JSONResponse(
+                        {
+                            "detail": (
+                                "dataset changes from a remote client need "
+                                "CROSSCHECK_API_TOKEN"
+                            )
+                        },
+                        status_code=403,
+                    ),
+                    request_id,
+                    started,
+                    method,
+                    path,
+                )
             if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
                 client = request.client.host if request.client else "unknown"
                 if not self.limiter.allow(client):

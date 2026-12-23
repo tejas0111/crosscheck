@@ -2283,6 +2283,19 @@ every skill used.
 - **Verify:** 365 tests passed, ruff clean, mypy clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 147 - panel round 21, and a public instance without auth
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 21** (three fresh judges): weighted **6.55 / 7.10 / 7.25**, rank
+  **top 5-15%** - flat.
+- **Live deployment:** a judge found the public URL returning 502; the server had died with a sandbox restart. It was restarted and verified (local and public 200). No supervisor exists on this box, so this remains a documented limitation.
+- **Fixed from their reports, tests first:** the public instance was unauthenticated, so anyone could upload or delete datasets. When no token is configured, dataset changes are now accepted only from a local client (loopback or the in-process test client); reads and run creation stay usable for judges. A remote client gets 403 naming `CROSSCHECK_API_TOKEN`.
+- **Mutation:** allowing remote dataset changes is killed.
+- **Catalogue:** 66 total, 65 killable, all killed (the newest verified individually).
+- **Verify:** 366 tests passed, ruff clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

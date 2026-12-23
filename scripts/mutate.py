@@ -347,6 +347,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if not self.sql.uses_dataset(sql):",
         "        if False:",
     ),
+    (
+        "remote-dataset-changes-allowed",
+        "src/crosscheck/api/middleware.py",
+        '                and (request.client.host if request.client else "") not in self.LOCAL_HOSTS',
+        "                and False",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

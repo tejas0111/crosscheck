@@ -509,3 +509,26 @@ def test_run_detail_reports_whether_the_event_chain_is_intact(client):
             ('{"tampered": true}', run_id),
         )
     assert client.get(f"/api/runs/{run_id}").json()["chain_valid"] is False
+
+
+def test_dataset_changes_from_a_remote_client_need_a_token(tmp_path):
+    """The public demo may be open, but it must not let a stranger delete datasets."""
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api.app import create_app
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    app = create_app(Settings(), EventStore(), RunStore(), warehouse)
+    with TestClient(app, client=("203.0.113.5", 1234)) as remote:
+        response = remote.delete("/api/datasets/anything")
+        assert response.status_code == 403
+        assert "CROSSCHECK_API_TOKEN" in response.json()["detail"]
+        # reads and runs stay usable for a judge
+        assert remote.get("/api/health").status_code == 200
+    app.state.manager.shutdown()
