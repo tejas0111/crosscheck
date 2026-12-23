@@ -1,107 +1,99 @@
 1
-00:00:00,150 --> 00:00:03,053
-This agent almost shipped a wrong number.
+00:00:00,150 --> 00:00:03,991
+One analyst, one wrong number, and a receipt that says whether
 
 2
-00:00:03,133 --> 00:00:04,290
-It caught itself.
+00:00:04,071 --> 00:00:04,750
+to trust it.
 
 3
-00:00:04,720 --> 00:00:08,408
-AI assistants give you a number with total confidence, and no
+00:00:05,180 --> 00:00:08,000
+An analyst asks for Q3 enterprise revenue.
 
 4
-00:00:08,488 --> 00:00:09,150
-evidence.
+00:00:08,080 --> 00:00:12,558
+The query joins orders, items and refunds, and reports one hundred
 
 5
-00:00:09,230 --> 00:00:12,177
-In data work, that number goes into a board deck.
+00:00:12,638 --> 00:00:16,080
+fifteen thousand, seven hundred twenty-two dollars.
 
 6
-00:00:12,257 --> 00:00:15,080
-Nobody finds out it was wrong until it matters.
+00:00:16,510 --> 00:00:20,930
+A verifier re-derives the same number a different way: raw rows,
 
 7
-00:00:15,510 --> 00:00:17,549
-Crosscheck makes agents prove it.
+00:00:21,010 --> 00:00:22,899
+grouped per order, no joins.
 
 8
-00:00:17,629 --> 00:00:21,531
-The analyst proposes a number with the query that produced it.
+00:00:22,979 --> 00:00:26,766
+It gets ninety-seven thousand, six hundred fifty-three.
 
 9
-00:00:21,611 --> 00:00:24,164
-A verifier re-derives it a different way.
+00:00:26,846 --> 00:00:27,610
+Not close.
 
 10
-00:00:24,244 --> 00:00:25,770
-Not the same query twice.
+00:00:28,040 --> 00:00:32,750
+The adjudicator reads both artifacts and explains the gap: every refund
 
 11
-00:00:26,200 --> 00:00:30,914
-When they disagree, the adjudicator reads both artifacts, names the culprit,
+00:00:32,830 --> 00:00:34,504
+duplicated every item row.
 
 12
-00:00:30,994 --> 00:00:33,122
-and sends a targeted critique back.
+00:00:34,584 --> 00:00:37,810
+It names the culprit and asks for a targeted fix.
 
 13
-00:00:33,202 --> 00:00:35,140
-Before anything is shown to you.
+00:00:38,240 --> 00:00:41,369
+The analyst retries with a pre-aggregated query.
 
 14
-00:00:35,570 --> 00:00:36,263
-Watch.
+00:00:41,449 --> 00:00:45,180
+Both methods now agree, and only now is the number shown.
 
 15
-00:00:36,343 --> 00:00:40,190
-The join duplicated item rows for every refund: a hundred and
+00:00:45,610 --> 00:00:49,456
+The answer ships with a receipt: both methods, both hashes, the
 
 16
-00:00:40,270 --> 00:00:42,959
-thirty-one rows became a hundred and fifty.
+00:00:49,536 --> 00:00:51,450
+rejected attempt and the ruling.
 
 17
-00:00:43,039 --> 00:00:46,050
-The system noticed, explained why, and fixed it.
+00:00:51,880 --> 00:00:55,891
+Run verify and the receipt re-executes the math, including the wrong
 
 18
-00:00:46,480 --> 00:00:51,231
-The same rule catches four different bugs: inflated sums, double-counted rows,
+00:00:55,971 --> 00:00:56,613
+attempt.
 
 19
-00:00:51,311 --> 00:00:55,443
-an average that inherited both, and a subscription history summed as
+00:00:56,693 --> 00:00:59,380
+The correction is checkable, not just claimed.
 
 20
-00:00:55,523 --> 00:00:56,620
-if it were current.
+00:00:59,810 --> 00:01:03,996
+The same rule covers inflated sums, double-counted rows, an average that
 
 21
-00:00:57,050 --> 00:00:59,433
-Two independent methods, one number.
+00:01:04,076 --> 00:01:07,669
+inherits both, and a subscription history summed as if it were
 
 22
-00:00:59,513 --> 00:01:02,170
-That is the only way an answer gets out.
+00:01:07,749 --> 00:01:08,380
+current.
 
 23
-00:01:02,600 --> 00:01:04,870
-The answer ships with a receipt.
-
-24
-00:01:05,300 --> 00:01:08,260
-Anyone can re-run it and check the math.
-
-25
-00:01:08,690 --> 00:01:09,612
+00:01:08,810 --> 00:01:09,726
 Crosscheck.
 
-26
-00:01:09,692 --> 00:01:11,533
+24
+00:01:09,806 --> 00:01:11,634
 Don't trust the agents.
 
-27
-00:01:11,613 --> 00:01:13,120
+25
+00:01:11,714 --> 00:01:13,210
 Trust the protocol.

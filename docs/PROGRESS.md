@@ -2669,6 +2669,24 @@ every skill used.
 - **Next cycle target:** re-cut the demo around one analyst and one wrong number, as
   the past-winners record recommends.
 
+## Loop 181 - the demo re-cut around one analyst and one wrong number
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **What changed:** the demo's narration was rewritten from a feature tour into one
+  story - an analyst's wrong number, the second method that catches it, the ruling,
+  the retry, and the receipt anyone can re-run. The same real console shots are reused.
+  The hero cut is 73.5 s and the short cut 64.5 s (with its own captions).
+- **Captions and transcripts regenerated** from the measured beat durations; the
+  submission's durations updated.
+- **`docs/DEMO_SCRIPT.md` rewritten** to the shipped cuts - it still described the
+  pre-code plan with numbers that never shipped.
+- **Not done:** fresh console captures. The frames are the existing real console shots,
+  and re-capturing them needs a CDP browser session plus a re-render that the disk
+  cannot safely hold right now.
+- **Verify:** 406 tests passed, ruff clean; ffprobe reports 73.5 s and 64.5 s.
+- **Next cycle target:** keep improving; a real-model run still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

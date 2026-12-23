@@ -1,34 +1,36 @@
 # Demo script
 
-Decided before the code. Every feature in the build must serve one of these moments.
+The rendered source of truth is `scripts/make_video.py` (beats and narration). This
+records the shipped cuts. Every number in them comes from a real run of the seed data;
+no customer or metric is claimed.
 
-## Hero cut - 90 seconds
+## Hero cut - 73.5 s (`docs/demo/crosscheck-demo.mp4`)
 
-| Time | Beat | Visual | Voiceover |
-| --- | --- | --- | --- |
-| 0:00-0:05 | **Hook** | The number `$482,910` in red, stamped DISPUTED, then it flips to `$441,375` green, stamped VERIFIED. | "This agent almost shipped a wrong number. It caught itself." |
-| 0:05-0:20 | **Problem** | A chat window confidently answering `$482,910`; a cursor copies it into Slack. Cut to a second window showing the correct total from a spreadsheet. | "AI assistants give you a number with total confidence and no evidence. In data work, that number goes into a board deck, and nobody finds out it was wrong until it matters." |
-| 0:20-0:50 | **Solution** | The Crosscheck screen. Type the question. Watch: Analyst card (SQL + result), Verifier card (a different method), verdict DISPUTED, Adjudicator ruling highlighted, retry, VERIFIED. | "Crosscheck makes agents prove it. The analyst proposes a number with the query that produced it. A verifier re-derives the same number a different way - not the same query twice. When they disagree, an adjudicator looks at both artifacts and names the culprit before anything is shown to you." |
-| 0:50-1:10 | **Wow** | Slow the dispute: the two numbers side by side, the fan-out row counts (`1,842 rows in, 2,109 rows after the join`), the ruling text, then the retry query and the green stamp. | "Watch it happen. The join duplicated item rows for every refund, so revenue was counted twice. The system noticed, explained why, and fixed it - and you can see every step." |
-| 1:10-1:20 | **Proof** | Click the receipt, show the hash chain, run `crosscheck verify receipt.json` -> PASS in a terminal. | "The answer comes with a receipt. Anyone can re-run it and check the math themselves." |
-| 1:20-1:30 | **Close** | Logo, one line, repo URL. | "Crosscheck. Don't trust the agents. Trust the protocol." |
+| Beat | Visual | Voiceover |
+| --- | --- | --- |
+| Hook | card | "One analyst, one wrong number, and a receipt that says whether to trust it." |
+| The number | console: claim + SQL | "An analyst asks for Q3 enterprise revenue. The query joins orders, items and refunds, and reports one hundred fifteen thousand, seven hundred twenty-two dollars." |
+| The catch | console: challenge | "A verifier re-derives the same number a different way: raw rows, grouped per order, no joins. It gets ninety-seven thousand, six hundred fifty-three. Not close." |
+| The ruling | console: adjudication | "The adjudicator reads both artifacts and explains the gap: every refund duplicated every item row. It names the culprit and asks for a targeted fix." |
+| The fix | console: accepted | "The analyst retries with a pre-aggregated query. Both methods now agree - and only now is the number shown." |
+| The receipt | console: receipt | "The answer ships with a receipt: both methods, both hashes, the rejected attempt and the ruling." |
+| The proof | card | "Run verify and the receipt re-executes the math, including the wrong attempt. The correction is checkable, not just claimed." |
+| Breadth | card | "The same rule covers inflated sums, double-counted rows, an average that inherits both, and a subscription history summed as if it were current." |
+| Close | card | "Crosscheck. Don't trust the agents. Trust the protocol." |
 
-Rules: conversational voiceover, short sentences, no buzzwords, no claimed customers or
-metrics. Every number shown is produced by a real run of the seed dataset.
+## Short cut - 64.5 s (`docs/demo/crosscheck-demo-60s.mp4`)
 
-## Technical walkthrough - produced: 1:41 (`docs/demo/crosscheck-walkthrough.mp4`)
+The hero cut without the breadth beat, with its own captions
+(`docs/demo/crosscheck-demo-60s.srt`).
 
-The outline below was the plan; the produced cut is tighter (the narration is ~4 words/s):
+## Technical walkthrough - 102.2 s (`docs/demo/crosscheck-walkthrough.mp4`)
 
-1. 0:00-0:25 - Problem + one-sentence product.
-2. 0:25-0:55 - Architecture diagram: protocol engine, event log, agent roles, tool sandbox.
-3. 0:55-1:35 - A full run, narrated: plan, propose, execute, challenge, dispute, adjudicate, retry, accept.
-4. 1:35-2:05 - The receipt and `crosscheck verify`; what happens when the data changes (FAIL).
-5. 2:05-2:35 - What the architecture gives you: crash resume, replay/fork, budget guard, typed outputs, injection handling.
-6. 2:35-2:55 - Honest model story: OpenAI-compatible gateway; the demo policy is deterministic so every number is reproducible.
-7. 2:55-3:00 - Close.
+Eleven beats: what it is, the protocol, the claim, the challenge, the dispute, the
+ruling, the retry, the receipt, MCP, the engineering, close. Captions and transcript
+next to it.
 
-## Social cut - 60 seconds
+## Earlier plan
 
-Hook (0-5), problem (5-15), the disputed flip (15-40), receipt (40-50), close (50-60).
-Same assets, tighter edit.
+The first draft of this document was written before the code and described a different
+90 s cut with different numbers. The shipped cuts above supersede it; the history is in
+`docs/PROGRESS.md`.

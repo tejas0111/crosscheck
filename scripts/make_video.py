@@ -36,65 +36,65 @@ FPS = 30
 BEATS: list[dict] = [
     {
         "id": "hook",
-        "line": "This agent almost shipped a wrong number. It caught itself.",
+        "line": "One analyst, one wrong number, and a receipt that says whether to trust it.",
         "visual": ("card", "hook"),
     },
     {
-        "id": "problem",
+        "id": "number",
         "line": (
-            "AI assistants give you a number with total confidence, and no evidence. "
-            "In data work, that number goes into a board deck. Nobody finds out it was "
-            "wrong until it matters."
+            "An analyst asks for Q3 enterprise revenue. The query joins orders, items and "
+            "refunds, and reports one hundred fifteen thousand, seven hundred twenty-two "
+            "dollars."
         ),
-        "visual": ("card", "problem"),
+        "visual": ("shot", "state5.png", 0, 0, "A number, and the query that produced it."),
     },
     {
-        "id": "solution",
+        "id": "catch",
         "line": (
-            "Crosscheck makes agents prove it. The analyst proposes a number with the query "
-            "that produced it. A verifier re-derives it a different way. Not the same query twice."
+            "A verifier re-derives the same number a different way: raw rows, grouped per "
+            "order, no joins. It gets ninety-seven thousand, six hundred fifty-three. Not close."
         ),
         "visual": ("shot", "state9.png", 130, 430, "A second method, not a second opinion."),
     },
     {
-        "id": "dispute",
+        "id": "ruling",
         "line": (
-            "When they disagree, the adjudicator reads both artifacts, names the culprit, "
-            "and sends a targeted critique back. Before anything is shown to you."
+            "The adjudicator reads both artifacts and explains the gap: every refund "
+            "duplicated every item row. It names the culprit and asks for a targeted fix."
         ),
-        "visual": ("shot", "state14.png", 560, 800, "Adjudicated before it reaches you."),
+        "visual": ("shot", "state14.png", 560, 800, "The ruling cites rows, not vibes."),
     },
     {
-        "id": "wow",
+        "id": "fix",
         "line": (
-            "Watch. The join duplicated item rows for every refund: a hundred and thirty-one "
-            "rows became a hundred and fifty. The system noticed, explained why, and fixed it."
+            "The analyst retries with a pre-aggregated query. Both methods now agree - and "
+            "only now is the number shown."
         ),
-        "visual": ("shot", "state28.png", 700, 1450, "One refund duplicated every item row."),
-    },
-    {
-        "id": "metrics",
-        "line": (
-            "The same rule catches four different bugs: inflated sums, double-counted "
-            "rows, an average that inherited both, and a subscription history summed as if "
-            "it were current."
-        ),
-        "visual": ("card", "metrics"),
-    },
-    {
-        "id": "accepted",
-        "line": "Two independent methods, one number. That is the only way an answer gets out.",
         "visual": ("shot", "state25.png", 0, 0, "Accepted only when both methods agree."),
     },
     {
         "id": "receipt",
-        "line": "The answer ships with a receipt.",
+        "line": (
+            "The answer ships with a receipt: both methods, both hashes, the rejected "
+            "attempt and the ruling."
+        ),
         "visual": ("shot", "state28.png", 60, 480, "Sealed, hash-chained, re-runnable."),
     },
     {
         "id": "proof",
-        "line": "Anyone can re-run it and check the math.",
+        "line": (
+            "Run verify and the receipt re-executes the math, including the wrong attempt. "
+            "The correction is checkable, not just claimed."
+        ),
         "visual": ("card", "proof"),
+    },
+    {
+        "id": "metrics",
+        "line": (
+            "The same rule covers inflated sums, double-counted rows, an average that "
+            "inherits both, and a subscription history summed as if it were current."
+        ),
+        "visual": ("card", "metrics"),
     },
     {
         "id": "close",
@@ -102,7 +102,6 @@ BEATS: list[dict] = [
         "visual": ("card", "close"),
     },
 ]
-
 
 
 # The 3-minute technical walkthrough (Devpost's "technical walkthrough video").

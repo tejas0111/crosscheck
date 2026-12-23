@@ -5,26 +5,25 @@ track and exported as `.srt` / `.vtt` next to it.
 
 | Time | Narration |
 | --- | --- |
-| 00:00 | This agent almost shipped a wrong number. |
-| 00:03 | It caught itself. |
-| 00:04 | Crosscheck makes agents prove it. |
-| 00:06 | The analyst proposes a number with the query that produced it. |
-| 00:10 | A verifier re-derives it a different way. |
-| 00:13 | Not the same query twice. |
-| 00:15 | When they disagree, the adjudicator reads both artifacts, names the culprit, |
-| 00:20 | and sends a targeted critique back. |
-| 00:22 | Before anything is shown to you. |
-| 00:24 | Watch. |
-| 00:25 | The join duplicated item rows for every refund: a hundred and |
-| 00:29 | thirty-one rows became a hundred and fifty. |
-| 00:32 | The system noticed, explained why, and fixed it. |
-| 00:35 | The same rule catches four different bugs: inflated sums, double-counted rows, |
-| 00:40 | an average that inherited both, and a subscription history summed as |
-| 00:44 | if it were current. |
-| 00:46 | Two independent methods, one number. |
-| 00:48 | That is the only way an answer gets out. |
-| 00:51 | The answer ships with a receipt. |
-| 00:54 | Anyone can re-run it and check the math. |
-| 00:57 | Crosscheck. |
-| 00:58 | Don't trust the agents. |
-| 01:00 | Trust the protocol. |
+| 00:00 | One analyst, one wrong number, and a receipt that says whether |
+| 00:04 | to trust it. |
+| 00:05 | An analyst asks for Q3 enterprise revenue. |
+| 00:08 | The query joins orders, items and refunds, and reports one hundred |
+| 00:12 | fifteen thousand, seven hundred twenty-two dollars. |
+| 00:16 | A verifier re-derives the same number a different way: raw rows, |
+| 00:21 | grouped per order, no joins. |
+| 00:22 | It gets ninety-seven thousand, six hundred fifty-three. |
+| 00:26 | Not close. |
+| 00:28 | The adjudicator reads both artifacts and explains the gap: every refund |
+| 00:32 | duplicated every item row. |
+| 00:34 | It names the culprit and asks for a targeted fix. |
+| 00:38 | The analyst retries with a pre-aggregated query. |
+| 00:41 | Both methods now agree, and only now is the number shown. |
+| 00:45 | The answer ships with a receipt: both methods, both hashes, the |
+| 00:49 | rejected attempt and the ruling. |
+| 00:51 | Run verify and the receipt re-executes the math, including the wrong |
+| 00:55 | attempt. |
+| 00:56 | The correction is checkable, not just claimed. |
+| 00:59 | Crosscheck. |
+| 01:00 | Don't trust the agents. |
+| 01:02 | Trust the protocol. |
