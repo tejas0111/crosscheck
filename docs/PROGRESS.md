@@ -2449,6 +2449,14 @@ every skill used.
   the panel scorecard and the next targets. The checkpoint was due at cycle 150.
 - **No code change.**
 
+## Loop 162 - the load test re-measured
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Why:** the HTTP load numbers predated the SSE wakeup, async resume and the adjudicator's own computations. `scripts/loadtest.py` was run again against the live service: 60/60 runs completed and verified, **6.0 runs/s** median (2.86-3.64 s per round) and a **74 ms** median start latency (p95 113 ms), versus the old 8.3 runs/s and 37 ms.
+- **The README and submission now quote the new numbers** and point at `docs/LOADTEST.md`, which the script regenerated. The box is shared, so the numbers vary; nothing was tuned to make them look better.
+- **No code change.**
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

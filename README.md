@@ -179,8 +179,8 @@ flowchart LR
   `scripts/bench.py`. All of these measure the offline policy. The envelope as
   the warehouse grows is in [`docs/SCALE.md`](docs/SCALE.md) (50,000 orders /
   188,656 rows -> ~2.1 s and 164 MB peak per disputed run). An HTTP load test
-  (20 runs x 3 rounds at concurrency 5) completed and verified all 60 runs at ~8.3 runs/s,
-  with a 37 ms median start latency. See [`docs/BENCHMARK.md`](docs/BENCHMARK.md) and
+  (20 runs x 3 rounds at concurrency 5) completed and verified all 60 runs at ~6 runs/s,
+  with a 74 ms median start latency (a shared box; `docs/LOADTEST.md` is regenerated). See [`docs/BENCHMARK.md`](docs/BENCHMARK.md) and
   [`docs/LOADTEST.md`](docs/LOADTEST.md).
 
 ## Why this is not self-consistency (or an LLM judge)
