@@ -432,6 +432,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                stored is not None and stored.receipt_hash == receipt.receipt_hash,",
         "                True,",
     ),
+    (
+        "unconsumed-words-allowed",
+        "src/crosscheck/intent.py",
+        "        if token.isdigit() or token in allowed:\n            continue",
+        "        if True:\n            continue",
+    ),
     # -- the optional receipt signature --------------------------------------
     (
         "receipt-signing-skipped",

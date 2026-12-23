@@ -2868,6 +2868,17 @@ every skill used.
 - **Verify:** 422 tests passed, ruff clean.
 - **Next cycle target:** the closed-vocabulary parser guard.
 
+## Loop 205 - no content word is dropped any more
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **The class the panels kept finding, closed:** a question's content words must all be accounted for by the parser. "enterprize" (a misspelling) and "churned" used to be dropped and the unfiltered total certified as verified; both are now refused, with the word named. Every supported phrasing still parses (the whole suite is the regression net, and "current MRR" needed one vocabulary word added).
+- **Test first:** the two demonstrated questions must raise; a supported question must still answer.
+- **Mutation:** skipping the check is killed.
+- **Catalogue:** 79 total, 78 killable, all killed (the newest verified individually).
+- **Verify:** 424 tests passed, ruff clean, mypy clean.
+- **Next cycle target:** keep going; the model path still needs a key.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

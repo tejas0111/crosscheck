@@ -173,6 +173,29 @@ def _check_filter_words(question: str) -> None:
             )
 
 
+# Words the parser understands. Anything else is a constraint it would drop.
+_CONSUMED = frozenset(
+    """
+    a an the and or of in on at to from between for with by per each every all any
+    what which who whom whose how many much is are was were be been being do does did
+    we our you your me show please there it its their they them this that these those
+    has have had get got give gives
+    total value values number count average mean sum
+    revenue sales net mrr aov monthly recurring subscription subscriptions
+    order orders item items refund refunds quantity qty price unit
+    customer customers account accounts user users segment segments region regions
+    status data dataset warehouse demo saas table tables
+    quarter quarters year years date dates period
+    first second third fourth 1st 2nd 3rd 4th
+    enterprise midmarket smb mid market small business
+    na emea apac
+    completed cancelled canceled refunded
+    sell sold make made
+    current currently now latest as point time snapshot
+    q1 q2 q3 q4
+    """.split()  # noqa: SIM905 - a word list is easier to extend as text
+)
+
 _ENTITY_ID = re.compile(r"\b[A-Za-z]{1,6}[-_]?\d{1,6}\b")
 
 
@@ -201,6 +224,21 @@ def dataset_years(dataset: Dataset) -> set[int]:
             if match:
                 years.add(int(match.group(1)))
     return years
+
+
+def _check_unconsumed(question: str) -> None:
+    """Refuse a content word the parser cannot account for (it would be dropped)."""
+    allowed = set(_CONSUMED)
+    for definition in custom_metrics():
+        for phrase in (definition.name, *definition.keywords):
+            allowed.update(re.findall(r"[a-z0-9]+", phrase.lower()))
+    for token in re.findall(r"[a-z0-9]+", question.lower()):
+        if token.isdigit() or token in allowed:
+            continue
+        raise UnsupportedQuestion(
+            f"I do not understand {token!r} in this question; I can verify a metric for "
+            "a segment, region, order status and period."
+        )
 
 
 def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, str]:
@@ -289,6 +327,7 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
         out["region"] = region
     _check_filter_words(question)
     _check_entity_ids(question)
+    _check_unconsumed(question)
     return out
 
 
