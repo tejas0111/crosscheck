@@ -2439,6 +2439,16 @@ every skill used.
 - **Verify:** 394 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 161 - checkpoint 4
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **`docs/checkpoint-4.md` written**, covering cycles 101-150 and the work since:
+  the product surface, the evidence (394 tests, 93% coverage, mutation, contract,
+  receipts, scale, live deployment), what changed since checkpoint 3, six open risks,
+  the panel scorecard and the next targets. The checkpoint was due at cycle 150.
+- **No code change.**
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
