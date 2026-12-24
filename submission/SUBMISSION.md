@@ -25,7 +25,7 @@ can re-run.**
   (false-accept rate 0.0%) - `scripts/evaluate.py`, `docs/EVALUATION.md`.
 - On 60 runs with 20 heterogeneous wrong opening queries (constants, wrong periods,
   segments, measures, aggregates, fan-out joins, empty results) the protocol accepted
-  **0 wrong answers** - 44 recovered (37 after a dispute), 7 escalated, 9 rejected at
+  **0 wrong answers** - 47 recovered (40 after a dispute), 7 escalated, 6 rejected at
   the tool gate, 0 failed. Recovery is critique-driven within the offline policy, not
   general model-driven SQL repair (`scripts/adversarial_eval.py`, `docs/EVALUATION.md`).
 - A test suite and a mutation catalogue over the protocol, the receipt verifier, the
@@ -130,7 +130,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 515 tests at 94% line coverage, including tamper detection,
+- A working protocol with 516 tests at 94% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.

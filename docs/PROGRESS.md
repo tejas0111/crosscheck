@@ -3876,6 +3876,29 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 256 - panel round 73, branch-scoped literal guard
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 73** (three fresh judges, evaluated at `a16397e`): weighted
+  **6.70 / 7.10 / 6.60**, rank **top 5-10%**.
+- **Fixed from the skeptical judge's three reproduced false positives:** the
+  blanket integer-literal ban rejected `BETWEEN 100 AND 200`, `IN (100, 200, 300)`
+  and `SUM(...) - 1000`. Replaced it with a principled **branch-scoped** guard:
+  answer-scale numeric literals are rejected only inside `CASE ... THEN/ELSE`
+  and `IIF` result arguments, where a canned branch could defeat perturbation.
+  Ordinary numeric literals elsewhere are handled by the two independently
+  seeded derivation probes bound to the independent recompute. All previously
+  reproduced `CASE`/`IIF`/scientific-notation bypasses still fail; four new
+  false-positive regressions added.
+- **Updated honest adversarial result (20 families x 3 seeds):** 47 accepted-correct
+  (40 after a dispute), 0 accepted-wrong, 7 escalated, 6 rejected-at-tool, 0 failed
+  (`docs/EVALUATION.md`, `SUBMISSION.md`, `RELEASE_CHECKLIST.md`).
+- **Verify:** 516 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 117/117 (108 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

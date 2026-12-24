@@ -36,6 +36,19 @@ def test_scientific_notation_answer_construction_is_rejected():
     assert has_constant_case_branch(sql) is True
 
 
+def test_between_in_and_arithmetic_offsets_do_not_trigger_the_literal_guard():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    for sql in (
+        "SELECT SUM(oi.qty * oi.unit_price) FROM order_items oi "
+        "WHERE oi.unit_price BETWEEN 100 AND 200",
+        "SELECT SUM(oi.qty * oi.unit_price) FROM order_items oi "
+        "WHERE oi.unit_price IN (100, 200, 300)",
+        "SELECT SUM(oi.qty * oi.unit_price) - 1000 FROM order_items oi",
+    ):
+        assert has_constant_case_branch(sql) is False, sql
+
+
 def test_division_and_percentage_scale_factors_do_not_trigger_the_literal_guard():
     from crosscheck.tools.sql import has_constant_case_branch
 

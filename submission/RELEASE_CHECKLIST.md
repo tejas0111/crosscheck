@@ -66,6 +66,6 @@ export CROSSCHECK_APPROVED_DEFINITIONS=revenue:booked-all-statuses-v1,mrr:latest
 
 - Run `bash scripts/verify.sh` and `.venv/bin/python scripts/audit_submission.py`.
 - Review `submission/SUBMISSION.md`, `submission/BUSINESS_CASE.md`, and
-  `docs/EVALUATION.md` (including the honest 0 false accepts / 37 of 60
+  `docs/EVALUATION.md` (including the honest 0 false accepts / 40 of 60
   critique-driven recoveries in the adversarial suite).
 - **You** click final submit on Devpost; the assistant does not.

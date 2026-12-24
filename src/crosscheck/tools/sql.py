@@ -30,62 +30,88 @@ _FORBIDDEN = re.compile(
     r"reindex|analyze|load_extension|backup|restore)\b",
     re.IGNORECASE,
 )
-# A CASE that returns a numeric literal can memorize the answer on the original
-# dataset and compute it only on challenge copies, defeating data perturbation.
-_LITERAL_BRANCH = re.compile(
-    r"\bCASE\b.*?\bTHEN\s+[-+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b",
-    re.IGNORECASE | re.DOTALL,
-)
-_DECIMAL_LITERAL = re.compile(r"(?<![\w.])\d+\.\d+(?:[eE][+-]?\d+)?")
-_SCI_LITERAL = re.compile(r"(?<![\w.])\d+[eE][+-]?\d+(?![\w.])")
+_NUM_LITERAL = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?![\w.])")
 _STRING = re.compile(r"'(?:''|[^'])*'")
 # Type parameters such as DECIMAL(10,2) are schema declarations, not constants.
 _TYPE_SPEC = re.compile(
     r"\b(?:DECIMAL|NUMERIC|VARCHAR|CHAR)\s*\(\s*\d+\s*(?:,\s*\d+)?\s*\)",
     re.IGNORECASE,
 )
-# Comparison thresholds (e.g. "WHERE unit_price > 10.00") are filters, not
-# memorized answers, so mask them before scanning for answer-scale literals.
+# Predicate thresholds, LIMIT/OFFSET and unit-scale factors are ordinary SQL,
+# not memorized answers; mask them before scanning a branch expression.
 _PREDICATE_LITERAL = re.compile(
-    r"(?:>|>=|<|<=|=|!=|<>)\s*[-+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?"
+    r"(?:>|>=|<|<=|=|!=|<>|\bBETWEEN)\s*[-+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?"
 )
-_INT_LITERAL = re.compile(r"(?<![\w.])\d+(?![\w.])")
 _LIMIT_CLAUSE = re.compile(r"\b(?:LIMIT|OFFSET)\s+\d+\b", re.IGNORECASE)
-# Small multiplicative/divisive scale factors (e.g. `/ 100` for percentages,
-# `* 100` for basis points) are unit conversions, not memorized answers.
 _SCALE_FACTOR = re.compile(r"(?<=[*/])\s*\d{1,4}(?![\w.])")
+_CASE_BRANCH = re.compile(
+    r"\b(?:THEN|ELSE)\b(.*?)(?=\b(?:WHEN|THEN|ELSE|END)\b|$)",
+    re.IGNORECASE | re.DOTALL,
+)
+_IIF_CALL = re.compile(r"\bIIF\s*\(", re.IGNORECASE)
 
 
-def has_constant_case_branch(sql: str) -> bool:
-    """True when SQL embeds a memorized numeric literal or constant CASE branch.
-
-    A query that switches between a canned literal and an honest derivation on
-    challenge copies (CASE, IIF, CAST, arithmetic) is not a derivation. Small
-    decimal factors (< 10, e.g. 0.0 in COALESCE or 1.07 tax multipliers) remain
-    allowed; answer-scale decimal literals are rejected.
-    """
-    cleaned = _SCALE_FACTOR.sub(
+def _mask_non_answer_constants(text: str) -> str:
+    return _SCALE_FACTOR.sub(
         " 1",
         _LIMIT_CLAUSE.sub(
             "LIMIT 0",
-            _PREDICATE_LITERAL.sub(
-                " = 0",
-                _TYPE_SPEC.sub(
-                    "NUMERIC", _STRING.sub("''", _COMMENT.sub(" ", sql))
-                ),
-            ),
+            _PREDICATE_LITERAL.sub(" = 0", _TYPE_SPEC.sub("NUMERIC", text)),
         ),
     )
-    if _LITERAL_BRANCH.search(cleaned):
-        return True
-    if any(float(m.group(0)) >= 10.0 for m in _DECIMAL_LITERAL.finditer(cleaned)):
-        return True
-    # Scientific notation (e.g. `9e4 + ...`) must not evade the literal guard.
-    if any(float(m.group(0)) >= 10.0 for m in _SCI_LITERAL.finditer(cleaned)):
-        return True
-    # Answer-scale integer literals can be split across arithmetic (e.g.
-    # `97653 + 0.58`), so reject large integer constants outside predicates too.
-    return any(int(m.group(0)) >= 10 for m in _INT_LITERAL.finditer(cleaned))
+
+
+def _answer_scale_literal(expr: str) -> bool:
+    """Any answer-scale numeric constant (int, decimal or exponent) in a branch."""
+    return any(
+        float(m.group(0)) >= 10.0
+        for m in _NUM_LITERAL.finditer(_mask_non_answer_constants(expr))
+    )
+
+
+def _iif_args(text: str, start: int) -> list[str]:
+    """Split IIF(cond, true_expr, false_expr) on top-level commas."""
+    args: list[str] = []
+    buf: list[str] = []
+    depth = 1
+    i = start
+    while i < len(text) and depth:
+        char = text[i]
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        elif char == "," and depth == 1:
+            args.append("".join(buf))
+            buf = []
+            i += 1
+            continue
+        buf.append(char)
+        i += 1
+    args.append("".join(buf))
+    return args
+
+
+def has_constant_case_branch(sql: str) -> bool:
+    """True when a CASE/IIF branch can return a memorized answer-scale literal.
+
+    A branch that switches between a canned constant and an honest derivation on
+    challenge copies defeats data perturbation. Constants elsewhere in the query
+    (predicates, BETWEEN/IN lists, LIMIT, type parameters, unit-scale factors) are
+    legitimate SQL: those queries are bound by two independent derivation probes
+    against the independent recompute instead of being rejected by a blanket ban.
+    """
+    masked = _STRING.sub("''", _COMMENT.sub(" ", sql))
+    for match in _CASE_BRANCH.finditer(masked):
+        if _answer_scale_literal(match.group(1)):
+            return True
+    for match in _IIF_CALL.finditer(masked):
+        for arg in _iif_args(masked, match.end())[1:]:
+            if _answer_scale_literal(arg):
+                return True
+    return False
 
 
 class SQLError(RuntimeError):

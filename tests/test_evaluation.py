@@ -64,8 +64,8 @@ def test_documented_adversarial_totals_match_script():
         check=True,
     )
     summary = proc.stdout.splitlines()[-1]
-    assert "16 accepted-correct (15 after a dispute), 0 accepted-wrong" in summary
-    assert "1 escalated, 3 rejected-at-tool, 0 failed" in summary
+    assert "17 accepted-correct (16 after a dispute), 0 accepted-wrong" in summary
+    assert "1 escalated, 2 rejected-at-tool, 0 failed" in summary
 
 
 def test_twenty_heterogeneous_wrong_openings_yield_no_false_accept():
