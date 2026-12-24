@@ -505,6 +505,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED, RunStatus.ACCEPTED},",
     ),
     (
+        "resume-dataset-sha-unchecked",
+        "src/crosscheck/orchestrator.py",
+        "        if expected_sha and dataset.sha256() != expected_sha:",
+        "        if False:",
+    ),
+    (
         "resume-after-acceptance-unhandled",
         "src/crosscheck/orchestrator.py",
         "        if status is RunStatus.ACCEPTED:",

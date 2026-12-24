@@ -1068,6 +1068,31 @@ def test_a_question_grouped_by_segment_runs_one_verified_part_per_segment():
         ]
 
 
+def test_resume_refuses_a_dataset_changed_since_the_run_started(tmp_path):
+    """A crash-resume must not certify an answer against different underlying data."""
+    dataset = demo_dataset(n_orders=50)
+    dataset.write_csvs(tmp_path)
+    settings = Settings(dataset_path=str(tmp_path))
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(settings, events, runs)
+    _crash_on_transition(first, RunStatus.DISPUTED)
+    with pytest.raises(SimulatedCrash):
+        first.start(QUESTION, dataset, pace_ms=0)
+    run_id = runs.list_runs()[0]["id"]
+
+    # Tamper with the on-disk dataset while the run is dead.
+    orders_csv = tmp_path / "orders.csv"
+    lines = orders_csv.read_text().splitlines()
+    lines[1] = lines[1].replace("midmarket", "enterprise")
+    orders_csv.write_text("\n".join(lines) + "\n")
+
+    resumed = Orchestrator(settings, events, runs).resume(run_id)
+    assert resumed.status in {RunStatus.FAILED, RunStatus.ESCALATED}
+    assert resumed.answer is None
+    failures = [e for e in events.read(run_id) if e.type == "run.failed"]
+    assert failures and "dataset" in failures[-1].payload["error"].lower()
+
+
 def test_a_resumed_retry_keeps_its_evidence():
     """The resumed retry must carry its artifacts and ruling into the receipt."""
     events, runs = EventStore(), RunStore()

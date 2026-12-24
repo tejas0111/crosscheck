@@ -431,6 +431,19 @@ class Orchestrator:
         question = run["question"]
         dataset = self._dataset_for_run(run)
         ctx = _Ctx(run_id=run_id, question=question, dataset=dataset, pace_ms=self.settings.pace_ms)
+        created = next((event for event in events if event.type == "run.created"), None)
+        expected_sha = str((created.payload or {}).get("dataset_sha256", "")) if created else ""
+        if expected_sha and dataset.sha256() != expected_sha:
+            # Never replay a crashed run against different data: its recorded
+            # artifacts and receipt would claim the original dataset identity.
+            self._emit(
+                ctx,
+                "run.failed",
+                "system",
+                {"error": "dataset changed since run.created; refusing to resume"},
+            )
+            self.runs.set_status(run_id, RunStatus.FAILED)
+            return RunOutcome(run_id=run_id, status=RunStatus.FAILED)
         budget = Budget(
             max_model_calls=self.settings.max_model_calls,
             max_tool_calls=self.settings.max_tool_calls,

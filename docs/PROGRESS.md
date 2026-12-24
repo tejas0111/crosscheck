@@ -3393,6 +3393,24 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; continue with concrete flaw
   fixes as they appear. User-only steps remain unchanged.
 
+## Loop 230 - panel round 54, resume checks dataset identity
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 54** (three fresh judges): weighted **7.10 / 6.85 / 6.85**, rank
+  **top 5%** — stable around ~7.0.
+- **Reproduced and fixed (skeptical judge's concrete finding):** `resume()` never
+  checked the loaded dataset's hash against `run.created.dataset_sha256`, so a
+  crash-resume after the on-disk data changed could replay old artifacts and
+  seal a receipt claiming the original dataset identity. Resume now fails closed
+  with `run.failed` when the hash differs; added
+  `test_resume_refuses_a_dataset_changed_since_the_run_started` and mutation
+  `resume-dataset-sha-unchecked` (behaviorally killed).
+- **Verify:** 473 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 99/99 (91 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
