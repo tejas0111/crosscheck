@@ -423,6 +423,9 @@ class Orchestrator:
         if run is None:
             raise KeyError(f"unknown run {run_id}")
         events = self.events.read(run_id)
+        if not self.events.verify_chain(run_id):
+            self.runs.set_status(run_id, RunStatus.FAILED)
+            return RunOutcome(run_id=run_id, status=RunStatus.FAILED)
         facts = RunFacts.from_events(events, max_retries=self.settings.max_retries)
         status = facts.history[-1] if facts.history else RunStatus.CREATED
         if status in {RunStatus.COMPLETED, RunStatus.ESCALATED, RunStatus.FAILED}:

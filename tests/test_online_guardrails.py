@@ -169,6 +169,19 @@ def test_a_canned_query_that_fingerprints_the_id_marker_cannot_pass(monkeypatch)
     assert outcome.status != RunStatus.COMPLETED
 
 
+def test_a_row_count_scaled_constant_cannot_be_sealed(monkeypatch):
+    """A memorized answer scaled by COUNT(*) is not a derivation."""
+    question = "What was net revenue in Q3 for enterprise customers?"
+    truth = 620.0
+    sql = "SELECT 97653.58 * COUNT(*) / 1518 FROM order_items"
+    gateway = ScriptedGateway(question, sql, truth)
+    try:
+        outcome, _, _ = _run(monkeypatch, gateway, question)
+    except Exception:  # noqa: BLE001 - tool rejection is a safe outcome
+        return
+    assert outcome.status != RunStatus.COMPLETED
+
+
 def test_a_count_fingerprint_branch_returning_a_literal_cannot_be_sealed(monkeypatch):
     """A CASE branch that returns a memorized literal on original row counts fails."""
     from crosscheck.tools.sql import SQLSandbox

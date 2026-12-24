@@ -541,6 +541,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if False:\n            dataset = snapshot",
     ),
     (
+        "chain-check-skipped-in-receipt",
+        "src/crosscheck/receipts.py",
+        "        chain_ok = bool(events.verify_chain(receipt.run_id))",
+        "        chain_ok = True",
+    ),
+    (
+        "resume-chain-unchecked",
+        "src/crosscheck/orchestrator.py",
+        "        if not self.events.verify_chain(run_id):",
+        "        if False:",
+    ),
+    (
         "resume-dataset-sha-unchecked",
         "src/crosscheck/orchestrator.py",
         "        if expected_sha and dataset.sha256() != expected_sha:",

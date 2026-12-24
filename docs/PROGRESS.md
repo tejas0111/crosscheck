@@ -3586,6 +3586,31 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
   User-only steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 241 - panel round 63, enforce event chain on verify and resume
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 63** (three fresh judges): weighted **6.85 / 6.25 / 6.60**, rank
+  **top 5-10%** — depressed in part because these chain-enforcement tests were
+  written first and were failing during the panel, and because a concurrent
+  mutation run hit ENOSPC.
+- **Reproduced and fixed (sponsor + veteran):** event-chain integrity was not
+  checked on the paths that claim tamper evidence: overwriting a
+  `claim.proposed.payload` while leaving stored `e.hash` untouched made
+  `GET /api/runs/{id}` report `chain_valid: false` while `POST /verify` returned
+  `ok: true`. Added `events.chain-valid` to `verify_receipt` when events are
+  provided (covers API and CLI `/verify`) and a chain check at the top of
+  `resume()`; fail closed. Four tests in `tests/test_chain_enforcement.py` and
+  two behaviorally killed mutations (`chain-check-skipped-in-receipt`,
+  `resume-chain-unchecked`).
+- **Verified already covered:** sponsor's `SELECT 97653.58 * COUNT(*) / 1518
+  FROM order_items` row-count-scaled constant passes the value-moves probe but
+  fails acceptance's independent-recompute binding; added a regression test.
+- **Verify:** 496 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 107/107 (98 killable).
+- **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
+  User-only steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -236,6 +236,17 @@ def verify_receipt(
             question_ok = False
             question_detail = f"question cannot bind to {receipt.metric}: {exc}"
         checks.append(Check("question.binds-metric", question_ok, question_detail))
+    if events is not None:
+        chain_ok = bool(events.verify_chain(receipt.run_id))
+        checks.append(
+            Check(
+                "events.chain-valid",
+                chain_ok,
+                "the hash chain of every event in this run verifies"
+                if chain_ok
+                else "the event hash chain is broken",
+            )
+        )
     if events is not None and receipt.model_mode:
         log = events.read(receipt.run_id)
         created = next((event for event in log if event.type == "run.created"), None)
