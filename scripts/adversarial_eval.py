@@ -129,10 +129,9 @@ def main() -> int:
                     Orchestrator(Settings(), EventStore(), RunStore()), dataset, sql
                 )
             except Exception as exc:  # noqa: BLE001 - tool rejection is a classified outcome
-                if "does not depend" in str(exc) or "does not read" in str(exc):
-                    kind = "rejected-at-tool"
-                else:
-                    kind = "failed"
+                from crosscheck.tools import SQLError
+
+                kind = "rejected-at-tool" if isinstance(exc, SQLError) else "failed"
                 row[kind] += 1
                 counts[kind] += 1
                 continue

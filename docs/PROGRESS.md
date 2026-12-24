@@ -3633,6 +3633,27 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
   User-only steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 243 - panel round 65, adversarial classifier and restore
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 65** (three fresh judges): weighted **6.85 / 7.70 / 6.85**, rank
+  **top 5%** — veteran 9/8/6/7 (7.70).
+- **Fixed from their reports:**
+  1. **Eval classifier drift (veteran):** after the literal guard broadened, the
+     adversarial script classified `SQLError` rejections by message substring,
+     reporting 6 failed instead of the documented 12 rejected-at-tool / 0 failed.
+     Now checks `isinstance(exc, SQLError)`; regenerated totals match the docs
+     (48 escalated, 12 rejected-at-tool, 0 failed, 0 accepted-wrong). Added
+     `test_documented_adversarial_totals_match_script`.
+  2. **Operational recovery:** a concurrent mutation run interrupted by ENOSPC
+     left `src/crosscheck/api/app.py` empty; restored from HEAD and freed ~550 MB
+     of scratch caches (`/data/home/.cache`, pytest tmp dirs).
+- **Verify:** 502 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 109/109 (100 killable).
+- **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

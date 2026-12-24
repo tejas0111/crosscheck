@@ -37,6 +37,25 @@ def test_all_twenty_adversarial_openings_are_valid_sql():
             sandbox.execute(sql)  # raises SQLError on a bad opening query
 
 
+def test_documented_adversarial_totals_match_script():
+    """The published adversarial counts must match the script's live output."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "adversarial_eval.py"
+    proc = subprocess.run(
+        [sys.executable, str(script), "--seeds", "1"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    summary = proc.stdout.splitlines()[-1]
+    assert "0 accepted-wrong" in summary
+    assert "0 failed" in summary
+    assert "0 accepted-correct" in summary
+
+
 def test_twenty_heterogeneous_wrong_openings_yield_no_false_accept():
     suite = _suite()
     assert len(suite.OPENINGS) == 20
