@@ -3555,6 +3555,23 @@ every skill used.
   dominated by user-only steps (real model key, public repo, hosted video,
   Devpost submit).
 
+## Loop 239 - panel round 61, benign parser vocabulary
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 61** (three fresh judges): weighted **7.60 / 7.10 / 6.60**,
+  rank **top 2-5%** — average 7.10, strongest sustained panel yet. Veteran
+  scored Technical Architecture 9/10 and Innovation 8/10.
+- **Fixed from their reports (skeptical judge's live probes):** `"placed"` and
+  `"generate"` were common verbs missing from `_CONSUMED`, causing otherwise
+  unambiguous order-count/revenue questions to be refused. Added both with two
+  regression tests. Also freed ~300 MB of `/data/tmp/opencode` scratch space
+  after the sponsor noted pytest ENOSPC on the full `/data` volume.
+- **Verify:** 492 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 105/105 (96 killable).
+- **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
+  User-only steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

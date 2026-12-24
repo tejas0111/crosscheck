@@ -293,6 +293,18 @@ def test_conflicting_or_inverted_date_ranges_are_refused(question):
         parse_intent(question, ("revenue", "order_count", "aov"))
 
 
+@pytest.mark.parametrize(
+    "question,metric",
+    [
+        ("How many orders were placed in Q3 2025?", "order_count"),
+        ("How much net revenue did enterprise customers generate in Q3 2025?", "revenue"),
+    ],
+)
+def test_common_verbs_are_understood_not_refused(question, metric):
+    intent = parse_intent(question, ("revenue", "order_count", "aov"))
+    assert intent.metric == metric
+
+
 def test_how_much_did_we_sell_in_a_month_is_revenue():
     intent = parse_intent("How much did we sell in July 2026?", ("revenue", "order_count", "aov"))
     assert intent.metric == "revenue"

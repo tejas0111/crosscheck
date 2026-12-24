@@ -251,7 +251,7 @@ _CONSUMED = frozenset(
     enterprise midmarket smb mid market small business
     na emea apac
     completed cancelled canceled refunded
-    sell sold make made
+    sell sold make made placed generate
     current currently now latest as point time snapshot
     q1 q2 q3 q4
     """ .split() + list(MONTHS)  # noqa: SIM905 - a word list is easier to extend
