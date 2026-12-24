@@ -219,6 +219,47 @@ def test_an_online_plan_must_agree_with_the_questions_intent(monkeypatch):
     assert outcome.status == RunStatus.ESCALATED
 
 
+def test_resume_cannot_bypass_the_derivation_guard(monkeypatch):
+    """A crash between agreement and acceptance must not skip the provenance check."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    question = "What was net revenue in Q3 for enterprise customers?"
+    truth = recompute_metric(
+        demo_dataset(),
+        metric="revenue",
+        segment="enterprise",
+        start="2026-07-01",
+        end="2026-09-30",
+    )["value"]
+    sql = f"SELECT {truth} AS net_revenue FROM orders LIMIT 1"
+    gateway = ScriptedGateway(question, sql, truth)
+    monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway)
+    # Simulate a first process whose tool guard was bypassed (older version / forged
+    # event log) and that died right before ACCEPTED.
+    monkeypatch.setattr(SQLSandbox, "derives_value", lambda *a, **kw: True)
+
+    settings = _settings()
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(settings, events, runs)
+    original = first._transition
+
+    def crash_before_accepted(ctx, facts, to):
+        if to is RunStatus.ACCEPTED:
+            raise RuntimeError("simulated death before ACCEPTED")
+        return original(ctx, facts, to)
+
+    first._transition = crash_before_accepted  # type: ignore[method-assign]
+    with pytest.raises(RuntimeError, match="simulated death"):
+        first.start(question, demo_dataset(), pace_ms=0)
+
+    # The resumed process runs the real guard: constant SQL must not be certified.
+    monkeypatch.undo()
+    monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway)
+    resumed = Orchestrator(settings, events, runs).resume(runs.list_runs()[0]["id"])
+    assert resumed.status == RunStatus.ESCALATED
+    assert resumed.answer is None
+
+
 def test_an_online_plan_cannot_attach_filters_the_question_did_not_ask_for(monkeypatch):
     """Even a short sub-question label cannot carry invented filters."""
     gateway = ScriptedGateway("q1", "SELECT COUNT(*) FROM orders", 123.0)

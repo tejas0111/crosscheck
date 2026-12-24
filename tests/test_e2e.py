@@ -911,15 +911,18 @@ def _agreeing_dataset():
     )
 
 
-def test_resume_after_the_challenge_agrees_accepts():
+def test_resume_after_the_challenge_agrees_accepts(tmp_path):
+    # Persist the dataset so resume loads the same rows the first process used.
+    _agreeing_dataset().write_csvs(tmp_path)
+    settings = Settings(dataset_path=str(tmp_path))
     events, runs = EventStore(), RunStore()
-    first = Orchestrator(Settings(), events, runs)
+    first = Orchestrator(settings, events, runs)
     _crash_on_transition(first, RunStatus.ACCEPTED)
     with pytest.raises(SimulatedCrash):
         first.start("What was net revenue?", _agreeing_dataset(), pace_ms=0)
 
     run_id = runs.list_runs()[0]["id"]
-    resumed = Orchestrator(Settings(), events, runs).resume(run_id)
+    resumed = Orchestrator(settings, events, runs).resume(run_id)
     assert resumed.status is RunStatus.COMPLETED
     assert resumed.answer is not None
     assert resumed.answer.value == pytest.approx(23.0)

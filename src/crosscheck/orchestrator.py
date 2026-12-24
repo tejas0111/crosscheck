@@ -728,29 +728,8 @@ class Orchestrator:
         )
 
         if challenge.agrees:
-            # Agreement on this dataset is not enough: an accepted SQL artifact must
-            # also track the independent derivation on fresh challenge copies. A canned
-            # literal or a branch that fingerprints the original rows cannot pass.
-            want = dict(sub_question.filters)
-            expected = lambda ds: float(  # noqa: E731
-                recompute_metric(ds, metric=sub_question.metric, **want)["value"]
-            )
-            if not deps.toolbox.sql.derives_value(proposal.sql, artifact_value, expected):
-                facts.refused = True
-                self._transition(ctx, facts, RunStatus.ESCALATED)
-                self._emit(
-                    ctx,
-                    "run.escalated",
-                    "protocol",
-                    {
-                        "reason": (
-                            "the SQL does not derive the answer from dataset rows "
-                            "on challenge copies"
-                        ),
-                        "attempts": attempt + 1,
-                    },
-                )
-                return _AttemptResult(kind="escalated")
+            if not self._derivation_holds(deps, sub_question, proposal.sql, artifact_value):
+                return self._refuse_derivation(ctx, facts, attempt + 1)
             self._transition(ctx, facts, RunStatus.ACCEPTED)
             self._emit(
                 ctx,
@@ -828,6 +807,11 @@ class Orchestrator:
             )
 
         if challenge is not None and challenge.agrees:
+            recorded = self._sql_result_from(events)
+            if not self._derivation_holds(
+                deps, sub_question, recorded.sql, float(recorded.scalar() or 0.0)
+            ):
+                return self._refuse_derivation(ctx, facts, attempt + 1)
             self._transition(ctx, facts, RunStatus.ACCEPTED)
             self._emit(
                 ctx,
@@ -1096,6 +1080,38 @@ class Orchestrator:
                 },
             ),
         ]
+
+    def _derivation_holds(
+        self, deps: _Deps, sub_question: SubQuestion, sql: str, value: float
+    ) -> bool:
+        """The accepted SQL must track the independent method on challenge copies.
+
+        Agreement on this dataset is not enough: a canned literal or a branch that
+        fingerprints the original rows must never produce a verified receipt. The
+        fresh attempt and crash-resume paths share this one guard.
+        """
+        want = dict(sub_question.filters)
+        expected = lambda ds: float(  # noqa: E731
+            recompute_metric(ds, metric=sub_question.metric, **want)["value"]
+        )
+        return deps.toolbox.sql.derives_value(sql, value, expected)
+
+    def _refuse_derivation(self, ctx: _Ctx, facts: RunFacts, attempts: int) -> _AttemptResult:
+        facts.refused = True
+        self._transition(ctx, facts, RunStatus.ESCALATED)
+        self._emit(
+            ctx,
+            "run.escalated",
+            "protocol",
+            {
+                "reason": (
+                    "the SQL does not derive the answer from dataset rows "
+                    "on challenge copies"
+                ),
+                "attempts": attempts,
+            },
+        )
+        return _AttemptResult(kind="escalated")
 
     def _refuse(self, ctx: _Ctx, facts: RunFacts, reason: str) -> RunOutcome:
         """End the run without an answer when the question cannot be verified."""

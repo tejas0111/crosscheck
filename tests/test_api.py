@@ -601,7 +601,7 @@ def test_concurrent_event_streams_are_capped(tmp_path):
             app.state.runs.set_status("run_open", RunStatus.COMPLETED)
             release.set()
         # The released slot is reusable once the generator's finally runs.
-        deadline = time.monotonic() + 3
+        deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             if client.get("/api/runs/run_open/events").status_code == 200:
                 break

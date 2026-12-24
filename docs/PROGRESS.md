@@ -2972,6 +2972,30 @@ every skill used.
 - **Next cycle target:** restart the live server with the hardened code, then launch
   a fresh three-judge panel; the real-model demo and public links remain user-only.
 
+## Loop 211 - panel round 37, and the resume bypass closed
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 37** (three fresh judges): weighted **7.10 / 6.45 / 6.10**, rank
+  **top 5-10%** — a drop caused by a real invariant gap two judges reproduced.
+- **Reproduced and fixed:** `_continue_attempt` (crash-resume) accepted `agrees=True`
+  without the `derives_value(expected_fn)` guard enforced on the fresh path, so a
+  constant SQL could be sealed `COMPLETED` after a forged crash at `CHALLENGING`.
+  Factored `_derivation_holds` / `_refuse_derivation` and called them from both
+  `_attempt` and `_continue_attempt`; added `test_resume_cannot_bypass_the_derivation_guard`
+  and mutation `resume-sql-derivation-skipped` (behaviorally killed).
+- **Also fixed from their reports:** stale `Tests: 424` badge (now 436), passing
+  `sql.derives-value` checks printed failure text, and the SSE-cap test's release
+  deadline was widened to 10s to remove its observed flake. Existing resume test now
+  persists its dataset to disk so resume loads the same rows.
+- **Verify:** 436 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 85/85 (84 killable); all 3 derivation mutants killed
+  behaviorally.
+- **Next cycle target:** the three judges independently named the same remaining
+  local ceiling — the closed 4-metric domain and in-memory dataset copy. Next: make
+  the metric contract config-driven so a user can declare a metric pair without
+  editing Python; real-model demo and public links remain user-only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

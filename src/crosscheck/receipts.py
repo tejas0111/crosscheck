@@ -101,12 +101,16 @@ def _verify_with(
                     if label == "accepted" and metric
                     else None
                 )
+                derives = sandbox.derives_value(sql_text, value, expected)
                 checks.append(
                     Check(
                         f"{name}.sql.derives-value",
-                        sandbox.derives_value(sql_text, value, expected),
-                        "the query's value does not track the independent derivation "
-                        "on fresh challenge copies",
+                        derives,
+                        "the query's value tracks the independent derivation on fresh "
+                        "challenge copies"
+                        if derives
+                        else "the query's value does not track the independent "
+                        "derivation on fresh challenge copies",
                     )
                 )
         elif step.method == "recompute":
