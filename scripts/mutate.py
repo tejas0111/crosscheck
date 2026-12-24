@@ -344,7 +344,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "remote-dataset-changes-allowed",
         "src/crosscheck/api/middleware.py",
-        '                and (request.client.host if request.client else "") not in self.LOCAL_HOSTS',
+        "                and not self.allow_local_datasets",
         "                and False",
     ),
     (
@@ -404,8 +404,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "yearless-quarter-always-2026",
         "src/crosscheck/agents/planner.py",
-        "        default_year = next(iter(years)) if len(years) == 1 else None",
-        "        default_year = 2026",
+        "    return next(iter(years)) if len(years) == 1 else None",
+        "    return 2026",
     ),
     # -- the receipt's own binding and data checks ----------------------------
     (
@@ -417,8 +417,32 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-sql-needs-no-table",
         "src/crosscheck/receipts.py",
-        '            if not sandbox.uses_dataset(str(step.inputs.get("sql", ""))):',
+        "            if not sandbox.uses_dataset(sql_text):",
         "            if False:",
+    ),
+    (
+        "receipt-sql-needs-derivation",
+        "src/crosscheck/receipts.py",
+        "                        sandbox.derives_value(sql_text, value, expected),",
+        "                        True,",
+    ),
+    (
+        "toolbox-sql-needs-derivation",
+        "src/crosscheck/tools/registry.py",
+        "        if not self.sql.derives_value(sql, float(scalar)):",
+        "        if False:",
+    ),
+    (
+        "acceptance-sql-needs-derivation",
+        "src/crosscheck/orchestrator.py",
+        "            if not deps.toolbox.sql.derives_value(proposal.sql, artifact_value, expected):",
+        "            if False:",
+    ),
+    (
+        "online-plan-intent-unchecked",
+        "src/crosscheck/agents/planner.py",
+        "                    if sq.metric != expected.metric or sq.filters != want_filters:",
+        "                    if False:",
     ),
     (
         "null-certified-as-zero",
@@ -595,7 +619,19 @@ def restore_leftovers(backup_dir: Path = BACKUP_DIR, root: Path = ROOT) -> list[
 def run_suite() -> int:
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-x",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            # This test inspects the catalogue itself and fails on any source edit,
+            # so it cannot be allowed to count as a behavioral mutation kill.
+            "--deselect",
+            "tests/test_tooling.py::test_the_mutation_catalogue_applies_and_compiles",
+        ],
         cwd=ROOT,
         env=env,
         stdout=subprocess.DEVNULL,

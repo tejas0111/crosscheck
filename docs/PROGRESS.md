@@ -2909,6 +2909,69 @@ every skill used.
   closed-vocabulary question parser or a user-supplied metric contract; user-only
   gaps remain the public repo, hosted video, model key and Devpost filing.
 
+## Loop 209 - panel round 36, and three soundness holes closed
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 36** (three fresh judges): weighted **7.10 / 6.25 / 7.00**, rank
+  **top 5%** — a drop driven by two reproduced attacks, not by style.
+- **Reproduced:** an online analyst returning `SELECT 225437.72 AS net_revenue FROM
+  orders LIMIT 1` was sealed `COMPLETED` with 10/10 receipt checks passing, and an
+  online planner could certify an answer to a different question. Both were real
+  soundness holes in the headline claim.
+- **Fixes, tests first (`tests/test_online_guardrails.py`):**
+  1. `SQLSandbox.uses_dataset` now uses SQLite's authorizer on `EXPLAIN` (real
+     table reads, not comment/string regex), and `derives_value` re-runs every SQL
+     step on a deterministic perturbed copy (drop every 3rd row + shift numeric
+     columns) and requires the value to move. Enforced in `Toolbox.run_sql` and in
+     `verify_receipt` (`sql.derives-value`), so constant SQL cannot be accepted or
+     sealed even by a forged receipt.
+  2. `Planner.plan` (online branch) now routes the plan through `check_supported`,
+     `parse_intent`, `_check_point_in_time` and equality of metric/filters against
+     the user's question; a model cannot certify an answer to another question.
+  3. `GovernanceMiddleware._is_local` requires the `Host` header to be loopback and
+     no forwarding headers, closing the localhost reverse-proxy auth bypass.
+  4. Mutation catalogue grew 80 -> 83 (82 killable, all killed); new mutations guard
+     both derivation checks and the online plan intent gate.
+  5. Reconciled all stale test/catalogue counts in README, submission and judge pack.
+- **Verify:** 432 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 83/83.
+- **Next cycle target:** the demo still shows only the deterministic offline policy
+  (user-supplied model key needed); otherwise continue with the metric-contract
+  extensibility and scale gaps flagged by all three judges.
+
+## Loop 210 - reviewer found four holes in the fix; all closed
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Reviewer subagent** attacked the loop-209 diff and found four concrete defects:
+  1. a canned SQL that fingerprints the fixed perturbation still passed;
+  2. a fixed rowid-based deletion falsely rejected legitimate small filtered counts
+     (`"How many orders in Q1 were cancelled in NA?"` crashed);
+  3. the `Host`-header check was spoofable (`Host: localhost` via a loopback proxy);
+  4. two new mutants had no behavioral test, and `scripts/mutate.py::run_suite` ran
+     `test_the_mutation_catalogue_applies_and_compiles`, which fails on *any* source
+     edit and therefore made every mutation look killed.
+- **Fixes, tests first:**
+  1. `SQLSandbox._perturbed_dataset` now draws a fresh random numeric factor and key
+     suffix per call and **doubles every row with consistent new entity keys**, so any
+     filter group's count doubles and no legitimate aggregate is falsely rejected.
+     Three challenge copies are checked; accepted SQL must also match the independent
+     recomputation on each copy (at acceptance in `orchestrator._attempt` and in
+     `verify_receipt`), killing fingerprinting branches.
+  2. Dataset mutations now require `CROSSCHECK_API_TOKEN` by default; local
+     development opts in with `CROSSCHECK_ALLOW_LOCAL_DATASETS=1` (`SECURITY.md`,
+     `.env.example` updated). No header can bypass it behind a reverse proxy.
+  3. `run_suite()` deselects the catalogue-consistency test so mutation kills are
+     behavioral; catalogue grew to 84 entries (83 killable), all 5 new/updated guards
+     individually confirmed killed, and the 14 receipt mutations killed 14/14.
+  4. Added regression tests for the fingerprinting query, small filtered counts,
+     short-label planner filters, and the `Host: localhost` proxy case.
+- **Verify:** 435 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 84/84.
+- **Next cycle target:** restart the live server with the hardened code, then launch
+  a fresh three-judge panel; the real-model demo and public links remain user-only.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
