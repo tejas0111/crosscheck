@@ -36,7 +36,7 @@ def _dataset(path: str) -> Dataset:
 
 def _run(args: argparse.Namespace) -> int:
     settings = Settings()
-    events, runs = EventStore(), RunStore()
+    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
     orchestrator = Orchestrator(settings, events, runs)
     outcomes = orchestrator.start_all(
         args.question, _dataset(args.dataset), pace_ms=args.pace_ms

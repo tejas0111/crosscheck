@@ -263,6 +263,12 @@ def test_monthly_recurring_revenue_is_still_mrr():
     assert intent.metric == "mrr"
 
 
+def test_how_much_did_we_sell_in_a_month_is_revenue():
+    intent = parse_intent("How much did we sell in July 2026?", ("revenue", "order_count", "aov"))
+    assert intent.metric == "revenue"
+    assert (intent.start, intent.end) == ("2026-07-01", "2026-07-31")
+
+
 @pytest.mark.parametrize(
     "question,start,end",
     [

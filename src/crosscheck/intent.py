@@ -36,7 +36,7 @@ METRIC_PATTERNS = {
     "mrr": r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue",
     "aov": r"average order value|\baov\b",
     "order_count": r"how many orders|order count|number of orders|count of orders|orders were",
-    "revenue": r"\brevenue\b|\bsales\b|\bnet\b",
+    "revenue": r"\brevenue\b|\bsales\b|\bnet\b|\bsell\b|\bsold\b",
 }
 
 
@@ -180,17 +180,21 @@ def check_supported(question: str, metrics: tuple[str, ...]) -> None:
 def named_metrics(question: str, metrics: tuple[str, ...]) -> list[str]:
     """Every metric the question names, in the pack's order (never silently one)."""
     q = question.lower()
-    named = [
+    declared = [
+        definition.name
+        for definition in custom_metrics()
+        if definition.name in metrics
+        and any(re.search(rf"\b{re.escape(keyword)}", q) for keyword in definition.keywords)
+    ]
+    if declared:
+        # An explicitly declared metric keyword takes precedence over a generic
+        # built-in verb ("How many units did we sell?" is units, not revenue).
+        return declared
+    return [
         metric
         for metric in metrics
         if metric in METRIC_PATTERNS and re.search(METRIC_PATTERNS[metric], q)
     ]
-    for definition in custom_metrics():
-        if definition.name in metrics and any(
-            re.search(rf"\b{re.escape(keyword)}", q) for keyword in definition.keywords
-        ):
-            named.append(definition.name)
-    return named
 
 
 # Words that may follow a filter preposition. Anything else would have to be

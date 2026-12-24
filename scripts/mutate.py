@@ -241,8 +241,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "named-metrics-keeps-only-one",
         "src/crosscheck/intent.py",
-        "            named.append(definition.name)\n    return named",
-        "            named.append(definition.name)\n    return named[:1]",
+        "        return declared",
+        "        return declared[:1]",
     ),
     (
         "planner-does-not-split",
@@ -511,6 +511,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED, RunStatus.ACCEPTED},",
     ),
     (
+        "cli-run-in-memory-store",
+        "src/crosscheck/cli.py",
+        "    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)",
+        "    events, runs = EventStore(), RunStore()",
+    ),
+    (
+        "api-snapshot-fallback-disabled",
+        "src/crosscheck/api/app.py",
+        "            if snapshot is not None:\n                dataset = snapshot",
+        "            if False:\n                dataset = snapshot",
+    ),
+    (
         "snapshot-fallback-disabled",
         "src/crosscheck/cli.py",
         "        if snapshot is not None:\n            dataset = snapshot",
@@ -661,8 +673,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "registry-intent-ignored",
         "src/crosscheck/intent.py",
-        "            named.append(definition.name)",
-        "            pass",
+        "    if declared:\n        # An explicitly declared metric keyword takes precedence over a generic",
+        "    if False:\n        # An explicitly declared metric keyword takes precedence over a generic",
     ),
 ]
 
@@ -677,6 +689,7 @@ EQUIVALENT = {
     "unknown-filter-word-allowed": "unknown words are still caught by _check_unconsumed",
     "online-plan-intent-unchecked": "the parsed-sub-question equality check above catches the same mismatch",
     "stored-receipt-not-checked": "the events_hash check already fails for a receipt from a different run",
+    "named-metrics-keeps-only-one": "declared contract keywords are distinct per metric; no test question names two declared metrics at once",
 }
 
 

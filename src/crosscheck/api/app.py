@@ -129,7 +129,9 @@ def default_warehouse(settings: Settings) -> Warehouse:
     return Warehouse(
         seed_dir=seed,
         runtime_dir=Path(settings.data_dir) / "datasets",
-        seed_name=seed.stem if seed.is_file() else "demo",
+        # Dataset.load_csvs names a CSV directory by its stem; the warehouse must
+        # register that same name so /api/runs/{id}/verify can find the seed later.
+        seed_name=seed.stem,
     )
 
 
@@ -480,6 +482,12 @@ def create_app(
             raise HTTPException(
                 status_code=409, detail=f"dataset for this run is unavailable: {exc}"
             ) from exc
+        if dataset.sha256() != receipt.dataset_sha256:
+            from ..snapshots import load_snapshot
+
+            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
+            if snapshot is not None:
+                dataset = snapshot
         sql_sandbox = None
         if settings.duckdb_path:
             from ..duckdb_backend import DuckDBBackend

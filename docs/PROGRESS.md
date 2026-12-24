@@ -3465,6 +3465,29 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel against the fixed build;
   user-only gaps remain public repo, hosted video, model API key, Devpost filing.
 
+## Loop 234 - panel round 57, CLI persistence and API snapshot fallback
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 57** (three fresh judges): weighted **7.10 / 6.85 / 6.60**, rank
+  **top 5-10%**.
+- **Reproduced and fixed (skeptical judge's critical durability finding):**
+  `cli.py:_run` constructed `EventStore(), RunStore()` with `:memory:` defaults,
+  so `crosscheck run` discarded its event log even with `CROSSCHECK_DB` set and
+  `verify --db` / `verify-chain` failed. Now uses `settings.db_path`. Added
+  `tests/test_cli_persistence.py` (CLI run + persisted chain + `verify --db`)
+  and mutation `cli-run-in-memory-store` (killed).
+- **Also fixed:** API `/verify` now falls back to the immutable snapshot when
+  the live dataset hash differs (test + mutation `api-snapshot-fallback-disabled`);
+  `default_warehouse` registers CSV directories by their stem so verify can find
+  the seed; `sell|sold` added to revenue phrasing (`"How much did we sell in July
+  2026?"`), with declared contract keywords taking precedence over generic
+  built-in verbs. Added `named-metrics-keeps-only-one` to the equivalent list.
+- **Verify:** 484 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 103/103 (94 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
