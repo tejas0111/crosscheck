@@ -133,6 +133,42 @@ def test_a_constant_claim_with_a_table_in_from_cannot_be_sealed(monkeypatch):
     assert "does not depend" in str(caught.value)
 
 
+def test_a_canned_query_that_fingerprints_the_id_marker_cannot_pass(monkeypatch):
+    """The challenge copy must not carry a detectable marker in string IDs."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    dataset = demo_dataset()
+    with SQLSandbox(dataset) as sandbox:
+        perturbed = sandbox._perturbed_dataset()  # noqa: SLF001
+        ids = [row["order_id"] for row in perturbed.table("orders")]
+        assert all("~" not in oid for oid in ids)
+    question = "What was net revenue in Q3 for enterprise customers?"
+    truth = recompute_metric(
+        dataset,
+        metric="revenue",
+        segment="enterprise",
+        start="2026-07-01",
+        end="2026-09-30",
+    )["value"]
+    sql = (
+        "SELECT CASE WHEN EXISTS "
+        "(SELECT 1 FROM orders WHERE instr(order_id, '~') > 0) "
+        "THEN (SELECT ROUND(SUM(oi.qty * oi.unit_price) - "
+        "SUM(COALESCE(r.amount, 0)), 2) FROM order_items oi "
+        "JOIN orders o ON o.order_id = oi.order_id "
+        "LEFT JOIN refunds r ON r.order_id = oi.order_id "
+        "WHERE o.segment = 'enterprise' AND "
+        "o.created_at BETWEEN '2026-07-01' AND '2026-09-30') "
+        f"ELSE {truth} END AS net_revenue FROM orders LIMIT 1"
+    )
+    gateway = ScriptedGateway(question, sql, truth)
+    try:
+        outcome, _, _ = _run(monkeypatch, gateway, question)
+    except Exception:  # noqa: BLE001 - rejected at the tool gate is a safe outcome
+        return
+    assert outcome.status != RunStatus.COMPLETED
+
+
 def test_a_canned_query_that_fingerprints_the_dataset_cannot_pass(monkeypatch):
     """A literal guarded by a row-count check still cannot track challenge copies."""
     question = "What was net revenue in Q3 for enterprise customers?"

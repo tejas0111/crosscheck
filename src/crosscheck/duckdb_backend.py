@@ -179,17 +179,32 @@ class DuckDBBackend:
             text_numeric.append(bool(row and row[0]))
         return names, declared_numeric, text_numeric
 
+    @staticmethod
+    def _clone_expr(q: str, is_num: bool, salt: int) -> str:
+        """A unique, join-consistent key expression with no fixed marker.
+
+        HASH(q) + salt is deterministic per original ID within a probe (so joins
+        across tables stay consistent), changes between probes, and has negligible
+        collision probability.
+        """
+        if is_num:
+            return f"(CAST({q} AS BIGINT) + {salt})"
+        return (
+            f"CASE WHEN REGEXP_MATCHES({q}, '[0-9]+$') "
+            f"THEN REGEXP_REPLACE({q}, '[0-9]+$', CAST(HASH({q}) + {salt} AS VARCHAR)) "
+            f"ELSE {q} || CAST(HASH({q}) + {salt} AS VARCHAR) END"
+        )
+
     def _challenge_tables(self) -> None:
-        """Build fresh randomized doubled challenge copies as DuckDB temp tables."""
+        """Build fresh randomized challenge copies as DuckDB temp tables."""
         assert self._conn is not None
         rng = random.Random(secrets.randbits(64))
         factor = rng.uniform(1.15, 2.2)
         shift = rng.uniform(0.05, 0.5)
-        suffix = "~" + secrets.token_hex(4)
+        copies = rng.randint(2, 3)
         for table in self.tables:
             names, declared_numeric, text_numeric = self._column_info(table)
             scaled: list[str] = []
-            clone: list[str] = []
             for name, is_num, is_text_num in zip(
                 names, declared_numeric, text_numeric, strict=True
             ):
@@ -202,17 +217,23 @@ class DuckDBBackend:
                 else:
                     expr = q
                 scaled.append(f"{expr} AS {q}")
-                if name == "id" or name.endswith("_id"):
-                    if is_num:
-                        clone.append(f"(CAST({q} AS BIGINT) + 1000000000) AS {q}")
+            clones: list[str] = []
+            for _ in range(copies - 1):
+                salt = rng.randint(10**6, 10**9)
+                clone: list[str] = []
+                for name, is_num, _is_text_num in zip(
+                    names, declared_numeric, text_numeric, strict=True
+                ):
+                    q = f'"{name}"'
+                    if name == "id" or name.endswith("_id"):
+                        clone.append(f"{self._clone_expr(q, is_num, salt)} AS {q}")
                     else:
-                        clone.append(f"({q} || '{suffix}') AS {q}")
-                else:
-                    clone.append(f"{q} AS {q}")
+                        clone.append(f"{q} AS {q}")
+                clones.append(" UNION ALL SELECT " + ", ".join(clone) + " FROM s")
             self._conn.execute(
                 f'CREATE TEMP TABLE "{table}" AS '
                 f'WITH s AS (SELECT {", ".join(scaled)} FROM main."{table}") '
-                f'SELECT * FROM s UNION ALL SELECT {", ".join(clone)} FROM s'
+                f'SELECT * FROM s{"".join(clones)}'
             )
 
     def _drop_challenge_tables(self) -> None:

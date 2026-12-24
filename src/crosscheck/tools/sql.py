@@ -104,17 +104,59 @@ class SQLSandbox:
         return reads
 
     def _perturbed_dataset(self) -> Dataset:
-        """A fresh random challenge copy: numeric measures shift, rows are doubled.
+        """A fresh random challenge copy with no fixed fingerprint.
 
-        Every row is duplicated with a consistent new entity key, so *any* filter
-        group's count doubles and any numeric measure moves - no legitimate aggregate
-        can be falsely rejected on a small filtered subset. The factor and key suffix
-        are drawn per call, so a canned query cannot fingerprint the challenge copy.
+        Each row is repeated `copies` (2-4, drawn per call) with collision-free,
+        shape-preserving entity keys shared across all tables so joins stay
+        consistent, and numeric measures are scaled by a fresh random factor.
+        Every filter group's count and every numeric measure moves, so no
+        legitimate aggregate is falsely rejected, while a canned query cannot
+        recognise the challenge copy by a marker substring or a fixed row count.
         """
         rng = random.Random(secrets.randbits(64))
         factor = rng.uniform(1.15, 2.2)
         shift = rng.uniform(0.05, 0.5)
-        suffix = "~" + secrets.token_hex(4)
+        copies = rng.randint(2, 3)
+
+        # Collect every entity key and its shape so clones are unique and joins remain
+        # consistent across orders, order_items, refunds, accounts, subscriptions...
+        keys: dict[Any, tuple[str, int, int]] = {}
+        for rows in self._dataset.tables.values():
+            for row in rows:
+                for col, value in row.items():
+                    if col != "id" and not col.endswith("_id"):
+                        continue
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        keys.setdefault(value, ("int", 0, 0))
+                    elif isinstance(value, str):
+                        match = re.search(r"(\d+)$", value)
+                        if match:
+                            keys.setdefault(
+                                value,
+                                ("str", int(match.group(1)), len(match.group(1))),
+                            )
+                        else:
+                            keys.setdefault(value, ("word", 0, len(value)))
+        max_num = max(
+            (v[1] for v in keys.values() if v[0] in {"int", "str"}), default=0
+        )
+        base = max_num + 1 + rng.randint(1000, 10_000)
+        counter = 0
+        clone_keys: dict[Any, list[Any]] = {}
+        for value, (kind, _num, text_width) in keys.items():
+            variants = [value]
+            for _ in range(copies - 1):
+                counter += 1
+                candidate = base + counter
+                if kind == "int":
+                    variants.append(candidate)
+                elif kind == "str":
+                    prefix = re.sub(r"\d+$", "", str(value)) or "K-"
+                    variants.append(prefix + str(candidate).zfill(max(text_width, 6)))
+                else:
+                    variants.append(str(value) + str(candidate))
+            clone_keys[value] = variants
+
         tables: dict[str, list[dict[str, Any]]] = {}
         for table, rows in self._dataset.tables.items():
             columns = self._dataset.columns_for(table)
@@ -130,23 +172,23 @@ class SQLSandbox:
                     if r.get(col) is not None
                 )
             }
-            doubled = []
+            perturbed: list[dict[str, Any]] = []
             for row in rows:
-                scaled = dict(row)
-                for col in numeric:
-                    value = scaled.get(col)
-                    if isinstance(value, (int, float)) and not isinstance(value, bool):
-                        scaled[col] = round(float(value) * factor + shift, 4)
-                clone = dict(scaled)
-                for col in columns:
-                    if col == "id" or col.endswith("_id"):
+                for copy_index in range(copies):
+                    clone = dict(row)
+                    for col in numeric:
                         value = clone.get(col)
-                        if isinstance(value, str):
-                            clone[col] = value + suffix
-                        elif isinstance(value, int) and not isinstance(value, bool):
-                            clone[col] = value + 10**9
-                doubled.extend([scaled, clone])
-            tables[table] = doubled
+                        if isinstance(value, (int, float)) and not isinstance(value, bool):
+                            clone[col] = round(float(value) * factor + shift, 4)
+                    if copy_index:
+                        for col in columns:
+                            if col == "id" or col.endswith("_id"):
+                                value = clone.get(col)
+                                mapped = clone_keys.get(value)
+                                if mapped is not None:
+                                    clone[col] = mapped[copy_index]
+                    perturbed.append(clone)
+            tables[table] = perturbed
         return Dataset(name=self._dataset.name, tables=tables, columns=self._dataset.columns)
 
     def derives_value(

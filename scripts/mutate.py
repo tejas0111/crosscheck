@@ -481,6 +481,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "challenge-id-marker",
+        "src/crosscheck/tools/sql.py",
+        '                    prefix = re.sub(r"\\d+$", "", str(value)) or "K-"',
+        '                    prefix = "~"',
+    ),
+    (
         "duckdb-pushdown-not-used",
         "src/crosscheck/orchestrator.py",
         "        sql_backend: Any\n        if self.settings.duckdb_path:\n            from .duckdb_backend import DuckDBBackend",

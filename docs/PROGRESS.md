@@ -3313,6 +3313,30 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 226 - panel round 50, close the ID-marker challenge bypass
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 50** (three fresh judges): weighted **6.85 / 6.85 / 6.45**, rank
+  **top 5-10%** — flat. Sponsor engineer reproduced a **real bypass** of the
+  anti-canned-SQL guard: `_perturbed_dataset` stamped cloned IDs with `"~"+hex`,
+  so `CASE WHEN EXISTS (... instr(order_id,'~')>0) THEN rigorous ELSE <memorized>`
+  passed `derives_value` and all 22 receipt checks.
+- **Fixed, tests first:** challenge copies now use collision-free, shape-preserving
+  entity keys with **no fixed marker**, shared across tables so joins stay
+  consistent, and a random 2-3x row multiplication plus random numeric scale per
+  probe (both SQLite and DuckDB backends). Added
+  `test_a_canned_query_that_fingerprints_the_id_marker_cannot_pass` and mutation
+  `challenge-id-marker` (behaviorally killed).
+- **Honest docs:** re-measured scale (50k orders: 6,520 ms / 369 MB SQLite;
+  1,783 ms / 432 MB DuckDB), updated `docs/SCALE.md`, `README.md`,
+  `docs/DUCKDB.md`, `SECURITY.md`; disclosed the 01:22 walkthrough narration vs
+  unchanged frame mismatch in `docs/demo/NOTES.md`.
+- **Verify:** 469 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 97/97 (89 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
