@@ -26,6 +26,17 @@ def _suite():
     return module
 
 
+def test_all_twenty_adversarial_openings_are_valid_sql():
+    """A harness typo must not be misreported as a protocol failure."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    suite = _suite()
+    dataset, _ = synthetic_warehouse(1)
+    with SQLSandbox(dataset) as sandbox:
+        for _name, (_family, sql) in suite.OPENINGS.items():
+            sandbox.execute(sql)  # raises SQLError on a bad opening query
+
+
 def test_twenty_heterogeneous_wrong_openings_yield_no_false_accept():
     suite = _suite()
     assert len(suite.OPENINGS) == 20

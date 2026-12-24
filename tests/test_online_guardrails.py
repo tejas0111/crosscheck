@@ -288,6 +288,47 @@ def test_a_policy_fallback_receipt_declares_its_provenance(monkeypatch):
     assert any(c.name == "model.provenance" and not c.ok for c in forged_checks)
 
 
+def test_online_planner_still_supports_grouped_by_segment(monkeypatch):
+    """Enabling a model must not remove the documented grouped-question path."""
+    from crosscheck.agents.planner import Planner
+    from crosscheck.budget import Budget
+    from crosscheck.dataset import demo_dataset
+    from crosscheck.tools.registry import Toolbox
+    from crosscheck.tools.sql import SQLSandbox
+
+    class PlannerGateway:
+        name = "fake"
+        calls = 0
+
+        def complete(self, system, user):
+            self.calls += 1
+            return ModelResponse(
+                text=json.dumps(
+                    {
+                        "sub_questions": [
+                            {
+                                "id": "sq-1",
+                                "question": user,
+                                "metric": "revenue",
+                                "filters": {},
+                            }
+                        ],
+                        "success_criteria": "agree",
+                    }
+                )
+            )
+
+    ds = demo_dataset()
+    toolbox = Toolbox(ds, SQLSandbox(ds), Budget())
+    planner = Planner(PlannerGateway(), Budget(), toolbox)
+    assert planner.online is True
+    plan = planner.plan("What was net revenue by segment in Q3?")
+    assert len(plan.sub_questions) == 3
+    assert {sq.filters.get("segment") for sq in plan.sub_questions} == {
+        "enterprise", "midmarket", "smb"
+    }
+
+
 def test_resume_cannot_bypass_the_derivation_guard(monkeypatch):
     """A crash between agreement and acceptance must not skip the provenance check."""
     from crosscheck.tools.sql import SQLSandbox

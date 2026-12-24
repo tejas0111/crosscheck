@@ -70,7 +70,7 @@ OPENINGS: dict[str, tuple[str, str]] = {
     "avg-instead-of-sum": ("wrong-aggregate", "SELECT AVG(oi.qty * oi.unit_price) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE " + WHERE),
     "count-instead-of-sum": ("wrong-aggregate", "SELECT COUNT(*) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE " + WHERE),
     "gross-and-all-time": ("compound", "SELECT ROUND(SUM(oi.qty * oi.unit_price), 2) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id"),
-    "constant-times-count": ("hardcoded-scaled", f"SELECT 97653.58 * COUNT(*) / 620 FROM orders WHERE {WHERE}"),
+    "constant-times-count": ("hardcoded-scaled", f"SELECT 97653.58 * COUNT(*) / 620 FROM orders o WHERE {WHERE}"),
     "empty-result": ("no-data", "SELECT ROUND(SUM(oi.qty * oi.unit_price), 2) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.segment = 'enterprise' AND o.created_at < '1900-01-01'"),
     "wrong-table-scope": ("wrong-scope", "SELECT ROUND(SUM(amount), 2) FROM refunds r JOIN orders o ON o.order_id = r.order_id WHERE " + WHERE),
 }

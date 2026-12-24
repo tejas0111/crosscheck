@@ -46,7 +46,54 @@ def _parse_if_possible(question: str, pack: MetricPack, default_year: int | None
 class Planner(Agent):
     role = "planner"
 
+    def _grouped_plan(self, question: str) -> Plan | None:
+        """Decompose 'by segment' into self-contained verified parts (any model mode)."""
+        grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", question.lower())
+        if not grouped:
+            return None
+        pack = pack_for(self.toolbox.dataset.table_names)
+        default_year = _default_year(self.toolbox.dataset)
+        stripped = question[: grouped.start()] + question[grouped.end() :]
+        check_supported(stripped, pack.metrics)
+        named = named_metrics(question, pack.metrics)
+        if len(named) != 1:
+            raise UnsupportedQuestion(
+                "A grouped question must name exactly one metric: "
+                f"{', '.join(pack.metrics)}."
+            )
+        filters = parse_filters(stripped, default_year)
+        _check_point_in_time(filters, pack.name)
+        table = "orders" if pack.name == "warehouse" else "accounts"
+        present = {
+            str(row.get("segment"))
+            for row in self.toolbox.dataset.table(table)
+            if row.get("segment")
+        }
+        segments = [s for s in SEGMENTS if s in present] or list(SEGMENTS)
+        base = stripped.strip().rstrip("?")
+        return Plan(
+            sub_questions=[
+                SubQuestion(
+                    id=f"sq-{index + 1}",
+                    question=f"{base} for {segment} customers?",
+                    metric=named[0],
+                    filters={**filters, "segment": segment},
+                )
+                for index, segment in enumerate(segments)
+            ],
+            success_criteria=(
+                "Every segment must be reproduced by a second, independent "
+                "method. The segments partition the orders, so their verified "
+                "sum is the unfiltered total by construction."
+            ),
+        )
+
     def plan(self, question: str) -> Plan:
+        # Grouped decomposition is a protocol property, not an offline-only feature:
+        # online mode must support the same questions without a regression.
+        grouped_plan = self._grouped_plan(question)
+        if grouped_plan is not None:
+            return grouped_plan
         if self.online:
             dataset = self.toolbox.dataset
             schema = ", ".join(
@@ -98,46 +145,6 @@ class Planner(Agent):
         # model - the same Plan schema and the same downstream protocol are used either way.
         pack = pack_for(self.toolbox.dataset.table_names)
         default_year = _default_year(self.toolbox.dataset)
-        # "by segment" is answerable as one verified run per segment - the parts
-        # reconcile to the total because each is the same metric with one filter.
-        grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", question.lower())
-        if grouped:
-            stripped = question[: grouped.start()] + question[grouped.end() :]
-            check_supported(stripped, pack.metrics)
-            named = named_metrics(question, pack.metrics)
-            if len(named) != 1:
-                raise UnsupportedQuestion(
-                    "A grouped question must name exactly one metric: "
-                    f"{', '.join(pack.metrics)}."
-                )
-            filters = parse_filters(stripped, default_year)
-            _check_point_in_time(filters, pack.name)
-            table = "orders" if pack.name == "warehouse" else "accounts"
-            present = {
-                str(row.get("segment"))
-                for row in self.toolbox.dataset.table(table)
-                if row.get("segment")
-            }
-            segments = [s for s in SEGMENTS if s in present] or list(SEGMENTS)
-            # Each part gets a self-contained question naming its segment, so its
-            # receipt's question binding verifies independently of the grouped ask.
-            base = stripped.strip().rstrip("?")
-            return Plan(
-                sub_questions=[
-                    SubQuestion(
-                        id=f"sq-{index + 1}",
-                        question=f"{base} for {segment} customers?",
-                        metric=named[0],
-                        filters={**filters, "segment": segment},
-                    )
-                    for index, segment in enumerate(segments)
-                ],
-                success_criteria=(
-                    "Every segment must be reproduced by a second, independent "
-                    "method. The segments partition the orders, so their verified "
-                    "sum is the unfiltered total by construction."
-                ),
-            )
         named = named_metrics(question, pack.metrics)
         if len(named) > 1:
             # A compound question becomes one verified part per metric, never just

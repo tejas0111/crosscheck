@@ -36,8 +36,8 @@ filters:
 | accepted-correct (after a dispute) | 0 (0) |
 | **accepted-wrong (false accept)** | **0** |
 | escalated (no answer published) | 48 |
-| rejected-at-tool (no receipt) | 9 |
-| failed | 3 |
+| rejected-at-tool (no receipt) | 12 |
+| failed | 0 |
 
 **0 false accepts, 0 recoveries.** The honest reading is that the protocol is
 **fail-safe but not self-repairing** on arbitrary wrong SQL: when the verifier

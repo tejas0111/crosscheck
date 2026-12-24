@@ -296,7 +296,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "grouping-not-expanded",
         "src/crosscheck/agents/planner.py",
-        "        if grouped:",
+        "        if grouped_plan is not None:",
         "        if False:",
     ),
     (

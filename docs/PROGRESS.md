@@ -3337,6 +3337,28 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 227 - panel round 51, two concrete harness/planner bugs
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 51** (three fresh judges): weighted **7.45 / 7.10 / 6.50**, rank
+  **top 5%** — average ~7.0, up from ~6.7. Veteran scored Technical
+  Architecture 9/10, crediting the unmarked randomized challenge fix.
+- **Fixed from their reports, tests first:**
+  1. `scripts/adversarial_eval.py`'s `constant-times-count` opening used `o.segment`
+     without an `o` alias, so 3 "failed" runs were harness typos. Fixed, added
+     `test_all_twenty_adversarial_openings_are_valid_sql`, and re-ran the suite:
+     60 runs, **0 accepted-wrong, 0 recovered, 48 escalated, 12 rejected-at-tool,
+     0 failed**; `docs/EVALUATION.md` and `SUBMISSION.md` corrected.
+  2. Online planner called `check_supported()` on the raw grouped question and
+     refused "net revenue by segment" that offline mode answered in 3 parts.
+     Extracted `_grouped_plan()` used in both modes; added
+     `test_online_planner_still_supports_grouped_by_segment`.
+- **Verify:** 471 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 97/97 (89 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
