@@ -18,6 +18,10 @@ _UNSUPPORTED = re.compile(
     r"month to date|quarter to date|ytd|mtd|yesterday|today|lately|recently|per|by|"
     r"largest|smallest|top|bottom|excluding|except|only|more than|less than|at least|"
     r"gross|profit|margin|"
+    # Temporal granularity the single-metric protocol cannot compute: silently
+    # answering "monthly revenue" with an annual total would be a wrong answer
+    # certified by both methods.
+    r"monthly|annual|yearly|quarterly|weekly|daily|"
     # Month and season words are not understood, so they must not be dropped.
     # 'may' is included deliberately: over-refusing beats certifying the wrong period.
     r"january|february|march|april|may|june|july|august|september|october|november|"
@@ -156,6 +160,12 @@ def check_supported(question: str, metrics: tuple[str, ...]) -> None:
             reverse=True,
         ):
             lowered = lowered.replace(phrase.lower(), " ")
+    # Recognised metric aliases (e.g. "monthly recurring" for MRR) are domain
+    # vocabulary, not an unsupported temporal granularity.
+    for metric in metrics:
+        pattern = METRIC_PATTERNS.get(metric)
+        if pattern:
+            lowered = re.sub(pattern, " ", lowered)
     # An explicit "<month> <year>" is a precise period, not an unsupported month
     # name or relative date.
     lowered = _MONTH_YEAR.sub(" ", lowered)

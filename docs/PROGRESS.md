@@ -3431,6 +3431,26 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 232 - panel round 56, close a silent temporal misparse
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 56** (three fresh judges): weighted **6.85 / 6.85 / 6.45**, rank
+  **top 5-10%**. Sponsor independently confirmed 93% coverage (4085 stmts).
+- **Reproduced and fixed (veteran's critical finding):** `"Show me monthly revenue
+  for 2026"` was accepted live (`run_1b5123961836`) with an annual total
+  `$1,012,645.27` and a 24/24 passing receipt - `monthly` was in `_CONSUMED`
+  but not in `_UNSUPPORTED`, so both methods agreed on a misread question. Added
+  temporal granularity terms (`monthly|annual|yearly|quarterly|weekly|daily`) to
+  `_UNSUPPORTED`, while stripping recognised metric aliases (e.g. `monthly
+  recurring` for MRR) before the check so MRR phrasing remains valid. Added 6
+  tests in `tests/test_intent.py` and mutation `granularity-silently-allowed`
+  (behaviorally killed).
+- **Verify:** 481 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 101/101 (93 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

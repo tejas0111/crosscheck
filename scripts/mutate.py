@@ -427,6 +427,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                pass",
     ),
     (
+        "granularity-silently-allowed",
+        "src/crosscheck/intent.py",
+        '    r"monthly|annual|yearly|quarterly|weekly|daily|"',
+        '    r""',
+    ),
+    (
         "definition-approval-skipped",
         "src/crosscheck/receipts.py",
         "    approval = approved_definition_check(receipt, approved_definitions)",

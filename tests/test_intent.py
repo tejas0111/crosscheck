@@ -243,6 +243,27 @@ def test_quarters_and_years_are_not_mistaken_for_entity_ids():
 
 
 @pytest.mark.parametrize(
+    "question",
+    [
+        "Show me monthly revenue for 2026",
+        "What was annual revenue in 2026?",
+        "weekly revenue in Q3",
+        "quarterly revenue in 2026",
+        "daily revenue in July 2026",
+    ],
+)
+def test_temporal_granularity_it_cannot_compute_is_refused(question):
+    """'monthly revenue' must not be silently certified as an annual total."""
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count", "aov"))
+
+
+def test_monthly_recurring_revenue_is_still_mrr():
+    intent = parse_intent("What was monthly recurring revenue?", ("mrr",))
+    assert intent.metric == "mrr"
+
+
+@pytest.mark.parametrize(
     "question,start,end",
     [
         ("net revenue in July 2026", "2026-07-01", "2026-07-31"),
