@@ -263,6 +263,36 @@ def test_monthly_recurring_revenue_is_still_mrr():
     assert intent.metric == "mrr"
 
 
+@pytest.mark.parametrize(
+    "question,start,end",
+    [
+        (
+            "What was net revenue for enterprise customers from 2026-07-01 to 2026-09-30?",
+            "2026-07-01",
+            "2026-09-30",
+        ),
+        ("What was net revenue between 2026-07-01 and 2026-09-30?", "2026-07-01", "2026-09-30"),
+    ],
+)
+def test_explicit_iso_date_ranges_are_not_expanded_to_a_year(question, start, end):
+    """'from X to Y' must never silently become a full-year total."""
+    intent = parse_intent(question, ("revenue", "order_count", "aov"))
+    assert (intent.start, intent.end) == (start, end)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was net revenue from 2026-07-01 to 2026-09-30 and in Q1 2026?",
+        "What was net revenue from 2026-09-30 to 2026-07-01?",
+        "What was net revenue from 2026-07-01 to 2026-09-30 or 2025-01-01 to 2025-03-31?",
+    ],
+)
+def test_conflicting_or_inverted_date_ranges_are_refused(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count", "aov"))
+
+
 def test_how_much_did_we_sell_in_a_month_is_revenue():
     intent = parse_intent("How much did we sell in July 2026?", ("revenue", "order_count", "aov"))
     assert intent.metric == "revenue"

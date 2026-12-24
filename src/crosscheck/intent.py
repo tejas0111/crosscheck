@@ -343,11 +343,21 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
     segment = segments[0] if segments else None
     start: str | None = None
     end: str | None = None
-    quarters = {f"q{value}" for value in re.findall(r"\bq([1-4])\b", q)}
+    # Explicit ISO ranges ("from X to Y", "between X and Y") take precedence over
+    # year/quarter fallback - dropping them would silently certify a different period.
+    _ISO_RANGE = re.compile(
+        r"\b(?:between|from)\s+(\d{4}-\d{2}-\d{2})\s+(?:and|to)\s+"
+        r"(\d{4}-\d{2}-\d{2})\b"
+    )
+    ranges = _ISO_RANGE.findall(q)
+    q_no_range = _ISO_RANGE.sub(" ", q)
+    if len(ranges) > 1:
+        raise UnsupportedQuestion("This question names more than one date range.")
+    quarters = {f"q{value}" for value in re.findall(r"\bq([1-4])\b", q_no_range)}
     quarters |= {
         SPELLED_QUARTERS[value]
         for value in re.findall(
-            r"\b(first|1st|second|2nd|third|3rd|fourth|4th)\s+quarter\b", q
+            r"\b(first|1st|second|2nd|third|3rd|fourth|4th)\s+quarter\b", q_no_range
         )
     }
     if len(quarters) > 1:
@@ -356,19 +366,28 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
             "I verify one claim at a time."
         )
     quarter_key = next(iter(quarters), None)
-    years = set(re.findall(r"\b(20\d\d)\b", q))
+    years = set(re.findall(r"\b(20\d\d)\b", q_no_range))
     if quarter_key and len(years) > 1:
         raise UnsupportedQuestion(
             f"This question names more than one year ({', '.join(sorted(years))}); "
             "I verify one claim at a time."
         )
-    year_match = re.search(r"\b(20\d\d)\b", q)
-    named_months = _MONTH_YEAR.findall(q)
+    year_match = re.search(r"\b(20\d\d)\b", q_no_range)
+    named_months = _MONTH_YEAR.findall(q_no_range)
     if len(named_months) > 1:
         raise UnsupportedQuestion(
             "This question names more than one month; I verify one claim at a time."
         )
-    if named_months:
+    if ranges:
+        start, end = ranges[0]
+        if start > end:
+            raise UnsupportedQuestion("The date range ends before it starts.")
+        if quarter_key or named_months or year_match or len(re.findall(r"\b20\d\d\b", q)) > 2:
+            raise UnsupportedQuestion(
+                "This question mixes an explicit date range with another period; "
+                "I verify one claim at a time."
+            )
+    elif named_months:
         month_word, year = named_months[0]
         month = MONTHS[month_word.lower()]
         last_day = calendar.monthrange(int(year), month)[1]
@@ -384,12 +403,8 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
             year = str(default_year)
         suffix_start, suffix_end = QUARTERS[quarter_key]
         start, end = f"{year}-{suffix_start}", f"{year}-{suffix_end}"
-    else:
-        months = re.search(r"between\s+(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})", q)
-        if months:
-            start, end = months.group(1), months.group(2)
-        elif year_match:
-            start, end = f"{year_match.group(1)}-01-01", f"{year_match.group(1)}-12-31"
+    elif year_match:
+        start, end = f"{year_match.group(1)}-01-01", f"{year_match.group(1)}-12-31"
     out: dict[str, str] = {}
     if segment:
         out["segment"] = segment

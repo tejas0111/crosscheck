@@ -3520,6 +3520,25 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 237 - panel round 59, close a +187% silent misparse
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 59** (three fresh judges): weighted **7.85 / 7.10 / 6.10**, rank
+  **top 2-10%** — sponsor 9/8/6/8 (7.85), best sponsor score yet.
+- **Reproduced and fixed (veteran's critical finding):** `"from 2026-07-01 to
+  2026-09-30"` was ignored by `parse_filters` (only `between ... and ...` was
+  recognised), falling through to a full-year expansion and sealing
+  `$280,206.84` for a Q3 `$97,653.58` question (+187% overstatement). Explicit
+  ISO ranges (`from X to Y` and `between X and Y`) now take precedence over
+  year/quarter fallback; conflicting, multiple, or inverted ranges are refused.
+  Five tests in `tests/test_intent.py` and mutation `iso-date-range-ignored`
+  (behaviorally killed).
+- **Verify:** 490 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 105/105 (96 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

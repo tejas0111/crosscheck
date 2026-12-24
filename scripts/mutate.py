@@ -433,6 +433,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                pass",
     ),
     (
+        "iso-date-range-ignored",
+        "src/crosscheck/intent.py",
+        "    if ranges:\n        start, end = ranges[0]",
+        "    if False:\n        start, end = ranges[0]",
+    ),
+    (
         "granularity-silently-allowed",
         "src/crosscheck/intent.py",
         '    r"monthly|annual|yearly|quarterly|weekly|daily|"',
