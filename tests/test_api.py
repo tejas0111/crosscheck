@@ -567,6 +567,48 @@ def test_dataset_changes_from_a_remote_client_need_a_token(tmp_path):
     app.state.manager.shutdown()
 
 
+def test_rate_limiter_prunes_idle_keys():
+    from crosscheck.api.middleware import RateLimiter
+
+    limiter = RateLimiter(limit=2, window_s=0.05)
+    assert limiter.allow("a")
+    assert limiter.allow("b")
+    time.sleep(0.31)  # beyond the 5x idle TTL
+    assert limiter.allow("c")
+    assert list(limiter._hits) == ["c"]
+
+
+@pytest.mark.parametrize("trust_proxy", [False, True])
+def test_rate_limiting_can_key_on_forwarded_client_ip(trust_proxy, tmp_path):
+    """Behind a trusted proxy, X-Forwarded-For separates client budgets."""
+    app = create_app(
+        Settings(allow_local_datasets=True, trust_proxy=trust_proxy, rate_limit=1),
+        EventStore(),
+        RunStore(),
+        Warehouse(Path("data/demo"), tmp_path / "datasets"),
+    )
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/runs",
+            json={"question": "What was net revenue in Q3 for enterprise customers?"},
+            headers={"X-Forwarded-For": "203.0.113.7"},
+        ).status_code
+        second = client.post(
+            "/api/runs",
+            json={"question": "What was net revenue in Q3 for enterprise customers?"},
+            headers={"X-Forwarded-For": "203.0.113.7"},
+        ).status_code
+        other = client.post(
+            "/api/runs",
+            json={"question": "What was net revenue in Q3 for enterprise customers?"},
+            headers={"X-Forwarded-For": "203.0.113.8"},
+        ).status_code
+    app.state.manager.shutdown()
+    assert first == 200
+    assert second == 429
+    assert other == (200 if trust_proxy else 429)
+
+
 def test_localhost_auth_bypass_is_blocked_for_a_proxied_public_host(tmp_path):
     """A localhost reverse proxy must not make remote clients look local."""
     from pathlib import Path

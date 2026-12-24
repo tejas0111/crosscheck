@@ -3296,6 +3296,23 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 225 - panel round 49, proxy-aware bounded rate limiting
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 49** (three fresh judges): weighted **6.85 / 6.45 / 6.65**, rank
+  **top 5-10%** — flat around ~6.7. Two judges flagged the process-local,
+  peer-IP-keyed rate limiter (unbounded dict; breaks behind a proxy).
+- **Fixed, tests first:** `RateLimiter.prune()` evicts idle keys after 5 windows;
+  `GovernanceMiddleware._client_key` uses `X-Forwarded-For` only when
+  `CROSSCHECK_TRUST_PROXY=1` (otherwise the direct peer IP). Added
+  `test_rate_limiter_prunes_idle_keys` and a parametrized forwarded-IP test;
+  documented in `SECURITY.md` and `.env.example`.
+- **Verify:** 468 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 96/96.
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -173,6 +173,7 @@ def create_app(
         limiter=RateLimiter(limit=settings.rate_limit),
         api_token=settings.api_token,
         allow_local_datasets=settings.allow_local_datasets,
+        trust_proxy=settings.trust_proxy,
     )
 
     web = Path(settings.web_dir)

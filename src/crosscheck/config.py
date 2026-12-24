@@ -44,6 +44,7 @@ class Settings:
     log_format: str = os.environ.get("CROSSCHECK_LOG_FORMAT", "text")
     api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
     allow_local_datasets: bool = os.environ.get("CROSSCHECK_ALLOW_LOCAL_DATASETS") == "1"
+    trust_proxy: bool = os.environ.get("CROSSCHECK_TRUST_PROXY") == "1"
     receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")
     approved_definitions: str = os.environ.get("CROSSCHECK_APPROVED_DEFINITIONS", "")
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)

@@ -102,20 +102,32 @@ class Metrics:
 
 
 class RateLimiter:
-    """A sliding window per client key. Small, bounded, good enough for one process."""
+    """A sliding window per client key with TTL eviction for idle keys."""
 
     def __init__(self, limit: int = 120, window_s: float = 60.0) -> None:
         self.limit = limit
         self.window_s = window_s
         self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._last: dict[str, float] = {}
         self._lock = threading.Lock()
+
+    def prune(self, now: float | None = None) -> None:
+        """Drop keys whose last request was over 5 windows ago."""
+        now = time.monotonic() if now is None else now
+        ttl = self.window_s * 5
+        for key, last in list(self._last.items()):
+            if now - last > ttl:
+                self._hits.pop(key, None)
+                self._last.pop(key, None)
 
     def allow(self, key: str) -> bool:
         now = time.monotonic()
         with self._lock:
+            self.prune(now)
             hits = self._hits[key]
             while hits and now - hits[0] > self.window_s:
                 hits.popleft()
+            self._last[key] = now
             if len(hits) >= self.limit:
                 return False
             hits.append(now)
@@ -141,12 +153,22 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         limiter: RateLimiter,
         api_token: str = "",
         allow_local_datasets: bool = False,
+        trust_proxy: bool = False,
     ) -> None:
         super().__init__(app)
         self.metrics = metrics
         self.limiter = limiter
         self.api_token = api_token
         self.allow_local_datasets = allow_local_datasets
+        self.trust_proxy = trust_proxy
+
+    def _client_key(self, request: Request) -> str:
+        """Trust X-Forwarded-For only when explicitly enabled behind a real proxy."""
+        if self.trust_proxy:
+            forwarded = request.headers.get("x-forwarded-for", "")
+            if forwarded:
+                return forwarded.split(",")[0].strip()
+        return request.client.host if request.client else "unknown"
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         request_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
@@ -190,20 +212,22 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                     method,
                     path,
                 )
-            if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
-                client = request.client.host if request.client else "unknown"
-                if not self.limiter.allow(client):
-                    return self._finish(
-                        JSONResponse(
-                            {"detail": "rate limit exceeded"},
-                            status_code=429,
-                            headers={"Retry-After": "30"},
-                        ),
-                        request_id,
-                        started,
-                        method,
-                        path,
-                    )
+            if (
+                path.startswith("/api/")
+                and method in {"POST", "PUT", "PATCH", "DELETE"}
+                and not self.limiter.allow(self._client_key(request))
+            ):
+                return self._finish(
+                    JSONResponse(
+                        {"detail": "rate limit exceeded"},
+                        status_code=429,
+                        headers={"Retry-After": "30"},
+                    ),
+                    request_id,
+                    started,
+                    method,
+                    path,
+                )
 
             response = await call_next(request)
             return self._finish(response, request_id, started, method, path)
