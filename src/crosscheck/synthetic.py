@@ -31,7 +31,10 @@ def synthetic_warehouse(
             {
                 "order_id": oid,
                 "segment": rng.choice(SEGMENTS),
-                "created_at": f"2026-{rng.randint(1, 6):02d}-{rng.randint(1, 28):02d}",
+                # Spread orders across all four quarters so quarter-filtered
+                # evaluations (e.g. the 20-family adversarial suite's Q3 question)
+                # have nonzero truth and can distinguish correct from wrong SQL.
+                "created_at": f"2026-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}",
                 "status": rng.choice(STATUSES),
                 "region": rng.choice(REGIONS),
             }

@@ -3774,6 +3774,36 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 251 - panel round 70, fix vacuous adversarial eval and receipt snapshot pruning
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 70** (three fresh judges): weighted **7.10 / 7.10 / 6.85**, rank
+  **top 5-10%**. Judges surfaced two concrete, reproducible local flaws beyond the
+  user-gated model/publication gaps.
+- **Flaw 1 (skeptical): vacuous adversarial evaluation.** `synthetic_warehouse`
+  generated orders only in Jan-Jun 2026 while `adversarial_eval.py` asks a Q3
+  2026 question, so truth was **$0.00 for every seed** and "0 wrong accepted,
+  0 recoveries" was guaranteed by empty data. `evaluate.py` also compared those
+  Q3 runs against all-time revenue. Fixed synthetic order dates to span all 12
+  months and corrected evaluate.py's truth to Q3 enterprise net revenue. New
+  regression test asserts nonzero truth and a reachable correct answer for seeds
+  1-5. Honest updated 60-run result: **44 accepted-correct (37 after a dispute),
+  0 accepted-wrong, 7 escalated, 9 rejected-at-tool, 0 failed**; docs and
+  submission updated to match.
+- **Flaw 2 (sponsor): bounded snapshot pruning could erase historical evidence.**
+  `prune_snapshots(keep=10, protect={active_hash})` deleted older dataset
+  versions even when stored receipts still referenced them, breaking `verify` for
+  historical receipts after 11 versions. `RunStore.referenced_dataset_hashes()`
+  now protects every sealed receipt's dataset hash; new regression test runs 12
+  distinct datasets and verifies all 12 receipts against their snapshots.
+- **Verify:** 511 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 113/113 (104 killable); `evaluate.py --seeds 20`
+  → 80 accepted, 0 wrong, 0 adversarial accepted wrong; `adversarial_eval.py
+  --seeds 3` → 44/60 accepted-correct, 0 accepted-wrong.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

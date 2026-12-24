@@ -243,7 +243,10 @@ class Orchestrator:
             from .snapshots import prune_snapshots, save_snapshot
 
             save_snapshot(dataset, self.settings.data_dir)
-            prune_snapshots(self.settings.data_dir, keep=10, protect={dataset.sha256()})
+            # Never prune a snapshot referenced by a sealed receipt: the whole
+            # product promise is that historical receipts stay re-runnable.
+            protect = {dataset.sha256()} | self.runs.referenced_dataset_hashes()
+            prune_snapshots(self.settings.data_dir, keep=10, protect=protect)
         except OSError:  # read-only data_dir must not break a run
             pass
         self._emit(

@@ -97,5 +97,24 @@ def test_starting_a_run_prunes_old_snapshots(tmp_path):
     assert load_snapshot(root, ds.sha256()) is not None
 
 
+def test_receipt_referenced_snapshots_are_never_pruned(tmp_path):
+    """A stored receipt's dataset must remain re-runnable after newer runs."""
+    root = tmp_path / "var"
+    events, runs = EventStore(), RunStore()
+    settings = Settings(data_dir=str(root))
+    question = "What was net revenue in Q3 for enterprise customers?"
+    receipts = []
+    for n in range(12):
+        ds = demo_dataset(n_orders=20 + n)
+        outcome = Orchestrator(settings, events, runs).start(question, ds, pace_ms=0)
+        assert outcome.receipt is not None
+        receipts.append(outcome.receipt)
+    assert runs.referenced_dataset_hashes() == {r.dataset_sha256 for r in receipts}
+    for receipt in receipts:
+        archival = load_snapshot(root, receipt.dataset_sha256)
+        assert archival is not None, receipt.dataset_sha256
+        assert all(c.ok for c in verify_receipt(receipt, archival))
+
+
 def test_missing_snapshot_returns_none(tmp_path):
     assert load_snapshot(tmp_path, "0" * 64) is None

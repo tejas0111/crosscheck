@@ -37,11 +37,24 @@ def test_all_twenty_adversarial_openings_are_valid_sql():
             sandbox.execute(sql)  # raises SQLError on a bad opening query
 
 
+def test_adversarial_question_has_nonzero_truth_and_a_reachable_correct_answer():
+    """The 20-family suite must not be vacuous on empty quarter data."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    suite = _suite()
+    for seed in range(1, 6):
+        dataset, _ = synthetic_warehouse(seed)
+        truth = float(recompute_metric(dataset, metric="revenue", **suite.FILTERS)["value"])
+        assert truth > 0, f"seed {seed} has no Q3 2026 revenue"
+        with SQLSandbox(dataset) as sandbox:
+            rigorous = float(sandbox.execute(suite.RIGOROUS).scalar() or 0.0)
+        assert abs(rigorous - truth) <= 0.011
+
+
 def test_documented_adversarial_totals_match_script():
     """The published adversarial counts must match the script's live output."""
     import subprocess
     import sys
-    from pathlib import Path
 
     script = Path(__file__).resolve().parents[1] / "scripts" / "adversarial_eval.py"
     proc = subprocess.run(
@@ -51,9 +64,8 @@ def test_documented_adversarial_totals_match_script():
         check=True,
     )
     summary = proc.stdout.splitlines()[-1]
-    assert "0 accepted-wrong" in summary
-    assert "0 failed" in summary
-    assert "0 accepted-correct" in summary
+    assert "16 accepted-correct (15 after a dispute), 0 accepted-wrong" in summary
+    assert "1 escalated, 3 rejected-at-tool, 0 failed" in summary
 
 
 def test_twenty_heterogeneous_wrong_openings_yield_no_false_accept():

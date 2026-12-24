@@ -237,6 +237,15 @@ class RunStore:
             ).fetchone()
         return Receipt.model_validate_json(row["body"]) if row else None
 
+    def referenced_dataset_hashes(self) -> set[str]:
+        """Dataset identities needed to re-verify every sealed receipt."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT DISTINCT json_extract(body, '$.dataset_sha256') AS sha "
+                "FROM receipts"
+            ).fetchall()
+        return {str(row["sha"]) for row in rows if row["sha"]}
+
     def delete_run(self, run_id: str) -> int:
         """Delete a run and everything projected from it. Returns rows removed."""
         removed = 0

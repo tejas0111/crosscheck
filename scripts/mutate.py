@@ -519,7 +519,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "snapshot-prune-not-called",
         "src/crosscheck/orchestrator.py",
-        "            prune_snapshots(self.settings.data_dir, keep=10, protect={dataset.sha256()})",
+        "            prune_snapshots(self.settings.data_dir, keep=10, protect=protect)",
         "            pass",
     ),
     (
@@ -723,6 +723,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "src/crosscheck/intent.py",
         "    if declared:\n        # An explicitly declared metric keyword takes precedence over a generic",
         "    if False:\n        # An explicitly declared metric keyword takes precedence over a generic",
+    ),
+    (
+        "snapshot-receipt-protection-disabled",
+        "src/crosscheck/orchestrator.py",
+        "            protect = {dataset.sha256()} | self.runs.referenced_dataset_hashes()",
+        "            protect = {dataset.sha256()}",
     ),
     (
         "startup-orphan-recovery-disabled",

@@ -190,14 +190,27 @@ def main() -> int:
         )
     adversarial_runs = 0
     adversarial_wrong = 0
+    from crosscheck.tools.recompute import recompute_metric
+
     for seed in range(1, min(args.seeds, 5) + 1):
-        dataset, truth = synthetic_warehouse(seed)
+        dataset, _ = synthetic_warehouse(seed)
+        # The wrong-first-query runs ask the Q3 enterprise question, so their truth
+        # must be the Q3 enterprise net revenue, not the all-time plan total.
+        truth = float(
+            recompute_metric(
+                dataset,
+                metric="revenue",
+                segment="enterprise",
+                start="2026-07-01",
+                end="2026-09-30",
+            )["value"]
+        )
         for wrong_sql in ADVERSARIAL.values():
             outcome = run_with_a_wrong_first_query(
                 Orchestrator(Settings(), EventStore(), RunStore()), dataset, wrong_sql
             )
             adversarial_runs += 1
-            if outcome.answer is not None and abs(outcome.answer.value - truth["revenue"]) > 0.011:
+            if outcome.answer is not None and abs(outcome.answer.value - truth) > 0.011:
                 adversarial_wrong += 1
     print(
         f"adversarial openings: {adversarial_runs} runs with a deliberately different wrong "
