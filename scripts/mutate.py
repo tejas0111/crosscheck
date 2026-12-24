@@ -411,14 +411,20 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-metric-binding-skipped",
         "src/crosscheck/receipts.py",
-        "    if receipt.metric:",
-        "    if False:",
+        "    if receipt.metric:\n        recompute_steps = [step for step in receipt.steps",
+        "    if False:\n        recompute_steps = [step for step in receipt.steps",
     ),
     (
         "receipt-sql-needs-no-table",
         "src/crosscheck/receipts.py",
         "            if not sandbox.uses_dataset(sql_text):",
         "            if False:",
+    ),
+    (
+        "receipt-question-unbound",
+        "src/crosscheck/receipts.py",
+        '        checks.append(Check("question.binds-metric", question_ok, question_detail))',
+        '        checks.append(Check("question.binds-metric", True, question_detail))',
     ),
     (
         "receipt-sql-needs-derivation",

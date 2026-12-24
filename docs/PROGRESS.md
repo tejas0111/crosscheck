@@ -3126,10 +3126,33 @@ every skill used.
 - **4 tests** in `tests/test_duckdb_backend.py` cover read-only guards,
   comment-only rejection, canned-SQL rejection, temp-table cleanup and a full
   disputed run + receipt check; mutation `duckdb-pushdown-not-used` killed.
-- **Verify:** 459 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
-  `scripts/mutate.py --check` 90/90 (89 killable).
+- **Verify:** 459 passed, 93% coverage (DuckDB error branches brought it just
+  under 94%), `scripts/verify.sh` 5/5, ruff/mypy clean, `scripts/mutate.py --check`
+  90/90 (89 killable).
 - **Next cycle target:** fresh three-judge panel on the pushdown build; user-only
   gaps remain public repo, hosted video, model API key, Devpost filing.
+
+## Loop 217 - panel round 41, bind the question inside the receipt
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 41** (three fresh judges): weighted **7.10 / 7.00 / 6.85**, rank
+  **top 5-10%** — the first sustained gain in many cycles.
+- **Fixed from their reports:**
+  1. Receipt verification did not bind `receipt.question` to `metric`/`filters`,
+     so a resealed receipt could carry a different question and still verify.
+     `verify_receipt` now parses the sealed question and requires it to map to
+     the receipt's metric and filters (`question.binds-metric`); added
+     `test_a_receipt_cannot_be_rebound_to_a_different_question` and mutation
+     `receipt-question-unbound` (behaviorally killed).
+  2. Honest doc corrections: measured coverage is **93%** (DuckDB error branches
+     lowered it from 94%), README limitation 3 now describes the DuckDB pushdown
+     backend and its memory tradeoff, roadmap updated, and ignored `start`/`end`
+     parameters removed from `recompute_mrr`.
+- **Verify:** 461 passed, 93% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 91/91 (90 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
 
 ## Next
 

@@ -614,7 +614,10 @@ def test_the_receipt_seal_catches_a_change_no_re_execution_would(finished):
     bad.question = "A different question entirely"
     checks = verify_receipt(bad, demo_dataset())
     assert any(c.name == "seal" and not c.ok for c in checks)
-    assert all(c.ok for c in checks if c.name != "seal")
+    assert any(c.name == "question.binds-metric" and not c.ok for c in checks)
+    assert all(
+        c.ok for c in checks if c.name not in {"seal", "question.binds-metric"}
+    )
 
 
 def test_the_receipt_pins_the_dataset_identity(finished):
@@ -634,6 +637,16 @@ def test_the_receipt_checks_artifact_hashes_not_only_values(finished):
     checks = verify_receipt(bad.sealed(), demo_dataset())
     assert any(c.name == "accepted[0].sql.hash" and not c.ok for c in checks)
     assert all(c.ok for c in checks if not c.name.endswith(".hash"))
+
+
+def test_a_receipt_cannot_be_rebound_to_a_different_question(finished):
+    """The sealed question must parse to the receipt's metric and filters."""
+    _, outcome, _, _ = finished
+    bad = outcome.receipt.model_copy(
+        update={"question": "How many orders were there in Q1?"}
+    ).sealed()
+    checks = verify_receipt(bad, demo_dataset())
+    assert any(c.name == "question.binds-metric" and not c.ok for c in checks)
 
 
 def test_a_period_with_no_data_is_not_certified_as_zero():

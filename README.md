@@ -7,8 +7,8 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 459](https://img.shields.io/badge/tests-459%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
+[![Tests: 461](https://img.shields.io/badge/tests-461%20passing-1E5B45.svg)](#engineering-quality)
+[![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -248,7 +248,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **459 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **461 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -306,7 +306,7 @@ DuckDB pushdown backend ([`docs/DUCKDB.md`](docs/DUCKDB.md)): ~2.5x faster at
 50k orders. The independent Python recompute still streams a snapshot, so peak
 memory is not yet reduced.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 90 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 91 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -314,8 +314,8 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 89 are killable
-and all 89 are killed; the 90th is equivalent because the transition table already
+one method, reads left open) and requires the suite to fail for each. 90 are killable
+and all 90 are killed; the 91st is equivalent because the transition table already
 forbids the path it guards.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
@@ -365,7 +365,10 @@ Stated plainly, because an honest demo beats a polished claim:
 2. **Both methods were written by the same author.** They are structurally independent
    (SQL engine vs a Python row walk with no joins), but not independently sourced.
 3. **Two dataset shapes ship** (warehouse: revenue, order count, AOV; SaaS: MRR from a
-   subscription history) and there are no external database connectors.
+   subscription history), with user-declared JSON metric contracts for new schemas.
+   `CROSSCHECK_DUCKDB` adds a read-only DuckDB pushdown backend for the SQL method
+   and its challenge copies (`docs/DUCKDB.md`), but there is no Postgres connector
+   and the Python recompute still streams a snapshot.
 4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
 5. **Single-user deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
@@ -396,12 +399,16 @@ Stated because the protocol's value depends on knowing its edges:
   HMAC by default, Ed25519 when an Ed25519 key is configured.
 - **A compromised host or dataset.** The hash chain detects edits, not a full rewrite
   by someone who controls the store.
-- **Scale.** The whole dataset is held in memory; `docs/SCALE.md` measures the envelope.
+- **Scale.** The default path holds the whole dataset in memory; `docs/SCALE.md`
+  measures it (50k orders -> 3.66 s / 274 MB). The optional DuckDB pushdown path
+  runs SQL and challenge copies in the database (1.60 s), but Python recompute
+  still needs a snapshot; peak RSS is higher (419 MB), not lower.
 
 ## Roadmap
 
 - More tool pairs beyond SQL + recompute (HTTP API vs recorded fixtures, code vs differential tests).
-- Connectors: Postgres (live database).
+- Connectors: Postgres (live database) and streaming Python recompute so DuckDB
+  pushdown no longer needs a Python snapshot.
 - Multi-user runs, persistent artifacts in object storage, and receipt sharing.
 - A trained adjudicator adapter using exported dispute data.
 

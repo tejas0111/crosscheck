@@ -157,3 +157,26 @@ def test_full_protocol_runs_against_a_duckdb_file(tmp_path):
     with DuckDBBackend(path) as backend:
         checks = verify_receipt(receipt, dataset, sql_sandbox=backend)
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+
+
+def test_backend_error_paths_are_reported_not_crashed(tmp_path):
+    from crosscheck.duckdb_backend import DuckDBBackend
+
+    with pytest.raises(SQLError, match="no DuckDB database"):
+        DuckDBBackend(tmp_path / "missing.duckdb")
+    empty = tmp_path / "empty.duckdb"
+    pytest.importorskip("duckdb").connect(str(empty)).close()
+    with pytest.raises(SQLError, match="no tables"):
+        DuckDBBackend(empty)
+
+    dataset = Dataset(name="mini", tables={"orders": [{"order_id": "O-1", "amount": 10.0}]})
+    (tmp_path / "valid").mkdir()
+    path = _duckdb_file(tmp_path / "valid", dataset)
+    backend = DuckDBBackend(path)
+    assert backend.derives_value("SELECT no_such_column FROM orders", 0.0) is False
+    backend.close()
+    assert backend.uses_dataset("SELECT COUNT(*) FROM orders") is False
+    with pytest.raises(SQLError, match="closed"):
+        backend.execute("SELECT COUNT(*) FROM orders")
+    with pytest.raises(SQLError, match="closed"):
+        backend.snapshot()

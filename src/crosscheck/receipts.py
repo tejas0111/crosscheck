@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .dataset import Dataset
+from .intent import dataset_years, parse_intent
 from .models import Receipt, canonical_json, sha256_text
 from .protocol import within_tolerance
 from .tools.recompute import recompute_metric
@@ -207,6 +208,22 @@ def verify_receipt(
                 f"{receipt.filters or 'no filters'}",
             )
         )
+    if receipt.metric:
+        # A receipt is evidence for the *question it seals*: the question text must
+        # parse to the same metric and filters the steps actually computed.
+        want_filters = {k: v for k, v in receipt.filters.items() if k in FILTER_KEYS}
+        years = dataset_years(dataset)
+        default_year = next(iter(years)) if len(years) == 1 else None
+        try:
+            parsed = parse_intent(receipt.question, (receipt.metric,), default_year)
+            question_ok = parsed.metric == receipt.metric and parsed.filters() == want_filters
+            question_detail = (
+                f"question maps to {parsed.metric} with {parsed.filters() or 'no filters'}"
+            )
+        except Exception as exc:  # noqa: BLE001 - a refused parse is a failed check
+            question_ok = False
+            question_detail = f"question cannot bind to {receipt.metric}: {exc}"
+        checks.append(Check("question.binds-metric", question_ok, question_detail))
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

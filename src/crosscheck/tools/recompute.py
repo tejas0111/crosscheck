@@ -64,7 +64,9 @@ def recompute_metric(
             region=region,
         )
     if metric == "mrr":
-        return recompute_mrr(dataset, segment=segment, start=start, end=end, region=region)
+        # MRR is point-in-time: period filters are refused by the planner, so
+        # start/end/status are not forwarded to a method that would ignore them.
+        return recompute_mrr(dataset, segment=segment, region=region)
     if metric not in ("revenue", "order_count", "aov"):
         raise ValueError(f"unknown metric {metric!r}; expected one of {METRICS}")
 
@@ -186,8 +188,6 @@ def recompute_revenue(
 def recompute_mrr(
     dataset: Dataset,
     segment: str | None = None,
-    start: str | None = None,
-    end: str | None = None,
     region: str | None = None,
 ) -> dict[str, Any]:
     """Latest subscription row per account, in plain Python.
