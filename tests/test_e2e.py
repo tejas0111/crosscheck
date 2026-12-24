@@ -1093,6 +1093,26 @@ def test_resume_refuses_a_dataset_changed_since_the_run_started(tmp_path):
     assert failures and "dataset" in failures[-1].payload["error"].lower()
 
 
+def test_a_question_grouped_by_month_runs_one_verified_part_per_month():
+    """'by month in 2026' becomes 12 self-contained monthly verified runs."""
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(), events, runs)
+    outcomes = orchestrator.start_all(
+        "What was net revenue by month in 2026?", demo_dataset(), pace_ms=0
+    )
+    assert len(outcomes) == 12
+    assert all(o.status is RunStatus.COMPLETED for o in outcomes)
+    for outcome in outcomes:
+        assert outcome.receipt is not None
+        checks = verify_receipt(outcome.receipt, demo_dataset())
+        assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+    total = orchestrator.start("What was net revenue in 2026?", demo_dataset(), pace_ms=0)
+    assert total.answer is not None
+    assert sum(o.answer.value for o in outcomes if o.answer) == pytest.approx(
+        total.answer.value, abs=0.05
+    )
+
+
 def test_a_resumed_retry_keeps_its_evidence():
     """The resumed retry must carry its artifacts and ruling into the receipt."""
     events, runs = EventStore(), RunStore()

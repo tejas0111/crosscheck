@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import calendar
 import re
 
 from ..dataset import SEGMENTS
@@ -88,12 +89,58 @@ class Planner(Agent):
             ),
         )
 
+    def _monthly_plan(self, question: str) -> Plan | None:
+        """Decompose 'by month in YYYY' into 12 self-contained verified months."""
+        match = re.search(r"\b(?:by|per)\s+month\b", question.lower())
+        if not match:
+            return None
+        years = set(re.findall(r"\b(20\d\d)\b", question))
+        if len(years) != 1:
+            raise UnsupportedQuestion(
+                "A by-month question must name exactly one year (e.g. 'by month in 2026')."
+            )
+        year = next(iter(years))
+        pack = pack_for(self.toolbox.dataset.table_names)
+        stripped = question[: match.start()] + question[match.end() :]
+        check_supported(stripped, pack.metrics)
+        named = named_metrics(question, pack.metrics)
+        if len(named) != 1:
+            raise UnsupportedQuestion(
+                "A by-month question must name exactly one metric: "
+                f"{', '.join(pack.metrics)}."
+            )
+        filters = parse_filters(stripped, None)
+        metric_phrase = named[0].replace("_", " ")
+        sub_questions = []
+        for month in range(1, 13):
+            start = f"{year}-{month:02d}-01"
+            end = f"{year}-{month:02d}-{calendar.monthrange(int(year), month)[1]:02d}"
+            sub_questions.append(
+                SubQuestion(
+                    id=f"sq-{month}",
+                    question=f"What was {metric_phrase} in {calendar.month_name[month]} {year}?",
+                    metric=named[0],
+                    filters={**filters, "start": start, "end": end},
+                )
+            )
+        return Plan(
+            sub_questions=sub_questions,
+            success_criteria=(
+                "Every month must be reproduced by a second, independent method. "
+                "The 12 months partition the year, so their verified sum is the "
+                "annual total by construction."
+            ),
+        )
+
     def plan(self, question: str) -> Plan:
         # Grouped decomposition is a protocol property, not an offline-only feature:
         # online mode must support the same questions without a regression.
         grouped_plan = self._grouped_plan(question)
         if grouped_plan is not None:
             return grouped_plan
+        monthly_plan = self._monthly_plan(question)
+        if monthly_plan is not None:
+            return monthly_plan
         if self.online:
             dataset = self.toolbox.dataset
             schema = ", ".join(

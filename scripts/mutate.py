@@ -294,6 +294,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if False:",
     ),
     (
+        "monthly-grouping-not-expanded",
+        "src/crosscheck/agents/planner.py",
+        "        monthly_plan = self._monthly_plan(question)",
+        "        monthly_plan = None",
+    ),
+    (
         "grouping-not-expanded",
         "src/crosscheck/agents/planner.py",
         "        if grouped_plan is not None:",

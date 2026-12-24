@@ -3502,6 +3502,24 @@ every skill used.
 - **Next cycle target:** monthly multi-part decomposition, then fresh panel.
   User-only gaps remain public repo, hosted video, model API key, Devpost filing.
 
+## Loop 236 - by-month decomposition
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Flaw addressed:** three judges live-probed `"net revenue by month in 2026"`
+  and received an escalation. `Planner._monthly_plan` now decomposes an explicit
+  `by|per month in YYYY` question into 12 self-contained monthly sub-questions
+  with exact month-year ranges and questions, each producing its own verified
+  receipt; both offline and online modes share the path. Refuses ambiguous
+  by-month asks without exactly one year or metric.
+- **Tests first:** `test_a_question_grouped_by_month_runs_one_verified_part_per_month`
+  asserts 12 COMPLETED parts, all receipts verify, and their sum equals the
+  annual total; mutation `monthly-grouping-not-expanded` killed.
+- **Verify:** 485 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 104/104 (95 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
