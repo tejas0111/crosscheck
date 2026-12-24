@@ -421,6 +421,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "grouped-part-question-unbound",
+        "src/crosscheck/orchestrator.py",
+        "                ctx.question = plan.sub_questions[0].question",
+        "                pass",
+    ),
+    (
         "receipt-definition-unbound",
         "src/crosscheck/receipts.py",
         '                bool(want_definition) and receipt.definition == want_definition,',

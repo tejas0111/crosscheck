@@ -336,6 +336,9 @@ class Orchestrator:
                     )
                 _remaining.extend(plan.sub_questions[1:])
                 plan = plan.model_copy(update={"sub_questions": plan.sub_questions[:1]})
+                # Part 1's receipt must name the self-contained question it
+                # actually verified, including its segment filter.
+                ctx.question = plan.sub_questions[0].question
                 ctx.part = "1"
             return self._execute(ctx, deps, facts, plan)
 

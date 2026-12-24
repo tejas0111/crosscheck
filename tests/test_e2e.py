@@ -1059,6 +1059,13 @@ def test_a_question_grouped_by_segment_runs_one_verified_part_per_segment():
     total = orchestrator.start("What was net revenue in Q3?", demo_dataset(), pace_ms=0)
     assert total.answer is not None
     assert per_segment == pytest.approx(total.answer.value, abs=0.02)
+    # Every part's receipt must verify on its own, including question binding.
+    for outcome in outcomes:
+        assert outcome.receipt is not None
+        checks = verify_receipt(outcome.receipt, demo_dataset())
+        assert all(c.ok for c in checks), [
+            c.line() for c in checks if not c.ok
+        ]
 
 
 def test_a_resumed_retry_keeps_its_evidence():

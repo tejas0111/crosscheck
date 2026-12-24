@@ -119,11 +119,14 @@ class Planner(Agent):
                 if row.get("segment")
             }
             segments = [s for s in SEGMENTS if s in present] or list(SEGMENTS)
+            # Each part gets a self-contained question naming its segment, so its
+            # receipt's question binding verifies independently of the grouped ask.
+            base = stripped.strip().rstrip("?")
             return Plan(
                 sub_questions=[
                     SubQuestion(
                         id=f"sq-{index + 1}",
-                        question=question,
+                        question=f"{base} for {segment} customers?",
                         metric=named[0],
                         filters={**filters, "segment": segment},
                     )

@@ -3202,6 +3202,26 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 220 - panel round 44, fix grouped part receipt verification
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 44** (three fresh judges): weighted **6.95 / 6.85 / 6.85**, rank
+  **top 5-10%** — slightly down, driven by a real regression the skeptical judge
+  reproduced on the live host.
+- **Reproduced and fixed:** the `question.binds-metric` check added in loop 217
+  broke every "by segment" part receipt: `agents/planner.py` gave each part the
+  original grouped question plus a `segment` filter, so `parse_intent` refused
+  it (`"by"` is unsupported). Both the first part and `{id}-pN` now carry
+  self-contained questions naming their segment ("... for enterprise
+  customers?"), and `test_a_question_grouped_by_segment_runs_one_verified_part_per_segment`
+  now calls `verify_receipt` on **every** part. Mutation
+  `grouped-part-question-unbound` behaviorally killed.
+- **Verify:** 463 passed, 93% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 95/95 (94 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
