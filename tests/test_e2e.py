@@ -129,7 +129,7 @@ def test_model_failure_degrades_to_the_policy_and_is_recorded():
             raise ModelError("upstream 503")
 
     events, runs = EventStore(), RunStore()
-    settings = Settings(model_base_url="http://failing.invalid/v1")
+    settings = Settings(model_base_url="http://failing.invalid/v1", model_fallback="policy")
     orchestrator = Orchestrator(settings, events, runs)
     orchestrator._gateway = lambda: FailingGateway()  # type: ignore[method-assign]
     outcome = orchestrator.start(QUESTION, demo_dataset(), pace_ms=0)

@@ -355,7 +355,9 @@ def test_a_policy_fallback_receipt_declares_its_provenance(monkeypatch):
             raise ModelError("upstream down")
 
     monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: DeadModel())
-    settings = replace(Settings(), model_base_url="http://dead.invalid/v1")
+    settings = replace(
+        Settings(), model_base_url="http://dead.invalid/v1", model_fallback="policy"
+    )
     events, runs = EventStore(), RunStore()
     outcome = Orchestrator(settings, events, runs).start(
         "What was net revenue in Q3 for enterprise customers?",

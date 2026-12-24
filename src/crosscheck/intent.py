@@ -262,7 +262,7 @@ _ENTITY_ID = re.compile(r"\b[A-Za-z]{1,6}[-_]?\d{1,6}\b")
 
 def _check_entity_ids(question: str) -> None:
     """Refuse an identifier the protocol cannot filter (it would answer the total)."""
-    for match in []:
+    for match in _ENTITY_ID.finditer(question):
         token = match.group(0)
         lowered = token.lower()
         if re.fullmatch(r"q[1-4]", lowered) or re.fullmatch(r"20\d\d", token):

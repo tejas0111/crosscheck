@@ -37,7 +37,9 @@ class Settings:
     max_tokens: int = _int("CROSSCHECK_MAX_TOKENS", 60_000)
     max_wall_seconds: float = _float("CROSSCHECK_MAX_WALL_SECONDS", 120.0)
     max_retries: int = _int("CROSSCHECK_MAX_RETRIES", 2)
-    model_fallback: str = os.environ.get("CROSSCHECK_MODEL_FALLBACK", "policy")
+    # Fail closed when an online model fails: an explicit "policy" opt-in is
+    # required before substituting the deterministic offline policy.
+    model_fallback: str = os.environ.get("CROSSCHECK_MODEL_FALLBACK", "none")
     rate_limit: int = _int("CROSSCHECK_RATE_LIMIT", 120)
     run_workers: int = _int("CROSSCHECK_RUN_WORKERS", 2)
     max_streams: int = _int("CROSSCHECK_MAX_STREAMS", 8)

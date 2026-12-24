@@ -3668,6 +3668,25 @@ every skill used.
 - **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 245 - fail closed on model failure by default
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Flaw addressed (skeptical + veteran judges):** `CROSSCHECK_MODEL_FALLBACK`
+  defaulted to `policy`, so a dead online model silently substituted the
+  deterministic offline policy and still sealed a `verified` answer. Default is
+  now `none` (fail closed); operators can explicitly opt into `policy` for the
+  offline demo fallback. `tests/test_model_fallback.py` added; two existing
+  fallback tests now opt in explicitly.
+- **Integrity recovery:** a concurrent mutation run had left `for match in []:`
+  in `src/crosscheck/intent.py` and a backup restore looped it back; removed the
+  stale `.mutation-backup` and restored the real line. A sponsor shard confirmed
+  19/19 killable mutations killed.
+- **Verify:** 504 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 109/109 (100 killable).
+- **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
