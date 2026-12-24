@@ -3935,6 +3935,20 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 259 - audit now flags unfilled publication placeholders
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 76** (three fresh judges; veteran in at **7.10** weighted, top 5%):
+  explicitly credited the burned-in offline-policy badge; noted that
+  `scripts/audit_submission.py` only checked local paths and the live URL while
+  `[TO CONFIRM]` publication placeholders remained.
+- **Fix:** audit now prints `PENDING N publication placeholder(s) in SUBMISSION.md`
+  alongside the 27/27 reference check, so the release gate stays green without
+  hiding the unfinished user-only hand-off.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
