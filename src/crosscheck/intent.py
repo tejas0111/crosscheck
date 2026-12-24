@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import calendar
 import re
 from dataclasses import dataclass
 
@@ -87,6 +88,17 @@ QUARTERS = {
     "q4": ("10-01", "12-31"),
 }
 
+MONTHS = {
+    "january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "mar": 3,
+    "april": 4, "apr": 4, "may": 5, "june": 6, "jun": 6, "july": 7, "jul": 7,
+    "august": 8, "aug": 8, "september": 9, "sep": 9, "sept": 9,
+    "october": 10, "oct": 10, "november": 11, "nov": 11, "december": 12, "dec": 12,
+}
+_MONTH_YEAR = re.compile(
+    r"\b(" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\s+(20\d\d)\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class Intent:
@@ -144,6 +156,9 @@ def check_supported(question: str, metrics: tuple[str, ...]) -> None:
             reverse=True,
         ):
             lowered = lowered.replace(phrase.lower(), " ")
+    # An explicit "<month> <year>" is a precise period, not an unsupported month
+    # name or relative date.
+    lowered = _MONTH_YEAR.sub(" ", lowered)
     if _UNSUPPORTED.search(lowered):
         raise UnsupportedQuestion(
             "This question asks for an analysis I cannot verify (grouping, ranking, a "
@@ -197,7 +212,8 @@ def _check_filter_words(question: str) -> None:
         if word.isdigit() or re.fullmatch(r"20\d\d(?:-\d\d(?:-\d\d)?)?", word):
             continue
         declared_words, _ = _declared_vocab()
-        if word not in _FILTER_WORDS and word not in declared_words:
+        month_words = {m.lower() for m, _ in _MONTH_YEAR.findall(question.lower())}
+        if word not in _FILTER_WORDS and word not in declared_words and word not in month_words:
             raise UnsupportedQuestion(
                 f"I do not understand {word!r} as a filter; I can verify segment, region, "
                 "order status and a period."
@@ -224,7 +240,7 @@ _CONSUMED = frozenset(
     sell sold make made
     current currently now latest as point time snapshot
     q1 q2 q3 q4
-    """.split()  # noqa: SIM905 - a word list is easier to extend as text
+    """ .split() + list(MONTHS)  # noqa: SIM905 - a word list is easier to extend
 )
 
 _ENTITY_ID = re.compile(r"\b[A-Za-z]{1,6}[-_]?\d{1,6}\b")
@@ -333,7 +349,17 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
             "I verify one claim at a time."
         )
     year_match = re.search(r"\b(20\d\d)\b", q)
-    if quarter_key:
+    named_months = _MONTH_YEAR.findall(q)
+    if len(named_months) > 1:
+        raise UnsupportedQuestion(
+            "This question names more than one month; I verify one claim at a time."
+        )
+    if named_months:
+        month_word, year = named_months[0]
+        month = MONTHS[month_word.lower()]
+        last_day = calendar.monthrange(int(year), month)[1]
+        start, end = f"{year}-{month:02d}-01", f"{year}-{month:02d}-{last_day:02d}"
+    elif quarter_key:
         if year_match:
             year = year_match.group(1)
         elif default_year is None:

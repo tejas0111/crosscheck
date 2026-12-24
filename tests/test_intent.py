@@ -243,6 +243,34 @@ def test_quarters_and_years_are_not_mistaken_for_entity_ids():
 
 
 @pytest.mark.parametrize(
+    "question,start,end",
+    [
+        ("net revenue in July 2026", "2026-07-01", "2026-07-31"),
+        ("What was net revenue in February 2025?", "2025-02-01", "2025-02-28"),
+        ("net revenue in Jan 2026", "2026-01-01", "2026-01-31"),
+        ("net revenue in Dec 2024 for enterprise customers", "2024-12-01", "2024-12-31"),
+    ],
+)
+def test_an_explicit_month_and_year_is_a_checkable_period(question, start, end):
+    """A precise calendar month is a filter, not an unsupported relative date."""
+    intent = parse_intent(question, ("revenue", "order_count", "aov"))
+    assert (intent.start, intent.end) == (start, end)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "net revenue in July",  # no year: ambiguous
+        "net revenue last July",  # relative date
+        "net revenue in July 2025 and August 2025",  # two months
+    ],
+)
+def test_a_month_without_one_unambiguous_year_is_still_refused(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count", "aov"))
+
+
+@pytest.mark.parametrize(
     "question",
     [
         "What was enterprize net revenue in Q3?",

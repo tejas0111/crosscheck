@@ -3052,6 +3052,37 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel on this build; user-only gaps
   remain public repo, hosted video, model API key and Devpost filing.
 
+## Loop 214 - strategy change: broaden honest evidence, not micro-fixes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 39** (three fresh judges): weighted **7.10 / 6.85 / 6.25**, rank
+  **top 5-10%** — flat for ~10 cycles (~6.0-7.7). **Strategy change (per grind
+  rules):** local engineering polish has plateaued; the three criteria dragging
+  Utility (4-6) are gated by a real model/warehouse/pilot and by evaluation
+  credibility, none of which micro-fixes can supply without user credentials. So
+  this cycle attacks the evidence gap directly and expands honest question width.
+- **Parser width (veteran's concrete evidence: 7/16 ordinary questions refused):**
+  added exact `<month> <year>` periods (e.g. "net revenue in July 2026", "Jan
+  2026") with leap-year-safe month ends; bare/relative/multiple months remain
+  refused. 7 new tests in `tests/test_intent.py`.
+- **New `scripts/adversarial_eval.py`:** 20 wrong opening SQL queries across 11
+  failure families (constants, scaled constants, no aggregate, wrong measures,
+  missing refunds, wrong periods/segments/regions/statuses, fan-out joins, wrong
+  aggregate functions, compound errors, empty results), 60 runs on 3 seeds.
+  Result honestly reported in `docs/EVALUATION.md` and `submission/SUBMISSION.md`:
+  **0 false accepts, 0 recoveries, 48 escalated, 9 rejected-at-tool, 3 failed**.
+  The protocol is **fail-safe, not self-repairing** on arbitrary wrong SQL; the
+  demo's recovery is the offline policy's hardcoded retry. Explicitly labelled
+  synthetic openings, not model-generated. Permanent regression guard in
+  `tests/test_evaluation.py`.
+- **Verify:** 454 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 88/88.
+- **Next cycle target:** fresh three-judge panel on the broader evidence; if flat
+  again, pursue a DuckDB read-only pushdown connector as the next structural
+  upgrade. User-only gaps remain public repo, hosted video, model API key,
+  Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

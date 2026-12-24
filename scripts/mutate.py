@@ -386,7 +386,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "unknown-filter-word-allowed",
         "src/crosscheck/intent.py",
-        "        if word not in _FILTER_WORDS and word not in declared_words:",
+        "        if word not in _FILTER_WORDS and word not in declared_words and word not in month_words:",
         "        if False:",
     ),
     (
