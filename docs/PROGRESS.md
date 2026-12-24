@@ -3411,6 +3411,26 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 231 - panel round 55, immutable dataset snapshots
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 55** (three fresh judges): weighted **7.30 / 7.10 / 6.45**, rank
+  **top 5-10%** — stable around ~7.0. Sponsor scored Innovation 8/10.
+- **Fixed from their reports (sponsor's audit-replay gap):** receipts bound
+  `dataset_sha256` but did not preserve the data they certified, so historic
+  receipts could not be re-run once a warehouse changed. Added
+  `src/crosscheck/snapshots.py`: every run writes an idempotent, content-addressed
+  CSV snapshot to `var/snapshots/<sha256>/`; `crosscheck verify` falls back to
+  that snapshot when the current dataset hash differs. Two tests in
+  `tests/test_snapshots.py` (including CLI replay after data mutation) and
+  mutation `snapshot-fallback-disabled` (behaviorally killed). Documented in
+  `README.md` and `SECURITY.md`.
+- **Verify:** 475 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 100/100 (92 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -505,6 +505,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED, RunStatus.ACCEPTED},",
     ),
     (
+        "snapshot-fallback-disabled",
+        "src/crosscheck/cli.py",
+        "        if snapshot is not None:\n            dataset = snapshot",
+        "        if False:\n            dataset = snapshot",
+    ),
+    (
         "resume-dataset-sha-unchecked",
         "src/crosscheck/orchestrator.py",
         "        if expected_sha and dataset.sha256() != expected_sha:",

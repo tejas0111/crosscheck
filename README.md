@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 473](https://img.shields.io/badge/tests-473%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 475](https://img.shields.io/badge/tests-475%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -79,6 +79,10 @@ crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > r
 crosscheck verify receipt.json --dataset data/demo
 crosscheck verify-chain            # re-check every stored run's event hash chain
 ```
+
+Every run also writes an immutable content-addressed dataset snapshot under
+`var/snapshots/<dataset_sha256>/`, so `crosscheck verify` can still re-run an old
+receipt after the live source data changes.
 
 No API key is needed. With `CROSSCHECK_MODEL_BASE_URL` (+ key) set, the same agents use any
 OpenAI-compatible model endpoint instead of the built-in deterministic policy.
@@ -248,7 +252,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **473 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **475 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -306,7 +310,7 @@ DuckDB pushdown backend ([`docs/DUCKDB.md`](docs/DUCKDB.md)): ~2.5x faster at
 50k orders. The independent Python recompute still streams a snapshot, so peak
 memory is not yet reduced.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 99 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 100 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -314,8 +318,8 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 91 are killable
-and all 91 are killed; the other 8 are equivalent (a redundant guard already
+one method, reads left open) and requires the suite to fail for each. 92 are killable
+and all 92 are killed; the other 8 are equivalent (a redundant guard already
 enforces the same rule), documented in `scripts/mutate.py`.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against

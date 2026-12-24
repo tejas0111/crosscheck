@@ -85,7 +85,13 @@ def _verify(args: argparse.Namespace) -> int:
     receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
     settings = Settings()
     from .events import EventStore
+    from .snapshots import load_snapshot
 
+    dataset = _dataset(args.dataset)
+    if dataset.sha256() != receipt.dataset_sha256:
+        snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
+        if snapshot is not None:
+            dataset = snapshot
     sql_sandbox = None
     if settings.duckdb_path:
         from .duckdb_backend import DuckDBBackend
@@ -97,7 +103,7 @@ def _verify(args: argparse.Namespace) -> int:
         )
     try:
         checks = verify_receipt(
-            receipt, _dataset(args.dataset), key=settings.receipt_key,
+            receipt, dataset, key=settings.receipt_key,
             sql_sandbox=sql_sandbox,
             events=EventStore(args.db) if args.db else None,
             approved_definitions=settings.approved_definition_set() or None,
