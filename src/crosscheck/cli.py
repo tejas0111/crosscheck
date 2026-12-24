@@ -84,6 +84,8 @@ def _verify(args: argparse.Namespace) -> int:
 
     receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
     settings = Settings()
+    from .events import EventStore
+
     sql_sandbox = None
     if settings.duckdb_path:
         from .duckdb_backend import DuckDBBackend
@@ -97,13 +99,13 @@ def _verify(args: argparse.Namespace) -> int:
         checks = verify_receipt(
             receipt, _dataset(args.dataset), key=settings.receipt_key,
             sql_sandbox=sql_sandbox,
+            events=EventStore(args.db) if args.db else None,
         )
     finally:
         if sql_sandbox is not None:
             sql_sandbox.close()
     if args.db:
         # Optional: tie the receipt to the run log it came from, not just to the data.
-        from .events import EventStore
         from .models import sha256_text
         from .receipts import Check
         from .store import substantive_events

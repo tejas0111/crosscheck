@@ -1072,6 +1072,17 @@ class Orchestrator:
         self._emit(
             ctx, "run.completed", "system", {"answer": answer.model_dump(), "outcome": "verified"}
         )
+        # Seal the *actual* execution mode, so a silent policy fallback cannot
+        # produce a receipt that implies a model derived the accepted SQL.
+        events = self.events.read(ctx.run_id)
+        if self.settings.online_model:
+            model_mode = (
+                "online-fallback"
+                if any(event.type == "model.fallback" for event in events)
+                else "online"
+            )
+        else:
+            model_mode = "offline-policy"
         receipt = Receipt(
             run_id=ctx.run_id,
             question=ctx.question,
@@ -1118,8 +1129,9 @@ class Orchestrator:
                 for key, value in sub_question.filters.items()
                 if key in FILTER_KEYS
             },
+            model_mode=model_mode,
             events_hash=sha256_text(
-                "".join(e.hash for e in substantive_events(self.events.read(ctx.run_id)))
+                "".join(e.hash for e in substantive_events(events))
             ),
         ).sealed()
         if self.settings.receipt_key:

@@ -421,6 +421,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "receipt-provenance-unchecked",
+        "src/crosscheck/receipts.py",
+        '                receipt.model_mode == expected_mode,',
+        '                True,',
+    ),
+    (
+        "fallback-claims-online",
+        "src/crosscheck/orchestrator.py",
+        '                "online-fallback"\n                if any(event.type == "model.fallback" for event in events)',
+        '                "online"\n                if any(event.type == "model.fallback" for event in events)',
+    ),
+    (
         "receipt-question-unbound",
         "src/crosscheck/receipts.py",
         '        checks.append(Check("question.binds-metric", question_ok, question_detail))',

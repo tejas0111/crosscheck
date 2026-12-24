@@ -490,7 +490,8 @@ def create_app(
             )
         try:
             checks = verify_receipt(
-                receipt, dataset, key=settings.receipt_key, sql_sandbox=sql_sandbox
+                receipt, dataset, key=settings.receipt_key,
+                sql_sandbox=sql_sandbox, events=events,
             )
         finally:
             if sql_sandbox is not None:

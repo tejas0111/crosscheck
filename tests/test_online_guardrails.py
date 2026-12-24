@@ -10,6 +10,7 @@ Two attacks are blocked here:
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -217,6 +218,38 @@ def test_an_online_plan_must_agree_with_the_questions_intent(monkeypatch):
         monkeypatch, gateway, "What was net revenue in Q3 for enterprise customers?"
     )
     assert outcome.status == RunStatus.ESCALATED
+
+
+def test_a_policy_fallback_receipt_declares_its_provenance(monkeypatch):
+    """A dead model must not silently seal a receipt claiming online execution."""
+    from crosscheck.llm.base import ModelError
+    from crosscheck.receipts import verify_receipt
+
+    class DeadModel:
+        name = "dead"
+        def __init__(self, *a, **kw):
+            pass
+
+        def complete(self, system, user):
+            raise ModelError("upstream down")
+
+    monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: DeadModel())
+    settings = replace(Settings(), model_base_url="http://dead.invalid/v1")
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(settings, events, runs).start(
+        "What was net revenue in Q3 for enterprise customers?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.receipt is not None
+    assert outcome.receipt.model_mode == "online-fallback"
+    checks = verify_receipt(outcome.receipt, demo_dataset(), events=events)
+    assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+    # A receipt that claims online execution despite fallback events is rejected.
+    forged = outcome.receipt.model_copy(update={"model_mode": "online"}).sealed()
+    forged_checks = verify_receipt(forged, demo_dataset(), events=events)
+    assert any(c.name == "model.provenance" and not c.ok for c in forged_checks)
 
 
 def test_resume_cannot_bypass_the_derivation_guard(monkeypatch):

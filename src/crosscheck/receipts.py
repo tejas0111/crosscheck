@@ -152,6 +152,7 @@ def verify_receipt(
     dataset: Dataset,
     key: str = "",
     sql_sandbox: Any | None = None,
+    events: Any | None = None,
 ) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -224,6 +225,23 @@ def verify_receipt(
             question_ok = False
             question_detail = f"question cannot bind to {receipt.metric}: {exc}"
         checks.append(Check("question.binds-metric", question_ok, question_detail))
+    if events is not None and receipt.model_mode:
+        log = events.read(receipt.run_id)
+        created = next((event for event in log if event.type == "run.created"), None)
+        intended = (created.payload.get("model") if created else None) or "offline-policy"
+        if intended == "offline-policy":
+            expected_mode = "offline-policy"
+        elif any(event.type == "model.fallback" for event in log):
+            expected_mode = "online-fallback"
+        else:
+            expected_mode = "online"
+        checks.append(
+            Check(
+                "model.provenance",
+                receipt.model_mode == expected_mode,
+                f"receipt claims {receipt.model_mode}, log shows {expected_mode}",
+            )
+        )
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

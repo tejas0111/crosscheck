@@ -3154,6 +3154,31 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 218 - panel round 42, seal execution provenance
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 42** (three fresh judges): weighted **6.85 / 6.70 / 6.75**, rank
+  **top 5-10%** — down slightly from round 41's 7.10/7.00/6.85.
+- **Reproduced and fixed (sponsor engineer's concrete finding):** with
+  `model_fallback="policy"` (default), an online model outage silently downgraded
+  to hardcoded offline SQL yet sealed `confidence="verified"` while `run.created`
+  reported `"model": "online"` — misrepresenting what produced the answer. Added
+  `Receipt.model_mode` (sealed: `offline-policy` / `online` / `online-fallback`),
+  computed from actual `model.fallback` events, plus `model.provenance` checking
+  in `verify_receipt` when the event log is supplied (CLI and API). Added
+  `test_a_policy_fallback_receipt_declares_its_provenance` and two mutations
+  (`receipt-provenance-unchecked`, `fallback-claims-online`), both killed.
+- **Documentation precision (skeptical judge's finding):** verified that the
+  `CASE WHEN COUNT(*)=1240` row-count fingerprint branch passes the early
+  value-moves probe but is **escalated by the acceptance derivation binding**
+  (`expected_fn` on a secret-seeded factor). `SECURITY.md` now states this
+  precisely instead of claiming the early probe alone defeats fingerprinting.
+- **Verify:** 462 passed, 93% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 93/93 (92 killable).
+- **Next cycle target:** fresh three-judge panel; the remaining score ceiling is
+  user-gated (real model run, published repo/video, production warehouse/pilot).
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
