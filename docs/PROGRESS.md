@@ -3822,6 +3822,24 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 253 - panel round 71, close scientific-notation bypass and CAST false positive
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 71** (three fresh judges, evaluated at `542b951`): weighted
+  **7.10 / 7.10 / 6.85**, rank **top 5-10%**.
+- **Fixed from the sponsor's reproducible guardrail probes, tests first:**
+  1. `CASE ... ELSE 9e4+7e3+6e2+5e1+3+0.58 END` evaded the integer/decimal
+     literal guard via scientific notation. Scientific-notation literals are now
+     detected and numeric predicate thresholds also accept exponent form.
+  2. `CAST(x AS DECIMAL(10,2))` was falsely rejected because `10` was scanned as
+     an answer-scale integer. Type-parameter specs (`DECIMAL`, `NUMERIC`,
+     `VARCHAR`, `CHAR`) are now masked before literal scanning.
+- **Verify:** 513 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 115/115 (106 killable); two new mutations killed.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

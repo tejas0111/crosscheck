@@ -507,8 +507,20 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "predicate-literals-not-masked",
         "src/crosscheck/tools/sql.py",
-        '        _PREDICATE_LITERAL.sub(" = 0", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))),',
+        '        _PREDICATE_LITERAL.sub(\n            " = 0",\n            _TYPE_SPEC.sub(\n                "NUMERIC", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n            ),\n        ),',
         '        _COMMENT.sub(" ", sql),',
+    ),
+    (
+        "scientific-literals-unchecked",
+        "src/crosscheck/tools/sql.py",
+        '    if any(float(m.group(0)) >= 10.0 for m in _SCI_LITERAL.finditer(cleaned)):\n        return True',
+        '    if False:\n        return True',
+    ),
+    (
+        "type-specs-masked-incorrectly",
+        "src/crosscheck/tools/sql.py",
+        '            _TYPE_SPEC.sub(\n                "NUMERIC", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n            ),',
+        '            _STRING.sub("\'\'", _COMMENT.sub(" ", sql)),',
     ),
     (
         "literal-decimal-factor-unchecked",

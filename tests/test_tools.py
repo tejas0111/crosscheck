@@ -25,6 +25,29 @@ def test_string_literals_do_not_trigger_the_forbidden_keyword_denylist():
         assert result.scalar() is not None
 
 
+def test_scientific_notation_answer_construction_is_rejected():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    rigorous = rigorous_revenue_sql(FILTERS)
+    sql = (
+        "SELECT CASE WHEN (SELECT COUNT(*) FROM orders) > 620 THEN "
+        f"({rigorous}) ELSE 9e4+7e3+6e2+5e1+3+0.58 END AS net_revenue FROM orders LIMIT 1"
+    )
+    assert has_constant_case_branch(sql) is True
+
+
+def test_cast_decimal_precision_does_not_trigger_the_literal_guard():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    assert (
+        has_constant_case_branch(
+            "SELECT CAST(SUM(oi.qty * oi.unit_price) AS DECIMAL(10,2)) "
+            "FROM order_items oi"
+        )
+        is False
+    )
+
+
 def test_limit_and_offset_clauses_do_not_trigger_the_literal_guard():
     from crosscheck.tools.sql import has_constant_case_branch
 

@@ -33,13 +33,22 @@ _FORBIDDEN = re.compile(
 # A CASE that returns a numeric literal can memorize the answer on the original
 # dataset and compute it only on challenge copies, defeating data perturbation.
 _LITERAL_BRANCH = re.compile(
-    r"\bCASE\b.*?\bTHEN\s+[-+]?\d+(?:\.\d+)?\b", re.IGNORECASE | re.DOTALL
+    r"\bCASE\b.*?\bTHEN\s+[-+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b",
+    re.IGNORECASE | re.DOTALL,
 )
-_DECIMAL_LITERAL = re.compile(r"(?<![\w.])\d+\.\d+")
+_DECIMAL_LITERAL = re.compile(r"(?<![\w.])\d+\.\d+(?:[eE][+-]?\d+)?")
+_SCI_LITERAL = re.compile(r"(?<![\w.])\d+[eE][+-]?\d+(?![\w.])")
 _STRING = re.compile(r"'(?:''|[^'])*'")
+# Type parameters such as DECIMAL(10,2) are schema declarations, not constants.
+_TYPE_SPEC = re.compile(
+    r"\b(?:DECIMAL|NUMERIC|VARCHAR|CHAR)\s*\(\s*\d+\s*(?:,\s*\d+)?\s*\)",
+    re.IGNORECASE,
+)
 # Comparison thresholds (e.g. "WHERE unit_price > 10.00") are filters, not
 # memorized answers, so mask them before scanning for answer-scale literals.
-_PREDICATE_LITERAL = re.compile(r"(?:>|>=|<|<=|=|!=|<>)\s*\d+(?:\.\d+)?")
+_PREDICATE_LITERAL = re.compile(
+    r"(?:>|>=|<|<=|=|!=|<>)\s*[-+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?"
+)
 _INT_LITERAL = re.compile(r"(?<![\w.])\d+(?![\w.])")
 _LIMIT_CLAUSE = re.compile(r"\b(?:LIMIT|OFFSET)\s+\d+\b", re.IGNORECASE)
 
@@ -54,11 +63,19 @@ def has_constant_case_branch(sql: str) -> bool:
     """
     cleaned = _LIMIT_CLAUSE.sub(
         "LIMIT 0",
-        _PREDICATE_LITERAL.sub(" = 0", _STRING.sub("''", _COMMENT.sub(" ", sql))),
+        _PREDICATE_LITERAL.sub(
+            " = 0",
+            _TYPE_SPEC.sub(
+                "NUMERIC", _STRING.sub("''", _COMMENT.sub(" ", sql))
+            ),
+        ),
     )
     if _LITERAL_BRANCH.search(cleaned):
         return True
     if any(float(m.group(0)) >= 10.0 for m in _DECIMAL_LITERAL.finditer(cleaned)):
+        return True
+    # Scientific notation (e.g. `9e4 + ...`) must not evade the literal guard.
+    if any(float(m.group(0)) >= 10.0 for m in _SCI_LITERAL.finditer(cleaned)):
         return True
     # Answer-scale integer literals can be split across arithmetic (e.g.
     # `97653 + 0.58`), so reject large integer constants outside predicates too.
