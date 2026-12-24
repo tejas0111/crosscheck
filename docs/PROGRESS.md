@@ -3744,6 +3744,18 @@ every skill used.
 - **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 249 - checkpoint 6 and fresh clone verification
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Docs:** `docs/checkpoint-6.md` written (cycles 201-250), covering the soundness,
+  durability, misparse, and UX fixes, honest measurements, and remaining gaps.
+- **Verify:** fresh clone of `/data/workspace/crosscheck.bundle` at `c43943c` passes
+  `scripts/verify.sh` 5/5 and the README CLI example with `--db` (`RECEIPT VERIFIED`).
+  Cleared ~2.5 GB of stale Chromium temp profiles and caches from `/data`.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
