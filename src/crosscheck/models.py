@@ -196,6 +196,7 @@ class Receipt(BaseModel):
     filters: dict[str, str] = Field(default_factory=dict)
     # Actual execution provenance: offline-policy, online, or online-fallback.
     model_mode: str = ""
+    definition: str = ""
     receipt_hash: str = ""
     signature: str = ""
     signature_algorithm: str = ""
@@ -212,6 +213,8 @@ class Receipt(BaseModel):
             body.pop("filters", None)
         if not self.model_mode:
             body.pop("model_mode", None)
+        if not self.definition:
+            body.pop("definition", None)
         return body
 
     def sealed(self) -> Receipt:

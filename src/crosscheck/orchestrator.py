@@ -22,7 +22,7 @@ from .events import EventStore
 from .intent import UnsupportedQuestion
 from .llm.base import ModelGateway
 from .llm.openai_compat import OpenAICompatGateway
-from .metrics import UnsupportedDataset, pack_for
+from .metrics import UnsupportedDataset, definition_for, pack_for
 from .models import (
     Artifact,
     Challenge,
@@ -1130,6 +1130,7 @@ class Orchestrator:
                 if key in FILTER_KEYS
             },
             model_mode=model_mode,
+            definition=definition_for(sub_question.metric),
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(events))
             ),

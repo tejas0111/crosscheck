@@ -242,6 +242,18 @@ def verify_receipt(
                 f"receipt claims {receipt.model_mode}, log shows {expected_mode}",
             )
         )
+    if receipt.definition:
+        from .metrics import definition_for
+
+        want_definition = definition_for(receipt.metric)
+        checks.append(
+            Check(
+                "definition.bound",
+                bool(want_definition) and receipt.definition == want_definition,
+                f"receipt names {receipt.definition!r}, metric requires "
+                f"{want_definition!r}",
+            )
+        )
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

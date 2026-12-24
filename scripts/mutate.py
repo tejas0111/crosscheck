@@ -421,6 +421,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "receipt-definition-unbound",
+        "src/crosscheck/receipts.py",
+        '                bool(want_definition) and receipt.definition == want_definition,',
+        '                True,',
+    ),
+    (
         "receipt-provenance-unchecked",
         "src/crosscheck/receipts.py",
         '                receipt.model_mode == expected_mode,',

@@ -639,6 +639,18 @@ def test_the_receipt_checks_artifact_hashes_not_only_values(finished):
     assert all(c.ok for c in checks if not c.name.endswith(".hash"))
 
 
+def test_a_receipt_names_the_exact_business_definition_it_certified(finished):
+    """An auditor must see which definition of revenue the receipt certified."""
+    _, outcome, _, _ = finished
+    assert outcome.receipt is not None
+    assert outcome.receipt.definition == "revenue:booked-all-statuses-v1"
+    bad = outcome.receipt.model_copy(
+        update={"definition": "revenue:completed-only-v1"}
+    ).sealed()
+    checks = verify_receipt(bad, demo_dataset())
+    assert any(c.name == "definition.bound" and not c.ok for c in checks)
+
+
 def test_a_receipt_cannot_be_rebound_to_a_different_question(finished):
     """The sealed question must parse to the receipt's metric and filters."""
     _, outcome, _, _ = finished

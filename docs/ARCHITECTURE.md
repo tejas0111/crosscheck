@@ -120,21 +120,20 @@ sequenceDiagram
     AN-->>O: Claim{value, method: sql, query}
     O->>T: execute(query) [read-only, row/time limits]
     T-->>O: Artifact{rows, columns, sha256}
-    O->>P: transition(PROPOSED -> CHALLENGING)
+    O->>P: transition(EXECUTING -> CHALLENGING)
     O->>VE: challenge(claim, artifact)
     VE-->>O: Challenge{value, method: recompute, agrees}
     O->>R: recompute(question)
     R-->>O: Artifact{value, sha256}
-    alt agrees
-      O->>P: ACCEPTED
+    alt agrees and derivation challenge passes
+      O->>P: ACCEPTED -> COMPLETED
     else disagrees
       O->>P: DISPUTED
       O->>AD: adjudicate(claim, challenge)
       AD-->>O: Ruling{culprit, critique}
-      O->>P: ADJUDICATED -> RETRY
+      O->>P: ADJUDICATING -> RETRYING
     end
   end
-  O->>P: ACCEPTED | ESCALATED -> COMPLETED
   O->>A: Receipt{answer, chain, hash}
   A-->>U: SSE events + final receipt
 ```

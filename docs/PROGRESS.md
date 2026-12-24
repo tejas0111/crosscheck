@@ -3179,6 +3179,29 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; the remaining score ceiling is
   user-gated (real model run, published repo/video, production warehouse/pilot).
 
+## Loop 219 - panel round 43, seal the business definition
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 43** (three fresh judges): weighted **7.60 / 7.00 / 6.70**, rank
+  **top 5%** — veteran hit 9/10 on Technical Architecture (best yet), average ~7.1.
+- **Fixed from their reports:**
+  1. Skeptical judge's top actionable item: a receipt did not say *which* business
+     definition it certified (booked revenue incl. cancelled = $97,653.58 vs
+     completed-only = $89,558.33 on the same seed). Added a versioned
+     `Receipt.definition` (e.g. `revenue:booked-all-statuses-v1`, or
+     `declared:<name>-v1` for contracts), sealed into the hash, with a
+     `definition.bound` verification check; documented in `README.md` and
+     `SECURITY.md`. Test `test_a_receipt_names_the_exact_business_definition_it_certified`
+     and mutation `receipt-definition-unbound` (behaviorally killed).
+  2. Fixed stale 424-test count in `docs/REPRODUCE.md` (now 463) and aligned
+     `docs/ARCHITECTURE.md` sequence diagram with the real state names and the
+     derivation guard on acceptance.
+- **Verify:** 463 passed, 93% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 94/94 (93 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

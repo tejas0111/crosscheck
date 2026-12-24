@@ -55,6 +55,23 @@ BUILTIN_LABELS = {
 }
 BUILTIN_UNITS = {"revenue": "USD", "order_count": "orders", "aov": "USD", "mrr": "USD"}
 
+# Versioned business definitions sealed into receipts, so an auditor can see
+# exactly which semantics were certified rather than guessing from the number.
+DEFINITIONS = {
+    "revenue": "revenue:booked-all-statuses-v1",
+    "order_count": "order_count:booked-orders-v1",
+    "aov": "aov:booked-net-per-order-v1",
+    "mrr": "mrr:latest-subscription-row-v1",
+}
+
+
+def definition_for(name: str) -> str:
+    if name in DEFINITIONS:
+        return DEFINITIONS[name]
+    if custom_metric(name) is not None:
+        return f"declared:{name}-v1"
+    return ""
+
 
 @dataclass(frozen=True)
 class MetricDefinition:
