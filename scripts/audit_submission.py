@@ -59,6 +59,11 @@ def main() -> int:
     print(f"{'PASS' if live_ok else 'FAIL'}  live URL: {LIVE_URL}")
 
     print(f"\n{rows - failures}/{rows} references resolve, {failures} missing")
+    pending = re.findall(r"\[TO CONFIRM[^\]]*\]", text)
+    print(
+        f"{'PENDING' if pending else 'PASS'}  "
+        f"{len(pending)} publication placeholder(s) in SUBMISSION.md"
+    )
     return 1 if failures else 0
 
 
