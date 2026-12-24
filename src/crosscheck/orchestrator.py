@@ -48,6 +48,7 @@ from .protocol import (
 )
 from .receipts import FILTER_KEYS, sql_artifact_content
 from .store import RunStore, substantive_events
+from .tools.recompute import recompute_metric
 from .tools.registry import Toolbox
 from .tools.sql import SQLResult, SQLSandbox
 
@@ -727,6 +728,29 @@ class Orchestrator:
         )
 
         if challenge.agrees:
+            # Agreement on this dataset is not enough: an accepted SQL artifact must
+            # also track the independent derivation on fresh challenge copies. A canned
+            # literal or a branch that fingerprints the original rows cannot pass.
+            want = dict(sub_question.filters)
+            expected = lambda ds: float(  # noqa: E731
+                recompute_metric(ds, metric=sub_question.metric, **want)["value"]
+            )
+            if not deps.toolbox.sql.derives_value(proposal.sql, artifact_value, expected):
+                facts.refused = True
+                self._transition(ctx, facts, RunStatus.ESCALATED)
+                self._emit(
+                    ctx,
+                    "run.escalated",
+                    "protocol",
+                    {
+                        "reason": (
+                            "the SQL does not derive the answer from dataset rows "
+                            "on challenge copies"
+                        ),
+                        "attempts": attempt + 1,
+                    },
+                )
+                return _AttemptResult(kind="escalated")
             self._transition(ctx, facts, RunStatus.ACCEPTED)
             self._emit(
                 ctx,

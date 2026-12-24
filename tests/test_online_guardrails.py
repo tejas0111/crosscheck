@@ -1,0 +1,240 @@
+"""The online model path must not defeat the protocol's own guarantees.
+
+Two attacks are blocked here:
+1. a constant SQL literal with a table name in its FROM clause (or comment) gets a
+   verified receipt, because the derivation never touched a dataset row;
+2. a model planner can return filters for a different question than the user asked
+   and have that answer certified.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from crosscheck import orchestrator
+from crosscheck.config import Settings
+from crosscheck.dataset import demo_dataset
+from crosscheck.events import EventStore
+from crosscheck.llm.base import ModelResponse
+from crosscheck.models import ReceiptStep, RunStatus, canonical_json, sha256_text
+from crosscheck.orchestrator import Orchestrator
+from crosscheck.receipts import _verify_steps, sql_artifact_content
+from crosscheck.store import RunStore
+from crosscheck.tools.recompute import recompute_metric
+from crosscheck.tools.sql import SQLSandbox
+
+
+class ScriptedGateway:
+    """A model that returns the attack payloads, in role order."""
+
+    name = "scripted"
+
+    def __init__(self, question: str, sql: str, truth: float) -> None:
+        self.question = question
+        self.sql = sql
+        self.truth = truth
+        self.calls = 0
+
+    def complete(self, system: str, user: str) -> ModelResponse:
+        self.calls += 1
+        if "You are the Planner" in system:
+            payload = {
+                "sub_questions": [
+                    {
+                        "id": "sq-1",
+                        "question": self.question,
+                        "metric": "revenue",
+                        "filters": {
+                            "segment": "enterprise",
+                            "start": "2026-07-01",
+                            "end": "2026-09-30",
+                        },
+                    }
+                ],
+                "success_criteria": "A second independent method must agree.",
+            }
+        elif "You are the Analyst" in system:
+            payload = {
+                "claim": f"Net revenue is {self.truth}",
+                "value": self.truth,
+                "unit": "USD",
+                "sql": self.sql,
+                "method": "sql",
+                "reasoning": "test payload",
+            }
+        elif "You are the Adjudicator" in system:
+            payload = {"culprit": "none", "critique": "ok"}
+        else:
+            payload = {
+                "agrees": True,
+                "value": self.truth,
+                "reasoning": "ok",
+                "detail": {},
+            }
+        return ModelResponse(text=json.dumps(payload))
+
+
+def _settings() -> Settings:
+    return Settings(
+        model_base_url="http://scripted.invalid",
+        model_fallback="none",
+    )
+
+
+def _run(monkeypatch, gateway: ScriptedGateway, question: str):
+    monkeypatch.setattr(
+        orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway
+    )
+    dataset = demo_dataset()
+    events, runs = EventStore(), RunStore()
+    outcome = orchestrator.Orchestrator(_settings(), events, runs).start(
+        question, dataset, pace_ms=0
+    )
+    return outcome, runs, dataset
+
+
+def test_sandbox_rejects_a_constant_query_that_merely_names_a_table():
+    dataset = demo_dataset()
+    sandbox = SQLSandbox(dataset)
+    try:
+        assert sandbox.uses_dataset("SELECT 1") is False
+        assert sandbox.uses_dataset("SELECT 97653.58 AS net_revenue /* orders */") is False
+        assert sandbox.uses_dataset("SELECT COUNT(*) FROM orders") is True
+        # Reads a real table, but the value cannot move when the data changes.
+        assert (
+            sandbox.derives_value(
+                "SELECT 97653.58 AS net_revenue FROM orders LIMIT 1", 97653.58
+            )
+            is False
+        )
+        assert sandbox.derives_value(
+            "SELECT ROUND(SUM(oi.qty * oi.unit_price), 2) FROM order_items oi", 97653.58
+        ) is True
+    finally:
+        sandbox.close()
+
+
+def test_a_constant_claim_with_a_table_in_from_cannot_be_sealed(monkeypatch):
+    question = "What was net revenue in Q3 for enterprise customers?"
+    truth = recompute_metric(
+        demo_dataset(),
+        metric="revenue",
+        segment="enterprise",
+        start="2026-07-01",
+        end="2026-09-30",
+    )["value"]
+    sql = f"SELECT {truth} AS net_revenue FROM orders LIMIT 1"
+    gateway = ScriptedGateway(question, sql, truth)
+    with pytest.raises(Exception) as caught:  # SQLError at the tool boundary
+        _run(monkeypatch, gateway, question)
+    assert "does not depend" in str(caught.value)
+
+
+def test_a_canned_query_that_fingerprints_the_dataset_cannot_pass(monkeypatch):
+    """A literal guarded by a row-count check still cannot track challenge copies."""
+    question = "What was net revenue in Q3 for enterprise customers?"
+    truth = recompute_metric(
+        demo_dataset(),
+        metric="revenue",
+        segment="enterprise",
+        start="2026-07-01",
+        end="2026-09-30",
+    )["value"]
+    sql = (
+        f"SELECT CASE WHEN (SELECT COUNT(*) FROM orders) = 620 "
+        f"THEN {truth} ELSE 0.0 END AS net_revenue FROM orders LIMIT 1"
+    )
+    gateway = ScriptedGateway(question, sql, truth)
+    outcome, _, _ = _run(monkeypatch, gateway, question)
+    assert outcome.status != RunStatus.COMPLETED
+
+
+def test_a_small_filtered_count_is_not_falsely_rejected():
+    """A valid count over two matching rows must not fail the lineage probe."""
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        "How many orders in Q1 were cancelled in NA?", demo_dataset(), pace_ms=0
+    )
+    assert outcome.status == RunStatus.COMPLETED
+    assert outcome.answer is not None
+
+
+def test_a_forged_receipt_with_a_constant_sql_fails_verification():
+    dataset = demo_dataset()
+    with SQLSandbox(dataset) as sandbox:
+        truth = recompute_metric(dataset, metric="revenue")["value"]
+        result = sandbox.execute(f"SELECT {truth} AS net_revenue FROM orders LIMIT 1")
+    step = ReceiptStep(
+        claim="net revenue",
+        method="sql",
+        inputs={"sql": result.sql},
+        artifact_sha256=sha256_text(canonical_json(sql_artifact_content(result.to_dict()))),
+        value=truth,
+    )
+    checks = _verify_steps([step], dataset, "accepted")
+    assert all(c.ok for c in checks if not c.name.endswith(".derives-value"))
+    assert any(c.name.endswith(".sql.derives-value") and not c.ok for c in checks)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Which customer segment had the highest refund rate last year (2025)?",
+        "What was revenue by region last quarter?",
+    ],
+)
+def test_an_online_plan_cannot_certify_an_unsupported_question(monkeypatch, question):
+    gateway = ScriptedGateway(question, "SELECT COUNT(*) FROM orders", 123.0)
+    outcome, _, _ = _run(monkeypatch, gateway, question)
+    assert outcome.status == RunStatus.ESCALATED
+
+
+def test_an_online_plan_must_agree_with_the_questions_intent(monkeypatch):
+    """Planner filters for a different period than the user asked must be refused."""
+    gateway = ScriptedGateway(
+        "What was net revenue in Q1 for enterprise customers?",
+        "SELECT COUNT(*) FROM orders",
+        123.0,
+    )
+    # Point the model's sub-question at Q1 while the user asked for Q3.
+    original = gateway.complete
+
+    def rewrite(system: str, user: str) -> ModelResponse:
+        response = original(system, user)
+        if "You are the Planner" in system:
+            payload = json.loads(response.text)
+            payload["sub_questions"][0][
+                "question"
+            ] = "What was net revenue in Q1 for enterprise customers?"
+            return ModelResponse(text=json.dumps(payload))
+        return response
+
+    monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway)
+    monkeypatch.setattr(gateway, "complete", rewrite)
+    outcome, _, _ = _run(
+        monkeypatch, gateway, "What was net revenue in Q3 for enterprise customers?"
+    )
+    assert outcome.status == RunStatus.ESCALATED
+
+
+def test_an_online_plan_cannot_attach_filters_the_question_did_not_ask_for(monkeypatch):
+    """Even a short sub-question label cannot carry invented filters."""
+    gateway = ScriptedGateway("q1", "SELECT COUNT(*) FROM orders", 123.0)
+    original = gateway.complete
+
+    def rewrite(system: str, user: str) -> ModelResponse:
+        response = original(system, user)
+        if "You are the Planner" in system:
+            payload = json.loads(response.text)
+            payload["sub_questions"][0]["question"] = "sub-question"
+            return ModelResponse(text=json.dumps(payload))
+        return response
+
+    monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway)
+    monkeypatch.setattr(gateway, "complete", rewrite)
+    outcome, _, _ = _run(
+        monkeypatch, gateway, "What was net revenue in Q3 for enterprise customers?"
+    )
+    assert outcome.status == RunStatus.ESCALATED

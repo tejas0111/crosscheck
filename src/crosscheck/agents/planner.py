@@ -15,7 +15,7 @@ from ..intent import (
 )
 from ..llm.base import ModelError
 from ..llm.prompts import planner_system, planner_user
-from ..metrics import UnsupportedDataset, pack_for
+from ..metrics import MetricPack, UnsupportedDataset, pack_for
 from ..models import Plan, SubQuestion
 from .base import Agent, AgentError
 
@@ -27,6 +27,20 @@ def _check_point_in_time(filters: dict[str, str], pack_name: str) -> None:
             "MRR is point in time: I can filter it by segment or region, not by a "
             "period or order status."
         )
+
+
+def _default_year(dataset) -> int | None:
+    """A bare quarter means the data's only year; with several, it is ambiguous."""
+    years = dataset_years(dataset)
+    return next(iter(years)) if len(years) == 1 else None
+
+
+def _parse_if_possible(question: str, pack: MetricPack, default_year: int | None):
+    """Parse a model-written sub-question when it carries enough detail to check."""
+    try:
+        return parse_intent(question, pack.metrics, default_year)
+    except UnsupportedQuestion:
+        return None
 
 
 class Planner(Agent):
@@ -44,21 +58,46 @@ class Planner(Agent):
             except UnsupportedDataset:
                 pack = None
             try:
-                return self._ask(
+                if pack is None:
+                    raise UnsupportedDataset("no metric pack supports this dataset")
+                plan = self._ask(
                     Plan,
-                    planner_system(schema, pack.metrics if pack else ()),
+                    planner_system(schema, pack.metrics),
                     planner_user(question),
                 )
-            except (ModelError, AgentError) as exc:
+                # A model's plan gets no more authority than the offline parser:
+                # the question must be supported, and every filter/metric must be
+                # derived from the question text, not invented by the model.
+                default_year = _default_year(dataset)
+                check_supported(question, pack.metrics)
+                expected = parse_intent(question, pack.metrics, default_year)
+                want_filters = expected.filters()
+                for sq in plan.sub_questions:
+                    check_supported(sq.question, pack.metrics)
+                    parsed = _parse_if_possible(sq.question, pack, default_year)
+                    if parsed is not None and (
+                        parsed.metric != expected.metric
+                        or parsed.filters() != want_filters
+                    ):
+                        raise UnsupportedQuestion(
+                            "The plan does not match the question asked; I will not "
+                            "certify an answer to a different question."
+                        )
+                    _check_point_in_time(sq.filters, pack.name)
+                    if sq.metric != expected.metric or sq.filters != want_filters:
+                        raise UnsupportedQuestion(
+                            "The plan's metric or filters differ from the question "
+                            "asked; I will not certify an answer to a different question."
+                        )
+                return plan
+            except (ModelError, AgentError, UnsupportedQuestion, UnsupportedDataset) as exc:
                 if not self._can_fallback(exc):
                     raise
 
         # Offline policy: a transparent, rule-based decomposition. It is a policy, not a
         # model - the same Plan schema and the same downstream protocol are used either way.
         pack = pack_for(self.toolbox.dataset.table_names)
-        years = dataset_years(self.toolbox.dataset)
-        # A bare "Q3" means the data's only year; with several, it is ambiguous.
-        default_year = next(iter(years)) if len(years) == 1 else None
+        default_year = _default_year(self.toolbox.dataset)
         # "by segment" is answerable as one verified run per segment - the parts
         # reconcile to the total because each is the same metric with one filter.
         grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", question.lower())

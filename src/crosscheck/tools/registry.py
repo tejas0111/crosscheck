@@ -19,13 +19,23 @@ class Toolbox:
 
     def run_sql(self, sql: str) -> SQLResult:
         self.budget.spend_tool()
+        from .sql import SQLError
+
         if not self.sql.uses_dataset(sql):
             # A query that reads no table can only return a constant: it is not a
             # method, even when the constant happens to be the right number.
-            from .sql import SQLError
-
             raise SQLError("the query does not read any of the dataset's tables")
-        return self.sql.execute(sql)
+        result = self.sql.execute(sql)
+        scalar = result.scalar()
+        if scalar is None:
+            # NULL is handled downstream as "no data", never as a derived zero.
+            return result
+        if not self.sql.derives_value(sql, float(scalar)):
+            # Naming a table is not enough: the value must move with the rows.
+            # A disputed (deliberately naive) query is still allowed to run and be
+            # challenged; binding to the independent derivation happens on acceptance.
+            raise SQLError("the query's value does not depend on the dataset rows")
+        return result
 
     def recompute(self, **filters: str | None) -> dict[str, Any]:
         self.budget.spend_tool()

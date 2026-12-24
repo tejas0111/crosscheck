@@ -36,17 +36,30 @@ def sql_artifact_content(result_dict: dict) -> dict:
     return content
 
 
-def _verify_steps(steps, dataset: Dataset, label: str) -> list[Check]:
+def _verify_steps(
+    steps,
+    dataset: Dataset,
+    label: str,
+    metric: str | None = None,
+    filters: dict[str, str] | None = None,
+) -> list[Check]:
     checks: list[Check] = []
     sandbox = SQLSandbox(dataset)
     try:
-        checks.extend(_verify_with(steps, dataset, sandbox, label))
+        checks.extend(_verify_with(steps, dataset, sandbox, label, metric, filters))
     finally:
         sandbox.close()
     return checks
 
 
-def _verify_with(steps, dataset: Dataset, sandbox: SQLSandbox, label: str) -> list[Check]:
+def _verify_with(
+    steps,
+    dataset: Dataset,
+    sandbox: SQLSandbox,
+    label: str,
+    metric: str | None = None,
+    filters: dict[str, str] | None = None,
+) -> list[Check]:
     checks: list[Check] = []
     for index, step in enumerate(steps):
         name = f"{label}[{index}]"
@@ -56,7 +69,8 @@ def _verify_with(steps, dataset: Dataset, sandbox: SQLSandbox, label: str) -> li
             except Exception as exc:  # noqa: BLE001 - report, never crash the verifier
                 checks.append(Check(f"{name}.sql", False, f"query failed: {exc}"))
                 continue
-            if not sandbox.uses_dataset(str(step.inputs.get("sql", ""))):
+            sql_text = str(step.inputs.get("sql", ""))
+            if not sandbox.uses_dataset(sql_text):
                 checks.append(
                     Check(
                         f"{name}.sql.uses-dataset",
@@ -77,6 +91,24 @@ def _verify_with(steps, dataset: Dataset, sandbox: SQLSandbox, label: str) -> li
                 value = 0.0
             else:
                 value = float(scalar)
+                want = {k: v for k, v in (filters or {}).items() if k in FILTER_KEYS}
+                expected = (
+                    (
+                        lambda ds, want=want, metric=metric: float(
+                            recompute_metric(ds, metric=metric, **want)["value"]
+                        )
+                    )
+                    if label == "accepted" and metric
+                    else None
+                )
+                checks.append(
+                    Check(
+                        f"{name}.sql.derives-value",
+                        sandbox.derives_value(sql_text, value, expected),
+                        "the query's value does not track the independent derivation "
+                        "on fresh challenge copies",
+                    )
+                )
         elif step.method == "recompute":
             try:
                 evidence = recompute_metric(dataset, **step.inputs)
@@ -128,7 +160,15 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
         )
     # The rejected attempt is re-executed too: the receipt proves the correction.
     checks.extend(_verify_steps(receipt.rejected_steps, dataset, "rejected"))
-    checks.extend(_verify_steps(receipt.steps, dataset, "accepted"))
+    checks.extend(
+        _verify_steps(
+            receipt.steps,
+            dataset,
+            "accepted",
+            metric=receipt.metric,
+            filters=receipt.filters,
+        )
+    )
 
     # A receipt is only evidence if it carries both methods and they agree: a resealed
     # file with the independent method deleted would otherwise pass every per-step check.
