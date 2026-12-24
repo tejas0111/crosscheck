@@ -445,6 +445,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "adjudicating-can-accept",
+        "src/crosscheck/protocol.py",
+        "    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED},",
+        "    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED, RunStatus.ACCEPTED},",
+    ),
+    (
         "resume-after-acceptance-unhandled",
         "src/crosscheck/orchestrator.py",
         "        if status is RunStatus.ACCEPTED:",

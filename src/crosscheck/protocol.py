@@ -42,7 +42,9 @@ ALLOWED: dict[RunStatus, set[RunStatus]] = {
         RunStatus.FAILED,
     },
     RunStatus.DISPUTED: {RunStatus.ADJUDICATING, RunStatus.ESCALATED, RunStatus.FAILED},
-    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED, RunStatus.ACCEPTED},
+    # Acceptance is only reachable from CHALLENGING, where two methods agree and
+    # the derivation guard has run - never straight from an adjudication.
+    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED},
     RunStatus.RETRYING: {RunStatus.PROPOSING, RunStatus.ESCALATED, RunStatus.FAILED},
     RunStatus.ACCEPTED: {RunStatus.COMPLETED},
     RunStatus.ESCALATED: set(),

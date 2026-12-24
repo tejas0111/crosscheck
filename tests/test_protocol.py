@@ -85,6 +85,11 @@ def test_retry_budget_enforced():
         transition(RunStatus.ADJUDICATING, RunStatus.RETRYING, facts(retries=2, max_retries=2))
 
 
+def test_acceptance_cannot_bypass_a_challenge():
+    with pytest.raises(ProtocolViolation, match="illegal transition"):
+        transition(RunStatus.ADJUDICATING, RunStatus.ACCEPTED, facts())
+
+
 def test_escalation_requires_a_reason():
     with pytest.raises(ProtocolViolation, match="escalation requires"):
         transition(RunStatus.ADJUDICATING, RunStatus.ESCALATED, facts())

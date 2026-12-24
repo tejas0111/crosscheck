@@ -3083,6 +3083,26 @@ every skill used.
   upgrade. User-only gaps remain public repo, hosted video, model API key,
   Devpost filing.
 
+## Loop 215 - panel round 40, stale scale number and tighter state machine
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 40** (three fresh judges): weighted **7.10 / 6.85 / 6.25**, rank
+  **top 5-10%** — still flat, confirming the local plateau. The strategy change
+  in loop 214 stands: honest evidence width and parser width, not micro-polish.
+- **Fixed from their reports:**
+  1. Two judges caught `README.md:182` still quoting pre-probe scale numbers
+     (2.1 s / 164 MB) contradicted by `docs/SCALE.md` (3.66 s / 274 MB). Updated.
+  2. Removed the dead `ADJUDICATING -> ACCEPTED` edge from `protocol.py` so
+     acceptance is only reachable from `CHALLENGING` with two agreeing methods
+     and the derivation guard. Added `test_acceptance_cannot_bypass_a_challenge`
+     and mutation `adjudicating-can-accept` (behaviorally killed).
+- **Verify:** 455 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 89/89 (88 killable).
+- **Next cycle target:** pursue the next structural upgrade — a read-only
+  DuckDB/warehouse connector with query pushdown — or stop branching on local
+  polish if the panel stays flat. User-only gaps remain unchanged.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
