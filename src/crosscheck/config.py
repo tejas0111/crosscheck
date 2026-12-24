@@ -23,6 +23,7 @@ class Settings:
 
     db_path: str = os.environ.get("CROSSCHECK_DB", "crosscheck.db")
     dataset_path: str = os.environ.get("CROSSCHECK_DATASET", "data/demo")
+    metric_contracts: str = os.environ.get("CROSSCHECK_METRIC_CONTRACTS", "")
     data_dir: str = os.environ.get("CROSSCHECK_DATA_DIR", "var")
     # Model gateway: empty base URL means the deterministic offline policy.
     model_base_url: str = os.environ.get("CROSSCHECK_MODEL_BASE_URL", "")

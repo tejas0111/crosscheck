@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 
 from .dataset import REGIONS, SEGMENTS, Dataset
-from .metrics import custom_metrics
+from .metrics import MetricDefinition, custom_metrics
 
 # Questions that ask for analysis the single-metric protocol cannot do: grouping,
 # ranking, trends, rates or relative dates. Refusing beats certifying a wrong number.
@@ -113,8 +113,38 @@ class Intent:
         return out
 
 
+def _declared_definitions() -> list[MetricDefinition]:
+    """Metrics loaded from a contract file, i.e. not the built-in four."""
+    return [d for d in custom_metrics() if d.requires or d.pack_name]
+
+
+def _declared_vocab() -> tuple[set[str], set[str]]:
+    words: set[str] = set()
+    statuses: set[str] = set()
+    for definition in _declared_definitions():
+        for phrase in (definition.name, definition.label, definition.unit, *definition.keywords):
+            words.update(re.findall(r"[a-z0-9]+", phrase.lower()))
+        statuses.update(definition.statuses)
+        words.update(definition.statuses)
+    return words, statuses
+
+
 def check_supported(question: str, metrics: tuple[str, ...]) -> None:
-    if _UNSUPPORTED.search(question.lower()):
+    lowered = question.lower()
+    declared_words, _ = _declared_vocab()
+    if declared_words:
+        # Contract keywords are domain vocabulary, not unsupported analyses.
+        for phrase in sorted(
+            {
+                phrase
+                for d in _declared_definitions()
+                for phrase in (d.name, d.label, *d.keywords)
+            },
+            key=len,
+            reverse=True,
+        ):
+            lowered = lowered.replace(phrase.lower(), " ")
+    if _UNSUPPORTED.search(lowered):
         raise UnsupportedQuestion(
             "This question asks for an analysis I cannot verify (grouping, ranking, a "
             "trend, a rate or a relative date). I can check a single metric: "
@@ -166,7 +196,8 @@ def _check_filter_words(question: str) -> None:
         word = match.group(1)
         if word.isdigit() or re.fullmatch(r"20\d\d(?:-\d\d(?:-\d\d)?)?", word):
             continue
-        if word not in _FILTER_WORDS:
+        declared_words, _ = _declared_vocab()
+        if word not in _FILTER_WORDS and word not in declared_words:
             raise UnsupportedQuestion(
                 f"I do not understand {word!r} as a filter; I can verify segment, region, "
                 "order status and a period."
@@ -218,8 +249,14 @@ DATE_COLUMNS = (("orders", "created_at"), ("subscriptions", "effective_at"))
 def dataset_years(dataset: Dataset) -> set[int]:
     """The calendar years the dataset's date columns mention."""
     years: set[int] = set()
-    for table, column in DATE_COLUMNS:
-        for row in dataset.tables.get(table, []):
+    for table, rows in dataset.tables.items():
+        first = rows[0] if rows else {}
+        column = (
+            "effective_at"
+            if table == "subscriptions" and "effective_at" in first
+            else "created_at"
+        )
+        for row in rows:
             match = re.match(r"(\d{4})-", str(row.get(column, "")))
             if match:
                 years.add(int(match.group(1)))
@@ -229,6 +266,8 @@ def dataset_years(dataset: Dataset) -> set[int]:
 def _check_unconsumed(question: str) -> None:
     """Refuse a content word the parser cannot account for (it would be dropped)."""
     allowed = set(_CONSUMED)
+    words, _ = _declared_vocab()
+    allowed.update(words)
     for definition in custom_metrics():
         for phrase in (definition.name, *definition.keywords):
             allowed.update(re.findall(r"[a-z0-9]+", phrase.lower()))
@@ -252,7 +291,13 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
         raise UnsupportedQuestion(
             "I can filter region only by NA, EMEA or APAC; that place is not one of them."
         )
-    if UNSUPPORTED_STATUSES.search(q):
+    _, declared_statuses = _declared_vocab()
+    blocked = [
+        match.group(0)
+        for match in UNSUPPORTED_STATUSES.finditer(q)
+        if match.group(0).lower() not in declared_statuses
+    ]
+    if blocked:
         raise UnsupportedQuestion(
             "That order status is not supported; I can filter completed, cancelled or "
             "refunded orders."
@@ -312,10 +357,13 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
         out["start"] = start
     if end:
         out["end"] = end
+    status_aliases = dict(STATUS_ALIASES)
+    for word in declared_statuses:
+        status_aliases.setdefault(word, (word,))
     status = next(
         (
             canonical
-            for canonical, words in STATUS_ALIASES.items()
+            for canonical, words in status_aliases.items()
             if any(re.search(rf"\b{word}\b", q) for word in words)
         ),
         None,

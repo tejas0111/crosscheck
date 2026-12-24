@@ -120,6 +120,10 @@ class Orchestrator:
         self.events = events
         self.runs = runs
         self.warehouse = warehouse
+        if settings.metric_contracts:
+            from .metric_contracts import load_contracts
+
+            load_contracts(settings.metric_contracts)
 
     # -- setup -----------------------------------------------------------------
     def _gateway(self) -> ModelGateway | None:

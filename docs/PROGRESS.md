@@ -2996,6 +2996,33 @@ every skill used.
   the metric contract config-driven so a user can declare a metric pair without
   editing Python; real-model demo and public links remain user-only.
 
+## Loop 212 - config-driven metric contracts for new schemas
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Flaw addressed:** all three round-37 judges named the 4 hardcoded metrics on
+  two fixed schemas as the ceiling on Utility. `register_metric` already existed
+  but required Python callables and could only attach to two hardcoded packs.
+- **Build, tests first (`tests/test_metric_contracts_config.py`):**
+  - New `src/crosscheck/metric_contracts.py` loads JSON contracts (`CROSSCHECK_METRIC_CONTRACTS`)
+    declaring new tables/packs, SQL template(s) with a single safe `{filters}` slot,
+    and a plain-Python row-walk independent method (`count`/`sum`/`avg`).
+  - `metrics.py` supports custom packs; `intent.py` derives keywords and valid
+    status words from declared contracts and reads years from any `created_at`
+    table; `planner.py`'s point-in-time rule now applies only to the `saas` pack.
+  - Validation rejects forbidden SQL keywords, unknown placeholders, unsupported
+    ops, missing fields, shadowing built-ins and invalid filter tables.
+  - Example `config/metrics.example.json` (`tickets` schema) and `docs/METRIC_CONTRACTS.md`;
+    `.env.example` and `README.md` updated.
+  - A declared metric on a third-party `tickets` schema runs end to end with
+    2 disputed/verified answers and a receipt passing all challenge-copy checks.
+- **Verify:** 444 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 86/86 (85 killable); `metric-contracts-not-loaded`
+  behaviorally killed.
+- **Next cycle target:** fresh three-judge panel on the extensible build; the real
+  model demo, warehouse pushdown and public links remain outstanding (the last two
+  need user-provided credentials/hosting for a full close).
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

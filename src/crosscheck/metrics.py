@@ -74,6 +74,9 @@ class MetricDefinition:
     independent: Callable[..., dict[str, Any]]
     keywords: tuple[str, ...] = ()
     summary: Callable[[dict[str, Any]], str] | None = None
+    pack_name: str = ""
+    requires: frozenset[str] = frozenset()
+    statuses: tuple[str, ...] = ()
 
 
 _CUSTOM: dict[str, MetricDefinition] = {}
@@ -85,7 +88,8 @@ def register_metric(definition: MetricDefinition) -> None:
         definition.name in pack.metrics for pack in PACKS
     ):
         raise ValueError(f"metric {definition.name!r} already exists")
-    if not any(pack.supports(definition.tables) for pack in PACKS):
+    own_pack = definition.pack_name or definition.requires
+    if not own_pack and not any(pack.supports(definition.tables) for pack in PACKS):
         raise ValueError(
             f"no pack supports tables {sorted(definition.tables)}; expected one of "
             f"{[sorted(pack.requires) for pack in PACKS]}"
@@ -109,17 +113,32 @@ def custom_metrics() -> tuple[MetricDefinition, ...]:
 
 def _rebuild_packs() -> None:
     global PACKS
-    if not _CUSTOM:
-        PACKS = (WAREHOUSE_PACK, SAAS_PACK)
-        return
-    PACKS = tuple(
-        replace(
-            pack,
-            metrics=pack.metrics
-            + tuple(d.name for d in _CUSTOM.values() if pack.supports(d.tables)),
+    base: list[MetricPack] = [WAREHOUSE_PACK, SAAS_PACK]
+    seen: set[str] = set()
+    for definition in _CUSTOM.values():
+        if definition.pack_name or definition.requires:
+            name = definition.pack_name or f"declared_{definition.name}"
+            if name in seen:
+                continue
+            seen.add(name)
+            base.append(
+                MetricPack(
+                    name=name,
+                    requires=definition.requires or definition.tables,
+                    metrics=(definition.name,),
+                    default_metric=definition.name,
+                    description=f"Declared metric {definition.label}.",
+                )
+            )
+    rebuilt: list[MetricPack] = []
+    for pack in base:
+        added = tuple(
+            d.name
+            for d in _CUSTOM.values()
+            if not (d.pack_name or d.requires) and pack.supports(d.tables)
         )
-        for pack in (WAREHOUSE_PACK, SAAS_PACK)
-    )
+        rebuilt.append(replace(pack, metrics=pack.metrics + added) if added else pack)
+    PACKS = tuple(rebuilt)
 
 
 def metric_label(name: str) -> str:

@@ -22,7 +22,7 @@ from .base import Agent, AgentError
 
 def _check_point_in_time(filters: dict[str, str], pack_name: str) -> None:
     """MRR is point in time: a period or order status would be dropped, so refuse."""
-    if pack_name != "warehouse" and {"start", "end", "status"} & set(filters):
+    if pack_name == "saas" and {"start", "end", "status"} & set(filters):
         raise UnsupportedQuestion(
             "MRR is point in time: I can filter it by segment or region, not by a "
             "period or order status."

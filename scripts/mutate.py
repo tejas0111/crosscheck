@@ -386,7 +386,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "unknown-filter-word-allowed",
         "src/crosscheck/intent.py",
-        "        if word not in _FILTER_WORDS:",
+        "        if word not in _FILTER_WORDS and word not in declared_words:",
         "        if False:",
     ),
     (
@@ -443,6 +443,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "src/crosscheck/orchestrator.py",
         "            if not self._derivation_holds(\n                deps, sub_question, recorded.sql, float(recorded.scalar() or 0.0)\n            ):",
         "            if False:",
+    ),
+    (
+        "metric-contracts-not-loaded",
+        "src/crosscheck/orchestrator.py",
+        "            load_contracts(settings.metric_contracts)",
+        "            pass",
     ),
     (
         "online-plan-intent-unchecked",
