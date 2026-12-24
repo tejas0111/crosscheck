@@ -22,7 +22,8 @@ published answer.
 | Silent agreement between two copies of the same mistake | The verifier's method must differ from the analyst's (protocol invariant) |
 | Tampered run history | Hash-chained event log with `verify_chain` |
 | Tampered receipt | Content hash + re-execution of every step. The hash is a checksum, not a signature - a determined forger can recompute it, so re-execution is the actual control. With `CROSSCHECK_RECEIPT_KEY` set, receipts are signed over the hash: an Ed25519 private key gives a signature anyone with the public key can verify (the `signing` extra), anything else is HMAC-SHA256 - symmetric, proving key possession rather than identity |
-| Open API port | Set `CROSSCHECK_API_TOKEN`: every `/api` route then requires `Authorization: Bearer` (health excepted; the SSE stream may use `?token=` because EventSource cannot set headers). Without a token, dataset changes are accepted only from a local client, so a public demo cannot have its datasets deleted by a stranger |
+| Open API port | Set `CROSSCHECK_API_TOKEN`: every `/api` route then requires `Authorization: Bearer` (health excepted; the SSE stream may use `?token=` because EventSource cannot set headers). Without a token, dataset mutations are denied by default — a public demo cannot have its datasets deleted, even behind a localhost reverse proxy. Local development can opt in with `CROSSCHECK_ALLOW_LOCAL_DATASETS=1` |
+| A canned SQL literal wearing a table name | `uses_dataset` uses SQLite's authorizer on `EXPLAIN`, not a text search; every accepted SQL step must also track the independent recomputation on fresh randomly perturbed challenge copies, both at acceptance and on receipt verification |
 | Secret leakage | Keys live in env only, are never logged, and are excluded from events and artifacts |
 
 ## Supported versions

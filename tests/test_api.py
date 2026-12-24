@@ -20,7 +20,9 @@ from crosscheck.warehouse import Warehouse
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     warehouse = Warehouse(Path("data/demo"), tmp_path_factory.mktemp("datasets"))
-    app = create_app(Settings(), EventStore(), RunStore(), warehouse)
+    app = create_app(
+        Settings(allow_local_datasets=True), EventStore(), RunStore(), warehouse
+    )
     with TestClient(app) as test_client:
         yield test_client
     app.state.manager.shutdown()
@@ -531,6 +533,32 @@ def test_dataset_changes_from_a_remote_client_need_a_token(tmp_path):
         assert "CROSSCHECK_API_TOKEN" in response.json()["detail"]
         # reads and runs stay usable for a judge
         assert remote.get("/api/health").status_code == 200
+    app.state.manager.shutdown()
+
+
+def test_localhost_auth_bypass_is_blocked_for_a_proxied_public_host(tmp_path):
+    """A localhost reverse proxy must not make remote clients look local."""
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api.app import create_app
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    app = create_app(Settings(), EventStore(), RunStore(), warehouse)
+    with TestClient(app, client=("127.0.0.1", 1234)) as local:
+        for headers in (
+            {"Host": "8000-example.instabox.tech"},
+            {"Host": "localhost"},
+            {"X-Forwarded-For": "203.0.113.5"},
+        ):
+            assert local.delete("/api/datasets/anything", headers=headers).status_code == 403
+        # Reads stay usable; explicit local opt-in is required for local uploads.
+        assert local.get("/api/health").status_code == 200
     app.state.manager.shutdown()
 
 

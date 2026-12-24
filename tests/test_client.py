@@ -22,7 +22,9 @@ def live_url(tmp_path_factory):
     import uvicorn
 
     warehouse = Warehouse(Path("data/demo"), tmp_path_factory.mktemp("sdk-datasets"))
-    app = create_app(Settings(), EventStore(), RunStore(), warehouse)
+    app = create_app(
+        Settings(allow_local_datasets=True), EventStore(), RunStore(), warehouse
+    )
 
     probe = socket.socket()
     probe.bind(("127.0.0.1", 0))

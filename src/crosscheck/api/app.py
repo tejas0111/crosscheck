@@ -172,6 +172,7 @@ def create_app(
         metrics=metrics,
         limiter=RateLimiter(limit=settings.rate_limit),
         api_token=settings.api_token,
+        allow_local_datasets=settings.allow_local_datasets,
     )
 
     web = Path(settings.web_dir)

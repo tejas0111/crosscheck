@@ -21,7 +21,9 @@ from crosscheck.warehouse import Warehouse
 @pytest.fixture(scope="module")
 def client():
     warehouse = Warehouse(Path("data/demo"), Path("/tmp/crosscheck-pages-datasets"))
-    app = create_app(Settings(), EventStore(), RunStore(), warehouse)
+    app = create_app(
+        Settings(allow_local_datasets=True), EventStore(), RunStore(), warehouse
+    )
     with TestClient(app) as test_client:
         yield test_client
     app.state.manager.shutdown()

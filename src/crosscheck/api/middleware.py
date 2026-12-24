@@ -133,8 +133,6 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
     """
 
     PUBLIC_API = frozenset({"/api/health"})
-    # Without a configured token, only a local client may change datasets.
-    LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
 
     def __init__(
         self,
@@ -142,11 +140,13 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         metrics: Metrics,
         limiter: RateLimiter,
         api_token: str = "",
+        allow_local_datasets: bool = False,
     ) -> None:
         super().__init__(app)
         self.metrics = metrics
         self.limiter = limiter
         self.api_token = api_token
+        self.allow_local_datasets = allow_local_datasets
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         request_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
@@ -172,14 +172,15 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                 path.startswith("/api/datasets")
                 and method in {"POST", "PUT", "PATCH", "DELETE"}
                 and not self.api_token
-                and (request.client.host if request.client else "") not in self.LOCAL_HOSTS
+                and not self.allow_local_datasets
             ):
                 return self._finish(
                     JSONResponse(
                         {
                             "detail": (
-                                "dataset changes from a remote client need "
-                                "CROSSCHECK_API_TOKEN"
+                                "dataset changes need CROSSCHECK_API_TOKEN "
+                                "(or CROSSCHECK_ALLOW_LOCAL_DATASETS=1 on a trusted "
+                                "local deployment)"
                             )
                         },
                         status_code=403,
