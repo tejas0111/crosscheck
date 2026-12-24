@@ -3488,6 +3488,20 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 235 - panel round 58, strong engineering scores
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 58** (three fresh judges): weighted **7.35 / 7.10 / 6.10**, rank
+  **top 5-10%**; all three independently verified 484 tests, 94% coverage,
+  103/103 mutations, and the live `$97,653.58` verified receipt.
+- **Recurring concrete gap:** all three judges cite the closed-vocabulary parser
+  (also gating the online planner); a live probe of `"net revenue by month in
+  2026"` was refused. Next cycle adds a safe monthly decomposition analogous to
+  the existing grouped-by-segment path.
+- **Next cycle target:** monthly multi-part decomposition, then fresh panel.
+  User-only gaps remain public repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
