@@ -46,5 +46,8 @@ complete third-party schema run (`tickets`) end to end.
 - The independent row walk filters one table (`filter_table`), so contracts that
   need cross-table filters must express them in both SQL templates or declare a
   flattened table.
+- Derivation challenge copies scale numeric columns to prove the SQL tracks the
+  data, so predicates on numeric columns are outside the supported contract DSL;
+  filters are text/date columns (`segment`, `status`, `region`, `created_at`).
 - Offline adjudication uses its built-in revenue/rules; declared metrics fall
   back to the recorded artifacts rather than pretending a built-in diagnosis.

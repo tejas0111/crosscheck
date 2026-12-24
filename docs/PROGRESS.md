@@ -3539,6 +3539,22 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 238 - panel round 60, stable ~7.0
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 60** (three fresh judges): weighted **7.10 / 6.85 / 6.85**, rank
+  **top 5-10%** — stable. All three independently verified 490 tests, 94%
+  coverage, 105/105 mutations, and the live `$97,653.58` verified receipt;
+  the ISO-range and by-month fixes are in this snapshot.
+- **Documented limitation (sponsor's technical note):** challenge copies scale
+  every numeric column, so a legitimate query with a numeric predicate could
+  change semantics; supported built-in and declared-contract predicates are
+  text/date columns. Recorded in `docs/METRIC_CONTRACTS.md` as a scope limit.
+- **Next cycle target:** fresh three-judge panel; the remaining score ceiling is
+  dominated by user-only steps (real model key, public repo, hosted video,
+  Devpost submit).
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
