@@ -1320,3 +1320,21 @@ label.inline {
 .mini.replaying [data-step].on {
   opacity: 1;
 }
+
+/* multi-part answers */
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.part-link {
+  color: var(--accent);
+  text-decoration: none;
+  word-break: break-word;
+}
+.part-link:hover {
+  text-decoration: underline;
+}

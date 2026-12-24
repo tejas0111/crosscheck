@@ -34,7 +34,7 @@ SQL keywords are rejected at load time.
 ## What is enforced
 
 A declared metric gets the full protocol: intent guardrails, SQL sandbox,
-`uses_dataset` authorizer check, three randomly perturbed challenge copies with
+`uses_dataset` authorizer check, fresh randomly perturbed challenge copies with
 independent-recompute binding at acceptance and in `verify_receipt`, and the
 tamper-evident event log. See `tests/test_metric_contracts_config.py` for a
 complete third-party schema run (`tickets`) end to end.

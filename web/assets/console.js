@@ -294,6 +294,34 @@ function updateReceipt(answer) {
   $("#r-attempts").textContent = String(answer.attempts);
 }
 
+async function loadParts(runId) {
+  try {
+    const detail = await (await fetch(`/api/runs/${encodeURIComponent(runId)}`)).json();
+    const parts = detail.parts || [];
+    const node = $("#parts");
+    if (!parts.length) {
+      node.hidden = true;
+      return;
+    }
+    node.hidden = false;
+    node.replaceChildren(
+      el("div", { class: "small muted" }, "Verified parts of this question:"),
+      ...parts.map((part) =>
+        el(
+          "a",
+          {
+            class: "part-link small",
+            href: `?run=${encodeURIComponent(part.id)}`,
+            text: `${part.status}${part.answer ? " · " + money.format(part.answer.value) : ""} — ${part.question}`,
+          },
+        ),
+      ),
+    );
+  } catch {
+    // Parts are supplementary; never break the main receipt on a failed fetch.
+  }
+}
+
 function issueReceipt(ev) {
   state.receiptHash = ev.payload.receipt_hash;
   $("#r-hash").textContent = `${ev.payload.receipt_hash.slice(0, 16)}...`;
@@ -346,6 +374,7 @@ const handlers = {
   "run.failed": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Run failed.")),
   "run.completed": (ev) => {
     if (ev.payload.answer) updateReceipt(ev.payload.answer);
+    loadParts(state.runId);
   },
   "receipt.issued": (ev) => issueReceipt(ev),
   "model.fallback": (ev) =>
@@ -528,6 +557,7 @@ async function replay(runId, upto, still) {
     const value = $("#r-answer").dataset.value;
     if (value) $("#r-answer").textContent = money.format(Number(value));
   }
+  loadParts(runId);
   const scroll = Number(params.get("scroll") || 0);
   if (scroll) window.scrollTo(0, scroll);
   document.body.dataset.replayDone = "1";

@@ -30,7 +30,10 @@ class Toolbox:
         if scalar is None:
             # NULL is handled downstream as "no data", never as a derived zero.
             return result
-        if not self.sql.derives_value(sql, float(scalar)):
+        # One value-moves probe here rejects constants early; acceptance and
+        # receipt verification bind the answer to the independent method on
+        # fresh challenge copies.
+        if not self.sql.derives_value(sql, float(scalar), probes=1):
             # Naming a table is not enough: the value must move with the rows.
             # A disputed (deliberately naive) query is still allowed to run and be
             # challenged; binding to the independent derivation happens on acceptance.

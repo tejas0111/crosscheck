@@ -84,6 +84,7 @@ class RunDetailOut(BaseModel):
     receipt_hash: str | None = None
     claims: list[ClaimOut] = Field(default_factory=list)
     chain_valid: bool = True
+    parts: list[RunRecordOut] = Field(default_factory=list)
 
 
 class CheckOut(BaseModel):

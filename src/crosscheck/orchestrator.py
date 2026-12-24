@@ -513,6 +513,29 @@ class Orchestrator:
         # so the resumed receipt still proves the correction.
         rejected = self._attempts_from(events)
 
+        if status is RunStatus.ACCEPTED:
+            # The process died after agreement but before sealing the answer. Rebuild
+            # the accepted attempt from the log and re-check the derivation guard
+            # before publishing anything.
+            result = self._accepted_from(ctx, deps, sub_question, events, attempt)
+            if result is None:
+                facts.refused = True
+                self._transition(ctx, facts, RunStatus.ESCALATED)
+                self._emit(
+                    ctx,
+                    "run.escalated",
+                    "protocol",
+                    {
+                        "reason": (
+                            "cannot resume an accepted run: incomplete or inconsistent "
+                            "event log"
+                        ),
+                        "attempts": attempt + 1,
+                    },
+                )
+                return RunOutcome(run_id=ctx.run_id, status=RunStatus.ESCALATED)
+            return self._finish_accepted(ctx, facts, sub_question, result, attempt, rejected)
+
         # If a proposal already exists for this attempt, reuse it instead of asking again.
         if status in {RunStatus.EXECUTING, RunStatus.CHALLENGING, RunStatus.DISPUTED,
                       RunStatus.ADJUDICATING}:
@@ -532,6 +555,44 @@ class Orchestrator:
             start_attempt=attempt,
             critique=critique,
             rejected=rejected,
+        )
+
+    def _accepted_from(
+        self,
+        ctx: _Ctx,
+        deps: _Deps,
+        sub_question: SubQuestion,
+        events: list[Any],
+        attempt: int,
+    ) -> _AttemptResult | None:
+        """Rebuild an accepted attempt from the log, re-enforcing the invariants."""
+        proposal = self._last_proposal(events, attempt)
+        challenge = self._last_challenge(events, attempt)
+        recorded = self._sql_result_from(events)
+        sql_sha = self._last_artifact_sha(events, "sql_result")
+        recompute_sha = self._last_artifact_sha(events, "recompute_result")
+        if (
+            proposal is None
+            or challenge is None
+            or not challenge.agrees
+            or not sql_sha
+            or not recompute_sha
+            or recorded.scalar() is None
+        ):
+            return None
+        artifact_value = float(recorded.scalar() or 0.0)
+        if abs(artifact_value - proposal.value) > TOLERANCE:
+            return None
+        if abs(challenge.value - proposal.value) > TOLERANCE:
+            return None
+        if not self._derivation_holds(deps, sub_question, recorded.sql, artifact_value):
+            return None
+        return _AttemptResult(
+            kind="accepted",
+            proposal=proposal,
+            challenge=challenge,
+            sql_sha=sql_sha,
+            recompute_sha=recompute_sha,
         )
 
     @staticmethod

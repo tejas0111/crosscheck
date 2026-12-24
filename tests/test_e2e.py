@@ -928,6 +928,29 @@ def test_resume_after_the_challenge_agrees_accepts(tmp_path):
     assert resumed.answer.value == pytest.approx(23.0)
 
 
+def test_resume_after_acceptance_seals_the_receipt():
+    """Crashing between ACCEPTED and sealing must resume cleanly, not violate."""
+    events, runs = EventStore(), RunStore()
+    first = Orchestrator(Settings(), events, runs)
+    original = first._emit
+
+    def crash(ctx, kind, actor, payload):
+        if kind == "verdict.rendered" and payload.get("kind") == "ACCEPTED":
+            raise SimulatedCrash("died after acceptance")
+        return original(ctx, kind, actor, payload)
+
+    first._emit = crash  # type: ignore[method-assign]
+    with pytest.raises(SimulatedCrash):
+        first.start(QUESTION, demo_dataset(), pace_ms=0)
+
+    run_id = runs.list_runs()[0]["id"]
+    resumed = Orchestrator(Settings(), events, runs).resume(run_id)
+    assert resumed.status is RunStatus.COMPLETED
+    assert resumed.answer is not None
+    assert resumed.receipt is not None
+    assert all(c.ok for c in verify_receipt(resumed.receipt, demo_dataset()))
+
+
 def test_resume_before_escalation_escalates_cleanly():
     events, runs = EventStore(), RunStore()
     first = Orchestrator(Settings(max_retries=0), events, runs)

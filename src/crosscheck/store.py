@@ -117,6 +117,25 @@ class RunStore:
             out.append(record)
         return out
 
+    def parts_for(self, run_id: str) -> list[dict[str, Any]]:
+        """Return the {run_id}-pN runs created for a multi-part question."""
+        safe = run_id.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT r.*, p.body AS receipt_body FROM runs r "
+                "LEFT JOIN receipts p ON p.run_id = r.id "
+                "WHERE r.id LIKE ? ESCAPE '\\' ORDER BY r.id",
+                (f"{safe}-p%",),
+            ).fetchall()
+        out = []
+        for row in rows:
+            record = dict(row)
+            body = record.pop("receipt_body", None)
+            record["config"] = json.loads(record["config"])
+            record["answer"] = json.loads(body)["answer"] if body else None
+            out.append(record)
+        return out
+
     # -- artifacts -------------------------------------------------------------
     def save_artifact(self, artifact: Artifact) -> None:
         with self._lock, self._conn:

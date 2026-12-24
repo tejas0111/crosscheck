@@ -445,13 +445,16 @@ def test_the_api_runs_every_part_of_a_multi_part_plan(client):
         return deps
 
     orchestrator._deps = two_part_deps  # type: ignore[method-assign]
-    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
-    run_id = client.post("/api/runs", json=payload).json()["run_id"]
+    try:
+        payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+        run_id = client.post("/api/runs", json=payload).json()["run_id"]
 
-    first = _wait_for(client, run_id)
-    assert first["run"]["status"] == "COMPLETED"
-    part = _wait_for(client, f"{run_id}-p1")
-    assert part["run"]["status"] == "COMPLETED"
+        first = _wait_for(client, run_id)
+        assert first["run"]["status"] == "COMPLETED"
+        part = _wait_for(client, f"{run_id}-p1")
+        assert part["run"]["status"] == "COMPLETED"
+    finally:
+        orchestrator._deps = original_deps  # type: ignore[method-assign]
 
 
 def test_resume_runs_off_the_request_thread(client):
@@ -479,25 +482,53 @@ def test_resume_runs_off_the_request_thread(client):
         return deps
 
     orchestrator._deps = flaky_deps  # type: ignore[method-assign]
-    payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
-    run_id = client.post("/api/runs", json=payload).json()["run_id"]
-    deadline = time.monotonic() + 20
-    while not state["crashed"] and time.monotonic() < deadline:
-        time.sleep(0.02)
-    assert state["crashed"]
+    try:
+        payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+        run_id = client.post("/api/runs", json=payload).json()["run_id"]
+        deadline = time.monotonic() + 20
+        while not state["crashed"] and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert state["crashed"]
 
-    response = client.post(f"/api/runs/{run_id}/resume")
-    assert response.status_code == 202
-    assert response.json()["status"] == "resuming"
-    record = _wait_for(client, run_id)
-    assert record["run"]["status"] == "COMPLETED"
-    assert record["answer"]["value"] == pytest.approx(97653.58, abs=0.01)
+        response = client.post(f"/api/runs/{run_id}/resume")
+        assert response.status_code == 202
+        assert response.json()["status"] == "resuming"
+        record = _wait_for(client, run_id)
+        assert record["run"]["status"] == "COMPLETED"
+        assert record["answer"]["value"] == pytest.approx(97653.58, abs=0.01)
+    finally:
+        orchestrator._deps = original_deps  # type: ignore[method-assign]
 
 
 def test_resuming_a_finished_run_is_rejected(client):
     run_id = _start_and_wait(client)
     response = client.post(f"/api/runs/{run_id}/resume")
     assert response.status_code == 409
+
+
+def test_run_detail_exposes_every_part_of_a_multi_part_question(client):
+    """Compound questions run as {id}-p1...; the detail endpoint must list them."""
+    started = client.post(
+        "/api/runs",
+        json={"question": "What was net revenue in Q3 by segment?"},
+    )
+    assert started.status_code == 200
+    run_id = started.json()["run_id"]
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        detail = client.get(f"/api/runs/{run_id}").json()
+        if len(detail.get("parts", [])) >= 2 and all(
+            part["status"] in {"COMPLETED", "ESCALATED", "FAILED"}
+            for part in detail["parts"]
+        ):
+            break
+        time.sleep(0.05)
+    assert len(detail["parts"]) == 2
+    assert [part["id"] for part in detail["parts"]] == [
+        f"{run_id}-p1",
+        f"{run_id}-p2",
+    ]
+    assert all(part["answer"] is not None for part in detail["parts"])
 
 
 def test_run_detail_reports_whether_the_event_chain_is_intact(client):

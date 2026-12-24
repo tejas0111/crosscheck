@@ -3023,6 +3023,35 @@ every skill used.
   model demo, warehouse pushdown and public links remain outstanding (the last two
   need user-provided credentials/hosting for a full close).
 
+## Loop 213 - panel round 38, resume/parts fixes and honest scale
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 38** (three fresh judges): weighted **7.00 / 6.85 / 7.00**, rank
+  **top 5%** — recovered from round 37's 6.1/6.45/7.1.
+- **Reproduced and fixed:**
+  1. Crashing after `ACCEPTED` but before sealing raised
+     `ProtocolViolation: attempt from unexpected state ACCEPTED` on resume.
+     Added `_accepted_from` to rebuild and re-verify the accepted attempt from
+     the log before publishing, with `test_resume_after_acceptance_seals_the_receipt`
+     and mutation `resume-after-acceptance-unhandled`.
+  2. Multi-part question runs (`{id}-pN`) were invisible to `/api/runs/{id}`
+     and the console. Added `RunStore.parts_for`, `RunDetailOut.parts`, and
+     clickable part links in `web/console.html` / `console.js`; fixed two tests
+     that leaked `orchestrator._deps` on the module-scoped client.
+- **Performance honesty:** all three judges noted `docs/SCALE.md` predated the
+  challenge-copy probes. Re-measured (50k orders: 8.9 s / 371 MB with 9 probes),
+  reduced to one fresh secret-seeded probe per check (3 per run total; acceptance
+  and verification still bind to independent recompute on unpredictable copies),
+  and re-measured **3,663 ms / 274 MB** at 50k orders — documented in `SCALE.md`
+  with the explicit cost of the derivation guarantee.
+- **Also fixed:** `docs/ARCHITECTURE.md` "Run -> wallet" typo; catalogue at 88
+  entries (87 killable), both new mutants behaviorally killed.
+- **Verify:** 446 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `node --check web/assets/console.js` clean, `mutate.py --check` 88/88.
+- **Next cycle target:** fresh three-judge panel on this build; user-only gaps
+  remain public repo, hosted video, model API key and Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

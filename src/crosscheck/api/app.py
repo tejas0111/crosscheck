@@ -383,6 +383,7 @@ def create_app(
             "receipt_hash": receipt.receipt_hash if receipt else None,
             "claims": runs.claims_for(run_id),
             "chain_valid": events.verify_chain(run_id),
+            "parts": runs.parts_for(run_id),
         }
 
     @app.post(

@@ -429,7 +429,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "toolbox-sql-needs-derivation",
         "src/crosscheck/tools/registry.py",
-        "        if not self.sql.derives_value(sql, float(scalar)):",
+        "        if not self.sql.derives_value(sql, float(scalar), probes=1):",
         "        if False:",
     ),
     (
@@ -443,6 +443,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "src/crosscheck/orchestrator.py",
         "            if not self._derivation_holds(\n                deps, sub_question, recorded.sql, float(recorded.scalar() or 0.0)\n            ):",
         "            if False:",
+    ),
+    (
+        "resume-after-acceptance-unhandled",
+        "src/crosscheck/orchestrator.py",
+        "        if status is RunStatus.ACCEPTED:",
+        "        if False:",
+    ),
+    (
+        "parts-not-exposed",
+        "src/crosscheck/api/app.py",
+        '            "parts": runs.parts_for(run_id),',
+        '            "parts": [],',
     ),
     (
         "metric-contracts-not-loaded",
