@@ -3920,6 +3920,21 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 258 - panel round 75, on-screen offline-policy disclosure in all videos
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 75** (three fresh judges; veteran in at **7.10** weighted, top 5%):
+  repeated objection that the videos narrate agent reasoning without showing
+  that they ran the deterministic offline policy.
+- **Fix (honesty, reproducible):** added `scripts/badge_videos.py` and burned a
+  visible `OFFLINE POLICY - NO MODEL KEY` badge into every frame of all three
+  MP4s, preserving H.264/AAC/mov_text soft subtitles and exact durations
+  (73.5 s / 64.5 s / 126.9 s). Verified a decoded frame visually; updated
+  `docs/demo/NOTES.md`.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

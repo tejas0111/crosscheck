@@ -2,7 +2,9 @@
 
 All three videos were recorded in an environment with **no model API key**. They show
 Crosscheck running its documented **offline policy**: deterministic agent code, labelled
-as such everywhere (`/api/health` reports `"model":"offline-policy"`).
+as such everywhere — an on-screen `OFFLINE POLICY - NO MODEL KEY` badge is burned into
+every frame (`scripts/badge_videos.py`), and `/api/health` reports
+`"model":"offline-policy"`.
 
 - **What is real in them:** the protocol, the SQL sandbox, the dispute, the adjudicator's
   ruling, the retry, the accepted answer and the receipt are all executed - nothing is
