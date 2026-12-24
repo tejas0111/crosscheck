@@ -36,6 +36,10 @@ _LITERAL_BRANCH = re.compile(
     r"\bCASE\b.*?\bTHEN\s+[-+]?\d+(?:\.\d+)?\b", re.IGNORECASE | re.DOTALL
 )
 _DECIMAL_LITERAL = re.compile(r"(?<![\w.])\d+\.\d+")
+_STRING = re.compile(r"'(?:''|[^'])*'")
+# Comparison thresholds (e.g. "WHERE unit_price > 10.00") are filters, not
+# memorized answers, so mask them before scanning for answer-scale literals.
+_PREDICATE_LITERAL = re.compile(r"(?:>|>=|<|<=|=|!=|<>)\s*\d+\.\d+")
 
 
 def has_constant_case_branch(sql: str) -> bool:
@@ -46,7 +50,9 @@ def has_constant_case_branch(sql: str) -> bool:
     decimal factors (< 10, e.g. 0.0 in COALESCE or 1.07 tax multipliers) remain
     allowed; answer-scale decimal literals are rejected.
     """
-    cleaned = _COMMENT.sub(" ", sql)
+    cleaned = _PREDICATE_LITERAL.sub(
+        " = 0", _STRING.sub("''", _COMMENT.sub(" ", sql))
+    )
     if _LITERAL_BRANCH.search(cleaned):
         return True
     return any(float(match.group(0)) >= 10.0 for match in _DECIMAL_LITERAL.finditer(cleaned))
@@ -263,9 +269,10 @@ class SQLSandbox:
         if not sql or not sql.strip():
             raise SQLError("empty statement")
         stripped = _COMMENT.sub(" ", sql).strip()
-        if ";" in stripped.rstrip(";"):
+        masked = _STRING.sub("''", stripped)
+        if ";" in masked.rstrip(";"):
             raise SQLError("multiple statements are not allowed")
-        if _FORBIDDEN.search(stripped):
+        if _FORBIDDEN.search(masked):
             raise SQLError("statement contains a forbidden keyword")
         head = stripped.lower()
         if not (head.startswith("select") or head.startswith("with")):

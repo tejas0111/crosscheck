@@ -17,6 +17,32 @@ from crosscheck.tools.sql import SQLError, SQLSandbox
 FILTERS = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
 
 
+def test_string_literals_do_not_trigger_the_forbidden_keyword_denylist():
+    with SQLSandbox(demo_dataset()) as sandbox:
+        result = sandbox.execute(
+            "SELECT COUNT(*) FROM orders WHERE status != 'delete'"
+        )
+        assert result.scalar() is not None
+
+
+def test_numeric_filter_thresholds_do_not_trigger_the_literal_guard():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    assert (
+        has_constant_case_branch(
+            "SELECT SUM(oi.qty * oi.unit_price) FROM order_items oi "
+            "WHERE oi.unit_price > 10.00"
+        )
+        is False
+    )
+    assert (
+        has_constant_case_branch(
+            "SELECT IIF(COUNT(*) = 620, 97653.58, 0) FROM orders"
+        )
+        is True
+    )
+
+
 @pytest.fixture(scope="module")
 def dataset():
     return demo_dataset()

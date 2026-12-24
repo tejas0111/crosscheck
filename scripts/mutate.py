@@ -499,6 +499,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "string-literals-forbidden-keyword",
+        "src/crosscheck/tools/sql.py",
+        "        if _FORBIDDEN.search(masked):",
+        "        if _FORBIDDEN.search(stripped):",
+    ),
+    (
+        "predicate-literals-not-masked",
+        "src/crosscheck/tools/sql.py",
+        '    cleaned = _PREDICATE_LITERAL.sub(\n        " = 0", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n    )',
+        '    cleaned = _COMMENT.sub(" ", sql)',
+    ),
+    (
         "literal-decimal-factor-unchecked",
         "src/crosscheck/tools/sql.py",
         "    return any(float(match.group(0)) >= 10.0 for match in _DECIMAL_LITERAL.finditer(cleaned))",

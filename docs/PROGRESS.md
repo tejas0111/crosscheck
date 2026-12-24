@@ -3687,6 +3687,26 @@ every skill used.
 - **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 246 - panel round 67, remove two guardrail false positives
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 67** (three fresh judges): weighted **7.10 / 7.35 / 6.25**, rank
+  **top 5%** — average 6.90.
+- **Fixed from their reports, tests first (veteran's two reproduced false positives):**
+  1. `_check` searched forbidden keywords inside SQL string literals, so
+     `WHERE status != 'delete'` was rejected. String literals are now masked
+     before the keyword/semicolon checks.
+  2. `has_constant_case_branch` rejected legitimate numeric filter thresholds
+     such as `WHERE unit_price > 10.00`. Comparison-predicate literals are now
+     masked before scanning for answer-scale literals; `IIF(..., 97653.58, ...)`
+     is still rejected.
+  3. Reconciled `SUBMISSION.md` coverage (93% -> 94%, matching README).
+- **Verify:** 506 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 111/111 (102 killable); two new mutations killed.
+- **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
