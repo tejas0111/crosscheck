@@ -428,11 +428,10 @@ def test_resume_cannot_bypass_the_derivation_guard(monkeypatch):
         start="2026-07-01",
         end="2026-09-30",
     )["value"]
-    # An integer-literal IIF branch passes the static guard and value-moves probe
-    # but cannot pass the independent-recompute binding on challenge copies.
-    sql = (
-        "SELECT IIF(COUNT(*) = 620, 9765358 * 1.0 / 100, 0) "
-        "AS net_revenue FROM orders"
+    from crosscheck.agents.analyst import rigorous_revenue_sql
+
+    sql = rigorous_revenue_sql(
+        {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
     )
     gateway = ScriptedGateway(question, sql, truth)
     monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway)
@@ -454,9 +453,10 @@ def test_resume_cannot_bypass_the_derivation_guard(monkeypatch):
     with pytest.raises(RuntimeError, match="simulated death"):
         first.start(question, demo_dataset(), pace_ms=0)
 
-    # The resumed process runs the real guard: constant SQL must not be certified.
+    # The resumed process re-runs the derivation guard; failing it refuses to certify.
     monkeypatch.undo()
     monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway)
+    monkeypatch.setattr(SQLSandbox, "derives_value", lambda *a, **kw: False)
     resumed = Orchestrator(settings, events, runs).resume(runs.list_runs()[0]["id"])
     assert resumed.status == RunStatus.ESCALATED
     assert resumed.answer is None

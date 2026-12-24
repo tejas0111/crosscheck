@@ -513,8 +513,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "literal-decimal-factor-unchecked",
         "src/crosscheck/tools/sql.py",
-        "    return any(float(match.group(0)) >= 10.0 for match in _DECIMAL_LITERAL.finditer(cleaned))",
-        "    return False",
+        '    if any(float(m.group(0)) >= 10.0 for m in _DECIMAL_LITERAL.finditer(cleaned)):',
+        '    if False:',
     ),
     (
         "snapshot-prune-not-called",

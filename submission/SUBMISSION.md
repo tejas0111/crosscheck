@@ -90,14 +90,14 @@ at the join, and the retry lands exactly on the independent total.
 - **Event-sourced state** (`src/crosscheck/events.py`): every step is appended to a hash-chained SQLite
   log; run state, claims and the receipt are projections, which makes replay, tamper
   detection and resume possible.
-- **Agent layer** (`agents/`): four roles with pydantic output contracts, one repair
+- **Agent layer** (`src/crosscheck/agents/`): four roles with pydantic output contracts, one repair
   attempt on invalid JSON, and values always taken from artifacts.
 - **Extension point** (`src/crosscheck/metrics.py`): a metric is one `MetricDefinition` - SQL for both
   passes plus the independent method - and `register_metric` wires it into the planner,
   the analyst, the verifier and the receipt verifier without editing the package.
-- **Tool sandbox** (`tools/`): one read-only in-memory SQLite per run, statement allowlist,
+- **Tool sandbox** (`src/crosscheck/tools/`): one read-only in-memory SQLite per run, statement allowlist,
   `PRAGMA query_only`, row/time limits, plus the independent row-level recompute.
-- **Model boundary** (`llm/`): any OpenAI-compatible endpoint; a deterministic offline
+- **Model boundary** (`src/crosscheck/llm/`): any OpenAI-compatible endpoint; a deterministic offline
   policy when no model endpoint is configured, so the demo is reproducible.
 - **Interface**: FastAPI + SSE, a vanilla-ES-module console (the docket, the transcript,
   the receipt), a runs history page and static docs. No build step. The landing page
@@ -130,7 +130,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 506 tests at 94% line coverage, including tamper detection,
+- A working protocol with 507 tests at 94% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.

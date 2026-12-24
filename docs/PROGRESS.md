@@ -3707,6 +3707,25 @@ every skill used.
 - **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 247 - panel round 68, close integer-literal answer construction
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 68** (three fresh judges): weighted **7.25 / 7.10 / 6.85**, rank
+  **top 5%** — average 7.07, stable.
+- **Reproduced and fixed (skeptical judge's bypass):** `IIF(COUNT(*) > 1518,
+  <rigorous>, 97653 + 0.58)` assembled an answer-scale constant from an integer
+  below the decimal-literal threshold. Static guard now rejects large integer
+  literals (>= 10) outside comparison predicates, while permitting small
+  arithmetic constants and numeric filter thresholds. Added
+  `test_integer_plus_decimal_answer_construction_is_rejected`; simplified the
+  resume derivation test to test the invariant directly. Also corrected
+  `SUBMISSION.md` file paths (`agents/`, `tools/`, `llm/` -> `src/crosscheck/...`).
+- **Verify:** 507 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 111/111 (102 killable).
+- **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

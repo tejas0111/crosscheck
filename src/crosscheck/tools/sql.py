@@ -39,7 +39,8 @@ _DECIMAL_LITERAL = re.compile(r"(?<![\w.])\d+\.\d+")
 _STRING = re.compile(r"'(?:''|[^'])*'")
 # Comparison thresholds (e.g. "WHERE unit_price > 10.00") are filters, not
 # memorized answers, so mask them before scanning for answer-scale literals.
-_PREDICATE_LITERAL = re.compile(r"(?:>|>=|<|<=|=|!=|<>)\s*\d+\.\d+")
+_PREDICATE_LITERAL = re.compile(r"(?:>|>=|<|<=|=|!=|<>)\s*\d+(?:\.\d+)?")
+_INT_LITERAL = re.compile(r"(?<![\w.])\d+(?![\w.])")
 
 
 def has_constant_case_branch(sql: str) -> bool:
@@ -55,7 +56,11 @@ def has_constant_case_branch(sql: str) -> bool:
     )
     if _LITERAL_BRANCH.search(cleaned):
         return True
-    return any(float(match.group(0)) >= 10.0 for match in _DECIMAL_LITERAL.finditer(cleaned))
+    if any(float(m.group(0)) >= 10.0 for m in _DECIMAL_LITERAL.finditer(cleaned)):
+        return True
+    # Answer-scale integer literals can be split across arithmetic (e.g.
+    # `97653 + 0.58`), so reject large integer constants outside predicates too.
+    return any(int(m.group(0)) >= 10 for m in _INT_LITERAL.finditer(cleaned))
 
 
 class SQLError(RuntimeError):

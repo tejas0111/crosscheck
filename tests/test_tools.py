@@ -25,6 +25,17 @@ def test_string_literals_do_not_trigger_the_forbidden_keyword_denylist():
         assert result.scalar() is not None
 
 
+def test_integer_plus_decimal_answer_construction_is_rejected():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    rigorous = rigorous_revenue_sql(FILTERS)
+    sql = (
+        "SELECT IIF((SELECT COUNT(*) FROM order_items) > 1518, "
+        f"({rigorous}), 97653 + 0.58) AS net_revenue FROM orders LIMIT 1"
+    )
+    assert has_constant_case_branch(sql) is True
+
+
 def test_numeric_filter_thresholds_do_not_trigger_the_literal_guard():
     from crosscheck.tools.sql import has_constant_case_branch
 
