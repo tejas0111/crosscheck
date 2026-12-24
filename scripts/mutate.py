@@ -724,6 +724,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    if declared:\n        # An explicitly declared metric keyword takes precedence over a generic",
         "    if False:\n        # An explicitly declared metric keyword takes precedence over a generic",
     ),
+    (
+        "startup-orphan-recovery-disabled",
+        "src/crosscheck/api/app.py",
+        "                if record.get(\"status\") not in TERMINAL:\n                    manager.submit_resume(record[\"id\"])",
+        "                if False:\n                    manager.submit_resume(record[\"id\"])",
+    ),
 ]
 
 

@@ -3756,6 +3756,24 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 250 - startup reconciliation of interrupted runs
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Flaw found from live telemetry:** `/api/stats` showed a permanently stuck
+  `CHALLENGING` run (`run_70f51e423a80`, created 20:38 UTC, interrupted by a
+  process restart). A killed server left non-terminal runs orphaned forever.
+- **Fix, tests first:** `create_app` lifespan now sweeps all run pages and queues
+  `submit_resume` for every non-terminal run. `resume()` re-verifies the event
+  hash chain and dataset hash, so tampered or stale runs still fail closed.
+  `tests/test_startup_recovery.py` simulates an abrupt death right after
+  `CHALLENGING` is persisted and asserts reconciliation reaches a terminal status
+  with a `run.resumed` event and a verifiable receipt.
+- **Verify:** 509 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 112/112 (103 killable); new mutation killed.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

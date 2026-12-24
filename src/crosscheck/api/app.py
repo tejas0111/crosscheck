@@ -150,6 +150,19 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        # A process killed mid-run leaves a non-terminal record and event log behind.
+        # Reconcile those orphans from their WAL on startup instead of letting them
+        # stay stuck in CHALLENGING/DISPUTED forever. resume() re-verifies the event
+        # chain and dataset hash, so it fails closed on tampered or stale runs.
+        offset = 0
+        while True:
+            batch = runs.list_runs(limit=100, offset=offset)
+            for record in batch:
+                if record.get("status") not in TERMINAL:
+                    manager.submit_resume(record["id"])
+            if len(batch) < 100:
+                break
+            offset += 100
         yield
         manager.shutdown()
 
