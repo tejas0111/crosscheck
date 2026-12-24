@@ -3281,6 +3281,21 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 224 - panel round 48, reset stale live receipts
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 48** (three fresh judges): weighted **6.85 / 7.10 / 6.85**, rank
+  **top 5-10%** — flat. All three again named the model-free demo, closed
+  question grammar, in-memory scaling, and unpublished repo/video links.
+- **Operational fix (veteran's finding):** older grouped-part receipts stored on
+  the live demo host predated the `question.binds-metric` check and failed
+  `/verify`. Reset the demo-only SQLite DB on restart so every stored receipt
+  is minted by the current code; new main + `-p1` + `-p2` stored receipts all
+  verify **22/22**.
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
