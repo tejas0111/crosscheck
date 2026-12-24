@@ -483,7 +483,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "toolbox-sql-needs-derivation",
         "src/crosscheck/tools/registry.py",
-        "        if not self.sql.derives_value(sql, float(scalar), probes=1):",
+        "        if not self.sql.derives_value(sql, float(scalar), probes=2):",
         "        if False:",
     ),
     (
@@ -509,6 +509,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "src/crosscheck/tools/sql.py",
         '        _PREDICATE_LITERAL.sub(\n            " = 0",\n            _TYPE_SPEC.sub(\n                "NUMERIC", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n            ),\n        ),',
         '        _COMMENT.sub(" ", sql),',
+    ),
+    (
+        "derivation-guard-single-probe",
+        "src/crosscheck/tools/sql.py",
+        "        expected_fn: Callable[[Dataset], float] | None = None,\n        probes: int = 2,",
+        "        expected_fn: Callable[[Dataset], float] | None = None,\n        probes: int = 1,",
     ),
     (
         "scientific-literals-unchecked",

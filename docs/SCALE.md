@@ -18,7 +18,7 @@ retry, accept).
   by about 1.7 KB per row, on one core.
 - 50,000 orders (188,656 rows) complete in about 6.5 seconds with a 369 MB peak.
   The 620-order demo is 84 ms and 42 MB.
-- These numbers include the **challenge copies**: one value-moves probe at
+- These numbers include the **challenge copies**: two value-moves probes at
   proposal and one independently bound challenge copy at acceptance plus one at
   receipt verification. Each draws a fresh 64-bit seed, a random 2-3x row
   multiplication, a random numeric scale, and collision-free unmarked entity

@@ -117,6 +117,26 @@ def test_sandbox_rejects_a_constant_query_that_merely_names_a_table():
         sandbox.close()
 
 
+def test_derivation_guard_uses_multiple_independent_probes():
+    """A single randomized probe can be fingerprinted; require at least two."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    sandbox = SQLSandbox(demo_dataset())
+    calls = {"n": 0}
+    original = sandbox._perturbed_dataset
+
+    def counted():
+        calls["n"] += 1
+        return original()
+
+    sandbox._perturbed_dataset = counted  # type: ignore[method-assign]
+    try:
+        assert sandbox.derives_value("SELECT COUNT(*) FROM orders", 620.0) is True
+        assert calls["n"] >= 2
+    finally:
+        sandbox.close()
+
+
 def test_a_constant_claim_with_a_table_in_from_cannot_be_sealed(monkeypatch):
     question = "What was net revenue in Q3 for enterprise customers?"
     truth = recompute_metric(

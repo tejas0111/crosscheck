@@ -246,7 +246,7 @@ class DuckDBBackend:
         sql: str,
         baseline: float,
         expected_fn: Callable[[Dataset], float] | None = None,
-        probes: int = 1,
+        probes: int = 2,
     ) -> bool:
         """True when the answer tracks the data on fresh challenge copies."""
         checked = self._check(sql)

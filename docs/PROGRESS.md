@@ -3840,6 +3840,21 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 254 - two independent derivation probes by default
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Flaw addressed (recurring across panels):** `derives_value` used `probes=1`,
+  so a query that fingerprints a single randomly perturbed challenge copy could
+  evade the derivation guard. Default is now `probes=2` in both SQLite and
+  DuckDB backends and in the toolbox's early value-moves check; each probe draws
+  an independent 64-bit seed, row multiplication and numeric scale.
+- **Verify:** 514 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 116/116 (107 killable); new mutation killed;
+  `docs/SCALE.md` updated for the extra value-moves probe.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
