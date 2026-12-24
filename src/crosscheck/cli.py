@@ -230,7 +230,13 @@ def _prune(args: argparse.Namespace) -> int:
     for record in drop:
         runs.delete_run(record["id"])
         events.delete_run(record["id"])
-    print(f"deleted {len(drop)} run(s), kept {len(keep)}")
+    from .snapshots import prune_snapshots
+
+    snapshots_removed = 0 if args.dry_run else prune_snapshots(Settings().data_dir, keep=10)
+    print(
+        f"deleted {len(drop)} run(s), kept {len(keep)}; "
+        f"{'would prune' if args.dry_run else 'pruned'} {snapshots_removed} old snapshot(s)"
+    )
     return 0
 
 

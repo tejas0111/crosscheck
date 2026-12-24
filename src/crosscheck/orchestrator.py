@@ -240,9 +240,10 @@ class Orchestrator:
         if self.runs.get_run(ctx.run_id) is None:
             self.runs.create_run(ctx.run_id, question, dataset.name, self.config_for(dataset))
         try:
-            from .snapshots import save_snapshot
+            from .snapshots import prune_snapshots, save_snapshot
 
             save_snapshot(dataset, self.settings.data_dir)
+            prune_snapshots(self.settings.data_dir, keep=10, protect={dataset.sha256()})
         except OSError:  # read-only data_dir must not break a run
             pass
         self._emit(

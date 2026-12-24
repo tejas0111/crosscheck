@@ -499,6 +499,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "literal-decimal-factor-unchecked",
+        "src/crosscheck/tools/sql.py",
+        "    return any(float(match.group(0)) >= 10.0 for match in _DECIMAL_LITERAL.finditer(cleaned))",
+        "    return False",
+    ),
+    (
+        "snapshot-prune-not-called",
+        "src/crosscheck/orchestrator.py",
+        "            prune_snapshots(self.settings.data_dir, keep=10, protect={dataset.sha256()})",
+        "            pass",
+    ),
+    (
         "literal-case-branch-allowed",
         "src/crosscheck/tools/registry.py",
         "        if has_constant_case_branch(sql):",

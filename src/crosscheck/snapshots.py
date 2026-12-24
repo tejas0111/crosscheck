@@ -39,6 +39,32 @@ def save_snapshot(dataset: Dataset, root: str | Path) -> Path:
     return target
 
 
+def prune_snapshots(
+    root: str | Path, keep: int = 10, protect: set[str] | None = None
+) -> int:
+    """Keep only the newest `keep` snapshot directories; return how many were removed.
+
+    Without bounded retention, every distinct dataset version writes a new CSV set
+    and can fill the disk (a 400-run evaluation creates ~200 snapshots).
+    """
+    base = Path(root) / "snapshots"
+    if not base.is_dir():
+        return 0
+    protected = set(protect or ())
+    dirs = sorted(
+        (p for p in base.iterdir() if p.is_dir() and p.name not in protected),
+        key=lambda p: (p.stat().st_mtime, p.name),
+        reverse=True,
+    )
+    removed = 0
+    import shutil
+
+    for stale in dirs[max(0, keep) :]:
+        shutil.rmtree(stale, ignore_errors=True)
+        removed += 1
+    return removed
+
+
 def load_snapshot(root: str | Path, sha: str) -> Dataset | None:
     """Load a snapshot only if its content hash matches the requested identity."""
     target = snapshot_dir(root, sha)

@@ -35,11 +35,21 @@ _FORBIDDEN = re.compile(
 _LITERAL_BRANCH = re.compile(
     r"\bCASE\b.*?\bTHEN\s+[-+]?\d+(?:\.\d+)?\b", re.IGNORECASE | re.DOTALL
 )
+_DECIMAL_LITERAL = re.compile(r"(?<![\w.])\d+\.\d+")
 
 
 def has_constant_case_branch(sql: str) -> bool:
-    """True when SQL contains a CASE branch returning a numeric literal."""
-    return bool(_LITERAL_BRANCH.search(_COMMENT.sub(" ", sql)))
+    """True when SQL embeds a memorized numeric literal or constant CASE branch.
+
+    A query that switches between a canned literal and an honest derivation on
+    challenge copies (CASE, IIF, CAST, arithmetic) is not a derivation. Small
+    decimal factors (< 10, e.g. 0.0 in COALESCE or 1.07 tax multipliers) remain
+    allowed; answer-scale decimal literals are rejected.
+    """
+    cleaned = _COMMENT.sub(" ", sql)
+    if _LITERAL_BRANCH.search(cleaned):
+        return True
+    return any(float(match.group(0)) >= 10.0 for match in _DECIMAL_LITERAL.finditer(cleaned))
 
 
 class SQLError(RuntimeError):

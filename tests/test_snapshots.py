@@ -7,7 +7,12 @@ from crosscheck.dataset import Dataset, demo_dataset
 from crosscheck.events import EventStore
 from crosscheck.orchestrator import Orchestrator
 from crosscheck.receipts import verify_receipt
-from crosscheck.snapshots import load_snapshot, save_snapshot, snapshot_dir
+from crosscheck.snapshots import (
+    load_snapshot,
+    prune_snapshots,
+    save_snapshot,
+    snapshot_dir,
+)
 from crosscheck.store import RunStore
 
 
@@ -56,6 +61,40 @@ def test_snapshot_is_content_addressed_and_replays_a_changed_dataset(tmp_path, m
     receipt_path.write_text(json.dumps(outcome.receipt.model_dump()))
     monkeypatch.setattr(cli, "Settings", lambda: Settings(data_dir=str(root)))
     assert cli.main(["verify", str(receipt_path), "--dataset", str(source)]) == 0
+
+
+def test_prune_snapshots_bounds_retention_and_protects_active(tmp_path):
+    import time
+
+    root = tmp_path / "var"
+    shas = []
+    for n in range(12):
+        ds = demo_dataset(n_orders=20 + n)
+        save_snapshot(ds, root)
+        shas.append(ds.sha256())
+        time.sleep(0.01)
+    protected = {shas[0]}  # an older dataset still referenced by a live receipt
+    removed = prune_snapshots(root, keep=3, protect=protected)
+    remaining = {p.name for p in (root / "snapshots").iterdir()}
+    assert removed == len(shas) - 3 - 1
+    assert remaining == set(shas[-3:]) | protected
+
+
+def test_starting_a_run_prunes_old_snapshots(tmp_path):
+    root = tmp_path / "var"
+    for n in range(12):
+        save_snapshot(demo_dataset(n_orders=20 + n), root)
+    assert len(list((root / "snapshots").iterdir())) == 12
+
+    source = tmp_path / "source"
+    ds = demo_dataset(n_orders=50)
+    ds.write_csvs(source)
+    settings = Settings(dataset_path=str(source), data_dir=str(root))
+    Orchestrator(settings, EventStore(), RunStore()).start(
+        "What was net revenue in Q3 for enterprise customers?", ds, pace_ms=0
+    )
+    assert len(list((root / "snapshots").iterdir())) <= 11
+    assert load_snapshot(root, ds.sha256()) is not None
 
 
 def test_missing_snapshot_returns_none(tmp_path):

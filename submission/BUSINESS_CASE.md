@@ -49,7 +49,7 @@ reporting cycle, and at least one dispute it would have missed is caught.
 
 ## Evidence we have, and do not
 
-- **Have:** a working protocol, 496 tests, a live deployment, a measured 0-false-accept
+- **Have:** a working protocol, 501 tests, a live deployment, a measured 0-false-accept
   evaluation on 400 plan-built runs, an MCP/SDK surface, and honest documentation of
   limits.
 - **Do not have:** a customer, a pilot, a price anyone paid, a model-backed demo, or a

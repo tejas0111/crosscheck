@@ -3611,6 +3611,28 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
   User-only steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 242 - panel round 64, bounded snapshots and literal guard
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 64** (three fresh judges): weighted **7.10 / 6.40 / 7.10**, rank
+  **top 5%** — stable. All three confirmed 496 tests / 94% coverage and 25/25
+  live receipt checks before the fixes below.
+- **Fixed from their reports, tests first:**
+  1. **Disk exhaustion (veteran):** `save_snapshot` wrote one CSV set per
+     dataset hash with no GC, filling `/data` during the 400-run eval. Added
+     `prune_snapshots(root, keep=10, protect=...)` called on run start and by
+     `crosscheck prune`; three tests including CLI/run pruning.
+  2. **`IIF`/`CAST` literal bypass (sponsor):** `IIF(COUNT(*)=620, 97653.58,
+     <rigorous>)` bypassed the narrow `CASE ... THEN <literal>` regex. Static
+     guard now rejects answer-scale decimal literals (>= 10.0) in any expression
+     form while allowing small factors (`0.0`, `1.07`); three tests.
+- **Verify:** 501 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 109/109 (100 killable). Cleared ~550 MB of scratch
+  caches so the gate can run on the full disk.
+- **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
+  User-only steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

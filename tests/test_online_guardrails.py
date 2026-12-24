@@ -130,7 +130,7 @@ def test_a_constant_claim_with_a_table_in_from_cannot_be_sealed(monkeypatch):
     gateway = ScriptedGateway(question, sql, truth)
     with pytest.raises(Exception) as caught:  # SQLError at the tool boundary
         _run(monkeypatch, gateway, question)
-    assert "does not depend" in str(caught.value)
+    assert "literal" in str(caught.value) or "does not depend" in str(caught.value)
 
 
 def test_a_canned_query_that_fingerprints_the_id_marker_cannot_pass(monkeypatch):
@@ -167,6 +167,34 @@ def test_a_canned_query_that_fingerprints_the_id_marker_cannot_pass(monkeypatch)
     except Exception:  # noqa: BLE001 - rejected at the tool gate is a safe outcome
         return
     assert outcome.status != RunStatus.COMPLETED
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT IIF((SELECT COUNT(*) FROM orders) = 620, 97653.58, "
+        "97653.58 * COUNT(*) / 1518) FROM order_items",
+        "SELECT CASE WHEN (SELECT COUNT(*) FROM orders) = 620 "
+        "THEN CAST(97653.58 AS REAL) ELSE 97653.58 * COUNT(*) / 1518 END FROM order_items",
+    ],
+)
+def test_IIF_and_cast_literal_bypasses_are_rejected(sql):
+    """Answer-scale literals in any expression form are not derivations."""
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    assert has_constant_case_branch(sql) is True
+
+
+def test_legitimate_sql_with_small_decimal_factors_is_allowed():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    assert (
+        has_constant_case_branch(
+            "SELECT ROUND(SUM(oi.qty * oi.unit_price * 1.07) - "
+            "SUM(COALESCE(r.amount, 0.0)), 2) FROM order_items oi"
+        )
+        is False
+    )
 
 
 def test_a_row_count_scaled_constant_cannot_be_sealed(monkeypatch):
@@ -264,7 +292,11 @@ def test_a_forged_receipt_with_a_constant_sql_fails_verification():
         value=truth,
     )
     checks = _verify_steps([step], dataset, "accepted")
-    assert all(c.ok for c in checks if not c.name.endswith(".derives-value"))
+    assert all(
+        c.ok
+        for c in checks
+        if not c.name.endswith((".derives-value", ".no-literal-branch"))
+    )
     assert any(c.name.endswith(".sql.derives-value") and not c.ok for c in checks)
 
 
@@ -394,7 +426,12 @@ def test_resume_cannot_bypass_the_derivation_guard(monkeypatch):
         start="2026-07-01",
         end="2026-09-30",
     )["value"]
-    sql = f"SELECT {truth} AS net_revenue FROM orders LIMIT 1"
+    # An integer-literal IIF branch passes the static guard and value-moves probe
+    # but cannot pass the independent-recompute binding on challenge copies.
+    sql = (
+        "SELECT IIF(COUNT(*) = 620, 9765358 * 1.0 / 100, 0) "
+        "AS net_revenue FROM orders"
+    )
     gateway = ScriptedGateway(question, sql, truth)
     monkeypatch.setattr(orchestrator, "OpenAICompatGateway", lambda *a, **kw: gateway)
     # Simulate a first process whose tool guard was bypassed (older version / forged
