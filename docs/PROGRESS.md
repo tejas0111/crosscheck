@@ -3572,6 +3572,20 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
   User-only steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 240 - panel round 62, stable ~7.1
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 62** (three fresh judges): weighted **7.35 / 7.00 / 6.85**, rank
+  **top 5%** — average 7.07, stable. All three independently verified 492
+  tests, 94% coverage, 105/105 mutations, and the live 24-check verified receipt.
+- **Clarified docs:** `docs/METRIC_CONTRACTS.md` now states that the two protocol
+  methods are the SQL template and the independent Python row walk; `verified_sql`
+  is the analyst's retry template (defaulting to `first_pass_sql`), not the
+  independent method.
+- **Next cycle target:** fresh three-judge panel; checkpoint 6 due at cycle 250.
+  User-only steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

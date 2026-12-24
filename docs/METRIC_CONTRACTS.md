@@ -21,7 +21,7 @@ Or call `crosscheck.metric_contracts.load_contracts(path)` before starting an
 | `requires` | Tables the declared pack needs (can be a brand-new schema). |
 | `filter_table` | Table carrying `segment`, `created_at`, `status`, `region` for `{filters}`. |
 | `first_pass_sql` | Analyst's SQL template; `{filters}` expands to a safe WHERE clause. |
-| `verified_sql` | Optional retry SQL template (defaults to `first_pass_sql`). |
+| `verified_sql` | Optional retry SQL template (defaults to `first_pass_sql`). This is the analyst's second-pass query; the protocol's *independent* method is always the Python row walk below, so distinctness is engine-level (SQL vs Python), not between the two SQL templates. |
 | `independent` | `{"table": ..., "op": "count"\|"sum"\|"avg", "field": ...}`: a plain-Python row walk on `filter_table`, structurally different from SQL. |
 | `keywords` | Phrases the question parser uses to identify this metric. |
 | `statuses` | Status words valid for this domain (e.g. `open`, `closed`). |
