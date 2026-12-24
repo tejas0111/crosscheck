@@ -532,3 +532,52 @@ def test_dataset_changes_from_a_remote_client_need_a_token(tmp_path):
         # reads and runs stay usable for a judge
         assert remote.get("/api/health").status_code == 200
     app.state.manager.shutdown()
+
+
+def test_concurrent_event_streams_are_capped(tmp_path):
+    """Each SSE connection holds a thread; cap them so the API stays responsive."""
+    import threading
+    import time
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api.app import create_app
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.protocol import RunStatus
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    events = EventStore()
+    app = create_app(Settings(max_streams=1), events, RunStore(), warehouse)
+    app.state.runs.create_run("run_open", "a question", "demo", {})
+    entered = threading.Event()
+    release = threading.Event()
+
+    def hold(run_id, version, timeout=1.0):
+        entered.set()
+        assert release.wait(timeout=5)
+        return version
+
+    events.wait_for_change = hold
+    with TestClient(app) as client:
+        with client.stream("GET", "/api/runs/run_open/events") as first:
+            assert first.status_code == 200
+            assert entered.wait(timeout=5)
+            # Other routes stay responsive; a second stream is refused.
+            assert client.get("/api/runs/run_open/events.json").status_code == 200
+            assert client.get("/api/runs/run_open/events").status_code == 429
+            # Terminate the run so the generator ends and frees its slot.
+            app.state.runs.set_status("run_open", RunStatus.COMPLETED)
+            release.set()
+        # The released slot is reusable once the generator's finally runs.
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            if client.get("/api/runs/run_open/events").status_code == 200:
+                break
+            time.sleep(0.05)
+        else:
+            pytest.fail("event stream slot was never released")
+    app.state.manager.shutdown()

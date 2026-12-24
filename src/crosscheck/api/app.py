@@ -403,29 +403,36 @@ def create_app(
             raise HTTPException(status_code=409, detail="run is already resuming")
         return {"run_id": run_id, "status": "resuming", "answer": None}
 
+    stream_slots = threading.BoundedSemaphore(max(1, settings.max_streams))
+
     @app.get("/api/runs/{run_id}/events")
     def stream_events(run_id: str, request: Request) -> StreamingResponse:
         if runs.get_run(run_id) is None:
             raise HTTPException(status_code=404, detail="run not found")
+        if not stream_slots.acquire(blocking=False):
+            raise HTTPException(status_code=429, detail="too many open event streams")
 
         def generate():
-            seq = int(request.headers.get("last-event-id") or 0)
-            version = events.version(run_id)
-            while True:
-                batch = events.read(run_id, seq)
-                for event in batch:
-                    seq = event.seq
-                    yield (
-                        f"id: {event.seq}\nevent: {event.type}\n"
-                        f"data: {event.model_dump_json()}\n\n"
-                    )
-                record = runs.get_run(run_id)
-                status = record["status"] if record else RunStatus.FAILED.value
-                if status in TERMINAL and not batch:
-                    yield "event: stream.end\ndata: {}\n\n"
-                    return
-                # Woken by the next append; the timeout covers another process.
-                version = events.wait_for_change(run_id, version, timeout=1.0)
+            try:
+                seq = int(request.headers.get("last-event-id") or 0)
+                version = events.version(run_id)
+                while True:
+                    batch = events.read(run_id, seq)
+                    for event in batch:
+                        seq = event.seq
+                        yield (
+                            f"id: {event.seq}\nevent: {event.type}\n"
+                            f"data: {event.model_dump_json()}\n\n"
+                        )
+                    record = runs.get_run(run_id)
+                    status = record["status"] if record else RunStatus.FAILED.value
+                    if status in TERMINAL and not batch:
+                        yield "event: stream.end\ndata: {}\n\n"
+                        return
+                    # Woken by the next append; the timeout covers another process.
+                    version = events.wait_for_change(run_id, version, timeout=1.0)
+            finally:
+                stream_slots.release()
 
         return StreamingResponse(
             generate(),

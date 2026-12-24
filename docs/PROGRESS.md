@@ -2892,6 +2892,23 @@ every skill used.
 - **Verify:** 424 tests passed, ruff clean.
 - **Next cycle target:** keep going; the model path still needs a key.
 
+## Loop 208 - bound the SSE connection pool
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Flaw addressed:** concurrent `/api/runs/{id}/events` streams each hold a thread
+  indefinitely; a flood could exhaust HTTP workers. Added `CROSSCHECK_MAX_STREAMS`
+  (default 8) with a non-blocking `BoundedSemaphore` around the SSE generator and a
+  `429` when full; the slot is released in `finally` so disconnects cannot leak it.
+- **Tests first:** `test_concurrent_event_streams_are_capped` proves other routes stay
+  responsive while a stream is open, the second stream gets `429`, and the slot is
+  reusable after the generator ends.
+- **Docs:** `.env.example` and `docs/LOADTEST.md` updated.
+- **Verify:** 425 passed, ruff clean, mypy clean, `scripts/mutate.py --check` 80/80.
+- **Next cycle target:** the highest-leverage remaining locally fixable gap is the
+  closed-vocabulary question parser or a user-supplied metric contract; user-only
+  gaps remain the public repo, hosted video, model key and Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

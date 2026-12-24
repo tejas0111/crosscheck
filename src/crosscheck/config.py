@@ -38,6 +38,7 @@ class Settings:
     model_fallback: str = os.environ.get("CROSSCHECK_MODEL_FALLBACK", "policy")
     rate_limit: int = _int("CROSSCHECK_RATE_LIMIT", 120)
     run_workers: int = _int("CROSSCHECK_RUN_WORKERS", 2)
+    max_streams: int = _int("CROSSCHECK_MAX_STREAMS", 8)
     log_format: str = os.environ.get("CROSSCHECK_LOG_FORMAT", "text")
     api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
     receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")

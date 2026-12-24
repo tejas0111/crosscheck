@@ -48,5 +48,8 @@ crosscheck_http_requests_total{method="POST",path="/api/runs/{run_id}/verify",st
 - Runs are executed by a bounded worker pool (`CROSSCHECK_RUN_WORKERS`, default 2), so
   throughput is bounded by that pool, not by the HTTP layer. Increase it and re-run to
   see the difference.
+- Each `/api/runs/{id}/events` SSE connection holds one thread; `CROSSCHECK_MAX_STREAMS`
+  (default 8) caps concurrent streams and returns `429` beyond the cap so a flood of
+  connections cannot starve the HTTP workers.
 - Latency includes queueing behind other runs, the full protocol (propose, challenge,
   dispute, adjudicate, retry, accept) and receipt verification.
