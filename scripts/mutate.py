@@ -507,14 +507,20 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "predicate-literals-not-masked",
         "src/crosscheck/tools/sql.py",
-        '        _PREDICATE_LITERAL.sub(\n            " = 0",\n            _TYPE_SPEC.sub(\n                "NUMERIC", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n            ),\n        ),',
-        '        _COMMENT.sub(" ", sql),',
+        "    cleaned = _SCALE_FACTOR.sub(\n        \" 1\",\n        _LIMIT_CLAUSE.sub(\n            \"LIMIT 0\",\n            _PREDICATE_LITERAL.sub(\n                \" = 0\",\n                _TYPE_SPEC.sub(\n                    \"NUMERIC\", _STRING.sub(\"''\", _COMMENT.sub(\" \", sql))\n                ),\n            ),\n        ),\n    )",
+        "    cleaned = _COMMENT.sub(\" \", sql)",
     ),
     (
         "derivation-guard-single-probe",
         "src/crosscheck/tools/sql.py",
         "        expected_fn: Callable[[Dataset], float] | None = None,\n        probes: int = 2,",
         "        expected_fn: Callable[[Dataset], float] | None = None,\n        probes: int = 1,",
+    ),
+    (
+        "scale-factors-not-masked",
+        "src/crosscheck/tools/sql.py",
+        r'_SCALE_FACTOR = re.compile(r"(?<=[*/])\s*\d{1,4}(?![\w.])")',
+        r'_SCALE_FACTOR = re.compile(r"(?!)")',
     ),
     (
         "scientific-literals-unchecked",
@@ -525,8 +531,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "type-specs-masked-incorrectly",
         "src/crosscheck/tools/sql.py",
-        '            _TYPE_SPEC.sub(\n                "NUMERIC", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n            ),',
-        '            _STRING.sub("\'\'", _COMMENT.sub(" ", sql)),',
+        '                _TYPE_SPEC.sub(\n                    "NUMERIC", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n                ),',
+        '                _STRING.sub("\'\'", _COMMENT.sub(" ", sql)),',
     ),
     (
         "literal-decimal-factor-unchecked",

@@ -46,10 +46,10 @@ Reproduce with `scripts/duckdb_bench.py --mode prepare|duckdb|sqlite`:
 
 | Mode | Run (ms) | Peak RSS (MB) |
 | --- | ---: | ---: |
-| In-memory SQLite (default) | 6,520 | 369 |
-| DuckDB pushdown | 1,783 | 432 |
+| In-memory SQLite (default) | 14,818 | 527 |
+| DuckDB pushdown | 2,997 | 543 |
 
-Pushdown is ~2.5x faster on this workload. Peak RSS is **higher**, not lower:
+Pushdown is ~4.9x faster on this workload (with two derivation probes). Peak RSS is **higher**, not lower:
 the independent Python recompute still streams a snapshot of the tables into
 Python, and DuckDB holds its own buffers alongside it. True streaming
 recomputation (no Python snapshot) is the next step; this backend is an opt-in

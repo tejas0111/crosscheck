@@ -36,6 +36,30 @@ def test_scientific_notation_answer_construction_is_rejected():
     assert has_constant_case_branch(sql) is True
 
 
+def test_division_and_percentage_scale_factors_do_not_trigger_the_literal_guard():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    assert (
+        has_constant_case_branch(
+            "SELECT ROUND(SUM(oi.qty * oi.unit_price) / 100, 2) FROM order_items oi"
+        )
+        is False
+    )
+    assert (
+        has_constant_case_branch(
+            "SELECT ROUND(SUM(oi.qty * oi.unit_price) * 100, 2) FROM order_items oi"
+        )
+        is False
+    )
+    # A memorized large numerator must still be rejected even with a scale factor.
+    assert (
+        has_constant_case_branch(
+            "SELECT IIF(COUNT(*) = 620, 97653 * 100 / 100 + 0.58, 0) FROM orders"
+        )
+        is True
+    )
+
+
 def test_cast_decimal_precision_does_not_trigger_the_literal_guard():
     from crosscheck.tools.sql import has_constant_case_branch
 

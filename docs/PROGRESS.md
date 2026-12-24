@@ -3855,6 +3855,27 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 255 - panel round 72, scale-factor guard and fresh scale numbers
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 72** (three fresh judges, evaluated at `01aa09b`): weighted
+  **7.70 / 7.10 / 7.50**, rank **top 3-5%** — best recent panel (average 7.43).
+  Sponsor verified both evaluations live: `evaluate.py --seeds 20` → 80 accepted,
+  0 wrong; `adversarial_eval.py --seeds 3` → 44/60 accepted-correct, 0 wrong.
+- **Fixed from the skeptical judge's reproduced false positive:** `has_constant_case_branch`
+  rejected ordinary `ROUND(SUM(...) / 100, 2)` and `* 100` percentage/unit-scale
+  factors. Small multiplicative/divisive scale factors (<= 4 digits) are now
+  masked before literal scanning; memorized large numerators are still rejected.
+- **Fresh measurements after the two-probe change (`scripts/scale.py`,
+  `scripts/duckdb_bench.py`):** 50k orders / 188,656 rows → **13,676 ms / 438 MB**
+  in-memory SQLite (620 orders: 184 ms / 43 MB); DuckDB pushdown **2,997 ms /
+  543 MB**, ~4.9x faster. `README.md`, `docs/SCALE.md`, `docs/DUCKDB.md` updated.
+- **Verify:** 515 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 117/117 (108 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
