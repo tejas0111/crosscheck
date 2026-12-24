@@ -15,7 +15,7 @@ from .intent import dataset_years, parse_intent
 from .models import Receipt, canonical_json, sha256_text
 from .protocol import within_tolerance
 from .tools.recompute import recompute_metric
-from .tools.sql import SQLSandbox
+from .tools.sql import SQLSandbox, has_constant_case_branch
 
 FILTER_KEYS = ("segment", "start", "end", "status", "region")
 
@@ -83,6 +83,16 @@ def _verify_with(
                         "the query reads no table of the dataset",
                     )
                 )
+            no_branch = not has_constant_case_branch(sql_text)
+            checks.append(
+                Check(
+                    f"{name}.sql.no-literal-branch",
+                    no_branch,
+                    "the query derives every branch from dataset columns"
+                    if no_branch
+                    else "a CASE branch returns a numeric literal (memorized answer)",
+                )
+            )
             content = sql_artifact_content(result.to_dict())
             scalar = result.scalar()
             if scalar is None:

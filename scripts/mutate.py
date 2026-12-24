@@ -481,6 +481,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "literal-case-branch-allowed",
+        "src/crosscheck/tools/registry.py",
+        "        if has_constant_case_branch(sql):",
+        "        if False:",
+    ),
+    (
         "challenge-id-marker",
         "src/crosscheck/tools/sql.py",
         '                    prefix = re.sub(r"\\d+$", "", str(value)) or "K-"',

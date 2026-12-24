@@ -3359,6 +3359,27 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 228 - panel round 52, close the count-fingerprint literal branch
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 52** (three fresh judges): weighted **7.10 / 6.30 / 6.70**, rank
+  **top 5-10%**. Sponsor engineer reproduced a second derivation-guard bypass:
+  `CASE WHEN (SELECT COUNT(*) FROM order_items) = 1518 THEN 97653.58 ELSE
+  <rigorous> END` memorizes the real answer on the original row count and
+  derives it only on challenge copies, passing 21/21 receipt checks.
+- **Fixed, tests first:** accepted SQL is now statically rejected when it
+  contains `CASE ... THEN <numeric literal>` (`has_constant_case_branch`), at
+  both `Toolbox.run_sql` and `verify_receipt` (`sql.no-literal-branch`). Added
+  `test_a_count_fingerprint_branch_returning_a_literal_cannot_be_sealed` and
+  mutation `literal-case-branch-allowed` (behaviorally killed). `SECURITY.md`
+  states the honest limit: black-box perturbation alone cannot defend against a
+  white-box query, so a static literal-branch guard is also required.
+- **Verify:** 472 passed, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 98/98 (90 killable).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

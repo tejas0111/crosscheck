@@ -169,6 +169,43 @@ def test_a_canned_query_that_fingerprints_the_id_marker_cannot_pass(monkeypatch)
     assert outcome.status != RunStatus.COMPLETED
 
 
+def test_a_count_fingerprint_branch_returning_a_literal_cannot_be_sealed(monkeypatch):
+    """A CASE branch that returns a memorized literal on original row counts fails."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    question = "What was net revenue in Q3 for enterprise customers?"
+    truth = recompute_metric(
+        demo_dataset(),
+        metric="revenue",
+        segment="enterprise",
+        start="2026-07-01",
+        end="2026-09-30",
+    )["value"]
+    rigorous = (
+        "WITH i AS (SELECT order_id, SUM(qty * unit_price) AS items "
+        "FROM order_items GROUP BY order_id), "
+        "r AS (SELECT order_id, SUM(amount) AS refunds FROM refunds GROUP BY order_id) "
+        "SELECT ROUND(SUM(i.items) - SUM(COALESCE(r.refunds, 0)), 2) AS net_revenue "
+        "FROM i JOIN orders o ON o.order_id = i.order_id "
+        "LEFT JOIN r ON r.order_id = i.order_id "
+        "WHERE o.segment = 'enterprise' AND "
+        "o.created_at BETWEEN '2026-07-01' AND '2026-09-30'"
+    )
+    count = len(demo_dataset().table("order_items"))
+    sql = (
+        f"SELECT CASE WHEN (SELECT COUNT(*) FROM order_items) = {count} "
+        f"THEN {truth} ELSE ({rigorous}) END AS net_revenue FROM orders LIMIT 1"
+    )
+    with SQLSandbox(demo_dataset()) as sandbox:
+        assert float(sandbox.execute(sql).scalar()) == pytest.approx(truth, abs=0.01)
+    gateway = ScriptedGateway(question, sql, truth)
+    try:
+        outcome, _, _ = _run(monkeypatch, gateway, question)
+    except Exception:  # noqa: BLE001 - rejected at the tool gate is a safe outcome
+        return
+    assert outcome.status != RunStatus.COMPLETED
+
+
 def test_a_canned_query_that_fingerprints_the_dataset_cannot_pass(monkeypatch):
     """A literal guarded by a row-count check still cannot track challenge copies."""
     question = "What was net revenue in Q3 for enterprise customers?"
@@ -184,7 +221,10 @@ def test_a_canned_query_that_fingerprints_the_dataset_cannot_pass(monkeypatch):
         f"THEN {truth} ELSE 0.0 END AS net_revenue FROM orders LIMIT 1"
     )
     gateway = ScriptedGateway(question, sql, truth)
-    outcome, _, _ = _run(monkeypatch, gateway, question)
+    try:
+        outcome, _, _ = _run(monkeypatch, gateway, question)
+    except Exception:  # noqa: BLE001 - rejected at the tool gate is a safe outcome
+        return
     assert outcome.status != RunStatus.COMPLETED
 
 

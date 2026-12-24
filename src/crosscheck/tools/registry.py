@@ -8,7 +8,7 @@ from typing import Any
 from ..budget import Budget
 from ..dataset import Dataset
 from .recompute import recompute_metric
-from .sql import SQLResult
+from .sql import SQLResult, has_constant_case_branch
 
 
 @dataclass
@@ -25,6 +25,10 @@ class Toolbox:
             # A query that reads no table can only return a constant: it is not a
             # method, even when the constant happens to be the right number.
             raise SQLError("the query does not read any of the dataset's tables")
+        if has_constant_case_branch(sql):
+            # A CASE that returns a literal can memorize the answer on the original
+            # rows and derive it only on challenge copies.
+            raise SQLError("the query contains a numeric-literal CASE branch")
         result = self.sql.execute(sql)
         scalar = result.scalar()
         if scalar is None:

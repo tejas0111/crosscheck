@@ -30,6 +30,16 @@ _FORBIDDEN = re.compile(
     r"reindex|analyze|load_extension|backup|restore)\b",
     re.IGNORECASE,
 )
+# A CASE that returns a numeric literal can memorize the answer on the original
+# dataset and compute it only on challenge copies, defeating data perturbation.
+_LITERAL_BRANCH = re.compile(
+    r"\bCASE\b.*?\bTHEN\s+[-+]?\d+(?:\.\d+)?\b", re.IGNORECASE | re.DOTALL
+)
+
+
+def has_constant_case_branch(sql: str) -> bool:
+    """True when SQL contains a CASE branch returning a numeric literal."""
+    return bool(_LITERAL_BRANCH.search(_COMMENT.sub(" ", sql)))
 
 
 class SQLError(RuntimeError):
