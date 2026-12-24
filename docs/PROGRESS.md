@@ -3265,6 +3265,22 @@ every skill used.
 - **Next cycle target:** keep the loop moving — tighten submission/README
   accuracy and release handoff, then fresh panel. User-only steps remain.
 
+## Loop 223 - panel round 47, clean screenshot and release checklist
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 47** (three fresh judges): weighted **7.25 / 6.70 / 6.90**, rank
+  **top 5-10%** — flat around ~7.0. Sponsor engineer scored Technical
+  Architecture 9/10; all three again cited the unpublished repo/video links
+  and zero real-model runs as the ceiling.
+- **Completed this cycle:** regenerated the mis-cropped `docs/screenshots/receipt.png`
+  from the recorded accepted-state frame; added `submission/RELEASE_CHECKLIST.md`
+  with exact commands for the user-only steps (push repo with `GITHUB_TOKEN`,
+  host video, optional real-model run, durable deployment, final Devpost review).
+  Submission audit: 27/27 references resolve.
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
