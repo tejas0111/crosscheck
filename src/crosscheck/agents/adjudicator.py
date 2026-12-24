@@ -12,6 +12,7 @@ from collections import defaultdict
 from ..dataset import Dataset
 from ..llm.base import ModelError
 from ..llm.prompts import adjudicator_system, adjudicator_user
+from ..metrics import custom_metric
 from ..models import Challenge, Proposal, Ruling, SubQuestion
 from ..protocol import within_tolerance
 from ..tools.sql import SQLResult, SQLSandbox
@@ -145,9 +146,16 @@ class Adjudicator(Agent):
         to a fourth implementation.
         """
         if sub_question.metric not in self.BUILTIN_METRICS:
-            # A declared metric has its own independent method; this class has no
-            # business pretending revenue's SQL is it. Rely on the recorded artifact.
-            return None, None
+            # A declared metric has its own independent row walk; use it as the
+            # adjudicator's grounding instead of trusting the challenge payload.
+            definition = custom_metric(sub_question.metric)
+            if definition is None:
+                return None, None
+            try:
+                own = definition.independent(self.toolbox.dataset, **sub_question.filters)
+                return None, float(own["value"])
+            except Exception:  # noqa: BLE001 - a ruling must never crash
+                return None, None
         dataset = self.toolbox.dataset
         filters = sub_question.filters
         try:
@@ -228,6 +236,18 @@ class Adjudicator(Agent):
         naive_own, row_own = self._own_numbers(sub_question)
         if metric == "mrr":
             return self._rule_mrr(proposal, challenge, naive_own, row_own)
+        if metric not in self.BUILTIN_METRICS and row_own is not None:
+            if within_tolerance(proposal.value, row_own):
+                return Ruling(culprit="none", actionable=False, critique="Consistent.")
+            return Ruling(
+                culprit="analyst",
+                actionable=True,
+                critique=(
+                    f"Your value {proposal.value:,.2f} does not match the declared metric's "
+                    f"independent row walk ({row_own:,.2f}). Re-derive the query from the "
+                    "source rows according to the declared metric definition."
+                ),
+            )
         detail = challenge.detail
         row_value = row_own if row_own is not None else detail.get("value")
         naive_value = (

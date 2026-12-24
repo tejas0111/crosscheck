@@ -547,6 +547,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            pass",
     ),
     (
+        "custom-metric-grounding-disabled",
+        "src/crosscheck/agents/adjudicator.py",
+        '        if metric not in self.BUILTIN_METRICS and row_own is not None:',
+        '        if False:',
+    ),
+    (
         "literal-case-branch-allowed",
         "src/crosscheck/tools/registry.py",
         "        if has_constant_case_branch(sql):",

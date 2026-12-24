@@ -3899,6 +3899,27 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 257 - panel round 74, ground declared metrics and align security doc
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 74** (three fresh judges, evaluated at `e880526`): weighted
+  **6.85 / 7.10 / 6.60**, rank **top 5-10%**.
+- **Fixed from their reports, tests first:**
+  1. `SECURITY.md:29` still claimed answer-scale literals were rejected "in any
+     expression form" after the branch-scoped guard change; updated to describe
+     CASE/IIF branch detection plus the two independently seeded derivation
+     probes and ordinary-constant handling.
+  2. Declared JSON metric contracts had no adjudicator-owned grounding:
+     `Adjudicator._own_numbers` returned `(None, None)`, leaving online
+     `_ground` to trust the challenge payload. Now it calls the declared
+     metric's independent row walk as a reference and `_rule` emits a grounded
+     critique for non-builtin metrics. Regression test and mutation added.
+- **Verify:** 517 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 118/118 (109 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -113,6 +113,44 @@ def test_a_declared_metric_on_a_new_schema_runs_end_to_end(tmp_path):
         unregister_metric("open_tickets")
 
 
+def test_adjudicator_grounds_a_declared_metric_from_its_independent_method(tmp_path):
+    """Declared metrics also get an adjudicator-owned reference, not payload trust."""
+    from crosscheck.agents.adjudicator import Adjudicator
+    from crosscheck.budget import Budget
+    from crosscheck.metric_contracts import load_contracts
+    from crosscheck.models import Challenge, Proposal, SubQuestion
+    from crosscheck.tools.registry import Toolbox
+    from crosscheck.tools.sql import SQLSandbox
+
+    contract = _contract()
+    path = _write(tmp_path / "tickets.json", contract)
+    try:
+        load_contracts(path)
+        dataset = _tickets_dataset()
+        with SQLSandbox(dataset) as sandbox:
+            toolbox = Toolbox(dataset, sandbox, Budget())
+            adjudicator = Adjudicator(gateway=None, budget=Budget(), toolbox=toolbox)
+            sub = SubQuestion(
+                id="q1",
+                question="How many open tickets?",
+                metric="open_tickets",
+                filters={},
+            )
+            naive, row = adjudicator._own_numbers(sub)
+            assert naive is None
+            assert row == 3.0  # independent row walk over the tickets table
+            proposal = Proposal(claim="wrong", value=999.0, sql="SELECT 999", reasoning="bad")
+            challenge = Challenge(
+                agrees=False, value=3.0, detail={"value": 3.0}, reasoning="row walk"
+            )
+            ruling = adjudicator._rule(proposal, challenge, sub)
+            assert ruling.actionable is True
+            assert ruling.culprit == "analyst"
+            assert "declared metric" in ruling.critique and "3.00" in ruling.critique
+    finally:
+        unregister_metric("open_tickets")
+
+
 def test_a_declared_sum_with_filters_matches_both_methods(tmp_path):
     from crosscheck.metric_contracts import load_contracts
 
