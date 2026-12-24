@@ -8,6 +8,7 @@ receipt for a changed dataset fails loudly instead of silently passing.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from .dataset import Dataset
 from .models import Receipt, canonical_json, sha256_text
@@ -42,13 +43,16 @@ def _verify_steps(
     label: str,
     metric: str | None = None,
     filters: dict[str, str] | None = None,
+    sql_sandbox: Any | None = None,
 ) -> list[Check]:
     checks: list[Check] = []
-    sandbox = SQLSandbox(dataset)
+    owned = sql_sandbox is None
+    sandbox = sql_sandbox if sql_sandbox is not None else SQLSandbox(dataset)
     try:
         checks.extend(_verify_with(steps, dataset, sandbox, label, metric, filters))
     finally:
-        sandbox.close()
+        if owned:
+            sandbox.close()
     return checks
 
 
@@ -142,7 +146,12 @@ def _verify_with(
     return checks
 
 
-def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Check]:
+def verify_receipt(
+    receipt: Receipt,
+    dataset: Dataset,
+    key: str = "",
+    sql_sandbox: Any | None = None,
+) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
         Check(
@@ -163,7 +172,9 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
             )
         )
     # The rejected attempt is re-executed too: the receipt proves the correction.
-    checks.extend(_verify_steps(receipt.rejected_steps, dataset, "rejected"))
+    checks.extend(
+        _verify_steps(receipt.rejected_steps, dataset, "rejected", sql_sandbox=sql_sandbox)
+    )
     checks.extend(
         _verify_steps(
             receipt.steps,
@@ -171,6 +182,7 @@ def verify_receipt(receipt: Receipt, dataset: Dataset, key: str = "") -> list[Ch
             "accepted",
             metric=receipt.metric,
             filters=receipt.filters,
+            sql_sandbox=sql_sandbox,
         )
     )
 

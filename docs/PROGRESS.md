@@ -3103,6 +3103,34 @@ every skill used.
   DuckDB/warehouse connector with query pushdown — or stop branching on local
   polish if the panel stays flat. User-only gaps remain unchanged.
 
+## Loop 216 - read-only DuckDB pushdown backend
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Structural upgrade (the single change named by all three round-40 judges):**
+  `src/crosscheck/duckdb_backend.py` implements a `SQLSandbox`-compatible
+  read-only DuckDB backend with `CROSSCHECK_DUCKDB`:
+  - `read_only=True`, `enable_external_access=false`, `SELECT`/`WITH` allowlist,
+    statement timeout via `conn.interrupt()`, row cap, and table-read check from
+    DuckDB's own `EXPLAIN` logical plan (`explain_output='all'`).
+  - Randomized challenge copies are built **server-side** as `TEMP` tables that
+    shadow `main` tables (doubled rows, scaled numeric measures, consistent new
+    entity keys), so the unmodified SQL is pushed down to DuckDB and temp tables
+    are dropped in `finally`.
+  - Wired into `Orchestrator._deps`, `_dataset_for_run`, `start_from_warehouse`,
+    `CLI verify`, and `API /verify` via `verify_receipt(..., sql_sandbox=...)`.
+- **Honest measurement (`scripts/duckdb_bench.py`, 50k orders / 188,656 rows):**
+  SQLite path 3,924 ms / 274 MB vs DuckDB pushdown 1,600 ms / 419 MB (~2.5x
+  faster, **higher** peak RSS because Python recompute still streams a snapshot
+  alongside DuckDB buffers). Documented in `docs/DUCKDB.md`; no memory claim.
+- **4 tests** in `tests/test_duckdb_backend.py` cover read-only guards,
+  comment-only rejection, canned-SQL rejection, temp-table cleanup and a full
+  disputed run + receipt check; mutation `duckdb-pushdown-not-used` killed.
+- **Verify:** 459 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 90/90 (89 killable).
+- **Next cycle target:** fresh three-judge panel on the pushdown build; user-only
+  gaps remain public repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

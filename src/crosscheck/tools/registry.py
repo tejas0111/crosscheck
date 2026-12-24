@@ -8,13 +8,13 @@ from typing import Any
 from ..budget import Budget
 from ..dataset import Dataset
 from .recompute import recompute_metric
-from .sql import SQLResult, SQLSandbox
+from .sql import SQLResult
 
 
 @dataclass
 class Toolbox:
     dataset: Dataset
-    sql: SQLSandbox
+    sql: Any  # SQLSandbox (in-memory SQLite) or DuckDBBackend (pushdown)
     budget: Budget
 
     def run_sql(self, sql: str) -> SQLResult:

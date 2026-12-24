@@ -21,6 +21,11 @@ from .store import RunStore
 
 
 def _dataset(path: str) -> Dataset:
+    if Settings().duckdb_path:
+        from .duckdb_backend import DuckDBBackend
+
+        with DuckDBBackend(Settings().duckdb_path) as backend:
+            return backend.snapshot()
     p = Path(path)
     if p.is_dir() and any(p.glob("*.csv")):
         return Dataset.load_csvs(p)
@@ -78,7 +83,24 @@ def _verify(args: argparse.Namespace) -> int:
     from .models import Receipt
 
     receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
-    checks = verify_receipt(receipt, _dataset(args.dataset), key=Settings().receipt_key)
+    settings = Settings()
+    sql_sandbox = None
+    if settings.duckdb_path:
+        from .duckdb_backend import DuckDBBackend
+
+        sql_sandbox = DuckDBBackend(
+            settings.duckdb_path,
+            row_limit=settings.sql_row_limit,
+            time_limit_s=settings.sql_time_limit_s,
+        )
+    try:
+        checks = verify_receipt(
+            receipt, _dataset(args.dataset), key=settings.receipt_key,
+            sql_sandbox=sql_sandbox,
+        )
+    finally:
+        if sql_sandbox is not None:
+            sql_sandbox.close()
     if args.db:
         # Optional: tie the receipt to the run log it came from, not just to the data.
         from .events import EventStore

@@ -138,15 +138,22 @@ class Orchestrator:
 
     def _deps(self, ctx: _Ctx, budget: Budget) -> _Deps:
         gateway = self._gateway()
-        toolbox = Toolbox(
-            dataset=ctx.dataset,
-            sql=SQLSandbox(
+        sql_backend: Any
+        if self.settings.duckdb_path:
+            from .duckdb_backend import DuckDBBackend
+
+            sql_backend = DuckDBBackend(
+                self.settings.duckdb_path,
+                row_limit=self.settings.sql_row_limit,
+                time_limit_s=self.settings.sql_time_limit_s,
+            )
+        else:
+            sql_backend = SQLSandbox(
                 ctx.dataset,
                 row_limit=self.settings.sql_row_limit,
                 time_limit_s=self.settings.sql_time_limit_s,
-            ),
-            budget=budget,
-        )
+            )
+        toolbox = Toolbox(dataset=ctx.dataset, sql=sql_backend, budget=budget)
 
         def audit(payload: dict[str, Any]) -> None:
             event = "model.fallback" if payload.get("event") == "fallback" else "model.called"
@@ -289,6 +296,17 @@ class Orchestrator:
         self._emit(ctx, "plan.created", "planner", {"plan": plan.model_dump()})
         self._transition(ctx, facts, RunStatus.PROPOSING)
         return self._drive(ctx, deps, facts, plan, start_attempt=0, critique=None)
+
+    def start_from_warehouse(
+        self,
+        question: str,
+        dataset_name: str,
+        pace_ms: int | None = None,
+        run_id: str | None = None,
+    ) -> RunOutcome:
+        """Start a run against the configured warehouse without loading CSVs."""
+        dataset = self._dataset_for_run({"dataset": dataset_name})
+        return self.start(question, dataset, pace_ms=pace_ms, run_id=run_id)
 
     def start(
         self,
@@ -438,6 +456,11 @@ class Orchestrator:
             except Exception:  # noqa: BLE001 - fall back to the configured dataset
                 pass
 
+        if self.settings.duckdb_path:
+            from .duckdb_backend import DuckDBBackend
+
+            with DuckDBBackend(self.settings.duckdb_path) as backend:
+                return backend.snapshot()
         path = Path(self.settings.dataset_path)
         if path.is_dir() and any(path.glob("*.csv")):
             return Dataset.load_csvs(path)

@@ -445,6 +445,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "duckdb-pushdown-not-used",
+        "src/crosscheck/orchestrator.py",
+        "        sql_backend: Any\n        if self.settings.duckdb_path:\n            from .duckdb_backend import DuckDBBackend",
+        "        sql_backend: Any\n        if False:\n            from .duckdb_backend import DuckDBBackend",
+    ),
+    (
         "adjudicating-can-accept",
         "src/crosscheck/protocol.py",
         "    RunStatus.ADJUDICATING: {RunStatus.RETRYING, RunStatus.ESCALATED},",

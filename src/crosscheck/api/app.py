@@ -479,7 +479,22 @@ def create_app(
             raise HTTPException(
                 status_code=409, detail=f"dataset for this run is unavailable: {exc}"
             ) from exc
-        checks = verify_receipt(receipt, dataset, key=settings.receipt_key)
+        sql_sandbox = None
+        if settings.duckdb_path:
+            from ..duckdb_backend import DuckDBBackend
+
+            sql_sandbox = DuckDBBackend(
+                settings.duckdb_path,
+                row_limit=settings.sql_row_limit,
+                time_limit_s=settings.sql_time_limit_s,
+            )
+        try:
+            checks = verify_receipt(
+                receipt, dataset, key=settings.receipt_key, sql_sandbox=sql_sandbox
+            )
+        finally:
+            if sql_sandbox is not None:
+                sql_sandbox.close()
         # The receipt's event digest ties it to this run's log, not just to the data.
         expected = sha256_text(
             "".join(e.hash for e in substantive_events(events.read(run_id)))
