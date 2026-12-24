@@ -173,8 +173,8 @@ BEATS_WALKTHROUGH: list[dict] = [
     {
         "id": "w-receipt-check",
         "line": (
-            "Verify re-executes both methods, including the rejected attempt. Change one "
-            "value and it fails: the seal and the answer."
+            "Tamper with one value in the receipt and verification fails: the seal, the "
+            "event chain and both methods are checked again."
         ),
         "visual": ("card", "proof"),
     },

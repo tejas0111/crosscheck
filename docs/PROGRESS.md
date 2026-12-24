@@ -3804,6 +3804,24 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 252 - re-cut walkthrough narration to match its frames
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Flaw addressed (cited by every panel since it was introduced):** the 01:22
+  walkthrough line "Change one value and it fails: the seal and the answer" was
+  spoken over an unchanged `RECEIPT VERIFIED` frame, and an earlier line was
+  duplicated in the transcript. Re-synthesized the `w-receipt-check` beat with
+  accurate narration ("Tamper with one value in the receipt and verification
+  fails: the seal, the event chain and both methods are checked again."), rebuilt
+  the 126.9 s walkthrough from the recorded beats, regenerated its 40 SRT/VTT
+  cues and soft-subtitle track from measured beat durations, and updated
+  `docs/demo/NOTES.md`, `docs/DEMO_SCRIPT.md`, and `RELEASE_CHECKLIST.md`.
+- **Verify:** ffprobe shows H.264/AAC/mov_text at 126.93 s; transcript has no
+  duplicate line and matches the narration; `audit_submission.py` 27/27.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
