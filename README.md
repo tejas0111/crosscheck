@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 507](https://img.shields.io/badge/tests-507%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 508](https://img.shields.io/badge/tests-508%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -162,9 +162,10 @@ flowchart LR
 - **Dataset registry**: the shipped warehouse plus validated CSV uploads (name allowlist,
   size and row caps, required columns, numeric/date checks, actionable 422s). Pick a
   dataset in the console or via the API.
-- **Graceful degradation**: if the configured model fails, the run falls back to the
-  offline policy and records a `model.fallback` event with the reason - it never dies
-  silently and never pretends the model answered.
+- **Fail-closed model boundary**: by default (`CROSSCHECK_MODEL_FALLBACK=none`) a
+  failed model aborts the run with no answer. Setting `CROSSCHECK_MODEL_FALLBACK=policy`
+  opts into an explicit offline-policy fallback, recorded as `model_mode=online-fallback`
+  in the sealed receipt so it never pretends a model answered.
 - **Operability**: request ids and timing headers on every response, security headers and
   a strict CSP, per-client rate limiting on mutations, optional bearer auth, and
   Prometheus/JSON metrics at `/api/metrics` and `/api/stats`.
@@ -252,7 +253,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **507 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **508 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

@@ -507,8 +507,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "predicate-literals-not-masked",
         "src/crosscheck/tools/sql.py",
-        '    cleaned = _PREDICATE_LITERAL.sub(\n        " = 0", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))\n    )',
-        '    cleaned = _COMMENT.sub(" ", sql)',
+        '        _PREDICATE_LITERAL.sub(" = 0", _STRING.sub("\'\'", _COMMENT.sub(" ", sql))),',
+        '        _COMMENT.sub(" ", sql),',
     ),
     (
         "literal-decimal-factor-unchecked",

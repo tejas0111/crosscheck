@@ -41,6 +41,7 @@ _STRING = re.compile(r"'(?:''|[^'])*'")
 # memorized answers, so mask them before scanning for answer-scale literals.
 _PREDICATE_LITERAL = re.compile(r"(?:>|>=|<|<=|=|!=|<>)\s*\d+(?:\.\d+)?")
 _INT_LITERAL = re.compile(r"(?<![\w.])\d+(?![\w.])")
+_LIMIT_CLAUSE = re.compile(r"\b(?:LIMIT|OFFSET)\s+\d+\b", re.IGNORECASE)
 
 
 def has_constant_case_branch(sql: str) -> bool:
@@ -51,8 +52,9 @@ def has_constant_case_branch(sql: str) -> bool:
     decimal factors (< 10, e.g. 0.0 in COALESCE or 1.07 tax multipliers) remain
     allowed; answer-scale decimal literals are rejected.
     """
-    cleaned = _PREDICATE_LITERAL.sub(
-        " = 0", _STRING.sub("''", _COMMENT.sub(" ", sql))
+    cleaned = _LIMIT_CLAUSE.sub(
+        "LIMIT 0",
+        _PREDICATE_LITERAL.sub(" = 0", _STRING.sub("''", _COMMENT.sub(" ", sql))),
     )
     if _LITERAL_BRANCH.search(cleaned):
         return True

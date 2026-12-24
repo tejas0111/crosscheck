@@ -25,6 +25,17 @@ def test_string_literals_do_not_trigger_the_forbidden_keyword_denylist():
         assert result.scalar() is not None
 
 
+def test_limit_and_offset_clauses_do_not_trigger_the_literal_guard():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    assert (
+        has_constant_case_branch(
+            "SELECT order_id FROM orders ORDER BY created_at LIMIT 100 OFFSET 20"
+        )
+        is False
+    )
+
+
 def test_integer_plus_decimal_answer_construction_is_rejected():
     from crosscheck.tools.sql import has_constant_case_branch
 

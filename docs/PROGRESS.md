@@ -3726,6 +3726,24 @@ every skill used.
 - **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 248 - panel round 69, LIMIT clause guard and fallback doc drift
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 69** (three fresh judges): weighted **6.25 / 7.60 / 7.00**, rank
+  **top 5-10%** — average 6.95. Sponsor confirmed 203 completed live runs and
+  199 receipts on `/api/stats`.
+- **Fixed from their reports, tests first:**
+  1. `has_constant_case_branch` rejected legitimate `LIMIT 100 OFFSET 20`
+     clauses; `LIMIT`/`OFFSET` integers are now masked before literal scanning.
+  2. Doc drift: `README.md` and `SUBMISSION.md` still implied automatic offline
+     fallback on model failure; updated for the fail-closed
+     `CROSSCHECK_MODEL_FALLBACK=none` default with explicit `policy` opt-in.
+- **Verify:** 508 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 111/111 (102 killable).
+- **Next cycle target:** checkpoint 6 at cycle 250, then continue; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

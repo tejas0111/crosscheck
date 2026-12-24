@@ -105,8 +105,9 @@ at the join, and the retry lands exactly on the independent total.
   backend down.
 - **Operability**: dataset registry with validated uploads, request ids and security
   headers, rate limiting, optional bearer auth, Prometheus/JSON metrics, idempotent run
-  creation, paginated history, retention pruning, and a graceful fallback to the offline
-  policy when a model endpoint fails.
+  creation, paginated history, retention pruning, and a fail-closed model boundary
+  (`CROSSCHECK_MODEL_FALLBACK=none` by default; `policy` is an explicit opt-in that
+  seals `model_mode=online-fallback`).
 - **Integrations**: an MCP server (`ask_data`, `verify_receipt`, `list_datasets`) so other
   agents can call Crosscheck, and a Python SDK.
 - **Durability**: the event log is a write-ahead log; `crosscheck resume` continues a
@@ -130,7 +131,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 507 tests at 94% line coverage, including tamper detection,
+- A working protocol with 508 tests at 94% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.
