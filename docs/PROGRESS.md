@@ -3222,6 +3222,34 @@ every skill used.
 - **Next cycle target:** fresh three-judge panel; user-only gaps remain public
   repo, hosted video, model API key, Devpost filing.
 
+## Loop 221 - panel round 45 and owner-approved definitions
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 45** (three fresh judges): weighted **6.85 / 6.85 / 6.75**, rank
+  **top 5-10%** — flat. The grouped-part regression from loop 217 was fixed and
+  verified on the live host before this panel.
+- **Flaw addressed (skeptical judge's top actionable item):** the receipt sealed
+  a versioned definition (`revenue:booked-all-statuses-v1`) but a dataset owner
+  had no way to require that only *their* approved definitions be accepted.
+  Added `CROSSCHECK_APPROVED_DEFINITIONS` (comma-separated), parsed by
+  `Settings.approved_definition_set()` via new `src/crosscheck/definition_policy.py`;
+  `verify_receipt` now emits `definition.approved` when configured, enforced in
+  CLI `verify` and `API /verify`. The default revenue definition is unchanged so
+  existing demo/video/evidence numbers remain valid. Two tests in
+  `tests/test_definition_approval.py` and mutation `definition-approval-skipped`.
+- **Mutation catalogue honesty:** a complete mutation run (on a temporarily moving
+  tree) reported 7 survivors; re-running each individually on the stable tree
+  confirmed they are all *equivalent* mutants (a redundant guard already enforces
+  the same rule: `_check_unconsumed`, the parsed-sub-question check, or
+  `events_hash`). Documented all 8 equivalents in `scripts/mutate.py`: 96
+  mutations, 88 killable, all 88 killed.
+- **Verification performed this cycle:** fresh bundle clone `verify.sh` 5/5 and
+  README CLI example `RECEIPT VERIFIED` ($97,653.58); live site 9 pages 200 with
+  12 local links 0 broken; all 3 demo MP4s decode cleanly (73.5 / 64.5 / 127.5 s).
+- **Next cycle target:** fresh three-judge panel; user-only gaps remain public
+  repo, hosted video, model API key, Devpost filing.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -427,6 +427,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "                pass",
     ),
     (
+        "definition-approval-skipped",
+        "src/crosscheck/receipts.py",
+        "    approval = approved_definition_check(receipt, approved_definitions)",
+        "    approval = None",
+    ),
+    (
         "receipt-definition-unbound",
         "src/crosscheck/receipts.py",
         '                bool(want_definition) and receipt.definition == want_definition,',
@@ -634,6 +640,13 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
 # Equivalent mutants: the rule is already enforced elsewhere, so no test can tell.
 EQUIVALENT = {
     "complete-only-after-accept": "ALLOWED only lets ACCEPTED reach COMPLETED",
+    "relative-date-silently-allowed": "the bare word 'last' is still blocked by _UNSUPPORTED",
+    "intent-drops-a-qualifier": "unrecognised qualifier words are still caught by _check_unconsumed",
+    "gross-revenue-allowed": "'gross' is still caught by _check_unconsumed",
+    "unknown-region-allowed": "unknown place names are still caught by _check_unconsumed",
+    "unknown-filter-word-allowed": "unknown words are still caught by _check_unconsumed",
+    "online-plan-intent-unchecked": "the parsed-sub-question equality check above catches the same mismatch",
+    "stored-receipt-not-checked": "the events_hash check already fails for a receipt from a different run",
 }
 
 

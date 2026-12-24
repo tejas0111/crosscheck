@@ -492,6 +492,7 @@ def create_app(
             checks = verify_receipt(
                 receipt, dataset, key=settings.receipt_key,
                 sql_sandbox=sql_sandbox, events=events,
+                approved_definitions=settings.approved_definition_set() or None,
             )
         finally:
             if sql_sandbox is not None:

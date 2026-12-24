@@ -153,6 +153,7 @@ def verify_receipt(
     key: str = "",
     sql_sandbox: Any | None = None,
     events: Any | None = None,
+    approved_definitions: set[str] | None = None,
 ) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -254,6 +255,11 @@ def verify_receipt(
                 f"{want_definition!r}",
             )
         )
+    from .definition_policy import approved_definition_check
+
+    approval = approved_definition_check(receipt, approved_definitions)
+    if approval is not None:
+        checks.append(approval)
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

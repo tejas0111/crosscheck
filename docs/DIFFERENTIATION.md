@@ -31,8 +31,8 @@ datasets and pipelines, not per question.
 - The SQL runs in a read-only sandbox (`src/crosscheck/tools/sql.py`) and datasets can
   be read from CSV, SQLite or DuckDB without an export step.
 
-This is the level where the entry is strongest, and it is the level the judges scored
-highest (architecture 8-9).
+This is the level where the entry is strongest: the guarantees are enforced by the
+state machine and verified by fault injection, not by prompt instructions.
 
 ## 3. Product - a receipt per answer, embeddable, with honest gaps
 
@@ -44,8 +44,9 @@ highest (architecture 8-9).
   traction (`submission/BUSINESS_CASE.md`).
 
 Gaps a buyer will see immediately: no public repository or hosted video yet, no real
-model on camera, no warehouse connector with pushdown, single-tenant auth, and a live
-URL that lasts only while the sandbox runs.
+model on camera, only a read-only DuckDB pushdown path (no Postgres or streaming
+Python recompute), single-tenant auth, and a live URL that lasts only while the
+sandbox runs.
 
 ## Where it is *not* different
 

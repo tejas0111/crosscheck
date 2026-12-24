@@ -100,6 +100,7 @@ def _verify(args: argparse.Namespace) -> int:
             receipt, _dataset(args.dataset), key=settings.receipt_key,
             sql_sandbox=sql_sandbox,
             events=EventStore(args.db) if args.db else None,
+            approved_definitions=settings.approved_definition_set() or None,
         )
     finally:
         if sql_sandbox is not None:

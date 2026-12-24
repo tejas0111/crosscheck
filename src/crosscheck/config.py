@@ -45,11 +45,17 @@ class Settings:
     api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
     allow_local_datasets: bool = os.environ.get("CROSSCHECK_ALLOW_LOCAL_DATASETS") == "1"
     receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")
+    approved_definitions: str = os.environ.get("CROSSCHECK_APPROVED_DEFINITIONS", "")
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).
     pace_ms: int = _int("CROSSCHECK_PACE_MS", 0)
     web_dir: Path = field(default_factory=lambda: Path(os.environ.get("CROSSCHECK_WEB", "web")))
+
+    def approved_definition_set(self) -> set[str]:
+        from .definition_policy import parse_approved_definitions
+
+        return parse_approved_definitions(self.approved_definitions)
 
     @property
     def online_model(self) -> bool:

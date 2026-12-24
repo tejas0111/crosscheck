@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 463](https://img.shields.io/badge/tests-463%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 465](https://img.shields.io/badge/tests-465%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -248,7 +248,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **463 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **465 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -306,7 +306,7 @@ DuckDB pushdown backend ([`docs/DUCKDB.md`](docs/DUCKDB.md)): ~2.5x faster at
 50k orders. The independent Python recompute still streams a snapshot, so peak
 memory is not yet reduced.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 95 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 96 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -314,9 +314,9 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 94 are killable
-and all 94 are killed; the 95th is equivalent because the transition table already
-forbids the path it guards.
+one method, reads left open) and requires the suite to fail for each. 88 are killable
+and all 88 are killed; the other 8 are equivalent (a redundant guard already
+enforces the same rule), documented in `scripts/mutate.py`.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
 the same constructed truth, so the SQL is checked by an engine the project does not ship.
@@ -389,9 +389,11 @@ Stated because the protocol's value depends on knowing its edges:
   the same semantics; a wrong business definition (what counts as revenue, which
   status, refund timing) passes both. The receipt now seals a versioned
   `definition` (e.g. `revenue:booked-all-statuses-v1`) so an auditor can see the
-  exact semantics certified, but an independently owned oracle is still needed to
-  certify the definition itself. The construction-known oracle, the second SQL
-  engine in tests and mutation testing mitigate this - they do not cure it.
+  exact semantics certified, and `CROSSCHECK_APPROVED_DEFINITIONS` lets the
+  dataset owner pin which definitions their verifier will accept. An
+  independently owned data oracle is still needed to certify the definition
+  itself. The construction-known oracle, the second SQL engine in tests and
+  mutation testing mitigate this - they do not cure it.
 - **A misparse no rule covers.** The parser refuses what it does not understand, but a
   phrasing it silently maps to the wrong metric or period is agreed on by both methods.
 - **A wrong model interpretation.** The model writes the SQL; the protocol checks that
