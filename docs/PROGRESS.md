@@ -4779,6 +4779,21 @@ every skill used.
   substantive change; user-only steps remain public repo, hosted video, model
   API key, Devpost submit.
 
+## Loop 310 - MCP ask_data supports verified multi-part questions
+
+- **STOP check:** no STOP file; the loop continues.
+- **Upgrade:** MCP `ask_data` now runs `orchestrator.start_all` like the CLI and
+  API: grouped/ranking, by-month and verified period-comparison questions return
+  per-part verified answers, receipt hashes, verdicts and rulings, plus top-level
+  `ranking` / `comparison` payloads. Single-part responses keep existing fields;
+  multi-part returns a top-level answer only when every part is accepted, and an
+  incomplete comparison withholds the lone period (`ESCALATED`, answer None).
+- **Evidence:** commit to follow; 638 tests (6 new in
+  `tests/test_mcp_multipart.py`, incl. a 12-part monthly smoke); verify.sh 6/6;
+  mutate check 133/133; audit 32/32 references.
+- **Next cycle target:** panel round 104 on the new commit; checkpoint 8 planning;
+  user-only steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

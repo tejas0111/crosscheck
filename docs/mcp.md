@@ -34,12 +34,31 @@ console script.
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
-| `ask_data` | `question` (string, required), `dataset` (string, default `demo`) | JSON: `run_id`, `status`, `answer` (or `null`), `receipt_hash`, `verdicts`, `rulings` |
+| `ask_data` | `question` (string, required), `dataset` (string, default `demo`) | JSON: `run_id`, `status`, `dataset`, `answer` (or `null`), `receipt_hash`, `verdicts`, `rulings`, `parts`, `comparison`, `ranking` |
 | `verify_receipt` | `receipt` (object, required) | JSON: `ok` and every check (`seal`, `dataset`, each accepted and rejected method, `answer`) |
 | `list_datasets` | none | JSON array of `{name, sha256, tables, source, created_at}` |
 
-`ask_data` only returns an answer when two independent methods agree. If the run
-escalates, `answer` is `null` - the tool reports the truth instead of a guess.
+`parts` lists every run in plan order, even for a single answer. Each part has
+its own `run_id`, `status`, `dataset`, `answer`, `receipt_hash`, `verdicts` and
+`rulings`. The top-level fields describe the first run. For monthly results,
+read all of `parts`; for changes or winners, use `comparison` or `ranking`.
+If any part lacks a verified answer or receipt, or a requested comparison is
+missing, the top-level `status` is `ESCALATED` and `answer` is `null`.
+
+Example `ask_data` results on `demo` (abbreviated):
+
+```jsonc
+// How much did net revenue change from Q2 to Q3 for enterprise customers?
+{"status":"COMPLETED", "parts":[{"run_id":"a"},{"run_id":"a-p1"}], "ranking":null,
+ "comparison":{"labels":["Q2 2026","Q3 2026"], "values":[51367.48,97653.58],
+               "delta":46286.10, "parts":[{"run_id":"a"},{"run_id":"a-p1"}]}}
+
+// Which segment had the highest net revenue in Q3?
+{"status":"COMPLETED", "parts":[{"run_id":"b"},{"run_id":"b-p1"},{"run_id":"b-p2"}],
+ "comparison":null, "ranking":{"direction":"highest", "dimension":"segment",
+ "ranking":[{"label":"midmarket","value":107655.67}, {"label":"enterprise","value":97653.58},
+            {"label":"smb","value":88172.10}]}}
+```
 
 ## Example session
 
@@ -71,4 +90,5 @@ escalates, `answer` is `null` - the tool reports the truth instead of a guess.
 ## Tests
 
 `tests/test_mcp.py` covers discovery, every tool, error handling, notifications and the
-real stdio framing through a subprocess.
+real stdio framing through a subprocess. `tests/test_mcp_multipart.py` covers
+per-part receipts, comparisons, rankings and incomplete results.

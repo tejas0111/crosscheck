@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .agents.planner import is_comparison_question
 from .config import Settings
 from .events import EventStore
 from .models import Receipt
@@ -33,7 +34,8 @@ TOOLS: list[dict[str, Any]] = [
             "Ask a question about a tabular dataset. Runs the Crosscheck verification "
             "protocol: an analyst proposes a number with SQL evidence, an independent "
             "method re-derives it, and a disagreement is adjudicated. Returns a verified "
-            "answer with a receipt hash, or an escalation with no answer."
+            "answer and receipt hash per part. For rankings and period comparisons, "
+            "use ranking or comparison; answer describes only the first part."
         ),
         "inputSchema": {
             "type": "object",
@@ -140,19 +142,32 @@ class MCPServer:
             raise ValueError("question must be at least 8 characters")
         dataset_name = str(arguments.get("dataset") or "demo")
         dataset = self.warehouse.get(dataset_name)
-        outcome = self.orchestrator.start(question, dataset, pace_ms=0)
-        events = self.events.read(outcome.run_id)
-        return {
-            "run_id": outcome.run_id,
-            "status": outcome.status.value,
-            "dataset": dataset_name,
-            "answer": outcome.answer.model_dump() if outcome.answer else None,
-            "receipt_hash": outcome.receipt.receipt_hash if outcome.receipt else None,
-            "verdicts": [
-                e.payload for e in events if e.type == "verdict.rendered"
-            ],
-            "rulings": [e.payload for e in events if e.type == "adjudication.ruled"],
-        }
+        outcomes = self.orchestrator.start_all(question, dataset, pace_ms=0)
+        parts = []
+        ranking = comparison = None
+        for index, outcome in enumerate(outcomes):
+            events = self.events.read(outcome.run_id)
+            if index == 0:
+                ranking = next((e.payload for e in events if e.type == "ranking.computed"), None)
+                comparison = next(
+                    (e.payload for e in events if e.type == "comparison.computed"), None
+                )
+            parts.append({
+                "run_id": outcome.run_id,
+                "status": outcome.status.value,
+                "dataset": dataset_name,
+                "answer": outcome.answer.model_dump() if outcome.answer else None,
+                "receipt_hash": outcome.receipt.receipt_hash if outcome.receipt else None,
+                "verdicts": [e.payload for e in events if e.type == "verdict.rendered"],
+                "rulings": [e.payload for e in events if e.type == "adjudication.ruled"],
+            })
+
+        result = {**parts[0], "parts": parts, "ranking": ranking, "comparison": comparison}
+        incomplete = any(o.answer is None or o.receipt is None for o in outcomes)
+        missing_comparison = is_comparison_question(question) and comparison is None
+        if (len(parts) > 1 and incomplete) or missing_comparison:
+            result.update(status="ESCALATED", answer=None)
+        return result
 
     def _verify_receipt(self, arguments: dict[str, Any]) -> dict[str, Any]:
         raw = arguments.get("receipt")
