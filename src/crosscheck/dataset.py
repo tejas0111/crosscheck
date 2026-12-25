@@ -71,6 +71,7 @@ class Dataset:
         conn = sqlite3.connect(f"file:{path.resolve()}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
         try:
+            conn.execute("PRAGMA temp_store=MEMORY")
             tables = [
                 row[0]
                 for row in conn.execute(

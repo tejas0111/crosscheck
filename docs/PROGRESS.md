@@ -4645,6 +4645,64 @@ every skill used.
 - **Next cycle target:** continue the loop; checkpoint 8 at cycle 350; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 303 - online verifier model derivation and CLI backend flags
+
+- **STOP check:** no STOP file; the loop continues.
+- **Build:** online Verifier may propose `model_derivation.sql` (read-only SELECT);
+  executed under the same sandbox guards, sealed on the receipt, and re-executed
+  on challenge copies by `verify_receipt` (`model.derivation-reexecuted`) so it
+  can never replace the artifact-bound recompute value. Added CLI flags
+  `--postgres-dsn`, `--oracle-pg-dsn`, `--require-oracle` with integration test.
+- **Evidence:** commit `a85c6d6`, 584 passing tests at that commit.
+
+## Loop 304 - automatic DuckDB pushdown, benchmark CLI, clean-install fixes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 101** (iceman sponsor + veteran + skeptic on `a85c6d6`, isolated
+  clone): weighted **6.35 / 6.5 / 5.8**, rank **top 10–30%**. All three flagged
+  reproducible defects on the documented dev-only install: `scripts/verify.sh`
+  hardcoded `.venv/bin/ruff|mypy`, mypy failed on uninstalled optional extras
+  (`cryptography`, `psycopg`), and one API health test required `psycopg`.
+- **Fixes:** auto-materialize datasets into a hash-keyed DuckDB file when duckdb is
+  installed (opt out with `--sqlite` / `CROSSCHECK_AUTO_DUCKDB=0`), so the default
+  CLI/API path now pushes SQL + challenge copies down to a columnar engine; added
+  `crosscheck benchmark` (sqlite/duckdb/postgres in subprocesses with peak RSS and
+  receipt verification); added `--duckdb`/`--sqlite`; fixed a real DuckDB bug where
+  challenge-copy ID salts were per-table, breaking join-consistent entity keys;
+  `verify.sh` uses `$PY -m ruff|mypy`; mypy ignores uninstalled optional extras;
+  postgres-extra test skips cleanly. `docs/brief.md` added with official sources.
+- **Evidence (measured):** `crosscheck benchmark --orders 620` -> both backends
+  verified, identical answer 97,653.58 (sqlite 1.50s/43.5MB, duckdb 1.68s/91.3MB
+  including first-run materialization); clean dev-only venv
+  (`uv pip install -e ".[dev]"`) runs `scripts/verify.sh` 6/6 PASS; main venv
+  6/6 PASS. Commit `6e2dfc7`.
+- **Next cycle target:** 3-model judge panel (xingchi/astra, iceman, beam) on the
+  next commit; checkpoint 8 at cycle 350; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
+## Loop 305 - astra workers: derived metrics, CLI presentation, online demo, temp-store fix
+
+- **STOP check:** no STOP file; the loop continues.
+- **Orchestration:** 3 concurrent astra workers (`xingchiapi/gpt-6.3-astra`) on
+  disjoint files:
+  - `ratio` and `difference` ops in declarative metric contracts (nested up to
+    depth 2, shared parent filters, child joins, load-time validation, zero
+    denominator errors) + docs + 16 tests.
+  - CLI human output surfaces resolved ISO period, sealed ranking winner, and
+    assurance/model mode; `--json` stdout stays pure receipt JSON + 3 tests.
+  - Scripted loopback OpenAI-compatible demo (`scripts/online_demo.py`,
+    `src/crosscheck/demo_gateway.py`): real HTTP online path with planner/analyst/
+    verifier/adjudicator responses, `model_mode: online`, `claim.corrected`,
+    sealed model-proposed derivation re-executed (`model.derivation-reexecuted`),
+    receipt verified; clearly labeled as a scripted simulation.
+- **Live reliability fix:** root filesystem was 100% full, so SQLite default temp
+  files (`/var/tmp`) made paginated `list_runs` fail with `database or disk is
+  full` at offset 200 and took the server down. Event/Run stores, compaction and
+  SQLite dataset loader now set `PRAGMA temp_store=MEMORY`; added regression
+  test. Live `/api/health` back up reporting `warehouse_backend: duckdb`.
+- **Disk hygiene:** freed ~700 MB (stale judge clone, uv/pip caches, pytest tmp)
+  without touching `opencode.db` or project data; /data back to ~0.8 GB free.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

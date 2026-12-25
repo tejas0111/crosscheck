@@ -2,7 +2,7 @@
 
 A contract JSON file declares a metric's two methods and how a question recognises
 it. The SQL side is a template with a single safe `{filters}` slot; the independent
-side is a plain-Python row walk over one table (count, sum or average). Both are
+side combines plain-Python row walks with ratios and differences. Both are
 bound to the same declared filters and re-executed on challenge copies by the usual
 protocol and receipt verifier.
 """
@@ -17,7 +17,7 @@ from typing import Any
 from .metrics import MetricDefinition, register_metric
 from .tools.sql import _FORBIDDEN  # noqa: SLF001 - share the SQL guardrail
 
-_ALLOWED_OPS = frozenset({"count", "sum", "avg"})
+_OPERANDS = {"ratio": ("numerator", "denominator"), "difference": ("left", "right")}
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _PLACEHOLDERS = re.compile(r"\{([^}]*)\}")
 
@@ -67,14 +67,51 @@ def _check_sql(template: str) -> None:
         raise ContractError("SQL template must be a SELECT / WITH statement")
 
 
-def _row_walk(
-    name: str,
-    table: str,
-    op: str,
-    field: str | None,
-    filter_table: str,
-    join_key: str | None = None,
-):
+def _validate_spec(
+    spec: Any, path: str, requires: list[str], filter_table: str, depth: int = 0
+) -> set[str]:
+    """Validate the expression tree and collect join keys for upload checks."""
+    if not isinstance(spec, dict):
+        raise ContractError(f"{path} must be an object")
+    op = spec.get("op")
+    if not isinstance(op, str) or op not in (*_OPERANDS, "count", "sum", "avg"):
+        raise ContractError(f"{path}: unsupported op {op!r}")
+    if op in _OPERANDS:
+        if depth >= 2:
+            raise ContractError(f"{path}: maximum composition depth is 2")
+        operands = _OPERANDS[op]
+        extra = spec.keys() - {"op", *operands}
+        if extra:
+            raise ContractError(f"{path}: unexpected keys for {op}: {sorted(extra)}")
+        keys: set[str] = set()
+        for key in operands:
+            keys.update(
+                _validate_spec(spec.get(key), f"{path}.{key}", requires, filter_table, depth + 1)
+            )
+        return keys
+
+    extra = spec.keys() - {"op", "table", "field", "join_key"}
+    if extra:
+        raise ContractError(f"{path}: unexpected keys for {op}: {sorted(extra)}")
+    table = spec.get("table")
+    if table not in requires:
+        raise ContractError(f"{path}.table must be one of 'requires'")
+    join_key = spec.get("join_key")
+    if (table != filter_table or join_key is not None) and (
+        not isinstance(join_key, str) or not _IDENTIFIER.fullmatch(join_key)
+    ):
+        raise ContractError(f"{path}.join_key must be a valid identifier for {table}")
+    field = spec.get("field")
+    if op == "count" and depth and "field" in spec:
+        raise ContractError(f"{path}: field is only allowed for sum or avg")
+    if (op != "count" or field is not None) and (
+        not isinstance(field, str) or not _IDENTIFIER.fullmatch(field)
+    ):
+        raise ContractError(f"{path}: {op} requires a valid 'field'")
+    return {join_key} if join_key else set()
+
+
+def _row_walk(name: str, spec: dict[str, Any], filter_table: str):
     def independent(
         dataset, segment=None, start=None, end=None, status=None, region=None
     ) -> dict[str, Any]:
@@ -87,41 +124,48 @@ def _row_walk(
             and (not start or str(row.get("created_at", "")) >= start)
             and (not end or str(row.get("created_at", "")) <= end)
         ]
-        if table == filter_table:
-            rows = parent
-        else:
-            # A child-table metric filters through matching parent keys, so the
-            # independent row walk works on multi-table schemas without Python code.
-            key = join_key or (filter_table.rstrip("s") + "_id")
-            ids = {str(row.get(key)) for row in parent if row.get(key) is not None}
-            rows = [
-                row
-                for row in dataset.table(table)
-                if str(row.get(key)) in ids
-            ]
-        if op == "count" and field is None:
-            value = float(len(rows))
-        else:
-            values = [
-                float(row[field])
-                for row in rows
-                if row.get(field) is not None
-            ]
-            if op == "count":
-                value = float(len(values))
-            elif op == "sum":
-                value = sum(values)
-            else:  # avg
-                if not values:
+
+        def evaluate(node: dict[str, Any]) -> tuple[float, int]:
+            op = node["op"]
+            if op in _OPERANDS:
+                first, second = _OPERANDS[op]
+                left, _ = evaluate(node[first])
+                right, _ = evaluate(node[second])
+                if op == "difference":
+                    return left - right, len(parent)
+                if right == 0:
                     raise ValueError(f"no data for {name}")
-                value = sum(values) / len(values)
+                return left / right, len(parent)
+
+            rows = parent
+            if node["table"] != filter_table:
+                key = node["join_key"]
+                ids = {str(row[key]) for row in parent if row.get(key) is not None}
+                rows = [
+                    row
+                    for row in dataset.table(node["table"])
+                    if str(row.get(key)) in ids
+                ]
+            field = node.get("field")
+            if op == "count" and field is None:
+                return float(len(rows)), len(rows)
+            values = [float(row[field]) for row in rows if row.get(field) is not None]
+            if op == "count":
+                return float(len(values)), len(rows)
+            if op == "sum":
+                return sum(values), len(rows)
+            if not values:
+                raise ValueError(f"no data for {name}")
+            return sum(values) / len(values), len(rows)
+
+        value, row_count = evaluate(spec)
         return {
             "method": "recompute",
             "metric": name,
             "value": round(value, 6),
             "saw_status": status or "",
             "saw_region": region or "",
-            "rows": len(rows),
+            "rows": row_count,
         }
 
     return independent
@@ -147,32 +191,9 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
         raise ContractError(f"{name}: SQL templates must be strings")
     _check_sql(first_pass)
     _check_sql(verified)
-    independent = contract.get("independent")
-    if not isinstance(independent, dict):
-        raise ContractError(f"{name}: 'independent' must be an object")
-    table = independent.get("table")
-    if not isinstance(table, str):
-        raise ContractError(f"{name}: independent.table must be a table name")
-    op = independent.get("op")
-    field = independent.get("field")
-    if table not in requires:
-        raise ContractError(f"{name}: independent.table must be one of 'requires'")
-    join_key = independent.get("join_key")
-    if table != filter_table:
-        # Multi-table contracts must name the child's foreign key to the parent.
-        if not (isinstance(join_key, str) and _IDENTIFIER.match(join_key)):
-            raise ContractError(
-                f"{name}: independent.join_key (identifier) is required when "
-                "independent.table differs from filter_table"
-            )
-    elif join_key is not None and not (isinstance(join_key, str) and _IDENTIFIER.match(join_key)):
-        raise ContractError(f"{name}: invalid independent.join_key")
-    if op not in _ALLOWED_OPS:
-        raise ContractError(f"{name}: unsupported independent op {op!r}")
-    if op in {"sum", "avg"} and (not isinstance(field, str) or not _IDENTIFIER.match(field)):
-        raise ContractError(f"{name}: {op} requires a valid 'field'")
-    if field is not None and not (isinstance(field, str) and _IDENTIFIER.match(field)):
-        raise ContractError(f"{name}: invalid field {field!r}")
+    join_keys = _validate_spec(
+        contract.get("independent"), f"{name}: independent", requires, filter_table
+    )
     keywords = contract.get("keywords", [name.replace("_", " ")])
     if not isinstance(keywords, list) or not all(
         isinstance(k, str) and k.strip() for k in keywords
@@ -193,13 +214,13 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
         tables=frozenset(requires),
         first_pass_sql=_sql_template(first_pass, filter_table),
         verified_sql=_sql_template(verified, filter_table),
-        independent=_row_walk(name, table, op, field, filter_table, join_key),
+        independent=_row_walk(name, contract["independent"], filter_table),
         keywords=tuple(keywords),
         pack_name=pack_name,
         requires=frozenset(requires),
         statuses=tuple(contract.get("statuses", ())),
         filter_table=filter_table,
-        join_key=join_key or "",
+        join_key=next(iter(join_keys)) if len(join_keys) == 1 else "",
     )
 
 

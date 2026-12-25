@@ -1,0 +1,45 @@
+import json
+
+import pytest
+
+from crosscheck import cli
+from crosscheck.config import Settings
+from crosscheck.store import RunStore
+
+RELATIVE = "What was net revenue last quarter for enterprise customers?"
+RANKING = "Which customer segment had the highest net revenue in Q3?"
+PERIOD = "period: 2026-07-01..2026-09-30"
+ASSURANCE = "assurance: same-snapshot · model_mode: offline-policy"
+
+
+@pytest.fixture
+def db(tmp_path, monkeypatch):
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    monkeypatch.setattr(cli, "Settings", lambda: settings)
+    return settings.db_path
+
+
+def test_run_shows_resolved_period_and_assurance(db, capsys):
+    assert cli.main(["run", RELATIVE]) == 0
+    output = capsys.readouterr()
+    assert PERIOD in output.out.splitlines()
+    assert ASSURANCE in output.out.splitlines()
+    assert output.err.count("backend: ") == 1
+    assert "backend: " not in output.out
+
+
+def test_run_shows_verified_ranking_on_stdout(db, capsys):
+    assert cli.main(["run", RANKING]) == 0
+    output = capsys.readouterr()
+    assert "ranking: 1. midmarket: 107,655.67" in output.out
+    assert "Verified ranking:" not in output.err
+    assert output.out.count(PERIOD) == 3
+    assert output.out.count(ASSURANCE) == 3
+
+
+def test_run_json_stdout_is_only_the_receipt(db, capsys):
+    assert cli.main(["run", RELATIVE, "--json"]) == 0
+    stdout = capsys.readouterr().out
+    receipt = RunStore(db).get_receipt(json.loads(stdout)["run_id"])
+    assert receipt is not None
+    assert stdout == json.dumps(receipt.model_dump(), indent=2) + "\n"

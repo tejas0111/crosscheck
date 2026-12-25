@@ -63,6 +63,7 @@ class RunStore:
         self._lock = threading.RLock()
         with self._lock, self._conn:
             self._conn.execute("PRAGMA journal_mode=WAL")
+            self._conn.execute("PRAGMA temp_store=MEMORY")
             self._conn.execute("PRAGMA busy_timeout=5000")
             self._conn.executescript(_SCHEMA)
 
@@ -324,6 +325,7 @@ def compact_database(path: str) -> dict[str, int]:
     before = size()
     conn = sqlite3.connect(path)
     try:
+        conn.execute("PRAGMA temp_store=MEMORY")
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         conn.execute("VACUUM")
     finally:

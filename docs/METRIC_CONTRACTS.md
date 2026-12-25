@@ -22,7 +22,7 @@ Or call `crosscheck.metric_contracts.load_contracts(path)` before starting an
 | `filter_table` | Table carrying `segment`, `created_at`, `status`, `region` for `{filters}`. |
 | `first_pass_sql` | Analyst's SQL template; `{filters}` expands to a safe WHERE clause. |
 | `verified_sql` | Optional retry SQL template (defaults to `first_pass_sql`). This is the analyst's second-pass query; the protocol's *independent* method is always the Python row walk below, so distinctness is engine-level (SQL vs Python), not between the two SQL templates. |
-| `independent` | `{"table": ..., "op": "count"\|"sum"\|"avg", "field": ..., "join_key": ...}`: a plain-Python row walk, structurally different from SQL. When `table` differs from `filter_table`, `join_key` names the child table's foreign key to the parent (e.g. `order_id` for `order_items` under `orders`), enabling two-table metrics. |
+| `independent` | A Python row walk (`count`, `sum`, `avg`) or a composition of walks (`ratio`, `difference`). See examples below. |
 | `keywords` | Phrases the question parser uses to identify this metric. |
 | `statuses` | Status words valid for this domain (e.g. `open`, `closed`). |
 | `pack_name` | Optional explicit pack name; defaults to `declared_<metric>`. |
@@ -30,6 +30,51 @@ Or call `crosscheck.metric_contracts.load_contracts(path)` before starting an
 `{filters}` is the **only** placeholder permitted in SQL templates. Its values
 come from the closed-vocabulary intent parser and are quote-escaped; forbidden
 SQL keywords are rejected at load time.
+
+## Ratios and differences
+
+`ratio` divides `numerator` by `denominator`. For example, this contract counts
+each selected order once, including orders with no refunds. The SQL aggregates
+refunds separately so multiple refunds cannot inflate the order count.
+
+```json
+{
+  "metrics": [{
+    "name": "refunds_per_order",
+    "requires": ["orders", "refunds"],
+    "filter_table": "orders",
+    "first_pass_sql": "WITH selected AS (SELECT order_id FROM orders WHERE {filters}) SELECT 1.0 * (SELECT COALESCE(SUM(amount), 0) FROM refunds JOIN selected USING(order_id)) / NULLIF(COUNT(*), 0) AS value FROM selected",
+    "independent": {
+      "op": "ratio",
+      "numerator": {"op": "sum", "table": "refunds", "field": "amount", "join_key": "order_id"},
+      "denominator": {"op": "count", "table": "orders"}
+    }
+  }]
+}
+```
+
+`difference` subtracts `right` from `left`. For orders with a `gross` column,
+this `independent` spec computes gross sales less refunds:
+
+```json
+{
+  "op": "difference",
+  "left": {"op": "sum", "table": "orders", "field": "gross"},
+  "right": {"op": "sum", "table": "refunds", "field": "amount", "join_key": "order_id"}
+}
+```
+
+To compute net sales per order, use that difference as the ratio's `numerator`
+and update the SQL to match. Contracts allow two levels of composition: the
+outer operation and one nested operation per operand. Deeper expressions are
+rejected at load time.
+
+All operands share the same parent rows, filtered by segment, inclusive start
+and end dates, status and region. Each aggregate names a `table` in `requires`.
+For a child table, `join_key` names a column shared with the parent. Use `field`
+for `sum` and `avg`; `count` operands count rows. Empty sums and counts are zero.
+An empty average or zero denominator raises `ValueError("no data for <metric>")`.
+Only the final result is rounded, to six decimal places.
 
 ## What is enforced
 
@@ -52,10 +97,8 @@ no declared contract supports their shape.
 
 - Both methods in a contract are authored by the same configurator: this proves
   derivation and disagreement recovery, not organisational independence.
-- Multi-table independent walks are supported via `independent.join_key` (parent
-  rows are filtered first, then matching child rows are aggregated), but deeper
-  join graphs or arithmetic ratios still need a flattened table or a Python
-  `MetricDefinition`.
+- Each child table must join directly to `filter_table`. Deeper join graphs
+  still need a flattened table or a Python `MetricDefinition`.
 - Derivation challenge copies scale numeric columns to prove the SQL tracks the
   data, so predicates on numeric columns are outside the supported contract DSL;
   filters are text/date columns (`segment`, `status`, `region`, `created_at`).

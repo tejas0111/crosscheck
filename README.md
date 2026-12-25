@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 591](https://img.shields.io/badge/tests-591%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 613](https://img.shields.io/badge/tests-613%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -85,7 +85,14 @@ crosscheck run "What was net revenue in Q3 for enterprise customers?"
 crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
 crosscheck verify receipt.json --dataset data/demo
 crosscheck verify-chain            # re-check every stored run's event hash chain
+crosscheck benchmark --orders 5000 # measured SQLite vs DuckDB (add --postgres-dsn to include live Postgres)
 ```
+
+When the `duckdb` dependency is installed (it is in `.[dev]`), the CLI and API
+automatically materialize the dataset into a hash-keyed read-only DuckDB file and
+push the SQL method, table-read checks and randomized challenge copies down to it;
+`crosscheck run --sqlite` (or `CROSSCHECK_AUTO_DUCKDB=0`) forces the in-memory
+SQLite path.
 
 Every run also writes an immutable content-addressed dataset snapshot under
 `var/snapshots/<dataset_sha256>/`, so `crosscheck verify` can still re-run an old
@@ -270,7 +277,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **591 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **613 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -322,6 +329,12 @@ its tables, SQL template(s), a safe Python row-walk independent method, keywords
 status vocabulary; it gets the same protocol, challenge-copy lineage check and
 receipt verification as the built-ins. See [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md)
 and `tests/test_metric_contracts_config.py` (a complete third-party `tickets` schema).
+
+By default the CLI/API materialize datasets into a hash-keyed DuckDB file
+whenever `duckdb` is installed (~6x faster than the in-memory SQLite path at 50k
+orders; `crosscheck benchmark` reproduces the comparison). Set
+`CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` to point at an existing DuckDB
+warehouse instead, or `--sqlite` / `CROSSCHECK_AUTO_DUCKDB=0` to force SQLite.
 
 For a live warehouse, `CROSSCHECK_POSTGRES_DSN=postgresql://...` runs the SQL
 method, its randomized challenge copies and the built-in independent recompute

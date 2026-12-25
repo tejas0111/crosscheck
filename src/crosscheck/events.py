@@ -57,6 +57,7 @@ class EventStore:
         self._versions: dict[str, int] = {}
         with self._lock, self._conn:
             self._conn.execute("PRAGMA journal_mode=WAL")
+            self._conn.execute("PRAGMA temp_store=MEMORY")
             self._conn.execute("PRAGMA busy_timeout=5000")
             self._conn.executescript(_SCHEMA)
 

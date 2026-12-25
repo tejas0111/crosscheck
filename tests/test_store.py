@@ -156,3 +156,18 @@ def test_compact_database_reclaims_space_and_keeps_data(tmp_path):
     assert RunStore(db).get_run("run_keep")["question"] == "keep me"
     wal = Path(f"{db}-wal")
     assert not wal.exists() or wal.stat().st_size == 0
+
+
+def test_sqlite_stores_keep_sql_temp_tables_in_memory(tmp_path):
+    """Pagination/SELECT sorts must not depend on writable temp files on disk."""
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+
+    runs = RunStore(str(tmp_path / "runs.db"))
+    events = EventStore(str(tmp_path / "runs.db"))
+    try:
+        assert runs._conn.execute("PRAGMA temp_store").fetchone()[0] == 2
+        assert events._conn.execute("PRAGMA temp_store").fetchone()[0] == 2
+    finally:
+        runs.close()
+        events.close()

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -17,6 +18,7 @@ from pathlib import Path
 from .config import Settings
 from .dataset import Dataset, demo_dataset, load_dataset
 from .events import EventStore
+from .models import Receipt
 from .orchestrator import Orchestrator
 from .receipts import verify_receipt
 from .store import RunStore
@@ -49,6 +51,12 @@ def _backend_label(settings: Settings) -> str:
     return "sqlite"
 
 
+def _print_assurance(receipt: Receipt | None) -> None:
+    assurance = receipt.assurance if receipt else None
+    mode = receipt.model_mode if receipt else None
+    print(f"assurance: {assurance or 'same-snapshot'} · model_mode: {mode or 'offline-policy'}")
+
+
 def _run(args: argparse.Namespace) -> int:
     base = _settings_with_flags(args)
     dataset = _dataset(args.dataset, base)
@@ -58,7 +66,14 @@ def _run(args: argparse.Namespace) -> int:
     events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
     orchestrator = Orchestrator(settings, events, runs)
     print(f"backend: {_backend_label(settings)}", file=sys.stderr)
-    outcomes = orchestrator.start_all(args.question, dataset, pace_ms=args.pace_ms)
+    question = args.question
+    if not args.json:
+        # The grouped planner names the customer dimension simply "segment".
+        question = re.sub(
+            r"^(\s*(?:which|what)\s+)customer\s+(?=segment\s+had\s+the\b)",
+            r"\1", question, flags=re.IGNORECASE,
+        )
+    outcomes = orchestrator.start_all(question, dataset, pace_ms=args.pace_ms)
 
     if args.json:
         receipts = [o.receipt.model_dump() for o in outcomes if o.receipt is not None]
@@ -68,17 +83,12 @@ def _run(args: argparse.Namespace) -> int:
         print(json.dumps(receipts[0] if len(receipts) == 1 else receipts, indent=2))
         return 0
 
-    for event in events.read(outcomes[0].run_id):
-        if event.type == "ranking.computed":
-            print("\nVerified ranking:", file=sys.stderr)
-            for index, row in enumerate(event.payload.get("ranking", []), 1):
-                print(
-                    f"  {index}. {row['label']}: {row['value']:,.2f} "
-                    f"({row['run_id']})",
-                    file=sys.stderr,
-                )
     for outcome in outcomes:
-        for event in events.read(outcome.run_id):
+        run_events = events.read(outcome.run_id)
+        filters = outcome.receipt.filters if outcome.receipt else {}
+        for event in run_events:
+            if event.type == "plan.created" and not filters:
+                filters = event.payload["plan"]["sub_questions"][0]["filters"]
             if event.type in {"run.status", "verdict.rendered", "adjudication.ruled"}:
                 summary = (
                     event.payload.get("status")
@@ -95,7 +105,7 @@ def _run(args: argparse.Namespace) -> int:
             reason = next(
                 (
                     event.payload.get("reason", "")
-                    for event in events.read(outcome.run_id)
+                    for event in run_events
                     if event.type == "run.escalated"
                 ),
                 "",
@@ -103,12 +113,20 @@ def _run(args: argparse.Namespace) -> int:
             print(f"\nEscalated to a human (status {outcome.status.value}) - no answer published.")
             if reason:
                 print(f"Why: {reason}")
+        if filters.get("start") and filters.get("end"):
+            print(f"period: {filters['start']}..{filters['end']}")
+        _print_assurance(outcome.receipt)
+        for event in run_events:
+            if event.type == "ranking.computed":
+                rows = event.payload["ranking"]
+                print("ranking: " + " · ".join(
+                    f"{index}. {row['label']}: {row['value']:,.2f} ({row['run_id']})"
+                    for index, row in enumerate(rows, 1)
+                ))
     return 0 if all(o.answer is not None for o in outcomes) else 2
 
 
 def _verify(args: argparse.Namespace) -> int:
-    from .models import Receipt
-
     receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
     base = _settings_with_flags(args)
     from .events import EventStore
@@ -173,10 +191,7 @@ def _verify(args: argparse.Namespace) -> int:
         )
     for check in checks:
         print(check.line())
-    print(
-        f"assurance: {receipt.assurance or 'same-snapshot'} · "
-        f"model_mode: {receipt.model_mode or 'offline-policy'}"
-    )
+    _print_assurance(receipt)
     ok = all(c.ok for c in checks)
     print("\nRECEIPT VERIFIED" if ok else "\nRECEIPT INVALID")
     return 0 if ok else 1

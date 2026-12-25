@@ -1,8 +1,13 @@
 # DuckDB pushdown backend
 
-Set `CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` to execute the SQL method and
-its challenge copies inside a **read-only DuckDB database** instead of loading
-every CSV table into Python and copying it into an in-memory SQLite database.
+**Automatic by default.** When the optional `duckdb` dependency is installed (it
+is part of `.[dev]`), the CLI and API materialize any dataset into a hash-keyed
+database under `var/duckdb/<dataset_sha256>.duckdb` and execute the SQL method,
+its table-read checks and challenge copies inside **read-only DuckDB** instead of
+loading every table into Python and copying it into in-memory SQLite. Opt out
+with `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`. Set
+`CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` to point at an existing warehouse
+instead of materializing one.
 
 ```bash
 # Build a DuckDB warehouse from any dataset the CLI can read (CSV/SQLite/DuckDB)
@@ -32,10 +37,12 @@ CROSSCHECK_DUCKDB=var/warehouse.duckdb crosscheck verify --receipt var/receipt.j
 - **Statement allowlist and read-only access:** `SELECT`/`WITH` only, no writes,
   no `ATTACH`, `PRAGMA`, or extensions, `read_only=True`, and
   `SET enable_external_access = false`; row and wall-time limits.
-- **Derivation challenge copies:** each probe builds fresh randomized doubled
-  tables as DuckDB `TEMP` tables (scaled numeric measures, consistent new entity
-  keys) and runs the *unmodified* SQL against them; temp tables are dropped in
-  `finally`. The same backend is used for `crosscheck verify`.
+- **Derivation challenge copies:** each probe builds fresh randomized 2-3x
+  tables as DuckDB `TEMP` tables with one shared collision-free entity-key remap
+  (`offset` + `copy_idx`) across every table, so joins stay consistent while
+  measures and filter-group counts all move; the *unmodified* SQL runs against
+  them and temp tables are dropped in `finally`. The same backend is used for
+  `crosscheck verify` (`tests/test_duckdb_backend.py` covers join consistency).
 
 `tests/test_duckdb_backend.py` verifies read-only enforcement, comment-only
 rejection, canned-SQL rejection, and a full disputed run plus receipt check.
@@ -55,5 +62,16 @@ peak RSS by ~42%. For the four built-in metrics,
 inside DuckDB with SQL aggregation - so challenge copies need no Python
 snapshot and memory no longer scales with 2-3x row clones. One snapshot is
 still materialised on the baseline to hash the recompute artifact, and custom
-declared metrics still use their Python `independent` row walk. This backend
-remains opt-in (`CROSSCHECK_DUCKDB`); the default SQLite path is unchanged.
+declared metrics still use their Python `independent` row walk. Reproduce the table with one command in separate processes (measured run time,
+peak RSS and receipt verification for each backend):
+
+```bash
+.venv/bin/crosscheck benchmark --orders 50000 --out docs/benchmark-latest.json
+# add --postgres-dsn postgresql:///... to include a live PostgreSQL run
+```
+
+DuckDB is used automatically whenever the dependency is importable and neither
+Postgres is configured nor `--sqlite` / `CROSSCHECK_AUTO_DUCKDB=0` is set. On a
+dev-only install (`pip install -e ".[dev]"`) DuckDB is present; a minimal install
+(`pip install -e .`) without the optional dependency falls back to SQLite
+transparently.
