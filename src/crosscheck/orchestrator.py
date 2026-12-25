@@ -1235,7 +1235,12 @@ class Orchestrator:
             ctx,
             "receipt.issued",
             "system",
-            {"receipt_hash": receipt.receipt_hash, "answer": answer.model_dump()},
+            {
+                "receipt_hash": receipt.receipt_hash,
+                "answer": answer.model_dump(),
+                "assurance": receipt.assurance,
+                "model_mode": receipt.model_mode,
+            },
         )
         self._transition(ctx, facts, RunStatus.COMPLETED)
         return RunOutcome(

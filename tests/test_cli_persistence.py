@@ -44,7 +44,10 @@ def test_cli_run_persists_events_for_verify_and_verify_chain(tmp_path, capsys, m
         )
         == 0
     )
-    assert "RECEIPT VERIFIED" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "RECEIPT VERIFIED" in output
+    assert "assurance: same-snapshot" in output
+    assert "model_mode: offline-policy" in output
 
 
 def test_api_verify_falls_back_to_the_immutable_snapshot(tmp_path):

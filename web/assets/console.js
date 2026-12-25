@@ -346,7 +346,10 @@ function issueReceipt(ev) {
   $("#r-state").textContent = "issued";
   $("#r-seal").replaceChildren(
     el("span", { class: "stamp verdict thump", text: "Verified" }),
-    el("span", { class: "mono small muted", text: "sealed" }),
+    el("span", {
+      class: "mono small muted",
+      text: [ev.payload.assurance, ev.payload.model_mode].filter(Boolean).join(" · ") || "sealed",
+    }),
   );
   $("#verify").disabled = false;
   $("#copy").disabled = false;

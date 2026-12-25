@@ -159,6 +159,10 @@ def _verify(args: argparse.Namespace) -> int:
         )
     for check in checks:
         print(check.line())
+    print(
+        f"assurance: {receipt.assurance or 'same-snapshot'} · "
+        f"model_mode: {receipt.model_mode or 'offline-policy'}"
+    )
     ok = all(c.ok for c in checks)
     print("\nRECEIPT VERIFIED" if ok else "\nRECEIPT INVALID")
     return 0 if ok else 1

@@ -4588,6 +4588,19 @@ every skill used.
 - **Next cycle target:** checkpoint 7 at cycle 300, then continue; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 299 - assurance and model mode visible at every surface
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** `receipt.issued` event now seals `assurance` and `model_mode`, and
+  the console renders them beside the "Verified" stamp; CLI `verify` prints
+  `assurance: ... · model_mode: ...`; `/api/runs/{id}` and `/api/health` expose
+  the corresponding fields. Tests in e2e/site-assets/CLI added.
+- **Verify:** 582 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 133/133 (123 killable).
+- **Next cycle target:** checkpoint 7 at cycle 300, then continue; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

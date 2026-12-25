@@ -248,3 +248,8 @@ def test_mobile_layout_prevents_horizontal_overflow():
     mobile = css.split("@media (max-width: 640px)", 1)[1]
     assert "overflow-x: hidden" in mobile
     assert "flex-wrap: wrap" in mobile
+
+
+def test_console_displays_receipt_assurance():
+    js = (ROOT / "web/assets/console.js").read_text()
+    assert "ev.payload.assurance" in js

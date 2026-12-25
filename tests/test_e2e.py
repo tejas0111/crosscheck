@@ -57,6 +57,17 @@ def test_the_receipt_reverifies(finished):
     assert {c.name for c in checks} >= {"seal", "dataset", "answer"}
 
 
+def test_receipt_issued_event_carries_assurance_and_model_mode():
+    events = EventStore()
+    runs = RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        "What was net revenue in Q3 for enterprise customers?", demo_dataset(), pace_ms=0
+    )
+    issued = next(e for e in events.read(outcome.run_id) if e.type == "receipt.issued")
+    assert issued.payload["assurance"] == "same-snapshot"
+    assert issued.payload["model_mode"] == "offline-policy"
+
+
 def test_relative_periods_resolve_against_dataset_dates_and_bind_in_receipt():
     from crosscheck.tools.recompute import recompute_metric
 
