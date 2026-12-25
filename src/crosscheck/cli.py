@@ -21,7 +21,12 @@ from .store import RunStore
 
 
 def _dataset(path: str) -> Dataset:
-    if Settings().duckdb_path:
+    settings = Settings()
+    if settings.postgres_dsn:
+        snapshot = settings.load_postgres_snapshot()
+        if snapshot is not None:
+            return snapshot
+    if settings.duckdb_path:
         from .duckdb_backend import DuckDBBackend
 
         with DuckDBBackend(Settings().duckdb_path) as backend:
@@ -93,7 +98,9 @@ def _verify(args: argparse.Namespace) -> int:
         if snapshot is not None:
             dataset = snapshot
     sql_sandbox = None
-    if settings.duckdb_path:
+    if settings.postgres_dsn:
+        sql_sandbox = settings.postgres_backend()
+    elif settings.duckdb_path:
         from .duckdb_backend import DuckDBBackend
 
         sql_sandbox = DuckDBBackend(

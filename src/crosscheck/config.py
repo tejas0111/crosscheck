@@ -25,6 +25,7 @@ class Settings:
     dataset_path: str = os.environ.get("CROSSCHECK_DATASET", "data/demo")
     metric_contracts: str = os.environ.get("CROSSCHECK_METRIC_CONTRACTS", "")
     duckdb_path: str = os.environ.get("CROSSCHECK_DUCKDB", "")
+    postgres_dsn: str = os.environ.get("CROSSCHECK_POSTGRES_DSN", "")
     data_dir: str = os.environ.get("CROSSCHECK_DATA_DIR", "var")
     # Model gateway: empty base URL means the deterministic offline policy.
     model_base_url: str = os.environ.get("CROSSCHECK_MODEL_BASE_URL", "")
@@ -69,6 +70,28 @@ class Settings:
         from .reconciliation import load_reconciliation
 
         return load_reconciliation(self.reconciliation_path)
+
+    def postgres_backend(self):
+        """Open a pushdown backend over a live PostgreSQL database, if configured."""
+        if not self.postgres_dsn:
+            return None
+        from .postgres_backend import PostgresBackend
+
+        return PostgresBackend(
+            self.postgres_dsn,
+            row_limit=self.sql_row_limit,
+            time_limit_s=self.sql_time_limit_s,
+        )
+
+    def load_postgres_snapshot(self):
+        """One streamed snapshot of the PostgreSQL tables for identity/artifact hashing."""
+        backend = self.postgres_backend()
+        if backend is None:
+            return None
+        try:
+            return backend.snapshot()
+        finally:
+            backend.close()
 
     def load_oracle(self):
         """Load the configured independent oracle dataset, or None."""

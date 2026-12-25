@@ -4346,6 +4346,34 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 282 - real PostgreSQL pushdown backend
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Strategy response to "actually fix things":** installed PostgreSQL 17 and
+  `psycopg[binary]`, moved the local cluster onto `/data`, and built a real
+  read-only PostgreSQL pushdown backend (`src/crosscheck/postgres_backend.py`):
+  - SQL method executes in `BEGIN READ ONLY` with `statement_timeout` plus the
+    shared SELECT/WITH allowlist.
+  - Randomized 2-3x derivation challenge copies are built as indexed,
+    `ANALYZE`d `UNLOGGED` tables in a dedicated `_cc_challenge` schema with
+    collision-free entity-key remapping and numeric scaling, dropped in `finally`.
+  - Built-in independent recompute runs in PostgreSQL (`duckdb_recompute` with
+    `%s` placeholders), so no per-probe Python dataset copies are built.
+  - Wired into `Settings`, `Orchestrator`, CLI `run`/`verify`, API `verify`,
+    `pyproject.toml` `postgres` extra, `.env.example`, `docs/POSTGRES.md`,
+    README and SUBMISSION.
+  - Four live-database integration tests in `tests/test_postgres_backend.py`
+    skip cleanly when no PostgreSQL DSN is available.
+- **Measured (50,000 orders / 188,656 rows, one disputed run):**
+  PostgreSQL **17,467 ms / 264 MB** peak vs default SQLite **18,400 ms / 478 MB**
+  (~45% lower peak RSS) and DuckDB 2,175 ms / 304 MB.
+- **Verify:** 560 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 129/129 (119 killable), CLI run+verify over live
+  PostgreSQL `RECEIPT VERIFIED`.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

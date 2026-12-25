@@ -34,8 +34,13 @@ can re-run.**
   takes **13.97 s / 520 MB** on the default in-memory SQLite path; opting into
   `CROSSCHECK_DUCKDB` pushes SQL, randomized challenge copies and the independent
   recompute for built-in metrics into DuckDB, cutting that to **2.18 s / 304 MB**
-  (`docs/SCALE.md`, `docs/DUCKDB.md`). No live Postgres/Snowflake connector, and the
-  default path is still in-memory - stated honestly in `README.md`.
+  (`docs/SCALE.md`, `docs/DUCKDB.md`). **Live PostgreSQL pushdown** (`CROSSCHECK_POSTGRES_DSN`,
+  `docs/POSTGRES.md`) executes the SQL method, randomized challenge copies and
+  built-in independent recompute inside PostgreSQL with challenge-schema cleanup
+  and read-only transactions: 50k orders -> **17.47 s / 264 MB** (vs 18.40 s /
+  478 MB default SQLite; DuckDB 2.18 s / 304 MB). Four live-database integration
+  tests run in the suite. No Snowflake/BigQuery connector, and the default path
+  is still in-memory - stated honestly in `README.md`.
 - Source independence is operator-configurable: `CROSSCHECK_ORACLE_DATASET` requires
   acceptance and `verify_receipt` to agree with an independently extracted
   CSV/SQLite ledger dataset (`oracle_sha256` sealed in the receipt), with
@@ -143,7 +148,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 556 tests at 94% line coverage, including tamper detection,
+- A working protocol with 560 tests at 94% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.

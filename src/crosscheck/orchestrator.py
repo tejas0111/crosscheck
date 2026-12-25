@@ -142,7 +142,9 @@ class Orchestrator:
     def _deps(self, ctx: _Ctx, budget: Budget) -> _Deps:
         gateway = self._gateway()
         sql_backend: Any
-        if self.settings.duckdb_path:
+        if self.settings.postgres_dsn:
+            sql_backend = self.settings.postgres_backend()
+        elif self.settings.duckdb_path:
             from .duckdb_backend import DuckDBBackend
 
             sql_backend = DuckDBBackend(
@@ -233,6 +235,12 @@ class Orchestrator:
         run_id: str | None,
         part: str = "",
     ) -> _Ctx:
+        if self.settings.postgres_dsn:
+            # Identity and artifact hashes bind to the live PostgreSQL contents;
+            # probes and the SQL method still execute pushdown in the database.
+            snapshot = self.settings.load_postgres_snapshot()
+            if snapshot is not None:
+                dataset = snapshot
         ctx = _Ctx(
             run_id=run_id or f"run_{uuid.uuid4().hex[:12]}",
             question=question,
@@ -488,6 +496,10 @@ class Orchestrator:
             except Exception:  # noqa: BLE001 - fall back to the configured dataset
                 pass
 
+        if self.settings.postgres_dsn:
+            snapshot = self.settings.load_postgres_snapshot()
+            if snapshot is not None:
+                return snapshot
         if self.settings.duckdb_path:
             from .duckdb_backend import DuckDBBackend
 

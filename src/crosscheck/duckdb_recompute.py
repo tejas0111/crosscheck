@@ -14,29 +14,32 @@ from typing import Any
 BUILTIN = frozenset({"revenue", "order_count", "aov", "mrr"})
 
 
-def _where(filters: dict[str, str]) -> tuple[str, list[Any]]:
+def _where(filters: dict[str, str], placeholder: str = "?") -> tuple[str, list[Any]]:
     clauses: list[str] = []
     params: list[Any] = []
     if filters.get("segment"):
-        clauses.append("o.segment = ?")
+        clauses.append(f"o.segment = {placeholder}")
         params.append(filters["segment"])
     if filters.get("start"):
-        clauses.append("o.created_at >= ?")
+        clauses.append(f"o.created_at >= {placeholder}")
         params.append(filters["start"])
     if filters.get("end"):
-        clauses.append("o.created_at <= ?")
+        clauses.append(f"o.created_at <= {placeholder}")
         params.append(filters["end"])
     if filters.get("status"):
-        clauses.append("o.status = ?")
+        clauses.append(f"o.status = {placeholder}")
         params.append(filters["status"])
     if filters.get("region"):
-        clauses.append("o.region = ?")
+        clauses.append(f"o.region = {placeholder}")
         params.append(filters["region"])
     return (" AND ".join(clauses), params)
 
 
 def duckdb_recompute_value(
-    conn: Any, metric: str, filters: dict[str, str] | None = None
+    conn: Any,
+    metric: str,
+    filters: dict[str, str] | None = None,
+    placeholder: str = "?",
 ) -> float | None:
     """Independent row-level value computed in the database, or None if unsupported.
 
@@ -50,10 +53,10 @@ def duckdb_recompute_value(
     if metric == "mrr":
         clauses = []
         if filters and filters.get("segment"):
-            clauses.append("a.segment = ?")
+            clauses.append(f"a.segment = {placeholder}")
             params.append(filters["segment"])
         if filters and filters.get("region"):
-            clauses.append("a.region = ?")
+            clauses.append(f"a.region = {placeholder}")
             params.append(filters["region"])
         where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
         sql = (
@@ -67,7 +70,7 @@ def duckdb_recompute_value(
         )
         return float(conn.execute(sql, params).fetchone()[0] or 0.0)
 
-    where, params = _where(filters or {})
+    where, params = _where(filters or {}, placeholder)
     clause = (" WHERE " + where) if where else ""
     sql = (
         "WITH filtered AS (SELECT order_id FROM orders o" + clause + "), "

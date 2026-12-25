@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 556](https://img.shields.io/badge/tests-556%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 560](https://img.shields.io/badge/tests-560%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -263,7 +263,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **556 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **560 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -316,7 +316,11 @@ status vocabulary; it gets the same protocol, challenge-copy lineage check and
 receipt verification as the built-ins. See [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md)
 and `tests/test_metric_contracts_config.py` (a complete third-party `tickets` schema).
 
-For larger warehouses, `CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` switches
+For a live warehouse, `CROSSCHECK_POSTGRES_DSN=postgresql://...` runs the SQL
+method, its randomized challenge copies and the built-in independent recompute
+entirely inside PostgreSQL (`docs/POSTGRES.md`): at 50k orders, **17.47 s /
+264 MB** versus **18.40 s / 478 MB** on the default in-memory SQLite path.
+`CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` switches
 the SQL method, its randomized derivation challenge copies *and* the independent
 recompute for built-in metrics to a read-only DuckDB pushdown backend
 ([`docs/DUCKDB.md`](docs/DUCKDB.md)): at 50k orders, **2.18 s and 304 MB** versus

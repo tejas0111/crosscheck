@@ -502,7 +502,9 @@ def create_app(
             if snapshot is not None:
                 dataset = snapshot
         sql_sandbox = None
-        if settings.duckdb_path:
+        if settings.postgres_dsn:
+            sql_sandbox = settings.postgres_backend()
+        elif settings.duckdb_path:
             from ..duckdb_backend import DuckDBBackend
 
             sql_sandbox = DuckDBBackend(
