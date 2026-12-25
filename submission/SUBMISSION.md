@@ -35,13 +35,19 @@ can re-run.**
   (`scripts/scale.py`; `scripts/duckdb_bench.py` measures 13.97 s / 520 MB); opting into
   `CROSSCHECK_DUCKDB` pushes SQL, randomized challenge copies and the independent
   recompute for built-in metrics into DuckDB, cutting that to **2.18 s / 304 MB**
-  (`docs/SCALE.md`, `docs/DUCKDB.md`). **Live PostgreSQL pushdown** (`CROSSCHECK_POSTGRES_DSN`,
+  (`docs/SCALE.md`, `docs/DUCKDB.md`). DuckDB pushdown is now **automatic by
+  default** whenever the optional `duckdb` dependency is installed (it is in
+  `.[dev]`; `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0` opts out), and
+  `crosscheck benchmark --orders N` reproduces the per-backend comparison with
+  receipt verification in separate processes. **Live PostgreSQL pushdown**
+  (`CROSSCHECK_POSTGRES_DSN`,
   `docs/POSTGRES.md`) executes the SQL method, randomized challenge copies and
   built-in independent recompute inside PostgreSQL with challenge-schema cleanup
   and read-only transactions: 50k orders -> **17.47 s / 264 MB** (vs 18.40 s /
   478 MB default SQLite; DuckDB 2.18 s / 304 MB). Four live-database integration
-  tests run in the suite. No Snowflake/BigQuery connector, and the default path
-  is still in-memory - stated honestly in `README.md`.
+  tests run in the suite. No Snowflake/BigQuery connector; on a minimal install
+  without the optional DuckDB/Postgres extras the path is in-memory SQLite -
+  stated honestly in `README.md`.
 - Source independence is operator-configurable: `CROSSCHECK_ORACLE_DATASET` requires
   acceptance and `verify_receipt` to agree with an independently extracted
   CSV/SQLite ledger dataset (`oracle_sha256` sealed in the receipt), with

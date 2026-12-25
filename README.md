@@ -101,7 +101,10 @@ unreferenced snapshots, while every snapshot hash referenced by a sealed receipt
 protected from pruning.
 
 No API key is needed. With `CROSSCHECK_MODEL_BASE_URL` (+ key) set, the same agents use any
-OpenAI-compatible model endpoint instead of the built-in deterministic policy.
+OpenAI-compatible model endpoint instead of the built-in deterministic policy. To see that
+online path end to end without a key, run the clearly labelled loopback simulation:
+`python scripts/online_demo.py` (real HTTP gateway + scripted responses, `model_mode: online`,
+`claim.corrected`, sealed `model_derivation` re-executed on challenge copies).
 
 `--dataset` accepts a directory of CSVs, a CSV file (which selects its directory - a
 dataset is a set of tables), a **SQLite database** (`.db`,
