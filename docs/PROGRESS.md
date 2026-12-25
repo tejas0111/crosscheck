@@ -4867,6 +4867,40 @@ every skill used.
 - **Next cycle target:** sponsor round 105, checkpoint 8 at cycle 350; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 315 - panel round 105 complete; multi-receipt verify fix queued
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 105** (free router, commit `e4d5c10`):
+  - sponsor **8 / 9 / 7 / 8 = 8.00**, rank ~87th percentile (top ~13%);
+    actionable flaw: `crosscheck verify` crashes on the JSON array emitted by
+    multi-part `run --json` (must verify each part).
+  - veteran **9 / 7 / 8 / 8 = 8.10**, top 5–8%.
+  - skeptic **8 / 7 / 8 / 9 = 7.90**, top ~5%.
+  - Panel mean **8.00**; counts/critiques stable (same-author, no public
+    artifacts, model key, connectors).
+- **In progress (astra):** `crosscheck verify` accepts a single receipt or a
+  JSON array of receipts, prints per-receipt checks, verifies all with `--db`,
+  exits 0 only when every receipt verifies.
+- **Next cycle target:** integrate verify fix, checkpoint 8 at cycle 350;
+  user-only steps remain public repo, hosted video, model API key, submit.
+
+## Loop 316 - verify accepts multi-receipt JSON arrays
+
+- **STOP check:** no STOP file; the loop continues.
+- **Fix (astra, from round 105 sponsor flaw):** `crosscheck verify` now accepts
+  the JSON array emitted by multi-part `run --json` (comparison/ranking/trend),
+  verifies every receipt against its own run with `--db`/oracle/flags, prints
+  per-receipt results, and exits 0 only when all verify. Malformed or empty
+  input prints a clear error (exit 1) instead of a traceback. Single-receipt
+  output remains compatible (`RECEIPT VERIFIED`).
+- **Evidence:** `crosscheck run "How much did net revenue change from Q2 to Q3
+  for enterprise customers?" --json` -> `crosscheck verify ... --db ...` ->
+  `RECEIPT VERIFIED (2/2 receipts)` (exit 0); tampered array -> exit 1; 8 new
+  tests; 682 tests; verify.sh 6/6; mutate check 133/133.
+- **Next cycle target:** checkpoint 8 at cycle 350 (drafting now); another
+  panel after next substantive change; user-only steps remain public repo,
+  hosted video, model API key, submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

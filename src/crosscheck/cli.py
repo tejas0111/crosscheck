@@ -15,13 +15,15 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from .agents.planner import is_comparison_question
 from .config import Settings
 from .dataset import Dataset, load_dataset_or_demo
 from .events import EventStore
 from .models import Receipt
 from .orchestrator import Orchestrator
-from .receipts import verify_receipt
+from .receipts import Check, verify_receipt
 from .store import RunStore
 
 
@@ -158,12 +160,55 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def _verify(args: argparse.Namespace) -> int:
-    receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
+    try:
+        payload = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"Cannot read receipt JSON from {args.receipt}: {exc}", file=sys.stderr)
+        return 1
+
+    batch = isinstance(payload, list)
+    items = payload if batch else [payload]
+    if not items:
+        print("Receipt array must not be empty", file=sys.stderr)
+        return 1
+    receipts = []
+    for index, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            print(f"Receipt {index} must be a JSON object", file=sys.stderr)
+            return 1
+        try:
+            receipts.append(Receipt.model_validate(item))
+        except ValidationError as exc:
+            error = exc.errors()[0]
+            field = ".".join(map(str, error['loc']))
+            print(f"Invalid receipt {index} ({field}): {error['msg']}", file=sys.stderr)
+            return 1
+
     base = _settings_with_flags(args)
-    from .events import EventStore
+    dataset = _dataset(args.dataset, base)
+    total = len(receipts)
+    verified = 0
+    for index, receipt in enumerate(receipts, 1):
+        if batch:
+            print(f"receipt {index}/{total} {receipt.run_id}")
+        checks, ok = _verify_one(receipt, args, base, dataset)
+        for check in checks:
+            print(check.line())
+        _print_assurance(receipt)
+        verified += ok
+
+    if verified == total:
+        print("\nRECEIPT VERIFIED" + (f" ({verified}/{total} receipts)" if batch else ""))
+        return 0
+    print("\nRECEIPT INVALID" + (f" ({verified}/{total} receipts verified)" if batch else ""))
+    return 1
+
+
+def _verify_one(
+    receipt: Receipt, args: argparse.Namespace, base: Settings, dataset: Dataset,
+) -> tuple[list[Check], bool]:
     from .snapshots import load_snapshot
 
-    dataset = _dataset(args.dataset, base)
     if dataset.sha256() != receipt.dataset_sha256:
         snapshot = load_snapshot(base.data_dir, receipt.dataset_sha256)
         if snapshot is not None:
@@ -197,7 +242,6 @@ def _verify(args: argparse.Namespace) -> int:
     if args.db:
         # Optional: tie the receipt to the run log it came from, not just to the data.
         from .models import sha256_text
-        from .receipts import Check
         from .store import substantive_events
 
         events = EventStore(args.db)
@@ -220,12 +264,7 @@ def _verify(args: argparse.Namespace) -> int:
                 f"{stored.receipt_hash[:16] + '...' if stored else 'missing'}",
             )
         )
-    for check in checks:
-        print(check.line())
-    _print_assurance(receipt)
-    ok = all(c.ok for c in checks)
-    print("\nRECEIPT VERIFIED" if ok else "\nRECEIPT INVALID")
-    return 0 if ok else 1
+    return checks, all(c.ok for c in checks)
 
 
 def _verify_chain(args: argparse.Namespace) -> int:
