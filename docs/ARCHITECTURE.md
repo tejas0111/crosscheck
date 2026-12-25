@@ -83,7 +83,7 @@ flowchart LR
 | `metrics.py` | routes a dataset to a metric pack by its tables | `test_metrics.py` |
 | `agents/` | four roles, schema validation, one repair, offline policies | `test_agents.py`, `test_llm_path.py` |
 | `tools/sql.py` | read-only SQL sandbox with row and time limits | `test_tools.py` |
-| `tools/recompute.py` | independent methods: revenue, order count, AOV, MRR | `test_tools.py` |
+| `tools/recompute.py` | independent methods: revenue, order count, AOV, refund rate, MRR | `test_tools.py`, `test_refund_rate.py` |
 | `llm/` | model gateway (OpenAI-compatible) and prompt templates | `test_llm_path.py` |
 | `warehouse.py` | dataset registry and validated CSV uploads | `test_api.py` |
 | `receipts.py` | sealed receipt and re-verification | `test_e2e.py` |

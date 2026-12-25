@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 
 from .dataset import REGIONS, SEGMENTS, Dataset
-from .metrics import MetricDefinition, custom_metrics
+from .metrics import WAREHOUSE_PACK, MetricDefinition, custom_metrics
 
 # Questions that ask for analysis the single-metric protocol cannot do: grouping,
 # ranking, trends, rates or relative dates. Refusing beats certifying a wrong number.
@@ -35,6 +35,7 @@ _UNSUPPORTED = re.compile(
 METRIC_PATTERNS = {
     "mrr": r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue",
     "aov": r"average order value|\baov\b",
+    "refund_rate": r"\brefund\s+rate\b",
     "order_count": r"how many orders|order count|number of orders|count of orders|orders were",
     "revenue": r"\brevenue\b|\bsales\b|\bnet\b|\bsell\b|\bsold\b",
 }
@@ -213,7 +214,7 @@ _FILTER_WORDS = frozenset(
     customers customer accounts account orders order subscriptions subscription users user
     segments segment regions region status data dataset warehouse demo
     quarter quarters average mean total value number count
-    mrr aov revenue sales net recurring monthly saas
+    mrr aov revenue sales net recurring monthly saas refund rate
     completed cancelled canceled refunded
     enterprise midmarket smb mid-market mid small business
     na emea apac
@@ -247,7 +248,7 @@ _CONSUMED = frozenset(
     has have had get got give gives
     total value values number count average mean sum
     revenue sales net mrr aov monthly recurring subscription subscriptions
-    order orders item items refund refunds quantity qty price unit
+    order orders item items refund refunds rate quantity qty price unit
     customer customers account accounts user users segment segments region regions
     status data dataset warehouse demo saas table tables
     quarter quarters year years date dates period
@@ -504,7 +505,7 @@ def parse_filters(
 
 def parse_intent(
     question: str,
-    metrics: tuple[str, ...] = ("revenue", "order_count", "aov"),
+    metrics: tuple[str, ...] = WAREHOUSE_PACK.metrics,
     default_year: int | None = 2026,
     reference_date: str | None = None,
 ) -> Intent:

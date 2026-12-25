@@ -110,7 +110,7 @@ def test_datasets_are_listed(client):
     # and each dataset says which metrics it can verify
     demo = next(d for d in datasets if d["name"] == "demo")
     saas = next(d for d in datasets if d["name"] == "demo-saas")
-    assert set(demo["metrics"]) == {"revenue", "order_count", "aov"}
+    assert set(demo["metrics"]) == {"revenue", "order_count", "aov", "refund_rate"}
     assert saas["metrics"] == ["mrr"]
 
 

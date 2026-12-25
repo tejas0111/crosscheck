@@ -46,9 +46,15 @@ def _where(filters: dict[str, str], alias: str = "o") -> str:
 
 def naive_revenue_sql(filters: dict[str, str]) -> str:
     """The query almost everyone writes first: join, then aggregate."""
+    return _joined_sql(
+        filters,
+        "ROUND(SUM(oi.qty * oi.unit_price) - SUM(COALESCE(r.amount, 0)), 2) AS net_revenue",
+    )
+
+
+def _joined_sql(filters: dict[str, str], expression: str) -> str:
     return (
-        "SELECT ROUND(SUM(oi.qty * oi.unit_price) - SUM(COALESCE(r.amount, 0)), 2) "
-        "AS net_revenue\n"
+        f"SELECT {expression}\n"
         "FROM order_items oi\n"
         "JOIN orders o ON o.order_id = oi.order_id\n"
         "LEFT JOIN refunds r ON r.order_id = oi.order_id\n"
@@ -58,6 +64,12 @@ def naive_revenue_sql(filters: dict[str, str]) -> str:
 
 def rigorous_revenue_sql(filters: dict[str, str]) -> str:
     """The fix: aggregate each many-side to one row per order first, then combine."""
+    return _per_order_sql(
+        filters, "ROUND(SUM(i.items) - SUM(COALESCE(rf.refunds, 0)), 2) AS net_revenue"
+    )
+
+
+def _per_order_sql(filters: dict[str, str], expression: str) -> str:
     return (
         "WITH item_totals AS (\n"
         "  SELECT order_id, SUM(qty * unit_price) AS items\n"
@@ -67,7 +79,7 @@ def rigorous_revenue_sql(filters: dict[str, str]) -> str:
         "  SELECT order_id, SUM(amount) AS refunds\n"
         "  FROM refunds GROUP BY order_id\n"
         ")\n"
-        "SELECT ROUND(SUM(i.items) - SUM(COALESCE(rf.refunds, 0)), 2) AS net_revenue\n"
+        f"SELECT {expression}\n"
         "FROM item_totals i\n"
         "JOIN orders o ON o.order_id = i.order_id\n"
         "LEFT JOIN refund_totals rf ON rf.order_id = i.order_id\n"
@@ -186,6 +198,12 @@ def naive_sql(metric: str, filters: dict[str, str]) -> str:
         return naive_order_count_sql(filters)
     if metric == "aov":
         return naive_aov_sql(filters)
+    if metric == "refund_rate":
+        return _joined_sql(
+            filters,
+            "COALESCE(ROUND(1.0 * SUM(r.amount) / NULLIF(SUM(oi.qty * oi.unit_price), 0) "
+            "* 100, 2), 0.0) AS refund_rate",
+        )
     return naive_revenue_sql(filters)
 
 
@@ -199,6 +217,12 @@ def rigorous_sql(metric: str, filters: dict[str, str]) -> str:
         return rigorous_order_count_sql(filters)
     if metric == "aov":
         return rigorous_aov_sql(filters)
+    if metric == "refund_rate":
+        return _per_order_sql(
+            filters,
+            "COALESCE(ROUND(1.0 * SUM(rf.refunds) / NULLIF(SUM(i.items), 0) * 100, 2), "
+            "0.0) AS refund_rate",
+        )
     return rigorous_revenue_sql(filters)
 
 
@@ -305,7 +329,7 @@ class Analyst(Agent):
             proposal=Proposal(
                 claim=(
                     f"{metric_label(metric)} is "
-                    f"{format_value(metric, value, with_unit=False)}"
+                    f"{format_value(metric, value, with_unit=metric == 'refund_rate')}"
                 ),
                 value=value,
                 unit=metric_unit(metric) or "USD",

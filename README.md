@@ -6,8 +6,8 @@ Ask your data a question. Get an answer with a receipt. If the agents disagree, 
 disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 613](https://img.shields.io/badge/tests-613%20passing-1E5B45.svg)](#engineering-quality)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16190F.svg)](pyproject.toml)
+[![Tests: 619](https://img.shields.io/badge/tests-619%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -280,7 +280,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **613 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **619 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -409,11 +409,14 @@ Stated plainly, because an honest demo beats a polished claim:
    is the deterministic policy. Set `CROSSCHECK_MODEL_BASE_URL` to use a real model.
 2. **Both methods were written by the same author.** They are structurally independent
    (SQL engine vs a Python row walk with no joins), but not independently sourced.
-3. **Two dataset shapes ship** (warehouse: revenue, order count, AOV; SaaS: MRR from a
-   subscription history), with user-declared JSON metric contracts for new schemas.
-   `CROSSCHECK_DUCKDB` adds a read-only DuckDB pushdown backend for the SQL method
-   and its challenge copies (`docs/DUCKDB.md`), but there is no Postgres connector
-   and the Python recompute still streams a snapshot.
+3. **Two dataset shapes ship** (warehouse: revenue, order count, AOV, refund rate; SaaS:
+   MRR from a subscription history), with user-declared JSON metric contracts for new
+   schemas (including `ratio` and `difference` derived metrics). When `duckdb` is
+   installed (it is in `.[dev]`), the SQL method, table-read checks and challenge copies
+   run by default in a hash-keyed read-only DuckDB database (`crosscheck benchmark`
+   measures 3.1 s / 338 MB vs 31.1 s / 457 MB SQLite on 50k orders).
+   `CROSSCHECK_POSTGRES_DSN` runs the same pushdown inside a live PostgreSQL database
+   (`docs/POSTGRES.md`); `--sqlite` forces the in-memory path.
 4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
 5. **Single-user deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`

@@ -133,9 +133,11 @@ class Adjudicator(Agent):
             return float(naive_rows)
         if metric == "aov":
             return round(naive_net / naive_rows, 2) if naive_rows else 0.0
+        if metric == "refund_rate":
+            return round(naive_refunds / naive_items * 100, 2) if naive_items else 0.0
         return round(naive_net, 2)
 
-    BUILTIN_METRICS = frozenset({"revenue", "order_count", "aov", "mrr"})
+    BUILTIN_METRICS = frozenset({"revenue", "order_count", "aov", "refund_rate", "mrr"})
 
     def _own_numbers(self, sub_question: SubQuestion) -> tuple[float | None, float | None]:
         """Re-derive both sides' numbers here instead of trusting one side's payload.
@@ -209,22 +211,40 @@ class Adjudicator(Agent):
                 f"WHERE r.rn = 1{account_clause}"
             )
         else:
-            base = (
-                "WITH per_order AS (SELECT o.order_id, "
-                "COALESCE(i.items, 0) - COALESCE(rf.refunds, 0) AS net "
-                "FROM orders o "
-                "JOIN (SELECT order_id, SUM(qty * unit_price) AS items "
-                "FROM order_items GROUP BY order_id) i ON i.order_id = o.order_id "
-                "LEFT JOIN (SELECT order_id, SUM(amount) AS refunds "
-                "FROM refunds GROUP BY order_id) rf ON rf.order_id = o.order_id"
-                f"{clause}) "
-            )
-            if metric == "order_count":
-                sql = base + "SELECT COUNT(*) FROM per_order"
-            elif metric == "aov":
-                sql = base + "SELECT COALESCE(ROUND(SUM(net) / COUNT(*), 2), 0) FROM per_order"
+            if metric == "refund_rate":
+                base = (
+                    "WITH per_order AS (SELECT o.order_id, "
+                    "COALESCE(i.items, 0) AS items, COALESCE(rf.refunds, 0) AS refunds "
+                    "FROM orders o "
+                    "JOIN (SELECT order_id, SUM(qty * unit_price) AS items "
+                    "FROM order_items GROUP BY order_id) i ON i.order_id = o.order_id "
+                    "LEFT JOIN (SELECT order_id, SUM(amount) AS refunds "
+                    "FROM refunds GROUP BY order_id) rf ON rf.order_id = o.order_id"
+                    f"{clause}) "
+                )
+                sql = base + (
+                    "SELECT COALESCE(ROUND(SUM(refunds) / NULLIF(SUM(items), 0) * 100.0, 2), 0) "
+                    "FROM per_order"
+                )
             else:
-                sql = base + "SELECT COALESCE(ROUND(SUM(net), 2), 0) FROM per_order"
+                base = (
+                    "WITH per_order AS (SELECT o.order_id, "
+                    "COALESCE(i.items, 0) - COALESCE(rf.refunds, 0) AS net "
+                    "FROM orders o "
+                    "JOIN (SELECT order_id, SUM(qty * unit_price) AS items "
+                    "FROM order_items GROUP BY order_id) i ON i.order_id = o.order_id "
+                    "LEFT JOIN (SELECT order_id, SUM(amount) AS refunds "
+                    "FROM refunds GROUP BY order_id) rf ON rf.order_id = o.order_id"
+                    f"{clause}) "
+                )
+                if metric == "order_count":
+                    sql = base + "SELECT COUNT(*) FROM per_order"
+                elif metric == "aov":
+                    sql = base + (
+                        "SELECT COALESCE(ROUND(SUM(net) / COUNT(*), 2), 0) FROM per_order"
+                    )
+                else:
+                    sql = base + "SELECT COALESCE(ROUND(SUM(net), 2), 0) FROM per_order"
         sandbox = SQLSandbox(dataset)
         try:
             return float(sandbox.execute(sql).scalar() or 0.0)
@@ -294,6 +314,15 @@ class Adjudicator(Agent):
                     f"{int(detail.get('orders_matched', 0))} orders. Both numerator and "
                     "denominator are fan-out artifacts - aggregate per order first."
                 )
+            elif metric == "refund_rate":
+                critique = (
+                    f"Your refund rate {proposal.value:.2f}% matches the join-first value "
+                    f"({naive_value:.2f}%). The join repeats each item row per refund and each "
+                    f"refund per item row ({naive_rows:,} rows from {item_rows:,} item rows), "
+                    "so both gross items and refunds are inflated. Pre-aggregate items and "
+                    "refunds to one row per order, then divide total refunds by total gross "
+                    "items before multiplying by 100."
+                )
             else:
                 critique = (
                     f"Your total ${proposal.value:,.2f} matches the naive join value exactly. "
@@ -306,13 +335,21 @@ class Adjudicator(Agent):
             return Ruling(culprit="analyst", actionable=True, critique=critique)
 
         if challenge_matches_rows and not proposal_matches_naive:
+            if metric == "refund_rate":
+                detail_text = (
+                    f"Your refund rate {proposal.value:.2f}% does not reconcile with the "
+                    f"row-level rate {float(row_value or 0):.2f}%."
+                )
+            else:
+                detail_text = (
+                    f"Your total ${proposal.value:,.2f} does not reconcile with the row-level "
+                    f"total ${float(row_value or 0):,.2f}."
+                )
             return Ruling(
                 culprit="analyst",
                 actionable=True,
                 critique=(
-                    f"Your total ${proposal.value:,.2f} does not reconcile with the row-level "
-                    f"total ${float(row_value or 0):,.2f}. "
-                    "Re-derive from the raw rows before querying."
+                    f"{detail_text} Re-derive from the raw rows before querying."
                 ),
             )
 

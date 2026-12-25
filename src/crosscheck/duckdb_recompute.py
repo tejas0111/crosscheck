@@ -1,6 +1,6 @@
 """Streaming independent recomputation inside DuckDB.
 
-For the four built-in metrics this computes the same canonical row-level result
+For the built-in metrics this computes the same canonical row-level result
 as `tools/recompute.py` using SQL aggregation over the database connection, so
 neither challenge probes nor receipt verification need to materialise the full
 dataset into Python memory. Custom declared metrics still use their Python
@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from typing import Any
 
-BUILTIN = frozenset({"revenue", "order_count", "aov", "mrr"})
+from .metrics import BUILTIN_LABELS
+
+BUILTIN = frozenset(BUILTIN_LABELS)
 
 
 def _where(filters: dict[str, str], placeholder: str = "?") -> tuple[str, list[Any]]:
@@ -88,6 +90,8 @@ def duckdb_recompute_value(
         "FROM items i LEFT JOIN refunds r ON r.order_id = i.order_id"
     )
     items_total, refunds_total, n_orders = conn.execute(sql, params).fetchone()
+    if metric == "refund_rate":
+        return round(float(refunds_total) / float(items_total) * 100, 2) if items_total else 0.0
     net = float(items_total or 0.0) - float(refunds_total or 0.0)
     if metric == "revenue":
         return round(net, 2)

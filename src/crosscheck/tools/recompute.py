@@ -5,11 +5,12 @@ combines the groups - a different algorithm on a different engine. It also
 quantifies what a naive join would have done, so the adjudicator can rule on
 evidence instead of vibes.
 
-Three metrics share the same base facts, each with its own classic hazard:
+Four metrics share the same base facts, each with its own classic hazard:
 
 - `revenue`: a fan-out join inflates both the item sum and the refund sum.
 - `order_count`: `COUNT(*)` counts joined rows, not orders.
 - `aov`: average order value inherits both the inflated numerator and denominator.
+- `refund_rate`: fan-out inflates refunds and gross by different factors.
 """
 
 from __future__ import annotations
@@ -18,22 +19,17 @@ from collections import defaultdict
 from typing import Any
 
 from ..dataset import Dataset
-from ..metrics import custom_metric, metric_unit
+from ..metrics import BUILTIN_LABELS, BUILTIN_UNITS, WAREHOUSE_PACK, custom_metric, metric_unit
 
-METRICS = ("revenue", "order_count", "aov", "mrr")
-
-METRIC_LABELS = {
-    "revenue": "Net revenue",
-    "order_count": "Order count",
-    "aov": "Average order value",
-    "mrr": "MRR",
-}
-
-METRIC_UNITS = {"revenue": "USD", "order_count": "orders", "aov": "USD", "mrr": "USD"}
+METRICS = tuple(BUILTIN_LABELS)
+METRIC_LABELS = BUILTIN_LABELS
+METRIC_UNITS = BUILTIN_UNITS
 
 
 def format_value(metric: str, value: float, with_unit: bool = True) -> str:
     """Counts are counts, not dollars; a declared metric brings its own unit."""
+    if metric == "refund_rate":
+        return f"{value:,.2f}%" if with_unit else f"{value:,.2f}"
     if metric == "order_count":
         text = f"{int(round(value)):,}"
         return f"{text} orders" if with_unit else text
@@ -67,7 +63,7 @@ def recompute_metric(
         # MRR is point-in-time: period filters are refused by the planner, so
         # start/end/status are not forwarded to a method that would ignore them.
         return recompute_mrr(dataset, segment=segment, region=region)
-    if metric not in ("revenue", "order_count", "aov"):
+    if metric not in WAREHOUSE_PACK.metrics:
         raise ValueError(f"unknown metric {metric!r}; expected one of {METRICS}")
 
     orders: dict[str, dict[str, Any]] = {}
@@ -150,6 +146,11 @@ def recompute_metric(
     elif metric == "order_count":
         value = float(n_orders)
         naive_value = float(naive_rows)
+    elif metric == "refund_rate":
+        value = round(refunds_total / items_total * 100, 2) if items_total else 0.0
+        naive_value = (
+            round(naive_refund_total / naive_item_total * 100, 2) if naive_item_total else 0.0
+        )
     else:  # aov
         value = round(net / n_orders, 2) if n_orders else 0.0
         naive_value = round(naive_net / naive_rows, 2) if naive_rows else 0.0

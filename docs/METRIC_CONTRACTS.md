@@ -1,6 +1,6 @@
 # Metric contracts
 
-Crosscheck ships four built-in metrics (revenue, order count, AOV, MRR) over two
+Crosscheck ships five built-in metrics (revenue, order count, AOV, refund rate, MRR) over two
 table shapes. To use your own tables, declare a metric pair in JSON instead of
 editing Python:
 

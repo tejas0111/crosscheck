@@ -32,9 +32,9 @@ class MetricPack:
 WAREHOUSE_PACK = MetricPack(
     name="warehouse",
     requires=frozenset({"orders", "order_items", "refunds"}),
-    metrics=("revenue", "order_count", "aov"),
+    metrics=("revenue", "order_count", "aov", "refund_rate"),
     default_metric="revenue",
-    description="Net revenue, order count and average order value from orders/items/refunds.",
+    description="Net revenue, order count, average order value and refund rate.",
 )
 
 SAAS_PACK = MetricPack(
@@ -51,9 +51,16 @@ BUILTIN_LABELS = {
     "revenue": "Net revenue",
     "order_count": "Order count",
     "aov": "Average order value",
+    "refund_rate": "Refund rate",
     "mrr": "MRR",
 }
-BUILTIN_UNITS = {"revenue": "USD", "order_count": "orders", "aov": "USD", "mrr": "USD"}
+BUILTIN_UNITS = {
+    "revenue": "USD",
+    "order_count": "orders",
+    "aov": "USD",
+    "refund_rate": "%",
+    "mrr": "USD",
+}
 
 # Versioned business definitions sealed into receipts, so an auditor can see
 # exactly which semantics were certified rather than guessing from the number.
@@ -61,6 +68,7 @@ DEFINITIONS = {
     "revenue": "revenue:booked-all-statuses-v1",
     "order_count": "order_count:booked-orders-v1",
     "aov": "aov:booked-net-per-order-v1",
+    "refund_rate": "refund_rate:refunded-over-gross-orders-v1",
     "mrr": "mrr:latest-subscription-row-v1",
 }
 

@@ -10,7 +10,7 @@ from crosscheck.metrics import SAAS_PACK, WAREHOUSE_PACK, UnsupportedDataset, pa
 def test_warehouse_dataset_selects_the_warehouse_pack():
     pack = pack_for(["orders", "order_items", "refunds"])
     assert pack is WAREHOUSE_PACK
-    assert set(pack.metrics) == {"revenue", "order_count", "aov"}
+    assert set(pack.metrics) == {"revenue", "order_count", "aov", "refund_rate"}
 
 
 def test_saas_dataset_selects_the_saas_pack():
