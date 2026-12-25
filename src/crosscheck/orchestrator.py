@@ -6,6 +6,7 @@ log; agents own their own reasoning; the protocol owns what is allowed next.
 
 from __future__ import annotations
 
+import calendar
 import re
 import time
 import uuid
@@ -431,9 +432,43 @@ class Orchestrator:
             )
         if len(outcomes) == 2 and is_comparison_question(question):
             self._emit_comparison(question, dataset, outcomes)
+        elif len(outcomes) == 12:
+            self._emit_series(question, dataset, outcomes)
         else:
             self._emit_ranking(question, dataset, outcomes)
         return outcomes
+
+    def _emit_series(
+        self, question: str, dataset: Dataset, outcomes: list[RunOutcome]
+    ) -> None:
+        """Link all twelve receipts before publishing the January-to-December change."""
+        plan = self._plan_from(self.events.read(outcomes[0].run_id))
+        if not plan:
+            return
+        match = re.search(r"\[series months=(20\d\d)\]$", plan.success_criteria)
+        if not match:
+            return
+        year = int(match.group(1))
+        points: list[dict[str, Any]] = []
+        for month, outcome in enumerate(outcomes, 1):
+            if outcome.answer is None or outcome.receipt is None:
+                return
+            points.append({
+                "label": f"{calendar.month_name[month]} {year}",
+                "month": f"{year}-{month:02d}",
+                "run_id": outcome.run_id,
+                "value": outcome.answer.value,
+                "receipt_hash": outcome.receipt.receipt_hash,
+            })
+        first, last = points[0]["value"], points[-1]["value"]
+        change = last - first
+        ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
+        self._emit(ctx, "series.computed", "protocol", {
+            "frequency": "month", "year": year, "metric": plan.sub_questions[0].metric,
+            "points": points, "first": first, "last": last, "change": change,
+            "pct_change": change / first * 100 if first else None,
+            "direction": "up" if change > 0 else "down" if change < 0 else "flat",
+        })
 
     def _emit_comparison(
         self, question: str, dataset: Dataset, outcomes: list[RunOutcome]

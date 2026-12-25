@@ -4816,6 +4816,40 @@ every skill used.
   after next substantive change; user-only steps remain public repo, hosted
   video, model API key, Devpost submit.
 
+## Loop 312b - panel round 104 complete
+
+- **Sponsor judge (free router, `e7d2f50`):** **8.5 / 9.0 / 7.5 / 8.5 = 8.45**
+  weighted, rank ~top 1.8% (18–22/1,250); verified verify.sh 6/6, refund-rate
+  receipt, comparison, online demo 26/26 checks, live MCP `ask_data` dispute.
+  Actionable flaw: measured coverage **90%** (515/5,203 lines missed, mostly
+  `postgres_backend.py` 18% and `oracle_db.py` 68% requiring live services),
+  while README badge claims 94% — must be corrected to measured truth.
+- **Round 104 panel:** 8.45 / 9.00 / 7.60 -> **mean 8.35** (up from 8.27 on
+  round 103). Recurring flaws: offline default/no hosted LLM key, same-author
+  definition semantics with operator-supplied oracle, single-tenant/no
+  Snowflake/BigQuery.
+- **Action:** audited coverage after trend work, correct badge/docs to the
+  measured number, keep trend/series worker moving.
+
+## Loop 313 - verified monthly trend/series; honest coverage correction
+
+- **STOP check:** no STOP file; the loop continues.
+- **Upgrade (astra):** "monthly trend of <metric> in <YYYY>" / "trend ... by month" /
+  "month by month" now decomposes into 12 independently verified monthly parts;
+  when all are accepted the orchestrator emits sealed `series.computed`
+  (points with receipt hashes, first, last, change, pct_change, direction).
+  Missing year and point-in-time MRR trends are refused; CLI prints `series:`.
+  Measured: Jan 2026 $30,357.75 -> Dec 2026 $23,662.89 (-$6,694.86, -22.05%).
+- **Honesty fix from sponsor judge:** re-measured coverage with
+  `pytest --cov=crosscheck` = **93%** (5275 statements, 346 missed; 669 tests
+  pass; gateway 98%). README badge/text and submission corrected from 94% to
+  measured 93%.
+- **Evidence:** 669 tests; verify.sh 6/6; mutate check 133/133; 40 targeted
+  trend tests; docs updated.
+- **Next cycle target:** refresh panel on the next commit; checkpoint 8 at
+  cycle 350; user-only steps remain public repo, hosted video, model API key,
+  Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

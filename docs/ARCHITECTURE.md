@@ -97,6 +97,8 @@ flowchart LR
 
 For `Compare <metric> for A and B in Q3` (also `between A and B` or `for A vs B`), the planner verifies two segments independently, sharing the quarter, optional year and region/status filters; both receipts are required for `comparison.computed`.
 
+For `monthly trend of net revenue in 2026`, the planner verifies each calendar month separately. Only after all 12 receipts are available does the first run record `series.computed`, linking each point to its receipt and reporting the January-to-December change. Percentage change is undefined when January is zero.
+
 ```mermaid
 sequenceDiagram
   autonumber

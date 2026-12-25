@@ -7,8 +7,8 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 657](https://img.shields.io/badge/tests-657%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
+[![Tests: 669](https://img.shields.io/badge/tests-669%20passing-1E5B45.svg)](#engineering-quality)
+[![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
@@ -47,9 +47,11 @@ before anything reaches the user.
 5. **Retry or escalate.** The analyst retries with the critique. When the budget is gone, the
    run ends `ESCALATED` and **publishes nothing**.
 6. **Refuse what it cannot check.** A question that names no verifiable metric - or asks for
-   a trend, a rate, or an unsupported grouping/ranking - is refused with an explanation
-   instead of being answered as some other number. Supported decompositions: by segment,
-   region or status; by month in a named year; highest/lowest segment/region rankings.
+   an analysis the protocol does not do (a forecast, an arbitrary rate, an unsupported
+   grouping) - is refused with an explanation instead of being answered as some other
+   number. Supported decompositions: by segment, region or status; by month or monthly
+   trend in a named year; highest/lowest segment/region rankings; quarter-over-quarter and
+   entity comparisons.
    Relative periods
    (`last quarter`, `this month`, `last year`) resolve from the **dataset's latest date**,
    never wall-clock time, and the receipt seals the exact ISO period.
@@ -66,8 +68,12 @@ before anything reaches the user.
    periods as separately verified receipts and emits `comparison.computed` with both values,
    the delta and percent change - only when every part is accepted (no partial comparison).
    Entity comparisons (`"Compare net revenue for enterprise and smb in Q3"`, `between`, `vs`)
-   work the same way. API run detail exposes `escalation.reason` and the console shows it,
-   so a refusal reads as "I can't verify that" rather than a silent failure.
+   work the same way. A monthly trend (`"What was the monthly trend of net revenue in 2026
+   for enterprise customers?"`, `"by month"`) runs 12 verified monthly receipts and, only
+   when all are accepted, emits a sealed `series.computed` with points, first/last, change
+   and direction; the CLI prints a `series:` summary. API run detail exposes
+   `escalation.reason` and the console shows it, so a refusal reads as "I can't verify
+   that" rather than a silent failure.
 
 The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -297,7 +303,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **657 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **669 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.

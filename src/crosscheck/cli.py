@@ -96,6 +96,7 @@ def _run(args: argparse.Namespace) -> int:
         print(json.dumps(receipts[0] if len(receipts) == 1 else receipts, indent=2))
         return 0
 
+    series = None
     for outcome in outcomes:
         run_events = events.read(outcome.run_id)
         filters = outcome.receipt.filters if outcome.receipt else {}
@@ -130,19 +131,28 @@ def _run(args: argparse.Namespace) -> int:
             print(f"period: {filters['start']}..{filters['end']}")
         _print_assurance(outcome.receipt)
         for event in run_events:
+            if event.type == "series.computed":
+                series = event.payload
             if event.type == "ranking.computed":
                 rows = event.payload["ranking"]
                 print("ranking: " + " · ".join(
                     f"{index}. {row['label']}: {row['value']:,.2f} ({row['run_id']})"
                     for index, row in enumerate(rows, 1)
                 ))
-    if comparison:
+    if comparison or series:
         answer = outcomes[0].answer
         symbol = "$" if answer and answer.unit == "USD" else ""
 
         def amount(value: float) -> str:
             return f"{'-' if value < 0 else ''}{symbol}{abs(value):,.2f}"
 
+    if series:
+        year, change, pct = series["year"], series["change"], series["pct_change"]
+        sign = "+" if change > 0 else ""
+        percent = f", {pct:+.2f}%" if pct is not None else ""
+        print(f"series: Jan {year} {amount(series['first'])} -> "
+              f"Dec {year} {amount(series['last'])} (change {sign}{amount(change)}{percent})")
+    if comparison:
         first, second = comparison["labels"]
         a, b = comparison["values"]
         pct = comparison["pct_change"]

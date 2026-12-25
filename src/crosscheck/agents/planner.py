@@ -232,8 +232,8 @@ class Planner(Agent):
 
     def _monthly_plan(self, question: str) -> Plan | None:
         """Decompose 'by month in YYYY' into 12 self-contained verified months."""
-        match = re.search(r"\b(?:by|per)\s+month\b", question.lower())
-        if not match:
+        frequency = r"\b(?:monthly(?!\s+recurring)|month\s+by\s+month|(?:by|per)\s+month)\b"
+        if not re.search(frequency, question, re.IGNORECASE):
             return None
         years = set(re.findall(r"\b(20\d\d)\b", question))
         if len(years) != 1:
@@ -242,19 +242,29 @@ class Planner(Agent):
             )
         year = next(iter(years))
         pack = pack_for(self.toolbox.dataset.table_names)
-        stripped = question[: match.start()] + question[match.end() :]
+        stripped = re.sub(rf"{frequency}|\b(?:trend|show)\b", " ", question, flags=re.IGNORECASE)
         check_supported(
             stripped, pack.metrics,
             allow_relative=dataset_reference_date(self.toolbox.dataset) is not None,
         )
-        named = named_metrics(question, pack.metrics)
+        named = named_metrics(stripped, pack.metrics)
         if len(named) != 1:
             raise UnsupportedQuestion(
                 "A by-month question must name exactly one metric: "
                 f"{', '.join(pack.metrics)}."
             )
         filters = parse_filters(stripped, None)
+        _check_point_in_time(filters, pack.name)
+        if filters.get("start") != f"{year}-01-01" or filters.get("end") != f"{year}-12-31":
+            raise UnsupportedQuestion("A by-month question must cover one full calendar year.")
         metric_phrase = named[0].replace("_", " ")
+        suffix = ""
+        if "segment" in filters:
+            suffix += f" for {filters['segment']} customers"
+        if "region" in filters:
+            suffix += f" in {filters['region']}"
+        if "status" in filters:
+            suffix += f" with status {filters['status']}"
         sub_questions = []
         for month in range(1, 13):
             start = f"{year}-{month:02d}-01"
@@ -262,7 +272,8 @@ class Planner(Agent):
             sub_questions.append(
                 SubQuestion(
                     id=f"sq-{month}",
-                    question=f"What was {metric_phrase} in {calendar.month_name[month]} {year}?",
+                    question=f"What was {metric_phrase} in {calendar.month_name[month]} {year}"
+                    f"{suffix}?",
                     metric=named[0],
                     filters={**filters, "start": start, "end": end},
                 )
@@ -272,7 +283,7 @@ class Planner(Agent):
             success_criteria=(
                 "Every month must be reproduced by a second, independent method. "
                 "The 12 months partition the year, so their verified sum is the "
-                "annual total by construction."
+                f"annual total by construction. [series months={year}]"
             ),
         )
 
