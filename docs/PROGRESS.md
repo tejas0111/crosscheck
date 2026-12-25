@@ -4088,6 +4088,23 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 267 - panel round 83 (iceman), surface streaming scale in submission
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 83** (three fresh `iceman-contributor-free` judges on the clean
+  streaming build `2cc9cca`): weighted **6.70 / 6.00 / 6.70**, rank
+  **top 10-20%**. Recurring objections unchanged: offline-policy demo, 4 built-in
+  metrics, no live warehouse connector, unpublished repo/video links.
+- **Fix (communication):** `submission/SUBMISSION.md` now states the measured
+  50k-order scale envelope for both default SQLite (13.97 s / 520 MB) and the
+  opt-in DuckDB streaming recompute path (2.18 s / 304 MB), plus the optional
+  external reconciliation hook and its honest limitation. Previously the
+  submission draft omitted scale and DuckDB entirely, so judges saw only the
+  default-path number from `README.md`.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

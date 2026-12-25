@@ -30,6 +30,15 @@ can re-run.**
   general model-driven SQL repair (`scripts/adversarial_eval.py`, `docs/EVALUATION.md`).
 - A test suite and a mutation catalogue over the protocol, the receipt verifier, the
   resume path and the parser (`scripts/mutate.py`, run sharded in CI).
+- **Measured scale envelope:** on 50,000 orders / 188,656 rows, one full disputed run
+  takes **13.97 s / 520 MB** on the default in-memory SQLite path; opting into
+  `CROSSCHECK_DUCKDB` pushes SQL, randomized challenge copies and the independent
+  recompute for built-in metrics into DuckDB, cutting that to **2.18 s / 304 MB**
+  (`docs/SCALE.md`, `docs/DUCKDB.md`). No live Postgres/Snowflake connector, and the
+  default path is still in-memory - stated honestly in `README.md`.
+- Optional `CROSSCHECK_RECONCILIATION` lets a dataset owner supply externally certified
+  GL/ledger totals that veto acceptance and fail receipt verification on mismatch;
+  no external oracle is shipped with the demo (`SECURITY.md`).
 - A live deployment and three narrated videos (the links are at the end).
 
 ## Inspiration
