@@ -47,6 +47,7 @@ class Settings:
     log_format: str = os.environ.get("CROSSCHECK_LOG_FORMAT", "text")
     api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
     read_token: str = os.environ.get("CROSSCHECK_READ_TOKEN", "")
+    actor: str = os.environ.get("CROSSCHECK_ACTOR", "")
     allow_local_datasets: bool = os.environ.get("CROSSCHECK_ALLOW_LOCAL_DATASETS") == "1"
     trust_proxy: bool = os.environ.get("CROSSCHECK_TRUST_PROXY") == "1"
     receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")

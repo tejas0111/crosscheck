@@ -4483,6 +4483,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 290 - operator attribution in the event chain
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Built, tests first:** `CROSSCHECK_ACTOR` seals an operator identity into the
+  hash-chained `run.created` event (and therefore `events_hash` / receipt), giving
+  regulated deployments audit attribution without altering existing receipts.
+  Test, killed mutation, SECURITY/.env docs.
+- **Verify:** 574 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 132/132 (122 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

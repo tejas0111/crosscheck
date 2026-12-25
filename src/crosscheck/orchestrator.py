@@ -267,6 +267,7 @@ class Orchestrator:
             "run.created",
             "system",
             {
+                **({"actor": self.settings.actor} if self.settings.actor else {}),
                 "question": question,
                 "dataset": dataset.name,
                 "dataset_sha256": dataset.sha256(),

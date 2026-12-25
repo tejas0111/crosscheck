@@ -513,6 +513,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            assurance=\"same-snapshot\","
     ),
     (
+        "actor-attribution-disabled",
+        "src/crosscheck/orchestrator.py",
+        '                **({"actor": self.settings.actor} if self.settings.actor else {}),',
+        '                ' + ' '.join([]),
+    ),
+    (
         "ranking-event-not-emitted",
         "src/crosscheck/orchestrator.py",
         '        self._emit_ranking(question, dataset, outcomes)',
