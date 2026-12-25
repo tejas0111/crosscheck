@@ -349,6 +349,35 @@ def verify_receipt(
             f"accepted methods: {', '.join(methods) or 'none'} (need sql and recompute)",
         )
     )
+    if receipt.model_derivation.get("sql"):
+        md_sql = str(receipt.model_derivation["sql"])
+        want = {k: v for k, v in (receipt.filters or {}).items() if k in FILTER_KEYS}
+        expected_md = lambda ds: float(  # noqa: E731
+            recompute_metric(ds, metric=receipt.metric, **want)["value"]
+        )
+        md_kwargs: dict[str, Any] = {}
+        md_sandbox = sql_sandbox if sql_sandbox is not None else SQLSandbox(dataset)
+        if hasattr(md_sandbox, "recompute_value"):
+            md_kwargs["recompute_spec"] = (receipt.metric, want)
+        try:
+            md_ok = md_sandbox.derives_value(
+                md_sql, receipt.answer.value, expected_md, **md_kwargs
+            )
+        except Exception:  # noqa: BLE001 - report, never crash the verifier
+            md_ok = False
+        finally:
+            if sql_sandbox is None:
+                md_sandbox.close()
+        checks.append(
+            Check(
+                "model.derivation-reexecuted",
+                md_ok,
+                "the model-proposed second derivation tracks the independent "
+                "recompute on challenge copies"
+                if md_ok
+                else "the model-proposed second derivation failed re-execution",
+            )
+        )
     values = [step.value for step in receipt.steps]
     checks.append(
         Check(

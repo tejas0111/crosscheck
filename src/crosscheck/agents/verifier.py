@@ -93,6 +93,26 @@ class Verifier(Agent):
                 if not self._can_fallback(exc):
                     raise
                 model_output = None
+            model_derivation: dict[str, Any] = {}
+            if model_output is not None and model_output.model_derivation.get("sql"):
+                # The model may propose an executable second derivation; it runs under
+                # the same read-only sandbox/guards and is sealed in the receipt, never
+                # allowed to replace the artifact-bound recompute value.
+                sql = str(model_output.model_derivation["sql"])
+                try:
+                    proposed = self.toolbox.run_sql(sql)
+                    derived = float(proposed.scalar() or 0.0)
+                    model_derivation = {
+                        "sql": sql,
+                        "value": derived,
+                        "agrees_with_recompute": within_tolerance(derived, independent),
+                        "agrees_with_analyst": within_tolerance(derived, proposal.value),
+                    }
+                except Exception as exc:  # noqa: BLE001 - failed derivation is evidence
+                    model_derivation = {
+                        "sql": sql,
+                        "error": f"{type(exc).__name__}: {exc}"[:300],
+                    }
             # Ground the model's prose in the artifact: the numbers are not its to change.
             challenge = (
                 model_output.model_copy(
@@ -107,7 +127,7 @@ class Verifier(Agent):
                 else Challenge(
                     agrees=agrees, value=independent, reasoning=reasoning, detail=evidence
                 )
-            )
+            ).model_copy(update={"model_derivation": model_derivation})
         else:
             challenge = Challenge(
                 agrees=agrees,

@@ -117,6 +117,9 @@ class Challenge(BaseModel):
     method: Literal["recompute"] = "recompute"
     reasoning: str = ""
     detail: dict[str, Any] = Field(default_factory=dict)
+    # Optional executable second derivation proposed by a model in online mode;
+    # sealed in the receipt and re-executed by verify_receipt.
+    model_derivation: dict[str, Any] = Field(default_factory=dict)
 
 
 class Ruling(BaseModel):
@@ -199,6 +202,7 @@ class Receipt(BaseModel):
     definition: str = ""
     oracle_sha256: str = ""
     assurance: str = ""  # same-snapshot | independent-source
+    model_derivation: dict[str, Any] = Field(default_factory=dict)
     receipt_hash: str = ""
     signature: str = ""
     signature_algorithm: str = ""
@@ -221,6 +225,8 @@ class Receipt(BaseModel):
             body.pop("oracle_sha256", None)
         if not self.assurance:
             body.pop("assurance", None)
+        if not self.model_derivation:
+            body.pop("model_derivation", None)
         return body
 
     def sealed(self) -> Receipt:

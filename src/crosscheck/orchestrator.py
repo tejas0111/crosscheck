@@ -1224,6 +1224,7 @@ class Orchestrator:
                 if (self.oracle_dataset or self.oracle_db)
                 else "same-snapshot"
             ),
+            model_derivation=challenge.model_derivation,
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(events))
             ),

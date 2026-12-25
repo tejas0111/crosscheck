@@ -81,7 +81,10 @@ def verifier_user(sub_question: str, proposal: Proposal, recompute: dict[str, An
         f"Analyst claim: {proposal.value} via SQL.\n"
         f"Your independent row-level computation returned this evidence:\n"
         f"{json.dumps(recompute, indent=2, default=str)}\n\n"
-        "Explain the agreement or disagreement from the evidence. Do not change the number."
+        "Explain the agreement or disagreement from the evidence. Do not change the number. "
+        "Optionally include 'model_derivation': {\"sql\": \"<read-only SELECT>\"} that "
+        "independently derives the check value using a different query shape than the "
+        "Analyst's; it will be executed in the sandbox and re-verified in the receipt."
     )
 
 

@@ -269,6 +269,40 @@ def test_a_model_sql_error_is_repaired_once():
     assert any("no such column" in prompt for prompt in gateway.prompts)
 
 
+def test_online_verifier_executes_a_model_proposed_independent_derivation():
+    """In online mode the model can propose a runnable second derivation."""
+    from crosscheck.receipts import verify_receipt
+
+    derivation = rigorous_revenue_sql(FILTERS)
+    base = ScriptedGateway()
+    original_complete = base.complete
+
+    def with_derivation(system: str, user: str):
+        response = original_complete(system, user)
+        if "You are the Verifier" in system:
+            body = json.loads(response.text)
+            body["model_derivation"] = {"sql": derivation}
+            return ModelResponse(text=json.dumps(body), model=response.model)
+        return response
+
+    base.complete = with_derivation  # type: ignore[method-assign]
+    events, runs = EventStore(), RunStore()
+    orchestrator = Orchestrator(Settings(model_base_url="http://scripted.invalid/v1"), events, runs)
+    gateway = base
+    orchestrator._gateway = lambda: gateway  # type: ignore[method-assign]
+    question = "What was net revenue in Q3 for enterprise customers?"
+    outcome = orchestrator.start(question, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.COMPLETED
+    receipt = runs.get_receipt(outcome.run_id)
+    assert receipt is not None
+    checks = verify_receipt(receipt, demo_dataset(), events=events)
+    assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+    assert receipt.model_derivation["agrees_with_recompute"] is True
+    assert receipt.model_derivation["value"] == pytest.approx(97653.58, abs=0.01)
+    assert any(c.name == "model.derivation-reexecuted" and c.ok for c in checks)
+    assert gateway.calls > 0
+
+
 def test_a_constant_sql_is_not_accepted_as_a_method():
     """A query that reads no table cannot be the analyst's method, even if it matches."""
     constant = json.dumps(
