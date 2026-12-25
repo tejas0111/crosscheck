@@ -316,6 +316,15 @@ def create_app(
             "datasets": len(warehouse.list()),
             "model": "online" if settings.online_model else "offline-policy",
             "model_name": settings.model_name if settings.online_model else "offline-policy",
+            "warehouse_backend": (
+                "postgres" if settings.postgres_dsn
+                else "duckdb" if settings.duckdb_path
+                else "in-memory-sqlite"
+            ),
+            "oracle_configured": bool(
+                settings.oracle_dataset or settings.oracle_pg_dsn
+            ),
+            "assurance_policy": "required" if settings.require_oracle else "optional",
         }
 
     @app.get("/api/stats")

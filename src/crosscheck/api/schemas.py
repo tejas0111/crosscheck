@@ -27,6 +27,9 @@ class HealthOut(BaseModel):
     datasets: int
     model: str
     model_name: str = ""
+    warehouse_backend: str = "in-memory-sqlite"
+    oracle_configured: bool = False
+    assurance_policy: str = "optional"
 
 
 class DatasetOut(BaseModel):

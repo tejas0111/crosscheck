@@ -241,6 +241,33 @@ def test_mutations_require_the_token_when_configured(guarded):
     assert ok.status_code == 200
 
 
+def test_health_reports_active_backend_and_oracle_policy(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api import create_app
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    app = create_app(
+        Settings(
+            postgres_dsn="postgresql:///crosscheck_oracle",
+            oracle_pg_dsn="postgresql:///crosscheck_oracle_bad",
+            require_oracle=True,
+        ),
+        EventStore(),
+        RunStore(),
+        warehouse,
+    )
+    with TestClient(app) as client:
+        body = client.get("/api/health").json()
+    assert body["warehouse_backend"] == "postgres"
+    assert body["oracle_configured"] is True
+    assert body["assurance_policy"] == "required"
+
+
 def test_read_only_token_permits_reads_and_verification_but_not_mutations(tmp_path):
     from fastapi.testclient import TestClient
 

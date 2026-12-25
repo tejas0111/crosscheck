@@ -4534,6 +4534,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 294 - health reports backend and oracle posture
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** `/api/health` now reports `warehouse_backend` (`postgres` / `duckdb` /
+  `in-memory-sqlite`), `oracle_configured`, and `assurance_policy` (`optional` /
+  `required`), so operators and judges can see the active verification posture
+  without reading env vars. API test added.
+- **Verify:** 578 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 133/133 (123 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
