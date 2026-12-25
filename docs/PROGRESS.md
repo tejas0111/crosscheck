@@ -4007,6 +4007,41 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 263 - panel round 79, clarify benchmark vs HTTP latency
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 79** (three fresh judges; veteran **7.10**, skeptical **6.45**
+  weighted, top 5%; sponsor pending): both cited the README's "median about
+  10 ms" headline as a potential overclaim against the 622 ms HTTP median.
+- **Fix (honesty):** README now explicitly separates the isolated in-process
+  microbench (~10 ms, dataset build excluded), a seed-size run with dataset
+  build (184 ms), and end-to-end HTTP latency (622 ms median / 1006 ms p95,
+  74 ms start latency, 6.0 runs/s, 60/60 receipts verified).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
+## Loop 264 - panel round 79, close numeric-string bypass and decimal fingerprint
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 79** (three fresh judges): weighted **6.85 / 7.10 / 6.45**,
+  rank **top 5-10%**.
+- **Fixed from the sponsor's reproduced derivation bypass, tests first:**
+  1. `CASE ... ELSE CAST('97653.58' AS REAL)` hid the answer in a string literal
+     that was masked before branch scanning. Branch detection now runs on
+     comment-stripped SQL with strings intact; `_answer_scale_literal` detects
+     numeric string literals >= 10 before masking strings for predicate/type
+     false-positive suppression.
+  2. `_perturbed_dataset` rounded numeric measures to 4 decimals while baseline
+     values use 2, giving a challenge-copy fingerprint. Now rounded to 2 decimals.
+  3. README now separates the ~10 ms isolated microbench from 184 ms seed-size
+     and 622 ms HTTP median latency (veteran's honesty finding).
+- **Verify:** 524 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 122/122 (112 killable); two new mutations killed.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

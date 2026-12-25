@@ -521,8 +521,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "predicate-literals-not-masked",
         "src/crosscheck/tools/sql.py",
-        "            _PREDICATE_LITERAL.sub(\" = 0\", _TYPE_SPEC.sub(\"NUMERIC\", text)),",
-        "            text,"
+        "            _PREDICATE_LITERAL.sub(\n                \" = 0\", _TYPE_SPEC.sub(\"NUMERIC\", _STRING.sub(\"''\", text))\n            ),",
+        "            _TYPE_SPEC.sub(\"NUMERIC\", _STRING.sub(\"''\", text)),"
     ),
     (
         "derivation-guard-single-probe",
@@ -537,6 +537,18 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         r'_SCALE_FACTOR = re.compile(r"(?!)")',
     ),
     (
+        "numeric-string-answer-unchecked",
+        "src/crosscheck/tools/sql.py",
+        '    if any(\n        abs(float(m.group(1))) >= 10.0 for m in _NUMERIC_STRING.finditer(expr)\n    ):\n        return True',
+        '    if False:\n        return True',
+    ),
+    (
+        "perturbed-decimal-fingerprint",
+        "src/crosscheck/tools/sql.py",
+        'clone[col] = round(float(value) * factor + shift, 2)',
+        'clone[col] = round(float(value) * factor + shift, 4)',
+    ),
+    (
         "scientific-literals-unchecked",
         "src/crosscheck/tools/sql.py",
         "        if _answer_scale_literal(match.group(1)):\n            return True",
@@ -545,8 +557,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "type-specs-masked-incorrectly",
         "src/crosscheck/tools/sql.py",
-        "            _PREDICATE_LITERAL.sub(\" = 0\", _TYPE_SPEC.sub(\"NUMERIC\", text)),",
-        "            _PREDICATE_LITERAL.sub(\" = 0\", text),"
+        "            _PREDICATE_LITERAL.sub(\n                \" = 0\", _TYPE_SPEC.sub(\"NUMERIC\", _STRING.sub(\"''\", text))\n            ),",
+        "            _PREDICATE_LITERAL.sub(\" = 0\", _STRING.sub(\"''\", text)),"
     ),
     (
         "literal-decimal-factor-unchecked",

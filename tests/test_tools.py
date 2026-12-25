@@ -25,6 +25,57 @@ def test_string_literals_do_not_trigger_the_forbidden_keyword_denylist():
         assert result.scalar() is not None
 
 
+def test_branch_predicates_and_type_specs_do_not_false_positive():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    rigorous = rigorous_revenue_sql(FILTERS)
+    ok = (
+        "SELECT CASE WHEN COUNT(*) > 0 THEN (CAST("
+        f"({rigorous}) AS DECIMAL(10,2)) + "
+        "(SELECT COUNT(*) FROM order_items WHERE unit_price > 10.00)) "
+        "ELSE 0 END FROM orders"
+    )
+    assert has_constant_case_branch(ok) is False
+    assert has_constant_case_branch(ok.replace("ELSE 0", "ELSE 97653.58")) is True
+
+
+def test_numeric_string_cast_branch_is_rejected():
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    rigorous = rigorous_revenue_sql(FILTERS)
+    sql = (
+        "SELECT CASE WHEN (SELECT COUNT(*) FROM orders) = 620 "
+        f"THEN ({rigorous}) ELSE CAST('97653.58' AS REAL) END FROM orders LIMIT 1"
+    )
+    assert has_constant_case_branch(sql) is True
+
+
+def test_perturbed_values_keep_baseline_decimal_precision():
+    """A decimal-place fingerprint would let canned SQL recognise challenge copies."""
+    from crosscheck.tools.sql import SQLSandbox
+
+    dataset = demo_dataset()
+    sandbox = SQLSandbox(dataset)
+    try:
+        perturbed = sandbox._perturbed_dataset()
+        for table, rows in dataset.tables.items():
+            numeric = {
+                c
+                for c in dataset.columns_for(table)
+                if any(
+                    isinstance(r.get(c), (int, float)) and not isinstance(r.get(c), bool)
+                    for r in rows
+                )
+            }
+            for row in perturbed.tables[table]:
+                for col in numeric:
+                    value = row.get(col)
+                    if value is not None:
+                        assert round(float(value), 2) == float(value)
+    finally:
+        sandbox.close()
+
+
 def test_scientific_notation_answer_construction_is_rejected():
     from crosscheck.tools.sql import has_constant_case_branch
 

@@ -31,6 +31,9 @@ _FORBIDDEN = re.compile(
     re.IGNORECASE,
 )
 _NUM_LITERAL = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?![\w.])")
+# A numeric answer hidden in a string literal and CAST to REAL/DECIMAL is still
+# a memorized literal: detect it before string masking.
+_NUMERIC_STRING = re.compile(r"'([-+]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)'")
 _STRING = re.compile(r"'(?:''|[^'])*'")
 # Type parameters such as DECIMAL(10,2) are schema declarations, not constants.
 _TYPE_SPEC = re.compile(
@@ -56,13 +59,19 @@ def _mask_non_answer_constants(text: str) -> str:
         " 1",
         _LIMIT_CLAUSE.sub(
             "LIMIT 0",
-            _PREDICATE_LITERAL.sub(" = 0", _TYPE_SPEC.sub("NUMERIC", text)),
+            _PREDICATE_LITERAL.sub(
+                " = 0", _TYPE_SPEC.sub("NUMERIC", _STRING.sub("''", text))
+            ),
         ),
     )
 
 
 def _answer_scale_literal(expr: str) -> bool:
-    """Any answer-scale numeric constant (int, decimal or exponent) in a branch."""
+    """Any answer-scale numeric constant (int, decimal, exponent or numeric string)."""
+    if any(
+        abs(float(m.group(1))) >= 10.0 for m in _NUMERIC_STRING.finditer(expr)
+    ):
+        return True
     return any(
         float(m.group(0)) >= 10.0
         for m in _NUM_LITERAL.finditer(_mask_non_answer_constants(expr))
@@ -103,12 +112,15 @@ def has_constant_case_branch(sql: str) -> bool:
     legitimate SQL: those queries are bound by two independent derivation probes
     against the independent recompute instead of being rejected by a blanket ban.
     """
-    masked = _STRING.sub("''", _COMMENT.sub(" ", sql))
-    for match in _CASE_BRANCH.finditer(masked):
+    # Keep string literals intact while locating branches so a numeric answer
+    # hidden in a CAST('...') string is still seen; _answer_scale_literal masks
+    # strings after checking for numeric-string constants.
+    uncommented = _COMMENT.sub(" ", sql)
+    for match in _CASE_BRANCH.finditer(uncommented):
         if _answer_scale_literal(match.group(1)):
             return True
-    for match in _IIF_CALL.finditer(masked):
-        for arg in _iif_args(masked, match.end())[1:]:
+    for match in _IIF_CALL.finditer(uncommented):
+        for arg in _iif_args(uncommented, match.end())[1:]:
             if _answer_scale_literal(arg):
                 return True
     return False
@@ -261,7 +273,9 @@ class SQLSandbox:
                     for col in numeric:
                         value = clone.get(col)
                         if isinstance(value, (int, float)) and not isinstance(value, bool):
-                            clone[col] = round(float(value) * factor + shift, 4)
+                            # Match the dataset's 2-decimal numeric formatting so a
+                            # challenge copy cannot be fingerprinted by decimal places.
+                            clone[col] = round(float(value) * factor + shift, 2)
                     if copy_index:
                         for col in columns:
                             if col == "id" or col.endswith("_id"):
