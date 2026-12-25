@@ -4747,6 +4747,24 @@ every skill used.
   checkpoint 8 at cycle 350; user-only steps remain public repo, hosted video,
   model API key, Devpost submit.
 
+## Loop 308 - verified period-over-period comparisons
+
+- **STOP check:** no STOP file; the loop continues.
+- **Upgrade:** new comparison question shape via the existing multi-part
+  protocol: planner decomposes "How much did <metric> change from Q2 to Q3 ..."
+  and "Compare <metric> in Q2 and Q3 ..." into two self-contained period parts;
+  each part must be separately accepted with its own receipt before the
+  orchestrator emits a sealed `comparison.computed` event (labels, values,
+  delta, pct_change, part receipt hashes). If either part escalates/fails, no
+  comparison is published and CLI/--json refuses to expose the lone period.
+- **Demo output (measured):** net revenue enterprise Q2 $51,367.48 -> Q3
+  $97,653.58, change +$46,286.10 (+90.11%), both receipts verified.
+- **Evidence:** commit `389a152`; 629 tests; verify.sh 6/6; mutation check
+  133/133; docs updated.
+- **Next cycle target:** expose `comparison` in API run detail + console display
+  (astra worker in progress), then checkpoint 8 planning; user-only steps
+  remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
