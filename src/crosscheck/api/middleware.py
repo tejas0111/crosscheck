@@ -134,13 +134,25 @@ class RateLimiter:
             return True
 
 
+def _permitted(role: str, method: str, path: str) -> bool:
+    if role == "admin" or method == "GET":
+        return True
+    if method != "POST":
+        return False
+    if re.fullmatch(r"/api/runs/[^/]+/verify", path):
+        return True
+    return role == "analyst" and (
+        path == "/api/runs" or re.fullmatch(r"/api/runs/[^/]+/resume", path) is not None
+    )
+
+
 class GovernanceMiddleware(BaseHTTPMiddleware):
     """Identity + headers + limits in one place.
 
     - adds X-Request-ID, timing headers and security headers to every response
     - rate-limits mutations (POST/DELETE) per client
     - optionally requires a bearer token for every /api route when
-      CROSSCHECK_API_TOKEN is set; /api/health stays public for probes, and the SSE
+      CROSSCHECK_TOKENS or CROSSCHECK_API_TOKEN is set; health stays public, and the SSE
       stream may take ?token= because EventSource cannot set headers
     """
 
@@ -155,12 +167,14 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         read_token: str = "",
         allow_local_datasets: bool = False,
         trust_proxy: bool = False,
+        tokens: list[tuple[str, str, str]] | None = None,
     ) -> None:
         super().__init__(app)
         self.metrics = metrics
         self.limiter = limiter
         self.api_token = api_token
         self.read_token = read_token
+        self.tokens = tokens or []
         self.allow_local_datasets = allow_local_datasets
         self.trust_proxy = trust_proxy
 
@@ -179,7 +193,29 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         method = request.method
         token = request_id_var.set(request_id)
         try:
-            if path.startswith("/api/") and path not in self.PUBLIC_API and self.api_token:
+            if path.startswith("/api/") and path not in self.PUBLIC_API and self.tokens:
+                scheme, _, value = request.headers.get("authorization", "").partition(" ")
+                supplied = value.strip() if scheme.lower() == "bearer" else ""
+                if not supplied and re.fullmatch(r"/api/runs/[^/]+/events", path):
+                    supplied = request.query_params.get("token", "")
+                candidate = supplied.encode()
+                identity = None
+                for label, role, secret in self.tokens:
+                    if hmac.compare_digest(candidate, secret.encode()):
+                        identity = (label, role)
+                if identity is None:
+                    return self._finish(
+                        JSONResponse({"detail": "unauthorized"}, status_code=401),
+                        request_id, started, method, path,
+                    )
+                request.state.actor, request.state.role = identity
+                if not _permitted(request.state.role, method, path):
+                    detail = f"role '{request.state.role}' may not {method} {path}"
+                    return self._finish(
+                        JSONResponse({"detail": detail}, status_code=403),
+                        request_id, started, method, path,
+                    )
+            elif path.startswith("/api/") and path not in self.PUBLIC_API and self.api_token:
                 header = request.headers.get("authorization", "")
                 supplied = header.removeprefix("Bearer ").strip()
                 if not supplied and path.startswith("/api/runs/") and path.endswith("/events"):
@@ -215,6 +251,7 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                 path.startswith("/api/datasets")
                 and method in {"POST", "PUT", "PATCH", "DELETE"}
                 and not self.api_token
+                and not self.tokens
                 and not self.allow_local_datasets
             ):
                 return self._finish(

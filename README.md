@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 682](https://img.shields.io/badge/tests-682%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 696](https://img.shields.io/badge/tests-696%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -305,7 +305,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **682 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
+- **696 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -443,11 +443,14 @@ Stated plainly, because an honest demo beats a polished claim:
    `CROSSCHECK_POSTGRES_DSN` runs the same pushdown inside a live PostgreSQL database
    (`docs/POSTGRES.md`); `--sqlite` forces the in-memory path.
 4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
-5. **Single-user deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
+5. **Single workspace deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
    because EventSource cannot set headers); `CROSSCHECK_READ_TOKEN` adds a scoped
-   read-only role (GET and receipt verification only). There is no multi-tenancy, and
-   load numbers come from one 4-vCPU box (`docs/LOADTEST.md`).
+   read-only role (GET and receipt verification only). `CROSSCHECK_TOKENS` adds named
+   multi-user roles (`admin`, `analyst`, `reader`) with constant-time token matching;
+   each authenticated run records its `actor` in `run.created`, and `GET /api/whoami`
+   reports the principal. Roles share one workspace - there is no tenant-level data
+   isolation - and load numbers come from one 4-vCPU box (`docs/LOADTEST.md`).
 6. **Net revenue is booked revenue by default.** Every order row counts regardless of
    `status`; a question that names one (`completed`, `cancelled`, `refunded`) filters
    both methods. The default is pinned by a contract test so the definition cannot

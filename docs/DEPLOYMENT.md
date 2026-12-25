@@ -56,6 +56,25 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_MAX_TOKENS` | `60000` | Per run |
 | `CROSSCHECK_MAX_WALL_SECONDS` | `120` | Per run |
 
+## Team access
+
+Set `CROSSCHECK_TOKENS` to comma- or semicolon-separated `label:role:token` entries:
+
+```sh
+export CROSSCHECK_TOKENS="alice:admin:${ADMIN_TOKEN},bob:analyst:${ANALYST_TOKEN},carol:reader:${READER_TOKEN}"
+```
+
+| Role | Permissions in the shared workspace |
+| --- | --- |
+| `reader` | Read all runs and datasets, verify receipts |
+| `analyst` | Reader permissions plus start and resume runs |
+| `admin` | All operations, including dataset uploads and deletions |
+
+Use unique bearer tokens and labels matching `[A-Za-z0-9_.-]{1,40}`. A nonempty list
+overrides `CROSSCHECK_API_TOKEN` and `CROSSCHECK_READ_TOKEN`. `GET /api/whoami`
+returns the authenticated label and role. `run.created` records the label as `actor`;
+direct runs use `CROSSCHECK_ACTOR` when set.
+
 ## Persistence and backup
 
 Everything that matters is in the SQLite file (`CROSSCHECK_DB`) plus uploaded datasets
@@ -83,7 +102,7 @@ middleware exports a cumulative sum and a count, not a histogram, so there is no
 
 The demo defaults are open on purpose. Before putting it on the public internet:
 
-1. Set `CROSSCHECK_API_TOKEN` (then every `/api` route requires `Authorization: Bearer
+1. Set `CROSSCHECK_TOKENS` or `CROSSCHECK_API_TOKEN` (then every `/api` route requires `Authorization: Bearer
    <token>`, except `/api/health`; the SSE stream also accepts `?token=` because
    EventSource cannot set headers).
 2. Lower `CROSSCHECK_RATE_LIMIT` for your traffic.

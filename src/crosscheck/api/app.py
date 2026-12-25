@@ -79,7 +79,9 @@ class RunManager:
         self._resuming: set[str] = set()
         self._resume_lock = threading.Lock()
 
-    def submit(self, request: RunRequest, run_id: str | None = None) -> str:
+    def submit(
+        self, request: RunRequest, run_id: str | None = None, actor: str | None = None
+    ) -> str:
         dataset = self.warehouse.get(request.dataset)  # raises DatasetError if unknown
         run_id = run_id or f"run_{uuid.uuid4().hex[:12]}"
         # Create the record before dispatching: POST latency must not depend on how busy
@@ -87,21 +89,21 @@ class RunManager:
         self.orchestrator.runs.create_run(
             run_id, request.question, dataset.name, self.orchestrator.config_for(dataset)
         )
-        self.pool.submit(self._execute, run_id, request.question, request.pace_ms, dataset)
+        self.pool.submit(self._execute, run_id, request.question, request.pace_ms, dataset, actor)
         return run_id
 
-    def submit_resume(self, run_id: str) -> bool:
+    def submit_resume(self, run_id: str, actor: str | None = None) -> bool:
         """Queue a resume; False if one is already in flight for this run."""
         with self._resume_lock:
             if run_id in self._resuming:
                 return False
             self._resuming.add(run_id)
-        self.pool.submit(self._resume, run_id)
+        self.pool.submit(self._resume, run_id, actor)
         return True
 
-    def _resume(self, run_id: str) -> RunOutcome | None:
+    def _resume(self, run_id: str, actor: str | None = None) -> RunOutcome | None:
         try:
-            return self.orchestrator.resume(run_id)
+            return self.orchestrator.resume(run_id, actor=actor)
         except Exception:  # noqa: BLE001 - already recorded as run.failed events
             return None
         finally:
@@ -109,11 +111,15 @@ class RunManager:
                 self._resuming.discard(run_id)
 
     def _execute(
-        self, run_id: str, question: str, pace_ms: int, dataset: Dataset
+        self, run_id: str, question: str, pace_ms: int, dataset: Dataset, actor: str | None = None
     ) -> list[RunOutcome] | None:
         try:
             # A multi-part plan runs each part as its own verified run, in order; the
             # parts are {run_id}-p1, -p2 ... and the first run's plan lists them.
+            if actor:
+                return self.orchestrator.start_all(
+                    question, dataset, pace_ms=pace_ms, run_id=run_id, actor=actor
+                )
             return self.orchestrator.start_all(
                 question, dataset, pace_ms=pace_ms, run_id=run_id
             )
@@ -142,6 +148,7 @@ def create_app(
     warehouse: Warehouse | None = None,
 ) -> FastAPI:
     settings = settings or Settings()
+    tokens = settings.parsed_tokens()
     events = events or EventStore(settings.db_path)
     runs = runs or RunStore(settings.db_path)
     warehouse = warehouse or default_warehouse(settings)
@@ -191,6 +198,7 @@ def create_app(
         metrics=metrics,
         limiter=RateLimiter(limit=settings.rate_limit),
         api_token=settings.api_token,
+        tokens=tokens,
         read_token=settings.read_token,
         allow_local_datasets=settings.allow_local_datasets,
         trust_proxy=settings.trust_proxy,
@@ -310,6 +318,13 @@ def create_app(
         return {"deleted": name}
 
     # -- api -------------------------------------------------------------------
+    @app.get("/api/whoami")
+    def whoami(request: Request) -> dict[str, str]:
+        return {
+            "actor": getattr(request.state, "actor", ""),
+            "role": getattr(request.state, "role", ""),
+        }
+
     @app.get("/api/health", response_model=HealthOut)
     def health() -> dict[str, Any]:
         default = warehouse.default()
@@ -374,6 +389,7 @@ def create_app(
     @app.post("/api/runs", response_model=RunCreatedOut, responses=MUTATION_ERRORS)
     def create_run(
         request: RunRequest,
+        http_request: Request,
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> dict[str, Any]:
         if not warehouse.exists(request.dataset):
@@ -389,7 +405,7 @@ def create_app(
                 return {"run_id": run_id, "status": "replayed", "replayed": True}
         else:
             run_id = candidate
-        manager.submit(request, run_id=run_id)
+        manager.submit(request, run_id=run_id, actor=getattr(http_request.state, "actor", ""))
         return {"run_id": run_id, "status": "started", "replayed": False}
 
     @app.get("/api/runs", response_model=list[RunRecordOut])
@@ -436,13 +452,15 @@ def create_app(
             409: {"model": ErrorOut, "description": "Run finished or already resuming"},
         },
     )
-    def resume_run(run_id: str) -> dict[str, Any]:
+    def resume_run(run_id: str, request: Request) -> dict[str, Any]:
         record = runs.get_run(run_id)
         if record is None:
             raise HTTPException(status_code=404, detail="run not found")
         if record["status"] in TERMINAL:
             raise HTTPException(status_code=409, detail="run already finished")
-        if not manager.submit_resume(run_id):
+        actor = getattr(request.state, "actor", "")
+        queued = manager.submit_resume(run_id, actor) if actor else manager.submit_resume(run_id)
+        if not queued:
             raise HTTPException(status_code=409, detail="run is already resuming")
         return {"run_id": run_id, "status": "resuming", "answer": None}
 

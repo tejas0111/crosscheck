@@ -4901,6 +4901,26 @@ every skill used.
   panel after next substantive change; user-only steps remain public repo,
   hosted video, model API key, submit.
 
+## Loop 317 - multi-token RBAC, actor attribution, /api/whoami
+
+- **STOP check:** no STOP file; the loop continues.
+- **Upgrade (astra, answers the recurring single-user/auth judge flaw):**
+  `CROSSCHECK_TOKENS="label:role:token,..."` with roles admin (all), analyst
+  (reads, start/resume/verify runs; no dataset mutation), reader (reads +
+  receipt verify). Constant-time token matching; wrong role 403 with explicit
+  message; parsed/malformed config fails fast with actionable ValueError.
+  Authenticated runs pass the label through `start_all`/`resume` so
+  `run.created` records `actor`; `GET /api/whoami` returns
+  `{"actor":"bob","role":"analyst"}`. Legacy `CROSSCHECK_API_TOKEN` /
+  `CROSSCHECK_READ_TOKEN` behavior unchanged. Scope is a shared workspace, not
+  tenant data isolation (documented honestly).
+- **Evidence:** 696 tests (14 new RBAC/token tests + regression fix for
+  duplicate-resume 409 ordering); verify.sh 6/6 PASS; mutate check 133/133;
+  docs/DEPLOYMENT.md updated.
+- **Next cycle target:** checkpoint 8 at cycle 350 (drafting now); fresh
+  3-judge panel after next commit; user-only steps remain public repo, hosted
+  video, real model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

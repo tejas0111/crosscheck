@@ -238,6 +238,7 @@ class Orchestrator:
         pace_ms: int | None,
         run_id: str | None,
         part: str = "",
+        actor: str | None = None,
     ) -> _Ctx:
         if self.settings.postgres_dsn:
             # Identity and artifact hashes bind to the live PostgreSQL contents;
@@ -270,6 +271,7 @@ class Orchestrator:
             "system",
             {
                 **({"actor": self.settings.actor} if self.settings.actor else {}),
+                **({"actor": actor} if actor else {}),
                 "question": question,
                 "dataset": dataset.name,
                 "dataset_sha256": dataset.sha256(),
@@ -341,8 +343,9 @@ class Orchestrator:
         pace_ms: int | None = None,
         run_id: str | None = None,
         _remaining: list[SubQuestion] | None = None,
+        actor: str | None = None,
     ) -> RunOutcome:
-        ctx = self._new_run(question, dataset, pace_ms, run_id)
+        ctx = self._new_run(question, dataset, pace_ms, run_id, actor=actor)
         deps = self._open(ctx)
         facts = RunFacts(max_retries=self.settings.max_retries)
 
@@ -377,9 +380,10 @@ class Orchestrator:
         pace_ms: int | None = None,
         run_id: str | None = None,
         part: str = "",
+        actor: str | None = None,
     ) -> RunOutcome:
         """Run one already-planned part of a larger question as its own verified run."""
-        ctx = self._new_run(sub_question.question, dataset, pace_ms, run_id, part=part)
+        ctx = self._new_run(sub_question.question, dataset, pace_ms, run_id, part=part, actor=actor)
         deps = self._open(ctx)
         facts = RunFacts(max_retries=self.settings.max_retries)
 
@@ -402,6 +406,7 @@ class Orchestrator:
         dataset: Dataset,
         pace_ms: int | None = None,
         run_id: str | None = None,
+        actor: str | None = None,
     ) -> list[RunOutcome]:
         """Answer every part of a plan, one verified run per part, in order.
 
@@ -417,6 +422,7 @@ class Orchestrator:
             pace_ms=pace_ms,
             run_id=run_id,
             _remaining=remaining,
+            actor=actor,
         )
         outcomes = [first]
         while remaining:
@@ -428,6 +434,7 @@ class Orchestrator:
                     pace_ms=pace_ms,
                     run_id=f"{first.run_id}-p{len(outcomes)}",
                     part=str(len(outcomes) + 1),
+                    actor=actor,
                 )
             )
         if len(outcomes) == 2 and is_comparison_question(question):
@@ -537,7 +544,7 @@ class Orchestrator:
             {"direction": direction, "dimension": dimension, "ranking": rows},
         )
 
-    def resume(self, run_id: str) -> RunOutcome:
+    def resume(self, run_id: str, actor: str | None = None) -> RunOutcome:
         """Continue a crashed run from its event log (replay-based).
 
         Completed steps are read back from the log instead of being redone; only the
@@ -564,6 +571,9 @@ class Orchestrator:
 
         question = run["question"]
         dataset = self._dataset_for_run(run)
+        if not events:
+            # The API persisted the record but the worker never began planning.
+            return self.start(question, dataset, run_id=run_id, actor=actor)
         ctx = _Ctx(run_id=run_id, question=question, dataset=dataset, pace_ms=self.settings.pace_ms)
         created = next((event for event in events if event.type == "run.created"), None)
         expected_sha = str((created.payload or {}).get("dataset_sha256", "")) if created else ""
@@ -587,7 +597,10 @@ class Orchestrator:
         deps = self._deps(ctx, budget)
         plan = self._plan_from(events) or deps.planner.plan(question)
         critique = self._last_critique(events)
-        self._emit(ctx, "run.resumed", "protocol", {"from": status.value})
+        self._emit(
+            ctx, "run.resumed", "protocol",
+            {"from": status.value, **({"actor": actor} if actor else {})},
+        )
         try:
             return self._resume_from(ctx, deps, facts, plan, status, critique)
         except BudgetExceeded as exc:

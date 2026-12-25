@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -63,6 +64,29 @@ class Settings:
     # Presentation pacing for recorded demos (0 = real speed).
     pace_ms: int = _int("CROSSCHECK_PACE_MS", 0)
     web_dir: Path = field(default_factory=lambda: Path(os.environ.get("CROSSCHECK_WEB", "web")))
+    tokens: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_TOKENS", ""), repr=False)
+
+    def parsed_tokens(self) -> list[tuple[str, str, str]]:
+        entries: list[tuple[str, str, str]] = []
+        seen: set[str] = set()
+        for index, raw in enumerate(re.split(r"[,;]", self.tokens), 1):
+            if not raw.strip():
+                continue
+            match = re.fullmatch(
+                r"([A-Za-z0-9_.-]{1,40}):(admin|analyst|reader):([^:\s]+)", raw.strip()
+            )
+            if not match:
+                raise ValueError(
+                    f"CROSSCHECK_TOKENS entry {index}: expected label:role:token "
+                    "(label [A-Za-z0-9_.-]{1,40}, role admin/analyst/reader, "
+                    "nonempty token without whitespace or colons)"
+                )
+            label, role, token = match.groups()
+            if token in seen:
+                raise ValueError(f"CROSSCHECK_TOKENS entry {index}: use a unique token")
+            seen.add(token)
+            entries.append((label, role, token))
+        return entries
 
     def approved_definition_set(self) -> set[str]:
         from .definition_policy import parse_approved_definitions
