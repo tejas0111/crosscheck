@@ -501,6 +501,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "oracle-source-veto-disabled",
+        "src/crosscheck/orchestrator.py",
+        '        if self.oracle_dataset is not None:\n            oracle_value = float(',
+        '        if False:\n            oracle_value = float(',
+    ),
+    (
         "external-reconciliation-veto-disabled",
         "src/crosscheck/orchestrator.py",
         "        if certified is not None and not within_tolerance(value, certified):",

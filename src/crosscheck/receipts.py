@@ -168,6 +168,7 @@ def verify_receipt(
     events: Any | None = None,
     approved_definitions: set[str] | None = None,
     reconciliation: dict[str, Any] | None = None,
+    oracle: Dataset | None = None,
 ) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -299,6 +300,28 @@ def verify_receipt(
                 f"{receipt.answer.value:,.2f}",
             )
         )
+    if receipt.oracle_sha256:
+        present = oracle is not None and oracle.sha256() == receipt.oracle_sha256
+        checks.append(
+            Check(
+                "oracle.present",
+                present,
+                f"receipt binds independent oracle {receipt.oracle_sha256[:16]}...",
+            )
+        )
+        if present and oracle is not None:
+            want = {k: v for k, v in (receipt.filters or {}).items() if k in FILTER_KEYS}
+            oracle_value = float(
+                recompute_metric(oracle, metric=receipt.metric, **want)["value"]
+            )
+            checks.append(
+                Check(
+                    "oracle.source-agrees",
+                    within_tolerance(receipt.answer.value, oracle_value),
+                    f"independent oracle {oracle_value:,.2f} vs receipt "
+                    f"{receipt.answer.value:,.2f}",
+                )
+            )
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

@@ -4180,6 +4180,27 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 272 - panel round 87, source-independent oracle dataset
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 87** (three fresh `iceman-contributor-free` judges on `23ff0f3`):
+  sponsor **5.15**, skeptical **5.55**, rank **top 25-40%**; all confirmed 5/5
+  verify and the CLI dispute→receipt flow, and repeated the source-independence
+  objection ("recompute walks the same loaded dataset").
+- **Built, tests first (the strongest local answer to that objection):**
+  `CROSSCHECK_ORACLE_DATASET` loads a separately extracted CSV/SQLite dataset;
+  before acceptance the answer must agree with the canonical recompute over that
+  oracle, its `sha256` is sealed in the receipt (`oracle_sha256`), and
+  `verify_receipt` across CLI/API/MCP enforces `oracle.present` and
+  `oracle.source-agrees`. Disagreeing or missing oracles fail closed.
+  `tests/test_oracle_source.py` and a killed mutation cover both paths;
+  documented in README, SECURITY.md, SUBMISSION.md, .env.example.
+- **Verify:** 552 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 126/126 (116 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

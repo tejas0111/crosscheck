@@ -36,7 +36,10 @@ can re-run.**
   recompute for built-in metrics into DuckDB, cutting that to **2.18 s / 304 MB**
   (`docs/SCALE.md`, `docs/DUCKDB.md`). No live Postgres/Snowflake connector, and the
   default path is still in-memory - stated honestly in `README.md`.
-- Optional `CROSSCHECK_RECONCILIATION` lets a dataset owner supply externally certified
+- Source independence is operator-configurable: `CROSSCHECK_ORACLE_DATASET` requires
+  acceptance and `verify_receipt` to agree with an independently extracted
+  CSV/SQLite ledger dataset (`oracle_sha256` sealed in the receipt), and
+  `CROSSCHECK_RECONCILIATION` lets a dataset owner supply externally certified
   GL/ledger totals that veto acceptance and fail receipt verification on mismatch;
   no external oracle is shipped with the demo (`SECURITY.md`).
 - A live deployment and three narrated videos (the links are at the end).
@@ -139,7 +142,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 550 tests at 94% line coverage, including tamper detection,
+- A working protocol with 552 tests at 94% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.

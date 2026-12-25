@@ -50,6 +50,9 @@ class Settings:
     receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")
     approved_definitions: str = os.environ.get("CROSSCHECK_APPROVED_DEFINITIONS", "")
     reconciliation_path: str = os.environ.get("CROSSCHECK_RECONCILIATION", "")
+    # An independently extracted dataset (CSV dir/file or SQLite file) whose
+    # canonical recompute must agree with the answer before acceptance.
+    oracle_dataset: str = os.environ.get("CROSSCHECK_ORACLE_DATASET", "")
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).
@@ -65,6 +68,16 @@ class Settings:
         from .reconciliation import load_reconciliation
 
         return load_reconciliation(self.reconciliation_path)
+
+    def load_oracle(self):
+        """Load the configured independent oracle dataset, or None."""
+        if not self.oracle_dataset:
+            return None
+        from pathlib import Path
+
+        from .dataset import load_dataset
+
+        return load_dataset(Path(self.oracle_dataset))
 
     @property
     def online_model(self) -> bool:

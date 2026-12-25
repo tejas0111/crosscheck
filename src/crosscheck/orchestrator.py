@@ -85,6 +85,7 @@ class _Ctx:
     pace_ms: int = 0
     part: str = ""
     reconciliation_reason: str = ""
+    oracle_reason: str = ""
 
 
 @dataclass
@@ -121,6 +122,7 @@ class Orchestrator:
         self.events = events
         self.runs = runs
         self.warehouse = warehouse
+        self.oracle_dataset = settings.load_oracle()
         if settings.metric_contracts:
             from .metric_contracts import load_contracts
 
@@ -1161,6 +1163,7 @@ class Orchestrator:
             },
             model_mode=model_mode,
             definition=definition_for(sub_question.metric),
+            oracle_sha256=self.oracle_dataset.sha256() if self.oracle_dataset else "",
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(events))
             ),
@@ -1242,6 +1245,18 @@ class Orchestrator:
                 f"total ({certified:,.2f})"
             )
             return False
+        if self.oracle_dataset is not None:
+            oracle_value = float(
+                recompute_metric(
+                    self.oracle_dataset, metric=sub_question.metric, **want
+                )["value"]
+            )
+            if not within_tolerance(value, oracle_value):
+                ctx.oracle_reason = (
+                    f"the answer disagrees with the independently extracted oracle "
+                    f"dataset ({oracle_value:,.2f})"
+                )
+                return False
         kwargs: dict[str, Any] = {}
         if hasattr(deps.toolbox.sql, "recompute_value"):
             kwargs["recompute_spec"] = (sub_question.metric, want)
@@ -1256,6 +1271,7 @@ class Orchestrator:
             "protocol",
             {
                 "reason": ctx.reconciliation_reason
+                or ctx.oracle_reason
                 or (
                     "the SQL does not derive the answer from dataset rows "
                     "on challenge copies"

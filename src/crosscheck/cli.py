@@ -108,6 +108,7 @@ def _verify(args: argparse.Namespace) -> int:
             events=EventStore(args.db) if args.db else None,
             approved_definitions=settings.approved_definition_set() or None,
             reconciliation=settings.reconciliation_totals() or None,
+            oracle=settings.load_oracle(),
         )
     finally:
         if sql_sandbox is not None:

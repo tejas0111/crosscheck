@@ -1,0 +1,69 @@
+"""An independently extracted ledger/oracle dataset can veto an accepted answer."""
+
+from __future__ import annotations
+
+import copy
+
+from crosscheck.config import Settings
+from crosscheck.dataset import demo_dataset
+from crosscheck.events import EventStore
+from crosscheck.models import RunStatus
+from crosscheck.orchestrator import Orchestrator
+from crosscheck.receipts import verify_receipt
+from crosscheck.store import RunStore
+
+QUESTION = "What was net revenue in Q3 for enterprise customers?"
+
+
+def _different_extract(root) -> str:
+    """A second extract of the same business with one extra Q3 enterprise item."""
+    other = copy.deepcopy(demo_dataset())
+    other.tables["order_items"].append(
+        {"order_id": "O-9999", "qty": 2, "unit_price": 100.0, "product_id": "P"}
+    )
+    other.tables["orders"].append(
+        {
+            "order_id": "O-9999",
+            "segment": "enterprise",
+            "created_at": "2026-08-15",
+            "status": "completed",
+            "region": "NA",
+        }
+    )
+    other.write_csvs(root / "oracle")
+    return str(root / "oracle")
+
+
+def test_independent_oracle_disagreement_prevents_a_receipt(tmp_path):
+    oracle_path = _different_extract(tmp_path)
+    settings = Settings(oracle_dataset=oracle_path)
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(settings, events, runs).start(
+        QUESTION, demo_dataset(), pace_ms=0
+    )
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None
+    assert runs.get_receipt(outcome.run_id) is None
+    assert any(
+        e.type == "run.escalated" and "oracle" in str(e.payload)
+        for e in events.read(outcome.run_id)
+    )
+
+
+def test_matching_oracle_is_sealed_and_verified(tmp_path):
+    base = demo_dataset()
+    base.write_csvs(tmp_path / "oracle")
+    oracle_path = str(tmp_path / "oracle")
+    settings = Settings(oracle_dataset=oracle_path)
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(settings, events, runs).start(QUESTION, base, pace_ms=0)
+    assert outcome.status is RunStatus.COMPLETED
+    receipt = runs.get_receipt(outcome.run_id)
+    assert receipt is not None
+    assert receipt.oracle_sha256 == base.sha256()
+    checks = verify_receipt(receipt, base, oracle=base)
+    assert all(check.ok for check in checks), [c.line() for c in checks if not c.ok]
+
+    # A receipt demanding an oracle cannot verify without the oracle dataset.
+    missing = verify_receipt(receipt, base, oracle=None)
+    assert any(c.name == "oracle.present" and not c.ok for c in missing)

@@ -175,6 +175,7 @@ class MCPServer:
             key=self.settings.receipt_key,
             approved_definitions=self.settings.approved_definition_set() or None,
             reconciliation=self.settings.reconciliation_totals() or None,
+            oracle=self.settings.load_oracle(),
         )
         return {
             "ok": all(check.ok for check in checks),

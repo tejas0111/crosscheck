@@ -197,6 +197,7 @@ class Receipt(BaseModel):
     # Actual execution provenance: offline-policy, online, or online-fallback.
     model_mode: str = ""
     definition: str = ""
+    oracle_sha256: str = ""
     receipt_hash: str = ""
     signature: str = ""
     signature_algorithm: str = ""
@@ -215,6 +216,8 @@ class Receipt(BaseModel):
             body.pop("model_mode", None)
         if not self.definition:
             body.pop("definition", None)
+        if not self.oracle_sha256:
+            body.pop("oracle_sha256", None)
         return body
 
     def sealed(self) -> Receipt:
