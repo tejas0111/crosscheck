@@ -4410,6 +4410,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 285 - PostgreSQL service in CI
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** `.github/workflows/ci.yml` `test` job now runs a `postgres:17`
+  service container, installs `[dev,signing,duckdb,postgres]`, provisions three
+  databases (`crosscheck_test`, `crosscheck_oracle`, `crosscheck_oracle_bad`),
+  and passes their DSNs so the PostgreSQL pushdown and source-independent
+  oracle integration tests run in CI on Python 3.11 and 3.12. Verified the
+  exact DSN/test combination locally: 7/7 integration tests pass.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
