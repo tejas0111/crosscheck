@@ -4250,6 +4250,28 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 276 - panel round 91, plateau diagnosis
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 91** (three fresh `iceman-contributor-free` judges on `ac5925b`):
+  weighted **5.25 / 5.95 / 5.85**, rank **top 20-30%**. All confirmed 555
+  tests collected, protocol invariants, and CLI receipt verification; several
+  did not wait for `scripts/verify.sh` (backgrounded past 120s under heavy
+  CPU contention from another repo on this 4-vCPU box), which depressed
+  Execution scores.
+- **Strategy note (no score gain in ~10 iceman cycles):** local product depth
+  has grown substantially (streaming DuckDB recompute, multi-table + arbitrary
+  CSV contracts, source-independent oracle + mandatory oracle policy, real
+  HTTP online-path integration), yet scores remain ~5.2-6.7 because the three
+  dominant objections are genuinely external to local code: (1) no published
+  GitHub repo / hosted video / durable deployment, (2) no real LLM API key or
+  model-backed evaluation, (3) no live Postgres/Snowflake warehouse server.
+  Continuing the loop and checkpoint 7, while keeping those user-only blockers
+  explicit; no fabricated results or claims will be used to chase scores.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
