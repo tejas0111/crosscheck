@@ -54,6 +54,33 @@ def test_events_hash_changes_with_content():
     assert store.events_hash("run_1") != first
 
 
+def test_concurrent_process_appends_keep_a_valid_hash_chain(tmp_path):
+    """Two processes racing on seq must retry with a fresh read, not corrupt the chain."""
+    import multiprocessing
+
+    db = str(tmp_path / "shared.db")
+
+    def worker(count: int) -> None:
+        store = EventStore(db)
+        for i in range(count):
+            store.append("run_shared", "step", "system", {"worker": count, "i": i})
+        store.close()
+
+    procs = [multiprocessing.Process(target=worker, args=(20,)) for _ in range(2)]
+    for proc in procs:
+        proc.start()
+    for proc in procs:
+        proc.join(timeout=30)
+        assert proc.exitcode == 0
+
+    store = EventStore(db)
+    events = store.read("run_shared")
+    assert len(events) == 40
+    assert [e.seq for e in events] == list(range(1, 41))
+    assert store.verify_chain("run_shared") is True
+    store.close()
+
+
 def test_counts_by_type():
     store = EventStore()
     store.append("run_1", "a", "system", {})

@@ -537,6 +537,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         r'_SCALE_FACTOR = re.compile(r"(?!)")',
     ),
     (
+        "append-retry-reuses-stale-seq",
+        "src/crosscheck/events.py",
+        '                    seq = int(row["seq"]) + 1 if row else 1',
+        '                    seq = seq + 1',
+    ),
+    (
         "numeric-string-answer-unchecked",
         "src/crosscheck/tools/sql.py",
         '    if any(\n        abs(float(m.group(1))) >= 10.0 for m in _NUMERIC_STRING.finditer(expr)\n    ):\n        return True',

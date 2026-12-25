@@ -4042,6 +4042,23 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 265 - panel round 80, prove concurrent WAL chain integrity
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 80** (three fresh judges): weighted **6.60 / 6.85 / 6.45**,
+  rank **top 5-10%**.
+- **Investigated sponsor's engineering nit:** the claim that `events.py:74-105`
+  computes `seq/prev_hash/ts/digest` outside the `IntegrityError` retry loop was
+  a misread — all four are recomputed inside the loop on every attempt. Added
+  a two-process, 40-append contention regression test proving sequential seq
+  (1..40) and `verify_chain() == True`, plus a mutation locking fresh seq reads
+  on retry. No production change needed for this nit.
+- **Verify:** 525 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 123/123 (113 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
