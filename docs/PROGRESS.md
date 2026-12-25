@@ -4222,6 +4222,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 274 - panel round 89, live endpoint restoration
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 89** (three fresh `iceman-contributor-free` judges on `ba54d3f`):
+  weighted **6.00 / (veteran) / 5.25**, rank **top 15-20%**. Both confirmed
+  554-test suite passing and CLI `RECEIPT VERIFIED`; one judge hit a 502 on the
+  live URL because the server process had received a graceful SIGTERM at
+  14:03:41 UTC. Restarted `crosscheck serve --port 8000` and confirmed
+  `/api/health` 200 (`model: offline-policy`).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
