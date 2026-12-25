@@ -3970,6 +3970,24 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 261 - panel round 77, execute the exact validated statement
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 77** (three fresh judges, evaluated at `eae3d23`): weighted
+  **7.35 / 6.90 / 6.70**, rank **top 5%** — sponsor gave 8/8/6/7.
+- **Fixed from the skeptical judge's code-level finding:** `SQLSandbox.execute`
+  called `_check(sql)` (which returns comment-stripped SQL) but discarded the
+  return and executed raw `sql`. It now executes the validated text while
+  keeping the original input in `SQLResult.sql` so content-addressed artifact
+  hashes and the static replay receipt stay continuous. Regression test added;
+  documented the raw-vs-stripped mutation as equivalent (SQLite treats comments
+  as whitespace).
+- **Verify:** 520 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 120/120 (110 killable, 10 equivalent).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

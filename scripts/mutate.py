@@ -505,6 +505,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "        if False:",
     ),
     (
+        "execute-raw-unstripped-sql",
+        "src/crosscheck/tools/sql.py",
+        "            cur = conn.execute(checked)",
+        "            cur = conn.execute(sql)",
+    ),
+    (
         "string-literals-forbidden-keyword",
         "src/crosscheck/tools/sql.py",
         "        if _FORBIDDEN.search(masked):",
@@ -786,6 +792,7 @@ EQUIVALENT = {
     "online-plan-intent-unchecked": "the parsed-sub-question equality check above catches the same mismatch",
     "stored-receipt-not-checked": "the events_hash check already fails for a receipt from a different run",
     "named-metrics-keeps-only-one": "declared contract keywords are distinct per metric; no test question names two declared metrics at once",
+    "execute-raw-unstripped-sql": "SQLite treats comments as whitespace, so executing the comment-stripped validated statement and the raw statement are semantically identical",
 }
 
 

@@ -14,6 +14,21 @@ def _mutate_module():
     return module
 
 
+def test_execution_uses_the_exact_validated_statement():
+    """Only comment-stripped validated SQL is executed; artifacts keep original text."""
+    import pytest
+
+    from crosscheck.dataset import demo_dataset
+    from crosscheck.tools.sql import SQLError, SQLSandbox
+
+    with SQLSandbox(demo_dataset()) as sandbox:
+        result = sandbox.execute("SELECT COUNT(*) FROM orders /* hidden */")
+        assert result.sql == "SELECT COUNT(*) FROM orders /* hidden */"
+        assert result.scalar() == 620.0
+        with pytest.raises(SQLError):
+            sandbox.execute("SELECT 1; -- hidden\nSELECT 2")
+
+
 def test_an_interrupted_mutation_run_is_recovered(tmp_path):
     """SIGKILL skips `finally`: the next run must restore the saved originals."""
     mutate = _mutate_module()

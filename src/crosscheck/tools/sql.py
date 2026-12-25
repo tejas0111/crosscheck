@@ -370,7 +370,7 @@ class SQLSandbox:
 
     # -- execution -------------------------------------------------------------
     def execute(self, sql: str) -> SQLResult:
-        self._check(sql)
+        checked = self._check(sql)
         started = time.monotonic()
         deadline = started + self._time_limit_s
         conn = self._connection()
@@ -379,7 +379,7 @@ class SQLSandbox:
                 return 1 if time.monotonic() > deadline else 0
 
             conn.set_progress_handler(progress, 2000)
-            cur = conn.execute(sql)
+            cur = conn.execute(checked)
             columns = [d[0] for d in cur.description] if cur.description else []
             fetched = cur.fetchmany(self._row_limit + 1)
             truncated = len(fetched) > self._row_limit
@@ -389,6 +389,8 @@ class SQLSandbox:
         finally:
             # Never leak this call's deadline into the next query on the same connection.
             conn.set_progress_handler(None, 0)
+        # Record the original statement for content-addressed artifact hashes;
+        # only the comment-stripped `checked` text is ever executed.
         return SQLResult(
             sql=sql,
             columns=columns,
