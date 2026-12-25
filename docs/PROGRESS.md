@@ -4633,6 +4633,18 @@ every skill used.
 - **Next cycle target:** continue the loop; checkpoint 8 at cycle 350; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 302 - align FAQ and README capability claims
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** README step 6 and FAQ §3b still claimed rankings and relative dates were
+  refused, contradicting the shipped decomposition/ranking/relative-period
+  features; updated both to state exact supported coverage (segment/region/status
+  grouping, by-month decomposition, highest/lowest rankings, dataset-relative
+  periods). Audit 32/32 references resolve.
+- **Next cycle target:** continue the loop; checkpoint 8 at cycle 350; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

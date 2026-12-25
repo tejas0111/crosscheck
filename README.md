@@ -47,8 +47,10 @@ before anything reaches the user.
 5. **Retry or escalate.** The analyst retries with the critique. When the budget is gone, the
    run ends `ESCALATED` and **publishes nothing**.
 6. **Refuse what it cannot check.** A question that names no verifiable metric - or asks for
-   a ranking, a trend, a rate, or a grouping other than by segment - is refused with an
-   explanation instead of being answered as some other number. Relative periods
+   a trend, a rate, or an unsupported grouping/ranking - is refused with an explanation
+   instead of being answered as some other number. Supported decompositions: by segment,
+   region or status; by month in a named year; highest/lowest segment/region rankings.
+   Relative periods
    (`last quarter`, `this month`, `last year`) resolve from the **dataset's latest date**,
    never wall-clock time, and the receipt seals the exact ISO period.
 7. **One claim per run, every part answered.** A run ends in `ACCEPTED`, so a multi-part plan
