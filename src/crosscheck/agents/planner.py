@@ -9,6 +9,7 @@ from ..dataset import SEGMENTS
 from ..intent import (
     UnsupportedQuestion,
     check_supported,
+    dataset_reference_date,
     dataset_years,
     named_metrics,
     parse_filters,
@@ -36,10 +37,12 @@ def _default_year(dataset) -> int | None:
     return next(iter(years)) if len(years) == 1 else None
 
 
-def _parse_if_possible(question: str, pack: MetricPack, default_year: int | None):
+def _parse_if_possible(
+    question: str, pack: MetricPack, default_year: int | None, reference_date: str | None
+):
     """Parse a model-written sub-question when it carries enough detail to check."""
     try:
-        return parse_intent(question, pack.metrics, default_year)
+        return parse_intent(question, pack.metrics, default_year, reference_date)
     except UnsupportedQuestion:
         return None
 
@@ -54,15 +57,16 @@ class Planner(Agent):
             return None
         pack = pack_for(self.toolbox.dataset.table_names)
         default_year = _default_year(self.toolbox.dataset)
+        reference_date = dataset_reference_date(self.toolbox.dataset)
         stripped = question[: grouped.start()] + question[grouped.end() :]
-        check_supported(stripped, pack.metrics)
+        check_supported(stripped, pack.metrics, allow_relative=reference_date is not None)
         named = named_metrics(question, pack.metrics)
         if len(named) != 1:
             raise UnsupportedQuestion(
                 "A grouped question must name exactly one metric: "
                 f"{', '.join(pack.metrics)}."
             )
-        filters = parse_filters(stripped, default_year)
+        filters = parse_filters(stripped, default_year, reference_date)
         _check_point_in_time(filters, pack.name)
         table = "orders" if pack.name == "warehouse" else "accounts"
         present = {
@@ -102,7 +106,10 @@ class Planner(Agent):
         year = next(iter(years))
         pack = pack_for(self.toolbox.dataset.table_names)
         stripped = question[: match.start()] + question[match.end() :]
-        check_supported(stripped, pack.metrics)
+        check_supported(
+            stripped, pack.metrics,
+            allow_relative=dataset_reference_date(self.toolbox.dataset) is not None,
+        )
         named = named_metrics(question, pack.metrics)
         if len(named) != 1:
             raise UnsupportedQuestion(
@@ -163,12 +170,15 @@ class Planner(Agent):
                 # the question must be supported, and every filter/metric must be
                 # derived from the question text, not invented by the model.
                 default_year = _default_year(dataset)
-                check_supported(question, pack.metrics)
-                expected = parse_intent(question, pack.metrics, default_year)
+                reference_date = dataset_reference_date(dataset)
+                check_supported(question, pack.metrics, allow_relative=reference_date is not None)
+                expected = parse_intent(question, pack.metrics, default_year, reference_date)
                 want_filters = expected.filters()
                 for sq in plan.sub_questions:
-                    check_supported(sq.question, pack.metrics)
-                    parsed = _parse_if_possible(sq.question, pack, default_year)
+                    check_supported(
+                        sq.question, pack.metrics, allow_relative=reference_date is not None
+                    )
+                    parsed = _parse_if_possible(sq.question, pack, default_year, reference_date)
                     if parsed is not None and (
                         parsed.metric != expected.metric
                         or parsed.filters() != want_filters
@@ -192,12 +202,14 @@ class Planner(Agent):
         # model - the same Plan schema and the same downstream protocol are used either way.
         pack = pack_for(self.toolbox.dataset.table_names)
         default_year = _default_year(self.toolbox.dataset)
+        reference_date = dataset_reference_date(self.toolbox.dataset)
+        allow_relative = reference_date is not None
         named = named_metrics(question, pack.metrics)
         if len(named) > 1:
             # A compound question becomes one verified part per metric, never just
             # the first match that the parser happens to check.
-            check_supported(question, pack.metrics)
-            filters = parse_filters(question, default_year)
+            check_supported(question, pack.metrics, allow_relative=allow_relative)
+            filters = parse_filters(question, default_year, reference_date)
             _check_point_in_time(filters, pack.name)
             return Plan(
                 sub_questions=[
@@ -214,7 +226,7 @@ class Planner(Agent):
                     "before any number is shown."
                 ),
             )
-        intent = parse_intent(question, pack.metrics, default_year)
+        intent = parse_intent(question, pack.metrics, default_year, reference_date)
         filters = intent.filters()
         _check_point_in_time(filters, pack.name)
         return Plan(

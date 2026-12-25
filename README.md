@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 560](https://img.shields.io/badge/tests-560%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 566](https://img.shields.io/badge/tests-566%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -47,8 +47,10 @@ before anything reaches the user.
 5. **Retry or escalate.** The analyst retries with the critique. When the budget is gone, the
    run ends `ESCALATED` and **publishes nothing**.
 6. **Refuse what it cannot check.** A question that names no verifiable metric - or asks for
-   a ranking, a trend, a rate, a relative date, or a grouping other than by segment - is
-   refused with an explanation instead of being answered as some other number.
+   a ranking, a trend, a rate, or a grouping other than by segment - is refused with an
+   explanation instead of being answered as some other number. Relative periods
+   (`last quarter`, `this month`, `last year`) resolve from the **dataset's latest date**,
+   never wall-clock time, and the receipt seals the exact ISO period.
 7. **One claim per run, every part answered.** A run ends in `ACCEPTED`, so a multi-part plan
    runs each part as its own verified run, in order (`start_all`, used by the CLI and the API;
    part runs are `{run_id}-p1`, `-p2` ...) - never a silent truncation to the first part.
@@ -263,7 +265,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **560 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **566 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.

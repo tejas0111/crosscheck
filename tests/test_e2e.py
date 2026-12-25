@@ -57,6 +57,24 @@ def test_the_receipt_reverifies(finished):
     assert {c.name for c in checks} >= {"seal", "dataset", "answer"}
 
 
+def test_relative_periods_resolve_against_dataset_dates_and_bind_in_receipt():
+    from crosscheck.tools.recompute import recompute_metric
+
+    dataset = demo_dataset()
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        "What was net revenue last quarter?", dataset, pace_ms=0
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    expected = recompute_metric(
+        dataset, metric="revenue", start="2026-07-01", end="2026-09-30"
+    )["value"]
+    assert outcome.answer is not None and outcome.answer.value == pytest.approx(expected, abs=0.01)
+    receipt = runs.get_receipt(outcome.run_id)
+    assert receipt is not None
+    assert receipt.filters == {"start": "2026-07-01", "end": "2026-09-30"}
+
+
 def test_the_receipt_proves_the_correction(finished):
     """A receipt is evidence of the fix, not just of the answer."""
     _, outcome, _, _ = finished

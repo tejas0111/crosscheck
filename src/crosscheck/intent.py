@@ -145,8 +145,12 @@ def _declared_vocab() -> tuple[set[str], set[str]]:
     return words, statuses
 
 
-def check_supported(question: str, metrics: tuple[str, ...]) -> None:
+def check_supported(
+    question: str, metrics: tuple[str, ...], allow_relative: bool = False
+) -> None:
     lowered = question.lower()
+    if allow_relative:
+        lowered = _RELATIVE.sub(" ", lowered)
     declared_words, _ = _declared_vocab()
     if declared_words:
         # Contract keywords are domain vocabulary, not unsupported analyses.
@@ -293,6 +297,50 @@ def dataset_years(dataset: Dataset) -> set[int]:
     return years
 
 
+_RELATIVE = re.compile(r"\b(last|this|previous)\s+(quarter|month|year)\b", re.IGNORECASE)
+
+
+def dataset_reference_date(dataset: Dataset) -> str | None:
+    """Latest date in the dataset, used to resolve relative periods deterministically."""
+    dates: list[str] = []
+    for table, column in DATE_COLUMNS:
+        if table not in dataset.tables:
+            continue
+        for row in dataset.table(table):
+            value = str(row.get(column, ""))
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                dates.append(value)
+    return max(dates) if dates else None
+
+
+def _relative_period(phrase: str, reference_date: str) -> tuple[str, str]:
+    """Resolve 'last quarter' etc. from a dataset date, never from wall-clock time."""
+    qualifier, unit = phrase.lower().split()
+    year, month, _day = (int(part) for part in reference_date.split("-"))
+    if unit == "year":
+        target = year - 1 if qualifier == "last" else year
+        return f"{target:04d}-01-01", f"{target:04d}-12-31"
+    if unit == "quarter":
+        quarter = (month - 1) // 3 + 1
+        if qualifier in {"last", "previous"}:
+            quarter -= 1
+            if quarter == 0:
+                quarter, year = 4, year - 1
+        start_month = (quarter - 1) * 3 + 1
+        end_month = start_month + 2
+        last_day = calendar.monthrange(year, end_month)[1]
+        return (
+            f"{year:04d}-{start_month:02d}-01",
+            f"{year:04d}-{end_month:02d}-{last_day:02d}",
+        )
+    if qualifier in {"last", "previous"}:
+        month -= 1
+        if month == 0:
+            month, year = 12, year - 1
+    last_day = calendar.monthrange(year, month)[1]
+    return f"{year:04d}-{month:02d}-01", f"{year:04d}-{month:02d}-{last_day:02d}"
+
+
 def _check_unconsumed(question: str) -> None:
     """Refuse a content word the parser cannot account for (it would be dropped)."""
     allowed = set(_CONSUMED)
@@ -310,13 +358,30 @@ def _check_unconsumed(question: str) -> None:
         )
 
 
-def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, str]:
+def parse_filters(
+    question: str,
+    default_year: int | None = 2026,
+    reference_date: str | None = None,
+) -> dict[str, str]:
     """The segment and period a question names, with no metric decision.
 
     `default_year` is the year a bare "Q3" means; None refuses it because the data
-    cannot say which year is meant.
+    cannot say which year is meant. Relative periods are resolved from
+    `reference_date` (the dataset's latest date), never from wall-clock time.
     """
     q = question.lower()
+    relatives = [match.group(0) for match in _RELATIVE.finditer(q)]
+    if relatives and (len(relatives) > 1 or reference_date is None):
+        raise UnsupportedQuestion(
+            "I can resolve at most one relative period against a dataset date."
+        )
+    if relatives:
+        assert reference_date is not None
+        relative_start, relative_end = _relative_period(relatives[0], reference_date)
+    else:
+        relative_start, relative_end = None, None
+    cleaned_question = _RELATIVE.sub(" ", question)
+    q = _RELATIVE.sub(" ", q)
     if OTHER_REGIONS.search(q):
         raise UnsupportedQuestion(
             "I can filter region only by NA, EMEA or APAC; that place is not one of them."
@@ -428,9 +493,12 @@ def parse_filters(question: str, default_year: int | None = 2026) -> dict[str, s
     region = next((r for r in REGIONS if re.search(rf"\b{r.lower()}\b", q)), None)
     if region:
         out["region"] = region
-    _check_filter_words(question)
-    _check_entity_ids(question)
-    _check_unconsumed(question)
+    if relative_start and relative_end and start is None:
+        start, end = relative_start, relative_end
+        out["start"], out["end"] = relative_start, relative_end
+    _check_filter_words(cleaned_question)
+    _check_entity_ids(cleaned_question)
+    _check_unconsumed(cleaned_question)
     return out
 
 
@@ -438,8 +506,9 @@ def parse_intent(
     question: str,
     metrics: tuple[str, ...] = ("revenue", "order_count", "aov"),
     default_year: int | None = 2026,
+    reference_date: str | None = None,
 ) -> Intent:
-    check_supported(question, metrics)
+    check_supported(question, metrics, allow_relative=reference_date is not None)
     q = question.lower()
     named = named_metrics(question, metrics)
     if len(named) > 1:
@@ -462,7 +531,7 @@ def parse_intent(
             "This question does not name something I can verify. On this dataset I can "
             f"check: {', '.join(metrics)}."
         )
-    filters = parse_filters(question, default_year)
+    filters = parse_filters(question, default_year, reference_date)
     return Intent(
         metric=metric,
         segment=filters.get("segment"),

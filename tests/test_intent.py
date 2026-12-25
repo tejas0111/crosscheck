@@ -24,6 +24,24 @@ def test_relative_dates_are_refused(question: str):
 
 
 @pytest.mark.parametrize(
+    ("question", "reference", "start", "end"),
+    [
+        ("What was net revenue last quarter?", "2026-12-31", "2026-07-01", "2026-09-30"),
+        ("What was net revenue this quarter?", "2026-12-31", "2026-10-01", "2026-12-31"),
+        ("What was net revenue this quarter?", "2026-05-10", "2026-04-01", "2026-06-30"),
+        ("What was net revenue last month?", "2026-01-15", "2025-12-01", "2025-12-31"),
+        ("What was net revenue last year?", "2026-05-10", "2025-01-01", "2025-12-31"),
+    ],
+)
+def test_relative_periods_resolve_from_a_dataset_reference_date(
+    question, reference, start, end
+):
+    """With an explicit dataset reference date, relative periods bind to ISO dates."""
+    intent = parse_intent(question, ("revenue",), reference_date=reference)
+    assert (intent.start, intent.end) == (start, end)
+
+
+@pytest.mark.parametrize(
     ("question", "segment"),
     [
         ("What was net revenue for mid-market customers?", "midmarket"),

@@ -4374,6 +4374,22 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 283 - relative periods resolved from dataset dates
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Built, tests first:** `last quarter`, `this quarter`, `last month`, `last year`
+  now resolve deterministically against the **dataset's latest date** (never
+  wall-clock time), with cross-year arithmetic and exact ISO start/end sealed in
+  the receipt (`filters`). Without a dataset reference date, relative periods
+  remain refused. Wired through `intent.py` and `agents/planner.py` (offline,
+  online, grouped and monthly modes); 6 new tests including a full protocol run
+  whose receipt binds `2026-07-01..2026-09-30`.
+- **Verify:** 566 passed, 94% coverage, ruff/mypy clean, `scripts/mutate.py --check`
+  129/129 (119 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
