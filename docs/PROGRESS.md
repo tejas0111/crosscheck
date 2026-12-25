@@ -4703,6 +4703,30 @@ every skill used.
 - **Disk hygiene:** freed ~700 MB (stale judge clone, uv/pip caches, pytest tmp)
   without touching `opencode.db` or project data; /data back to ~0.8 GB free.
 
+## Loop 306 - panel round 102, built-in refund_rate metric
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 102** (fresh clone at `0cd20a5`, OpenRouter free router — the
+  direct `:free` IDs returned provider errors): veteran **8 / 7 / 6 / 8 = 7.25**
+  (rank top 8–12%); skeptic **8 / 8 / 7 / 9 = 7.85** (rank ~top 16%). Both
+  verified 613 tests, real CLI run + receipt verification, online demo, and
+  credited the protocol/receipt design. Remaining top flaws: same-author
+  definition risk, no hosted-model run in demo, narrow validated demand /
+  single-user auth. (Sponsor judge on the free router was still running; its
+  result, if any, is recorded separately.)
+- **Upgrade:** built-in `refund_rate` metric across SQL first-pass/verified
+  methods, Python recompute, DuckDB recompute, intent parsing, metric pack and
+  the offline adjudicator's own third computation. Naive join-first SQL gives
+  5.55% vs verified **3.72%** on the Q3 enterprise demo ($3,772.42 /
+  $101,426.00); orchestrator disputes, rules on the fan-out artifacts, retries
+  and accepts with a verified receipt.
+- **Evidence:** commit `b9c82e3`; 619 tests; `scripts/verify.sh` 6/6 PASS;
+  `mutate.py --check` 133/133; audit 32/32 references; live restarted healthy
+  on `warehouse_backend=duckdb`.
+- **Next cycle target:** refresh submission/README claims against judges'
+  objections; checkpoint 8 at cycle 350; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
