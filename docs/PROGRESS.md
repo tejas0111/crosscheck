@@ -4765,6 +4765,20 @@ every skill used.
   (astra worker in progress), then checkpoint 8 planning; user-only steps
   remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 309 - comparison event in API and console; oracle quickstart
+
+- **STOP check:** no STOP file; the loop continues.
+- **Upgrade:** `GET /api/runs/{id}` exposes `comparison` (labels, values, delta,
+  pct_change, part receipt hashes) with schema field; console renders a verified
+  comparison line with signed change and receipt prefixes plus a compare chip;
+  README documents the independent-source oracle quickstart (labeled as a
+  reformatted plumbing fixture, not a certified ledger).
+- **Evidence:** 632 tests; verify.sh 6/6; mutation check 133/133; API comparison
+  JSON verified in tests (`tests/test_api_comparison.py`).
+- **Next cycle target:** checkpoint 8 planning; further judge panel after next
+  substantive change; user-only steps remain public repo, hosted video, model
+  API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

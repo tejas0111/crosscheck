@@ -12,6 +12,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const state = {
   runId: null,
+  expectsComparison: false,
   receipt: null,
   lastSeq: 0,
   models: 0,
@@ -141,6 +142,7 @@ function renderArtifact(ev) {
 
 function renderPlan(ev) {
   const plan = ev.payload.plan;
+  state.expectsComparison = plan.success_criteria?.includes("[compare periods=");
   const list = el("ul", { class: "small" });
   for (const sub of plan.sub_questions) {
     const filters = Object.entries(sub.filters || {})
@@ -294,19 +296,42 @@ function updateReceipt(answer) {
   $("#r-attempts").textContent = String(answer.attempts);
 }
 
-async function loadParts(runId) {
+function renderComparison({ labels, values, delta, pct_change, parts }) {
+  const amount = (value) => Number.isFinite(value) ? money.format(value) : "—";
+  const periods = [0, 1].map((i) => `${labels?.[i] ?? "—"} ${amount(values?.[i])}`);
+  const change = `${delta > 0 ? "+" : ""}${amount(delta)}`;
+  const percent = Number.isFinite(pct_change)
+    ? `, ${pct_change > 0 ? "+" : ""}${pct_change.toFixed(2)}%`
+    : "";
+  const hashes = Array.isArray(parts)
+    ? parts.map((part) => part?.receipt_hash).filter(Boolean).map((hash) => `${String(hash).slice(0, 12)}…`)
+    : [];
+  return el("div", { class: "small" },
+    `Verified comparison: ${periods.join(" → ")} (change ${change}${percent})`,
+    el("div", { class: "muted" }, `Both parts have verified receipts${hashes.length ? ": " + hashes.join(" · ") : "."}`),
+  );
+}
+
+async function loadParts(runId, retries = 0) {
   try {
     const detail = await (await fetch(`/api/runs/${encodeURIComponent(runId)}`)).json();
+    if (state.runId && state.runId !== runId) return;
     const parts = detail.parts || [];
     const node = $("#parts");
-    if (!parts.length) {
+    // The first quarter's stream can close before the second receipt is sealed.
+    if (retries && !detail.comparison && !parts.some((p) => ["FAILED", "ESCALATED"].includes(p.status))) {
+      setTimeout(() => loadParts(runId, retries - 1), 500 + PACE);
+    }
+    if (!parts.length && !detail.comparison) {
       node.hidden = true;
       return;
     }
     node.hidden = false;
     const ranking = detail.ranking && detail.ranking.ranking;
     node.replaceChildren(
-      ranking && ranking.length
+      detail.comparison
+        ? renderComparison(detail.comparison)
+        : ranking && ranking.length
         ? el(
             "div",
             { class: "small muted" },
@@ -395,7 +420,7 @@ const handlers = {
   "run.failed": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Run failed.")),
   "run.completed": (ev) => {
     if (ev.payload.answer) updateReceipt(ev.payload.answer);
-    loadParts(state.runId);
+    if (state.runId) loadParts(state.runId, state.expectsComparison ? 40 : 0);
   },
   "receipt.issued": (ev) => issueReceipt(ev),
   "model.fallback": (ev) =>
@@ -527,6 +552,8 @@ async function uploadDataset() {
 
 async function startRun(question) {
   $("#run").disabled = true;
+  state.expectsComparison = false;
+  $("#parts").hidden = true;
   state.lastSeq = 0;
   state.models = 0;
   state.tools = 0;

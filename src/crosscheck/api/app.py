@@ -407,6 +407,7 @@ def create_app(
         if record is None:
             raise HTTPException(status_code=404, detail="run not found")
         receipt = runs.get_receipt(run_id)
+        history = events.read(run_id)
         return {
             "run": record,
             "answer": receipt.answer.model_dump() if receipt else None,
@@ -419,8 +420,16 @@ def create_app(
             "ranking": next(
                 (
                     event.payload
-                    for event in reversed(events.read(run_id))
+                    for event in reversed(history)
                     if event.type == "ranking.computed"
+                ),
+                None,
+            ),
+            "comparison": next(
+                (
+                    event.payload
+                    for event in reversed(history)
+                    if event.type == "comparison.computed"
                 ),
                 None,
             ),

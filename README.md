@@ -6,8 +6,8 @@ Ask your data a question. Get an answer with a receipt. If the agents disagree, 
 disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16290F.svg)](pyproject.toml)
-[![Tests: 629](https://img.shields.io/badge/tests-629%20passing-1E5B45.svg)](#engineering-quality)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16320F.svg)](pyproject.toml)
+[![Tests: 632](https://img.shields.io/badge/tests-632%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -90,6 +90,15 @@ crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > r
 crosscheck verify receipt.json --dataset data/demo
 crosscheck verify-chain            # re-check every stored run's event hash chain
 crosscheck benchmark --orders 5000 # measured SQLite vs DuckDB (add --postgres-dsn to include live Postgres)
+```
+
+To see the independent-source assurance path (an acceptance-gating second dataset
+extract, sealed as `oracle_sha256`), generate the plumbing fixture and require it:
+
+```bash
+python scripts/make_demo_oracle.py /tmp/demo-oracle   # reformatted demo extract, not a certified ledger
+CROSSCHECK_ORACLE_DATASET=/tmp/demo-oracle CROSSCHECK_REQUIRE_ORACLE=1 \
+  crosscheck run "What was net revenue in Q3 for enterprise customers?"
 ```
 
 When the `duckdb` dependency is installed (it is in `.[dev]`), the CLI and API
@@ -285,7 +294,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **629 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **632 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
