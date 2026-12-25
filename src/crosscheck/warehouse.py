@@ -137,8 +137,66 @@ def _validate_unique(dataset: Dataset) -> None:
             )
 
 
+_COLUMN_ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_FILTER_COLUMNS = ("segment", "created_at")
+
+
+def validate_custom_dataset(dataset: Dataset) -> None:
+    """Validate an arbitrary CSV schema supported by a declared metric contract."""
+    from collections import Counter
+
+    from .metrics import custom_metrics
+
+    if not dataset.tables:
+        raise DatasetError("upload has no CSV tables")
+    for table, rows in dataset.tables.items():
+        if not NAME_RE.match(table):
+            raise DatasetError(f"unsafe table name {table!r}")
+        columns = dataset.columns_for(table)
+        if not columns or not rows:
+            raise DatasetError(f"{table}.csv has no rows or columns")
+        for column in columns:
+            if not _COLUMN_ID.match(column):
+                raise DatasetError(f"{table}.csv has an unsafe column name {column!r}")
+        # Only the table's own primary key must be unique; repeated foreign keys
+        # in child tables are normal (many events per ticket).
+        primary = table.rstrip("s") + "_id"
+        for column in ("id", primary):
+            if column not in columns:
+                continue
+            counts = Counter(str(row.get(column)) for row in rows)
+            duplicates = sorted(value for value, n in counts.items() if n > 1)
+            if duplicates:
+                raise DatasetError(
+                    f"{table}.csv has duplicate {column} values "
+                    f"(e.g. {duplicates[0]!r}); every row must be identifiable"
+                )
+    table_set = set(dataset.tables)
+    for definition in custom_metrics():
+        if not set(definition.requires) <= table_set:
+            continue
+        parent = definition.filter_table
+        if not parent or parent not in table_set:
+            continue
+        parent_cols = set(dataset.columns_for(parent))
+        missing = [c for c in _FILTER_COLUMNS if c not in parent_cols]
+        if missing:
+            continue
+        if definition.join_key and not any(
+            definition.join_key in dataset.columns_for(t)
+            for t in table_set
+            if t != parent
+        ):
+            continue
+        return
+    raise DatasetError(
+        "no metric contract supports these tables; declare one with "
+        "CROSSCHECK_METRIC_CONTRACTS (see docs/METRIC_CONTRACTS.md)"
+    )
+
+
 def validate_dataset(dataset: Dataset) -> None:
-    """Accept either verified shape - warehouse or SaaS - and check it fully."""
+    """Accept a verified shape - warehouse, SaaS, or a declared contract schema."""
     tables = set(dataset.tables)
     if tables & set(SAAS_REQUIRED) and not tables & set(REQUIRED):
         _validate_tables(dataset, SAAS_REQUIRED, SAAS_NUMERIC, SAAS_DATE_COLUMNS)
@@ -148,12 +206,15 @@ def validate_dataset(dataset: Dataset) -> None:
         if not dataset.tables["subscriptions"]:
             raise DatasetError("subscriptions.csv has no rows")
         return
-    _validate_tables(dataset, REQUIRED, NUMERIC, DATE_COLUMNS)
-    _validate_unique(dataset)
-    if not dataset.tables["orders"]:
-        raise DatasetError("orders.csv has no rows")
-    if not dataset.tables["order_items"]:
-        raise DatasetError("order_items.csv has no rows")
+    if tables & set(REQUIRED):
+        _validate_tables(dataset, REQUIRED, NUMERIC, DATE_COLUMNS)
+        _validate_unique(dataset)
+        if not dataset.tables["orders"]:
+            raise DatasetError("orders.csv has no rows")
+        if not dataset.tables["order_items"]:
+            raise DatasetError("order_items.csv has no rows")
+        return
+    validate_custom_dataset(dataset)
 
 
 def _parse_csv(raw: bytes, table: str) -> tuple[list[str], list[dict[str, Any]]]:

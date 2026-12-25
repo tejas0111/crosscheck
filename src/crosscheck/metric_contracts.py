@@ -198,6 +198,8 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
         pack_name=pack_name,
         requires=frozenset(requires),
         statuses=tuple(contract.get("statuses", ())),
+        filter_table=filter_table,
+        join_key=join_key or "",
     )
 
 

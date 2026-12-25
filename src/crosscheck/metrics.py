@@ -94,6 +94,8 @@ class MetricDefinition:
     pack_name: str = ""
     requires: frozenset[str] = frozenset()
     statuses: tuple[str, ...] = ()
+    filter_table: str = ""
+    join_key: str = ""
 
 
 _CUSTOM: dict[str, MetricDefinition] = {}

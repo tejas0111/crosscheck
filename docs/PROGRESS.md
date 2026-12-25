@@ -4158,6 +4158,28 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 271 - arbitrary CSV schemas via declared contracts
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 86** (three fresh `iceman-contributor-free` judges, 5.40 / 5.65 /
+  5.55 weighted, top 25%): several pytest runs exceeded 120s while four parallel
+  processes hammered this 4-vCPU box, and one judge saw intermittent workspace
+  state from our in-flight edits; all later confirmed 548 passed cleanly.
+- **Built, tests first (addressing "cannot point at arbitrary external schema"):**
+  1. `MetricDefinition` now carries `filter_table` and `join_key` from JSON contracts;
+     `validate_custom_dataset` accepts arbitrary CSV schemas when a registered
+     declared contract supports them, enforcing safe identifiers, table/row caps,
+     unique primary keys, and required parent/child columns. Without a matching
+     contract, uploads fail with an actionable 422-style `DatasetError`.
+  2. Combined with the prior `independent.join_key` two-table row walk, a user can
+     now declare a custom schema + two methods in JSON and upload CSVs end-to-end
+     with no package edits. `README.md`, `docs/METRIC_CONTRACTS.md` updated.
+- **Verify:** 550 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 125/125 (115 killable); two new mutations killed.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

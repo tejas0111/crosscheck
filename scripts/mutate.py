@@ -340,8 +340,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "duplicate-ids-allowed",
         "src/crosscheck/warehouse.py",
-        "        if duplicates:",
-        "        if False:",
+        "        if duplicates:\n            raise DatasetError(\n                f\"{table}.csv has duplicate {column} values (e.g. {duplicates[0]!r}); \"\n                \"every row must be identifiable\"\n            )",
+        "        if False:\n            raise DatasetError(\n                f\"{table}.csv has duplicate {column} values (e.g. {duplicates[0]!r}); \"\n                \"every row must be identifiable\"\n            )"
     ),
     (
         "constant-query-allowed",
@@ -779,6 +779,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "src/crosscheck/tools/recompute.py",
         "    custom = custom_metric(metric)\n    if custom is not None:\n        return custom.independent(",
         "    custom = None\n    if custom is not None:\n        return custom.independent(", 
+    ),
+    (
+        "custom-upload-contract-gate-disabled",
+        "src/crosscheck/warehouse.py",
+        "    raise DatasetError(\n        \"no metric contract supports these tables; declare one with \"\n        \"CROSSCHECK_METRIC_CONTRACTS (see docs/METRIC_CONTRACTS.md)\"\n    )",
+        "    return"
     ),
     (
         "contract-child-join-ignored",

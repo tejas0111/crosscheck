@@ -39,6 +39,15 @@ independent-recompute binding at acceptance and in `verify_receipt`, and the
 tamper-evident event log. See `tests/test_metric_contracts_config.py` for a
 complete third-party schema run (`tickets`) end to end.
 
+## Arbitrary CSV uploads
+
+`CROSSCHECK_METRIC_CONTRACTS=/path/to/contracts.json` also unlocks arbitrary CSV
+schemas through `POST /api/datasets`: upload tables matching `requires`, with the
+`filter_table` carrying `segment` and `created_at` and the child `join_key` column
+present. Uploads are still capped at 8 MB / 100k rows per table, require safe SQL
+identifiers and unique primary keys, and are refused with an actionable error when
+no declared contract supports their shape.
+
 ## Limitations
 
 - Both methods in a contract are authored by the same configurator: this proves

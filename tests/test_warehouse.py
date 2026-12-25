@@ -307,6 +307,67 @@ def test_a_saas_upload_missing_its_history_is_explained(warehouse):
         warehouse.save_upload("saas-upload", files)
 
 
+def _custom_files() -> dict[str, bytes]:
+    return {
+        "tickets.csv": (
+            b"ticket_id,segment,created_at\n"
+            b"T-1,enterprise,2026-07-05\n"
+            b"T-2,smb,2026-08-05\n"
+        ),
+        "ticket_events.csv": (
+            b"event_id,ticket_id,kind\n"
+            b"E-1,T-1,open\n"
+            b"E-2,T-1,close\n"
+            b"E-3,T-2,open\n"
+        ),
+    }
+
+
+def test_arbitrary_schema_without_a_declared_contract_is_rejected(warehouse):
+    with pytest.raises(DatasetError, match="no metric contract"):
+        warehouse.save_upload("custom-schema", _custom_files())
+
+
+def test_a_declared_contract_enables_an_arbitrary_schema_upload(warehouse, tmp_path):
+    import json
+
+    from crosscheck.metric_contracts import load_contracts
+    from crosscheck.metrics import unregister_metric
+
+    contract = {
+        "metrics": [
+            {
+                "name": "events_logged",
+                "label": "Events logged",
+                "unit": "events",
+                "requires": ["tickets", "ticket_events"],
+                "filter_table": "tickets",
+                "first_pass_sql": "SELECT COUNT(*) AS value FROM ticket_events",
+                "verified_sql": (
+                    "SELECT COUNT(*) AS value FROM ticket_events e "
+                    "JOIN tickets ON tickets.ticket_id = e.ticket_id WHERE {filters}"
+                ),
+                "independent": {
+                    "table": "ticket_events",
+                    "join_key": "ticket_id",
+                    "op": "count",
+                },
+                "keywords": ["events logged"],
+            }
+        ]
+    }
+    path = tmp_path / "events.json"
+    path.write_text(json.dumps(contract))
+    load_contracts(path)
+    try:
+        info = warehouse.save_upload("custom-schema", _custom_files())
+        assert set(info.tables) == {"tickets", "ticket_events"}
+        dataset = warehouse.get("custom-schema")
+        assert len(dataset.table("ticket_events")) == 3
+    finally:
+        unregister_metric("events_logged")
+
+
 def _duplicate_first_row(files: dict[str, bytes], table: str) -> dict[str, bytes]:
     rows = list(csv.DictReader(io.StringIO(files[f"{table}.csv"].decode())))
     rows.append(dict(rows[0]))
