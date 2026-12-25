@@ -55,6 +55,15 @@ def _run(args: argparse.Namespace) -> int:
         print(json.dumps(receipts[0] if len(receipts) == 1 else receipts, indent=2))
         return 0
 
+    for event in events.read(outcomes[0].run_id):
+        if event.type == "ranking.computed":
+            print("\nVerified ranking:", file=sys.stderr)
+            for index, row in enumerate(event.payload.get("ranking", []), 1):
+                print(
+                    f"  {index}. {row['label']}: {row['value']:,.2f} "
+                    f"({row['run_id']})",
+                    file=sys.stderr,
+                )
     for outcome in outcomes:
         for event in events.read(outcome.run_id):
             if event.type in {"run.status", "verdict.rendered", "adjudication.ruled"}:

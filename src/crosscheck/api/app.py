@@ -401,6 +401,14 @@ def create_app(
             "claims": runs.claims_for(run_id),
             "chain_valid": events.verify_chain(run_id),
             "parts": runs.parts_for(run_id),
+            "ranking": next(
+                (
+                    event.payload
+                    for event in reversed(events.read(run_id))
+                    if event.type == "ranking.computed"
+                ),
+                None,
+            ),
         }
 
     @app.post(

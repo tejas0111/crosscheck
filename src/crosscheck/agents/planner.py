@@ -51,14 +51,35 @@ class Planner(Agent):
     role = "planner"
 
     def _grouped_plan(self, question: str) -> Plan | None:
-        """Decompose 'by segment' into self-contained verified parts (any model mode)."""
-        grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", question.lower())
-        if not grouped:
+        """Decompose 'by segment' or 'which segment had the highest/lowest' into parts."""
+        lowered = question.lower()
+        grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", lowered)
+        rank = re.search(
+            r"\b(?:which|what)\s+segment\s+had\s+the\s+"
+            r"(?:highest|lowest|most|least|largest|smallest|top|bottom)\b"
+            r"|\b(?:top|bottom)\s+segment\b",
+            lowered,
+        )
+        if not grouped and not rank:
             return None
+        direction = (
+            "lowest"
+            if rank
+            and any(
+                word in rank.group(0).lower()
+                for word in ("lowest", "least", "smallest", "bottom")
+            )
+            else "highest"
+        )
         pack = pack_for(self.toolbox.dataset.table_names)
         default_year = _default_year(self.toolbox.dataset)
         reference_date = dataset_reference_date(self.toolbox.dataset)
-        stripped = question[: grouped.start()] + question[grouped.end() :]
+        if grouped:
+            stripped = question[: grouped.start()] + question[grouped.end() :]
+        else:
+            assert rank is not None
+            stripped = question[: rank.start()] + " " + question[rank.end() :]
+            stripped = stripped.strip().lstrip("?,;:").strip()
         check_supported(stripped, pack.metrics, allow_relative=reference_date is not None)
         named = named_metrics(question, pack.metrics)
         if len(named) != 1:
@@ -90,6 +111,7 @@ class Planner(Agent):
                 "Every segment must be reproduced by a second, independent "
                 "method. The segments partition the orders, so their verified "
                 "sum is the unfiltered total by construction."
+                + (f" [rank={direction}, dimension=segment]" if rank else "")
             ),
         )
 

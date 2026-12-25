@@ -6,6 +6,7 @@ log; agents own their own reasoning; the protocol owns what is allowed next.
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from collections.abc import Callable
@@ -426,7 +427,42 @@ class Orchestrator:
                     part=str(len(outcomes) + 1),
                 )
             )
+        self._emit_ranking(question, dataset, outcomes)
         return outcomes
+
+    def _emit_ranking(
+        self, question: str, dataset: Dataset, outcomes: list[RunOutcome]
+    ) -> None:
+        """Record a verifiable ranking over accepted multi-part results, if requested."""
+        if len(outcomes) < 2:
+            return
+        plan = self._plan_from(self.events.read(outcomes[0].run_id))
+        criteria = plan.success_criteria if plan else ""
+        match = re.search(r"\[rank=(highest|lowest), dimension=segment\]", criteria)
+        if match is None:
+            return
+        rows: list[dict[str, Any]] = []
+        for outcome in outcomes:
+            if outcome.answer is None or outcome.receipt is None:
+                return  # never rank incomplete or escalated parts
+            label = outcome.receipt.filters.get("segment", outcome.run_id)
+            rows.append(
+                {
+                    "run_id": outcome.run_id,
+                    "label": label,
+                    "value": outcome.answer.value,
+                    "receipt_hash": outcome.receipt.receipt_hash,
+                }
+            )
+        direction = match.group(1)
+        rows.sort(key=lambda row: row["value"], reverse=direction == "highest")
+        ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
+        self._emit(
+            ctx,
+            "ranking.computed",
+            "protocol",
+            {"direction": direction, "dimension": "segment", "ranking": rows},
+        )
 
     def resume(self, run_id: str) -> RunOutcome:
         """Continue a crashed run from its event log (replay-based).

@@ -513,6 +513,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            assurance=\"same-snapshot\","
     ),
     (
+        "ranking-event-not-emitted",
+        "src/crosscheck/orchestrator.py",
+        '        self._emit_ranking(question, dataset, outcomes)',
+        '        pass',
+    ),
+    (
         "read-only-token-guard-disabled",
         "src/crosscheck/api/middleware.py",
         '                    if not read_only_ok:',

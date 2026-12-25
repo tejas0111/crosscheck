@@ -4455,6 +4455,21 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 288 - receipt-backed segment rankings
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Built, tests first:** ranking questions (`"Which segment had the highest/lowest
+  net revenue in Q3?"`, `"top/bottom segment by ..."`) now decompose into one
+  verified run per segment; `start_all` emits a hash-chained `ranking.computed`
+  event sealing each part's label, value and receipt hash, exposed as `ranking`
+  in `/api/runs/{id}` and printed by the CLI. Incomplete or escalated parts never
+  produce a ranking. Two tests and a killed mutation cover event order and API.
+- **Verify:** 572 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 131/131 (121 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

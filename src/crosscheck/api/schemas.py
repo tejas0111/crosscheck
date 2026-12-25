@@ -85,6 +85,7 @@ class RunDetailOut(BaseModel):
     claims: list[ClaimOut] = Field(default_factory=list)
     chain_valid: bool = True
     parts: list[RunRecordOut] = Field(default_factory=list)
+    ranking: dict[str, Any] | None = None
 
 
 class CheckOut(BaseModel):
