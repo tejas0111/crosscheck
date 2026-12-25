@@ -7,6 +7,7 @@ import re
 
 from ..dataset import REGIONS, SEGMENTS
 from ..intent import (
+    QUARTERS,
     UnsupportedQuestion,
     check_supported,
     dataset_reference_date,
@@ -20,6 +21,10 @@ from ..llm.prompts import planner_system, planner_user
 from ..metrics import MetricPack, UnsupportedDataset, pack_for
 from ..models import Plan, SubQuestion
 from .base import Agent, AgentError
+
+
+def is_comparison_question(question: str) -> bool:
+    return bool(re.search(r"\b(?:compare|change)\b", question, re.IGNORECASE))
 
 
 def _check_point_in_time(filters: dict[str, str], pack_name: str) -> None:
@@ -49,6 +54,53 @@ def _parse_if_possible(
 
 class Planner(Agent):
     role = "planner"
+
+    def _comparison_plan(self, question: str) -> Plan:
+        text = " ".join(question.strip().rstrip("?.").split())
+        quarter = r"(Q[1-4])(?: (20\d\d))?"
+        pattern = (
+            rf"Compare (.+?) (?:in|between) {quarter} and {quarter}"
+            if text.lower().startswith("compare ")
+            else rf"How much did (.+?) change from {quarter} to {quarter}"
+        )
+        match = re.fullmatch(pattern + r"( (?:for|in|with) .+)?", text, re.IGNORECASE)
+        if not match:
+            raise UnsupportedQuestion("Compare one metric across two quarters, e.g. Q2 and Q3.")
+        phrase, qa, ya, qb, yb, suffix = match.groups()
+        suffix = suffix or ""
+        dataset = self.toolbox.dataset
+        pack = pack_for(dataset.table_names)
+        named = named_metrics(text, pack.metrics)
+        if len(named) != 1 or named_metrics(phrase, pack.metrics) != named:
+            raise UnsupportedQuestion("A comparison must name exactly one metric.")
+        year = _default_year(dataset)
+        shared = parse_intent(phrase + suffix, pack.metrics, year).filters()
+        if "start" in shared:
+            raise UnsupportedQuestion("A comparison cannot include an additional period.")
+        parts = []
+        labels = []
+        for index, (q, explicit) in enumerate(((qa, ya), (qb, yb)), 1):
+            resolved = explicit or year
+            if not resolved:
+                raise UnsupportedQuestion("Name the year for each quarter, e.g. Q2 2026.")
+            label = f"{q.upper()} {resolved}"
+            labels.append(label)
+            start, end = QUARTERS[q.lower()]
+            filters = {**shared, "start": f"{resolved}-{start}", "end": f"{resolved}-{end}"}
+            _check_point_in_time(filters, pack.name)
+            parts.append(SubQuestion(
+                id=f"sq-{index}", question=f"What was {phrase} in {label}{suffix}?",
+                metric=named[0], filters=filters,
+            ))
+        if labels[0] == labels[1]:
+            raise UnsupportedQuestion("Name two distinct quarters to compare.")
+        return Plan(
+            sub_questions=parts,
+            success_criteria=(
+                "Verify both periods independently before publishing the change. "
+                f"[compare periods={labels[0]}->{labels[1]}]"
+            ),
+        )
 
     def _grouped_plan(self, question: str) -> Plan | None:
         """Decompose 'by segment/region' or 'which ... highest/lowest' into parts."""
@@ -176,6 +228,8 @@ class Planner(Agent):
         )
 
     def plan(self, question: str) -> Plan:
+        if is_comparison_question(question):
+            return self._comparison_plan(question)
         # Grouped decomposition is a protocol property, not an offline-only feature:
         # online mode must support the same questions without a regression.
         grouped_plan = self._grouped_plan(question)

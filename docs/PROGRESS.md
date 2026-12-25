@@ -4727,6 +4727,26 @@ every skill used.
   objections; checkpoint 8 at cycle 350; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 307 - panel round 103 (three free-router OpenRouter judges)
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 103** (fresh clone at `74cbff9`, OpenRouter free router):
+  - sponsor engineer **10 / 9 / 8 / 9 = 9.10 weighted** (judge's own summary ~8.75),
+    rank ~top 12%; confirmed `verify.sh` 6/6, refund-rate dispute 5.55% -> 3.72%
+    verified receipt, online demo receipt PASS.
+  - veteran **9 / 8 / 7 / 8 = 8.10**, rank ~top 21% (band 17–28%); 20/20 receipt
+    checks PASS, online demo `model_mode: online`.
+  - skeptic **8 / 8 / 7 / 7 = 7.60**, rank ~top 20–30%; exercised refund rate,
+    refusal (trend ESCALATED), relative period, ranking (3 verified parts),
+    receipt verification, and the scripted online demo.
+- **Panel mean ~8.27** (up from 6.35 / 6.5 / 5.8 on `a85c6d6`).
+- **Recurring flaws across all three:** same-author second method (structurally
+  independent, not organisationally); no real hosted LLM in the default demo
+  (needs API key — user-gated); single-tenant/no warehouse connectors.
+- **Next cycle target:** compare-question shape (in progress by astra worker),
+  checkpoint 8 at cycle 350; user-only steps remain public repo, hosted video,
+  model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

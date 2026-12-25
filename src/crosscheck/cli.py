@@ -15,6 +15,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
+from .agents.planner import is_comparison_question
 from .config import Settings
 from .dataset import Dataset, demo_dataset, load_dataset
 from .events import EventStore
@@ -74,6 +75,18 @@ def _run(args: argparse.Namespace) -> int:
             r"\1", question, flags=re.IGNORECASE,
         )
     outcomes = orchestrator.start_all(question, dataset, pace_ms=args.pace_ms)
+    comparison = None
+    if is_comparison_question(question):
+        comparison = next((
+            e.payload for e in events.read(outcomes[0].run_id) if e.type == "comparison.computed"
+        ), None)
+        if comparison is None:
+            # Do not expose a lone verified period, even in receipt-only mode.
+            outcomes = [o for o in outcomes if o.answer is None and o.receipt is None]
+            if not outcomes:
+                print(json.dumps({"status": "FAILED", "answer": None}) if args.json
+                      else "Comparison unavailable - no answer published.")
+                return 1
 
     if args.json:
         receipts = [o.receipt.model_dump() for o in outcomes if o.receipt is not None]
@@ -123,6 +136,19 @@ def _run(args: argparse.Namespace) -> int:
                     f"{index}. {row['label']}: {row['value']:,.2f} ({row['run_id']})"
                     for index, row in enumerate(rows, 1)
                 ))
+    if comparison:
+        answer = outcomes[0].answer
+        symbol = "$" if answer and answer.unit == "USD" else ""
+
+        def amount(value: float) -> str:
+            return f"{'-' if value < 0 else ''}{symbol}{abs(value):,.2f}"
+
+        first, second = comparison["labels"]
+        a, b = comparison["values"]
+        pct = comparison["pct_change"]
+        percent = f", {pct:.2f}%" if pct is not None else ""
+        print(f"comparison: {first} {amount(a)} -> {second} {amount(b)} "
+              f"(change {amount(comparison['delta'])}{percent})")
     return 0 if all(o.answer is not None for o in outcomes) else 2
 
 

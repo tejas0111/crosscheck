@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from .agents import Adjudicator, Agent, Analyst, Planner, Verifier
 from .agents.analyst import Proposed
+from .agents.planner import is_comparison_question
 from .agents.verifier import Challenged
 from .budget import Budget, BudgetExceeded
 from .config import Settings
@@ -428,8 +429,41 @@ class Orchestrator:
                     part=str(len(outcomes) + 1),
                 )
             )
-        self._emit_ranking(question, dataset, outcomes)
+        if len(outcomes) == 2 and is_comparison_question(question):
+            self._emit_comparison(question, dataset, outcomes)
+        else:
+            self._emit_ranking(question, dataset, outcomes)
         return outcomes
+
+    def _emit_comparison(
+        self, question: str, dataset: Dataset, outcomes: list[RunOutcome]
+    ) -> None:
+        """Publish a change only when both periods have their own verified receipt."""
+        plan = self._plan_from(self.events.read(outcomes[0].run_id))
+        criteria = plan.success_criteria if plan else ""
+        match = re.search(r"\[compare periods=(Q[1-4] \d{4})->(Q[1-4] \d{4})\]", criteria)
+        if match is None:
+            return
+        labels = list(match.groups())
+        parts = []
+        values = []
+        for outcome, label in zip(outcomes, labels, strict=True):
+            if outcome.answer is None or outcome.receipt is None:
+                return
+            values.append(outcome.answer.value)
+            parts.append({
+                "run_id": outcome.run_id,
+                "label": label,
+                "value": outcome.answer.value,
+                "receipt_hash": outcome.receipt.receipt_hash,
+            })
+        a, b = values
+        delta = b - a
+        ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
+        self._emit(ctx, "comparison.computed", "protocol", {
+            "labels": labels, "values": values, "delta": delta,
+            "pct_change": delta / a * 100 if a else None, "parts": parts,
+        })
 
     def _emit_ranking(
         self, question: str, dataset: Dataset, outcomes: list[RunOutcome]
