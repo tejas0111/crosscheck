@@ -54,19 +54,22 @@ def test_events_hash_changes_with_content():
     assert store.events_hash("run_1") != first
 
 
+def _append_worker(db: str, count: int) -> None:
+    store = EventStore(db)
+    for i in range(count):
+        store.append("run_shared", "step", "system", {"worker": count, "i": i})
+    store.close()
+
+
 def test_concurrent_process_appends_keep_a_valid_hash_chain(tmp_path):
     """Two processes racing on seq must retry with a fresh read, not corrupt the chain."""
     import multiprocessing
 
+    # Spawn, not fork: the test process runs background threads, and forking a
+    # multi-threaded process inside a full pytest run can deadlock the children.
+    ctx = multiprocessing.get_context("spawn")
     db = str(tmp_path / "shared.db")
-
-    def worker(count: int) -> None:
-        store = EventStore(db)
-        for i in range(count):
-            store.append("run_shared", "step", "system", {"worker": count, "i": i})
-        store.close()
-
-    procs = [multiprocessing.Process(target=worker, args=(20,)) for _ in range(5)]
+    procs = [ctx.Process(target=_append_worker, args=(db, 20)) for _ in range(5)]
     for proc in procs:
         proc.start()
     for proc in procs:

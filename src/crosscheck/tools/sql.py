@@ -351,6 +351,9 @@ class SQLSandbox:
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(":memory:")
+        # Keep SQLite's sort/temp B-trees in memory: analytic queries must not fail
+        # or slow down because a host's temp directory is full.
+        conn.execute("PRAGMA temp_store=MEMORY")
         conn.enable_load_extension(False)
         for table, rows in self._dataset.tables.items():
             columns = self._dataset.columns_for(table)

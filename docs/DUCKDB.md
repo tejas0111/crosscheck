@@ -53,11 +53,14 @@ Reproduce with `scripts/duckdb_bench.py --mode prepare|duckdb|sqlite`:
 
 | Mode | Run (ms) | Peak RSS (MB) |
 | --- | ---: | ---: |
-| In-memory SQLite (default) | 13,972 | 520 |
-| DuckDB pushdown + streaming recompute | 2,175 | 304 |
+| In-memory SQLite | 31,131 | 457 |
+| DuckDB pushdown + streaming recompute | 3,128 | 338 |
 
-Pushdown is ~6.4x faster on this workload (with two derivation probes) and cuts
-peak RSS by ~42%. For the four built-in metrics,
+These are the measured results stored in `docs/benchmark-latest.json`, produced by
+`crosscheck benchmark --orders 50000` (each backend in its own subprocess, identical
+answer `7,012,448.57`, both receipts verified). Run time varies with machine load;
+an earlier quiet-machine run of `scripts/duckdb_bench.py` measured 13,972 ms vs
+2,175 ms. In both runs DuckDB is several times faster and uses less peak RSS. For the four built-in metrics,
 `src/crosscheck/duckdb_recompute.py` computes the independent row-level value
 inside DuckDB with SQL aggregation - so challenge copies need no Python
 snapshot and memory no longer scales with 2-3x row clones. One snapshot is

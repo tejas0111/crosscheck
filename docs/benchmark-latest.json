@@ -1,0 +1,25 @@
+{
+  "question": "What was net revenue in Q3 for enterprise customers?",
+  "orders": 50000,
+  "dataset_sha256": "6879863119dc4d41ed8a18fa03ceb105be26634e324baaa5e8f4f4b814bbaf5f",
+  "results": [
+    {
+      "mode": "sqlite",
+      "orders": 50000,
+      "status": "COMPLETED",
+      "answer": 7012448.57,
+      "run_ms": 31130.6,
+      "peak_rss_mb": 457.3,
+      "receipt_verified": true
+    },
+    {
+      "mode": "duckdb",
+      "orders": 50000,
+      "status": "COMPLETED",
+      "answer": 7012448.57,
+      "run_ms": 3128.0,
+      "peak_rss_mb": 338.4,
+      "receipt_verified": true
+    }
+  ]
+}
