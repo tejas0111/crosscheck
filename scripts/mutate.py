@@ -513,6 +513,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            assurance=\"same-snapshot\","
     ),
     (
+        "oracle-policy-check-disabled",
+        "src/crosscheck/receipts.py",
+        '    if require_oracle:\n        checks.append(',
+        '    if False:\n        checks.append(',
+    ),
+    (
         "actor-attribution-disabled",
         "src/crosscheck/orchestrator.py",
         '                **({"actor": self.settings.actor} if self.settings.actor else {}),',

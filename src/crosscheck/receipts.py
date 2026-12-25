@@ -170,6 +170,7 @@ def verify_receipt(
     reconciliation: dict[str, Any] | None = None,
     oracle: Dataset | None = None,
     oracle_db: Any | None = None,
+    require_oracle: bool = False,
 ) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -301,6 +302,7 @@ def verify_receipt(
                 f"{receipt.answer.value:,.2f}",
             )
         )
+    present = False
     if receipt.oracle_sha256:
         db_present = oracle_db is not None and oracle_db.sha256 == receipt.oracle_sha256
         present = (oracle is not None and oracle.sha256() == receipt.oracle_sha256) or db_present
@@ -327,6 +329,18 @@ def verify_receipt(
                         f"{receipt.answer.value:,.2f}",
                     )
                 )
+    if require_oracle:
+        checks.append(
+            Check(
+                "oracle.policy",
+                bool(receipt.oracle_sha256) and present,
+                (
+                    "independent oracle required by policy"
+                    if not present
+                    else "independent oracle bound"
+                ),
+            )
+        )
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

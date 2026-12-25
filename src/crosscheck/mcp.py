@@ -177,6 +177,7 @@ class MCPServer:
             reconciliation=self.settings.reconciliation_totals() or None,
             oracle=self.settings.load_oracle(),
             oracle_db=self.settings.load_oracle_db(),
+            require_oracle=self.settings.require_oracle,
         )
         return {
             "ok": all(check.ok for check in checks),

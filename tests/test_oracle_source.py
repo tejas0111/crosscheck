@@ -50,6 +50,17 @@ def test_independent_oracle_disagreement_prevents_a_receipt(tmp_path):
     )
 
 
+def test_require_oracle_policy_fails_receipt_verification_without_oracle():
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        QUESTION, demo_dataset(), pace_ms=0
+    )
+    receipt = runs.get_receipt(outcome.run_id)
+    assert receipt is not None
+    checks = verify_receipt(receipt, demo_dataset(), require_oracle=True)
+    assert any(c.name == "oracle.policy" and not c.ok for c in checks)
+
+
 def test_receipt_labels_same_snapshot_assurance_without_oracle():
     events, runs = EventStore(), RunStore()
     outcome = Orchestrator(Settings(), events, runs).start(

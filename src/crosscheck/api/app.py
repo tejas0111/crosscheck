@@ -529,6 +529,7 @@ def create_app(
                 reconciliation=settings.reconciliation_totals() or None,
                 oracle=settings.load_oracle(),
                 oracle_db=settings.load_oracle_db(),
+                require_oracle=settings.require_oracle,
             )
         finally:
             if sql_sandbox is not None:

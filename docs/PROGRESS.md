@@ -4509,6 +4509,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 292 - oracle policy enforced on receipt verification
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** `CROSSCHECK_REQUIRE_ORACLE=1` now also fails `verify_receipt` with an
+  `oracle.policy` check when a receipt has no bound, present oracle (CLI, API,
+  MCP), closing a governance gap between acceptance and verification. Added
+  regression test and killed mutation.
+- **Verify:** 576 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 133/133 (123 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
