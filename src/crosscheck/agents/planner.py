@@ -5,7 +5,7 @@ from __future__ import annotations
 import calendar
 import re
 
-from ..dataset import SEGMENTS
+from ..dataset import REGIONS, SEGMENTS
 from ..intent import (
     UnsupportedQuestion,
     check_supported,
@@ -51,17 +51,20 @@ class Planner(Agent):
     role = "planner"
 
     def _grouped_plan(self, question: str) -> Plan | None:
-        """Decompose 'by segment' or 'which segment had the highest/lowest' into parts."""
+        """Decompose 'by segment/region' or 'which ... highest/lowest' into parts."""
         lowered = question.lower()
-        grouped = re.search(r"\b(?:by|per|for each)\s+segment\b", lowered)
+        dim = r"(segment|region)"
+        grouped = re.search(rf"\b(?:by|per|for each)\s+{dim}\b", lowered)
         rank = re.search(
-            r"\b(?:which|what)\s+segment\s+had\s+the\s+"
+            rf"\b(?:which|what)\s+{dim}\s+had\s+the\s+"
             r"(?:highest|lowest|most|least|largest|smallest|top|bottom)\b"
-            r"|\b(?:top|bottom)\s+segment\b",
+            rf"|\b(?:top|bottom)\s+{dim}\b",
             lowered,
         )
-        if not grouped and not rank:
+        first = grouped or rank
+        if first is None:
             return None
+        dimension = first.group(1)
         direction = (
             "lowest"
             if rank
@@ -91,27 +94,29 @@ class Planner(Agent):
         _check_point_in_time(filters, pack.name)
         table = "orders" if pack.name == "warehouse" else "accounts"
         present = {
-            str(row.get("segment"))
+            str(row.get(dimension))
             for row in self.toolbox.dataset.table(table)
-            if row.get("segment")
+            if row.get(dimension)
         }
-        segments = [s for s in SEGMENTS if s in present] or list(SEGMENTS)
+        domain = SEGMENTS if dimension == "segment" else REGIONS
+        values = [value for value in domain if value in present] or list(domain)
         base = stripped.strip().rstrip("?")
+        suffix = "customers" if dimension == "segment" else ""
         return Plan(
             sub_questions=[
                 SubQuestion(
                     id=f"sq-{index + 1}",
-                    question=f"{base} for {segment} customers?",
+                    question=f"{base} for {value} {suffix}?".replace("  ", " ").strip(),
                     metric=named[0],
-                    filters={**filters, "segment": segment},
+                    filters={**filters, dimension: value},
                 )
-                for index, segment in enumerate(segments)
+                for index, value in enumerate(values)
             ],
             success_criteria=(
-                "Every segment must be reproduced by a second, independent "
-                "method. The segments partition the orders, so their verified "
+                f"Every {dimension} must be reproduced by a second, independent "
+                f"method. The {dimension}s partition the orders, so their verified "
                 "sum is the unfiltered total by construction."
-                + (f" [rank={direction}, dimension=segment]" if rank else "")
+                + (f" [rank={direction}, dimension={dimension}]" if rank else "")
             ),
         )
 

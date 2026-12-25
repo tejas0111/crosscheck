@@ -439,14 +439,15 @@ class Orchestrator:
             return
         plan = self._plan_from(self.events.read(outcomes[0].run_id))
         criteria = plan.success_criteria if plan else ""
-        match = re.search(r"\[rank=(highest|lowest), dimension=segment\]", criteria)
+        match = re.search(r"\[rank=(highest|lowest), dimension=(segment|region)\]", criteria)
         if match is None:
             return
+        dimension = match.group(2)
         rows: list[dict[str, Any]] = []
         for outcome in outcomes:
             if outcome.answer is None or outcome.receipt is None:
                 return  # never rank incomplete or escalated parts
-            label = outcome.receipt.filters.get("segment", outcome.run_id)
+            label = outcome.receipt.filters.get(dimension, outcome.run_id)
             rows.append(
                 {
                     "run_id": outcome.run_id,
@@ -462,7 +463,7 @@ class Orchestrator:
             ctx,
             "ranking.computed",
             "protocol",
-            {"direction": direction, "dimension": "segment", "ranking": rows},
+            {"direction": direction, "dimension": dimension, "ranking": rows},
         )
 
     def resume(self, run_id: str) -> RunOutcome:

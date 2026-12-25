@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 574](https://img.shields.io/badge/tests-574%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 575](https://img.shields.io/badge/tests-575%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -56,8 +56,8 @@ before anything reaches the user.
    part runs are `{run_id}-p1`, `-p2` ...) - never a silent truncation to the first part.
    A question grouped **by segment** expands into one part per segment; because each part is
    the same metric with one filter, the parts reconcile to the unfiltered total.
-   A ranking question (`"Which segment had the highest net revenue in Q3?"`) uses the
-   same decomposition, then emits a hash-chained `ranking.computed` event sealing each
+   A ranking question (`"Which segment/region had the highest or lowest net revenue in Q3?"`)
+   uses the same decomposition, then emits a hash-chained `ranking.computed` event sealing each
    part's value and receipt hash; `/api/runs/{id}` exposes it as `ranking`.
 
 The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -268,7 +268,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **574 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **575 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.

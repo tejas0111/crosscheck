@@ -65,3 +65,20 @@ def test_api_run_detail_exposes_the_verified_ranking(tmp_path):
         assert detail["ranking"]["direction"] == "highest"
         values = [row["value"] for row in detail["ranking"]["ranking"]]
         assert values == sorted(values, reverse=True)
+
+
+def test_region_ranking_is_decomposed_and_verified():
+    events, runs = EventStore(), RunStore()
+    outcomes = Orchestrator(Settings(), events, runs).start_all(
+        "Which region had the lowest net revenue in Q3?", demo_dataset(), pace_ms=0
+    )
+    assert len(outcomes) >= 3
+    assert all(o.status is RunStatus.COMPLETED for o in outcomes)
+    ranked = [
+        e for e in events.read(outcomes[0].run_id) if e.type == "ranking.computed"
+    ]
+    assert ranked
+    assert ranked[-1].payload["dimension"] == "region"
+    assert ranked[-1].payload["direction"] == "lowest"
+    values = [row["value"] for row in ranked[-1].payload["ranking"]]
+    assert values == sorted(values)

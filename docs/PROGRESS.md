@@ -4496,6 +4496,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 291 - region grouping and ranking
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** generalized grouped/ranking decomposition to both `segment` and
+  `region` (`"by region"`, `"Which region had the lowest net revenue in Q3?"`),
+  with `ranking.computed` sealing `dimension=region` and API/CLI/console already
+  consuming the dimension. Added a full protocol test covering all regions.
+- **Verify:** 575 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 132/132 (122 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
