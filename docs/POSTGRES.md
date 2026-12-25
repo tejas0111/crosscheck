@@ -22,6 +22,11 @@ CROSSCHECK_POSTGRES_DSN=postgresql:///crosscheck_warehouse crosscheck verify \
   receipt.json --dataset data/demo
 ```
 
+With Docker Compose, `docker compose --profile postgres up -d` starts both
+Crosscheck (image includes the `postgres`, `duckdb` and `signing` extras) and a
+PostgreSQL 17 service; uncomment `CROSSCHECK_POSTGRES_DSN` in
+`docker-compose.yml` after loading tables with `scripts/postgres_load.py`.
+
 In production, connect with a role that has `SELECT` on the source tables and
 permission to create/drop the `_cc_challenge` schema; the `data_directory` and
 credentials never appear in receipts or event payloads. One streamed snapshot of

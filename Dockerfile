@@ -10,7 +10,7 @@ WORKDIR /app
 # Install the package first so the layer caches across source edits.
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install .
+RUN pip install '.[postgres,duckdb,signing]'
 
 COPY web ./web
 COPY data ./data

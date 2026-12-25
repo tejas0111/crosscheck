@@ -4547,6 +4547,18 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 295 - Docker Compose Postgres profile and image extras
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** `Dockerfile` now installs `[postgres,duckdb,signing]` extras so the
+  container supports all three backends and signed receipts; `docker-compose.yml`
+  adds an optional `postgres` profile (Postgres 17 with healthcheck and volume)
+  plus commented DSN/RBAC/oracle env knobs. `docker compose config --quiet`
+  validates. `docs/POSTGRES.md` documents the compose path.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -7,6 +7,15 @@ services:
     environment:
       CROSSCHECK_DB: /data/crosscheck.db
       CROSSCHECK_DATASET: /app/data/demo
+      # Optional: run verification pushdown against a live PostgreSQL warehouse.
+      # Start with `docker compose --profile postgres up` and load tables with
+      # `python scripts/postgres_load.py --dsn postgresql://crosscheck:...`.
+      # CROSSCHECK_POSTGRES_DSN: postgresql://crosscheck:crosscheck@postgres:5432/crosscheck
+      # CROSSCHECK_ORACLE_PG_DSN: postgresql://crosscheck:crosscheck@postgres:5432/crosscheck_oracle
+      # CROSSCHECK_REQUIRE_ORACLE: "0"
+      # CROSSCHECK_API_TOKEN: ${CROSSCHECK_API_TOKEN:-}
+      # CROSSCHECK_READ_TOKEN: ${CROSSCHECK_READ_TOKEN:-}
+      # CROSSCHECK_ACTOR: ${CROSSCHECK_ACTOR:-}
       # Optional: point the agents at any OpenAI-compatible endpoint.
       # CROSSCHECK_MODEL_BASE_URL: https://api.openai.com/v1
       # CROSSCHECK_MODEL_API_KEY: ${CROSSCHECK_MODEL_API_KEY}
@@ -15,5 +24,24 @@ services:
       - crosscheck-data:/data
     restart: unless-stopped
 
+  # Optional read-only warehouse for pushdown verification and external oracle:
+  # `docker compose --profile postgres up -d`
+  postgres:
+    image: postgres:17
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: crosscheck
+      POSTGRES_PASSWORD: ${CROSSCHECK_PG_PASSWORD:-crosscheck}
+      POSTGRES_DB: crosscheck
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crosscheck -d crosscheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   crosscheck-data:
+  pg-data:
