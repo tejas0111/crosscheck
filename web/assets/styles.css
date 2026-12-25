@@ -1156,14 +1156,27 @@ pre code {
 }
 
 @media (max-width: 640px) {
+  html, body {
+    overflow-x: hidden;
+  }
   .wrap {
     width: calc(100% - 32px);
+    max-width: 100%;
   }
   .topbar-inner {
-    height: 54px;
-    gap: var(--space-4);
+    height: auto;
+    min-height: 54px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 17px;
   }
   .nav {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
     gap: var(--space-4);
   }
   .nav a.hide-sm {

@@ -4559,6 +4559,20 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 296 - mobile console layout verified and fixed
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix (from mobile screenshot of live `/console` at 390x844):** the header
+  overflowed horizontally (clipped `Console` link and horizontal scrollbar).
+  `@media (max-width: 640px)` now wraps the topbar, puts navigation on its own
+  row, and prevents horizontal overflow. Re-rendered with headless Chromium:
+  clean no-overflow layout with all links visible. Regression test added.
+- **Verify:** 579 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 133/133 (123 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -241,3 +241,10 @@ def test_the_console_renders_verified_rankings():
     js = (ROOT / "web/assets/console.js").read_text()
     assert "detail.ranking" in js
     assert "row.receipt_hash" in js
+
+
+def test_mobile_layout_prevents_horizontal_overflow():
+    css = (ROOT / "web/assets/styles.css").read_text()
+    mobile = css.split("@media (max-width: 640px)", 1)[1]
+    assert "overflow-x: hidden" in mobile
+    assert "flex-wrap: wrap" in mobile
