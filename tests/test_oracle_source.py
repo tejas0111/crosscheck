@@ -50,6 +50,18 @@ def test_independent_oracle_disagreement_prevents_a_receipt(tmp_path):
     )
 
 
+def test_receipt_labels_same_snapshot_assurance_without_oracle():
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(
+        QUESTION, demo_dataset(), pace_ms=0
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    receipt = runs.get_receipt(outcome.run_id)
+    assert receipt is not None
+    assert receipt.assurance == "same-snapshot"
+    assert receipt.oracle_sha256 == ""
+
+
 def test_require_oracle_fails_closed_without_an_oracle():
     """Strict governance mode refuses to certify from one loaded dataset alone."""
     events, runs = EventStore(), RunStore()
@@ -77,6 +89,7 @@ def test_matching_oracle_is_sealed_and_verified(tmp_path):
     receipt = runs.get_receipt(outcome.run_id)
     assert receipt is not None
     assert receipt.oracle_sha256 == base.sha256()
+    assert receipt.assurance == "independent-source"
     checks = verify_receipt(receipt, base, oracle=base)
     assert all(check.ok for check in checks), [c.line() for c in checks if not c.ok]
 

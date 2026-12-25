@@ -32,12 +32,30 @@ step() {
 
 demo_run() {
   receipt="$(mktemp "${TMPDIR:-/tmp}/crosscheck-receipt.XXXXXX.json")"
-  trap 'rm -f "$receipt"' RETURN
+  trap 'rm -f "${receipt:-}"' RETURN
   "$PY" -m crosscheck.cli run \
     "What was net revenue in Q3 for enterprise customers?" \
     --dataset data/demo --json >"$receipt" 2>/dev/null || return 1
   "$PY" -m crosscheck.cli verify "$receipt" --dataset data/demo \
     | grep -q "RECEIPT VERIFIED"
+  trap - RETURN
+}
+
+oracle_run() {
+  local dir receipt
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/crosscheck-oracle.XXXXXX")"
+  receipt="$(mktemp "${TMPDIR:-/tmp}/crosscheck-oracle-receipt.XXXXXX.json")"
+  trap 'rm -rf "${dir:-}" "${receipt:-}"' RETURN
+  "$PY" scripts/make_demo_oracle.py "$dir" || return 1
+  CROSSCHECK_ORACLE_DATASET="$dir" CROSSCHECK_REQUIRE_ORACLE=1 \
+    "$PY" -m crosscheck.cli run \
+    "What was net revenue in Q3 for enterprise customers?" \
+    --dataset data/demo --json >"$receipt" 2>/dev/null || return 1
+  grep -q '"assurance": "independent-source"' "$receipt" || return 1
+  CROSSCHECK_ORACLE_DATASET="$dir" CROSSCHECK_REQUIRE_ORACLE=1 \
+    "$PY" -m crosscheck.cli verify "$receipt" --dataset data/demo \
+    | grep -q "RECEIPT VERIFIED"
+  trap - RETURN
 }
 
 mcp_smoke() {
@@ -54,6 +72,7 @@ step "lint (ruff)"        .venv/bin/ruff check src tests scripts
 step "types (mypy)"       .venv/bin/mypy src
 step "tests (pytest)"     "$PY" -m pytest -q
 step "protocol run"      demo_run
+step "independent oracle (demo fixture)" oracle_run
 step "MCP server"        mcp_smoke
 
 echo

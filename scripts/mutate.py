@@ -507,6 +507,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            if False:",
     ),
     (
+        "assurance-label-not-sealed",
+        "src/crosscheck/orchestrator.py",
+        '            assurance="independent-source" if self.oracle_dataset else "same-snapshot",',
+        '            assurance="same-snapshot",',
+    ),
+    (
         "require-oracle-policy-disabled",
         "src/crosscheck/orchestrator.py",
         '        if self.settings.require_oracle and self.oracle_dataset is None:',

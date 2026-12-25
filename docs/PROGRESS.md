@@ -4285,6 +4285,27 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 278 - panel round 93, assurance levels and oracle CI gate
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 93** (three fresh `iceman-contributor-free` judges on `c4a78ff`):
+  weighted **5.95 / 6.20 / 5.90**, rank **top 15-20%**; all confirmed 5/5
+  verify / 555 passing tests. judges recommended making the external-oracle
+  path a required CI gate and distinguishing same-snapshot from
+  independent-source assurance.
+- **Built, tests first:**
+  1. `Receipt.assurance` seals `same-snapshot` vs `independent-source` (backward
+     compatible with existing receipt hashes), with regression tests and a
+     killed mutation.
+  2. `scripts/make_demo_oracle.py` produces a reformatted second extract of the
+     shipped seed, explicitly labelled a plumbing fixture (NOT an external GL).
+     `scripts/verify.sh` now runs an `independent oracle (demo fixture)` step
+     with `CROSSCHECK_ORACLE_DATASET` + `CROSSCHECK_REQUIRE_ORACLE=1` and checks
+     `assurance: independent-source` and `RECEIPT VERIFIED`.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

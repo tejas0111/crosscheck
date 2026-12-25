@@ -1164,6 +1164,7 @@ class Orchestrator:
             model_mode=model_mode,
             definition=definition_for(sub_question.metric),
             oracle_sha256=self.oracle_dataset.sha256() if self.oracle_dataset else "",
+            assurance="independent-source" if self.oracle_dataset else "same-snapshot",
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(events))
             ),
