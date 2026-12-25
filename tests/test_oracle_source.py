@@ -50,6 +50,22 @@ def test_independent_oracle_disagreement_prevents_a_receipt(tmp_path):
     )
 
 
+def test_require_oracle_fails_closed_without_an_oracle():
+    """Strict governance mode refuses to certify from one loaded dataset alone."""
+    events, runs = EventStore(), RunStore()
+    settings = Settings(require_oracle=True)
+    outcome = Orchestrator(settings, events, runs).start(
+        QUESTION, demo_dataset(), pace_ms=0
+    )
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None
+    assert runs.get_receipt(outcome.run_id) is None
+    assert any(
+        e.type == "run.escalated" and "oracle" in str(e.payload)
+        for e in events.read(outcome.run_id)
+    )
+
+
 def test_matching_oracle_is_sealed_and_verified(tmp_path):
     base = demo_dataset()
     base.write_csvs(tmp_path / "oracle")

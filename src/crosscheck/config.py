@@ -53,6 +53,7 @@ class Settings:
     # An independently extracted dataset (CSV dir/file or SQLite file) whose
     # canonical recompute must agree with the answer before acceptance.
     oracle_dataset: str = os.environ.get("CROSSCHECK_ORACLE_DATASET", "")
+    require_oracle: bool = os.environ.get("CROSSCHECK_REQUIRE_ORACLE") == "1"
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).

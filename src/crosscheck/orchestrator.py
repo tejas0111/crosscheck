@@ -1245,6 +1245,12 @@ class Orchestrator:
                 f"total ({certified:,.2f})"
             )
             return False
+        if self.settings.require_oracle and self.oracle_dataset is None:
+            ctx.oracle_reason = (
+                "an independently extracted oracle dataset is required by policy "
+                "(CROSSCHECK_REQUIRE_ORACLE=1)"
+            )
+            return False
         if self.oracle_dataset is not None:
             oracle_value = float(
                 recompute_metric(

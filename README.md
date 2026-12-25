@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 554](https://img.shields.io/badge/tests-554%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 555](https://img.shields.io/badge/tests-555%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -263,7 +263,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **554 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **555 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -322,7 +322,7 @@ recompute for built-in metrics to a read-only DuckDB pushdown backend
 **13.97 s and 520 MB** on the default in-memory SQLite path. Custom declared
 metrics still use their Python `independent` row walk.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 127 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 128 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -330,8 +330,8 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 117 are killable
-and all 117 are killed; the other 10 are equivalent (a redundant guard already
+one method, reads left open) and requires the suite to fail for each. 118 are killable
+and all 118 are killed; the other 10 are equivalent (a redundant guard already
 enforces the same rule), documented in `scripts/mutate.py`.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
@@ -410,7 +410,8 @@ Stated because the protocol's value depends on knowing its edges:
   acceptance to an **externally owned** source of truth, set
   `CROSSCHECK_ORACLE_DATASET` to a separately extracted CSV/SQLite dataset so
   acceptance and receipt verification must also agree with an independent
-  recomputation over that oracle (`oracle_sha256`, `oracle.source-agrees`), and
+  recomputation over that oracle (`oracle_sha256`, `oracle.source-agrees`), with
+  `CROSSCHECK_REQUIRE_ORACLE=1` to fail closed when no oracle is configured, and
   `CROSSCHECK_RECONCILIATION` to a JSON file of certified GL/ledger totals keyed
   by dataset hash, metric and filters: a matching total that disagrees with the
   answer makes the run escalate without a receipt, and `verify_receipt` (CLI,

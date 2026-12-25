@@ -38,7 +38,8 @@ can re-run.**
   default path is still in-memory - stated honestly in `README.md`.
 - Source independence is operator-configurable: `CROSSCHECK_ORACLE_DATASET` requires
   acceptance and `verify_receipt` to agree with an independently extracted
-  CSV/SQLite ledger dataset (`oracle_sha256` sealed in the receipt), and
+  CSV/SQLite ledger dataset (`oracle_sha256` sealed in the receipt), with
+  `CROSSCHECK_REQUIRE_ORACLE=1` to make that external check mandatory, and
   `CROSSCHECK_RECONCILIATION` lets a dataset owner supply externally certified
   GL/ledger totals that veto acceptance and fail receipt verification on mismatch;
   no external oracle is shipped with the demo (`SECURITY.md`).
@@ -142,7 +143,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 554 tests at 94% line coverage, including tamper detection,
+- A working protocol with 555 tests at 94% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on four metrics
   across two dataset packs.

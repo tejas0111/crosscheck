@@ -4235,6 +4235,21 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 275 - panel round 90, mandatory-oracle governance mode
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 90** (three fresh `iceman-contributor-free` judges on `89d8f8e`):
+  weighted **6.35 / 6.50 / 5.85**, rank **top 15-20%**; all confirmed `verify.sh`
+  5/5 and 554 passing tests. Recurring #1 local objection: the external oracle
+  is optional, so a single loaded extract still suffices by default.
+- **Built, tests first:** `CROSSCHECK_REQUIRE_ORACLE=1` makes source
+  independence mandatory by policy — with no `CROSSCHECK_ORACLE_DATASET`
+  configured, acceptance fails closed and escalates without a receipt. Added
+  regression test, killed mutation, and docs in README/SECURITY/SUBMISSION/.env.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
