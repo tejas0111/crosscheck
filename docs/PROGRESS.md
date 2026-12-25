@@ -4470,6 +4470,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 289 - console renders verified rankings
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** `web/assets/console.js` now renders the `detail.ranking` payload as an
+  ordered clickable list with each part's value and receipt hash (safe DOM text
+  via `el`), falling back to the existing part list. Test added to
+  `tests/test_site_assets.py`; `node --check` clean.
+- **Verify:** 573 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 131/131 (121 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

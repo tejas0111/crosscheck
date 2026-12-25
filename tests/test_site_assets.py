@@ -235,3 +235,9 @@ def test_the_console_dataset_line_follows_the_selection():
     js = (ROOT / "web/assets/console.js").read_text()
     assert "/api/demo/dataset" not in js
     assert "showDatasetInfo" in js
+
+
+def test_the_console_renders_verified_rankings():
+    js = (ROOT / "web/assets/console.js").read_text()
+    assert "detail.ranking" in js
+    assert "row.receipt_hash" in js

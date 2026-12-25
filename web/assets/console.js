@@ -304,18 +304,36 @@ async function loadParts(runId) {
       return;
     }
     node.hidden = false;
+    const ranking = detail.ranking && detail.ranking.ranking;
     node.replaceChildren(
-      el("div", { class: "small muted" }, "Verified parts of this question:"),
-      ...parts.map((part) =>
-        el(
-          "a",
-          {
-            class: "part-link small",
-            href: `?run=${encodeURIComponent(part.id)}`,
-            text: `${part.status}${part.answer ? " · " + money.format(part.answer.value) : ""} — ${part.question}`,
-          },
-        ),
-      ),
+      ranking && ranking.length
+        ? el(
+            "div",
+            { class: "small muted" },
+            `Verified ${detail.ranking.direction} ${detail.ranking.dimension} ranking:`,
+          )
+        : el("div", { class: "small muted" }, "Verified parts of this question:"),
+      ...(ranking && ranking.length
+        ? ranking.map((row, index) =>
+            el(
+              "a",
+              {
+                class: "part-link small",
+                href: `?run=${encodeURIComponent(row.run_id)}`,
+                text: `${index + 1}. ${row.label} · ${money.format(row.value)} — receipt ${String(row.receipt_hash).slice(0, 12)}...`,
+              },
+            ),
+          )
+        : parts.map((part) =>
+            el(
+              "a",
+              {
+                class: "part-link small",
+                href: `?run=${encodeURIComponent(part.id)}`,
+                text: `${part.status}${part.answer ? " · " + money.format(part.answer.value) : ""} — ${part.question}`,
+              },
+            ),
+          )),
     );
   } catch {
     // Parts are supplementary; never break the main receipt on a failed fetch.
