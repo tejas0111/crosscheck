@@ -4601,6 +4601,18 @@ every skill used.
 - **Next cycle target:** checkpoint 7 at cycle 300, then continue; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 300 - checkpoint 7 written
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Checkpoint:** `docs/checkpoint-7.md` written (cycles 251-300), summarizing
+  the PostgreSQL pushdown backend, streaming DuckDB recompute, arbitrary CSV
+  contracts, source-independent oracle variants, governance roles/attribution,
+  relative periods, receipt-backed rankings, mobile/CLI/API verification, and
+  honest remaining gaps.
+- **Next cycle target:** continue the loop; checkpoint 8 at cycle 350; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
