@@ -141,9 +141,10 @@ The same protocol runs on other metrics, and each one has its own classic hazard
 | Net revenue | $115,722.63 | $97,653.58 | the refund join inflated both the item and the refund sums |
 | Order count | 150 | 55 | `COUNT(*)` counted joined rows, not orders |
 | Average order value | $771.48 | $1,775.52 | an inflated numerator over an inflated denominator |
+| Refund rate | 5.55% | 3.72% | the join inflated both refunds and gross items before dividing |
 
-Three metrics, three different bugs, one acceptance rule: a second method must reproduce
-the number.
+Four warehouse metrics, four different bugs, one acceptance rule: a second method must
+reproduce the number.
 
 **A second metric pack** covers a subscription business (`data/demo-saas`: accounts, a
 subscription *history*, users). MRR is point-in-time, but the subscriptions table is
