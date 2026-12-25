@@ -4319,6 +4319,20 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 280 - panel round 95, clarify test count
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 95** (three fresh `iceman-contributor-free` judges on `a93beee`):
+  weighted **6.45 / 6.25 / 5.80**, rank **top 10-15%**. All confirmed
+  `scripts/verify.sh` 6/6, 556 passing tests, ruff/mypy clean, and CLI receipt;
+  top objections remain the user-gated real-model/publication/deployment items
+  plus a live Postgres connector.
+- **Doc fix:** README now notes 426 test functions expanded by pytest
+  parametrization to 556 collected cases, a discrepancy several judges flagged.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
