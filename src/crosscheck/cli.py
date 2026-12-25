@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from .config import Settings
@@ -20,8 +21,8 @@ from .receipts import verify_receipt
 from .store import RunStore
 
 
-def _dataset(path: str) -> Dataset:
-    settings = Settings()
+def _dataset(path: str, settings: Settings | None = None) -> Dataset:
+    settings = settings or Settings()
     if settings.postgres_dsn:
         snapshot = settings.load_postgres_snapshot()
         if snapshot is not None:
@@ -40,11 +41,13 @@ def _dataset(path: str) -> Dataset:
 
 
 def _run(args: argparse.Namespace) -> int:
-    settings = Settings()
+    settings = _settings_with_flags(args)
+    if args.db != "crosscheck.db":
+        settings = replace(settings, db_path=args.db)
     events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
     orchestrator = Orchestrator(settings, events, runs)
     outcomes = orchestrator.start_all(
-        args.question, _dataset(args.dataset), pace_ms=args.pace_ms
+        args.question, _dataset(args.dataset, settings), pace_ms=args.pace_ms
     )
 
     if args.json:
@@ -97,11 +100,11 @@ def _verify(args: argparse.Namespace) -> int:
     from .models import Receipt
 
     receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
-    settings = Settings()
+    settings = _settings_with_flags(args)
     from .events import EventStore
     from .snapshots import load_snapshot
 
-    dataset = _dataset(args.dataset)
+    dataset = _dataset(args.dataset, settings)
     if dataset.sha256() != receipt.dataset_sha256:
         snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
         if snapshot is not None:
@@ -326,6 +329,25 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_backend_flags(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--postgres-dsn", default="", help="live PostgreSQL warehouse DSN")
+    parser.add_argument("--oracle-pg-dsn", default="", help="separate PostgreSQL oracle DSN")
+    parser.add_argument(
+        "--require-oracle", action="store_true", help="fail closed without an oracle"
+    )
+
+
+def _settings_with_flags(args: argparse.Namespace) -> Settings:
+    settings = Settings()
+    if getattr(args, "postgres_dsn", ""):
+        settings = replace(settings, postgres_dsn=args.postgres_dsn)
+    if getattr(args, "oracle_pg_dsn", ""):
+        settings = replace(settings, oracle_pg_dsn=args.oracle_pg_dsn)
+    if getattr(args, "require_oracle", False):
+        settings = replace(settings, require_oracle=True)
+    return settings
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crosscheck", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -335,6 +357,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--dataset", default="data/demo")
     run.add_argument("--pace-ms", type=int, default=0)
     run.add_argument("--json", action="store_true", help="print the receipt as JSON")
+    run.add_argument("--db", default="crosscheck.db", help="run/event SQLite database")
+    _add_backend_flags(run)
     run.set_defaults(func=_run)
 
     verify = sub.add_parser("verify", help="re-execute a receipt and check it")
@@ -343,6 +367,7 @@ def main(argv: list[str] | None = None) -> int:
     verify.add_argument(
         "--db", default="", help="also check the event digest against this run database"
     )
+    _add_backend_flags(verify)
     verify.set_defaults(func=_verify)
 
     export = sub.add_parser("export-training", help="export adjudicated disputes as JSONL")
