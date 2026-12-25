@@ -164,6 +164,7 @@ def verify_receipt(
     sql_sandbox: Any | None = None,
     events: Any | None = None,
     approved_definitions: set[str] | None = None,
+    reconciliation: dict[str, Any] | None = None,
 ) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -281,6 +282,20 @@ def verify_receipt(
     approval = approved_definition_check(receipt, approved_definitions)
     if approval is not None:
         checks.append(approval)
+    from .reconciliation import expected_total
+
+    certified = expected_total(
+        reconciliation, receipt.dataset_sha256, receipt.metric, receipt.filters
+    )
+    if certified is not None:
+        checks.append(
+            Check(
+                "reconciliation.external",
+                within_tolerance(receipt.answer.value, certified),
+                f"externally certified total {certified:,.2f} vs receipt "
+                f"{receipt.answer.value:,.2f}",
+            )
+        )
     methods = [step.method for step in receipt.steps]
     checks.append(
         Check(

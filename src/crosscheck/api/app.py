@@ -515,6 +515,7 @@ def create_app(
                 receipt, dataset, key=settings.receipt_key,
                 sql_sandbox=sql_sandbox, events=events,
                 approved_definitions=settings.approved_definition_set() or None,
+                reconciliation=settings.reconciliation_totals() or None,
             )
         finally:
             if sql_sandbox is not None:

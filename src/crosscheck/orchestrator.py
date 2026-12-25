@@ -84,6 +84,7 @@ class _Ctx:
     dataset: Dataset
     pace_ms: int = 0
     part: str = ""
+    reconciliation_reason: str = ""
 
 
 @dataclass
@@ -637,7 +638,7 @@ class Orchestrator:
             return None
         if abs(challenge.value - proposal.value) > TOLERANCE:
             return None
-        if not self._derivation_holds(deps, sub_question, recorded.sql, artifact_value):
+        if not self._derivation_holds(ctx, deps, sub_question, recorded.sql, artifact_value):
             return None
         return _AttemptResult(
             kind="accepted",
@@ -845,7 +846,7 @@ class Orchestrator:
         )
 
         if challenge.agrees:
-            if not self._derivation_holds(deps, sub_question, proposal.sql, artifact_value):
+            if not self._derivation_holds(ctx, deps, sub_question, proposal.sql, artifact_value):
                 return self._refuse_derivation(ctx, facts, attempt + 1)
             self._transition(ctx, facts, RunStatus.ACCEPTED)
             self._emit(
@@ -926,7 +927,7 @@ class Orchestrator:
         if challenge is not None and challenge.agrees:
             recorded = self._sql_result_from(events)
             if not self._derivation_holds(
-                deps, sub_question, recorded.sql, float(recorded.scalar() or 0.0)
+                ctx, deps, sub_question, recorded.sql, float(recorded.scalar() or 0.0)
             ):
                 return self._refuse_derivation(ctx, facts, attempt + 1)
             self._transition(ctx, facts, RunStatus.ACCEPTED)
@@ -1212,7 +1213,7 @@ class Orchestrator:
         ]
 
     def _derivation_holds(
-        self, deps: _Deps, sub_question: SubQuestion, sql: str, value: float
+        self, ctx: _Ctx, deps: _Deps, sub_question: SubQuestion, sql: str, value: float
     ) -> bool:
         """The accepted SQL must track the independent method on challenge copies.
 
@@ -1224,6 +1225,23 @@ class Orchestrator:
         expected = lambda ds: float(  # noqa: E731
             recompute_metric(ds, metric=sub_question.metric, **want)["value"]
         )
+        # An externally owned reconciliation total (e.g. a GL extract) vetoes a
+        # shared wrong business definition that both methods would otherwise agree on.
+        from .protocol import within_tolerance
+        from .reconciliation import expected_total
+
+        certified = expected_total(
+            self.settings.reconciliation_totals(),
+            ctx.dataset.sha256(),
+            sub_question.metric,
+            want,
+        )
+        if certified is not None and not within_tolerance(value, certified):
+            ctx.reconciliation_reason = (
+                f"the answer disagrees with an external certified reconciliation "
+                f"total ({certified:,.2f})"
+            )
+            return False
         return deps.toolbox.sql.derives_value(sql, value, expected)
 
     def _refuse_derivation(self, ctx: _Ctx, facts: RunFacts, attempts: int) -> _AttemptResult:
@@ -1234,7 +1252,8 @@ class Orchestrator:
             "run.escalated",
             "protocol",
             {
-                "reason": (
+                "reason": ctx.reconciliation_reason
+                or (
                     "the SQL does not derive the answer from dataset rows "
                     "on challenge copies"
                 ),

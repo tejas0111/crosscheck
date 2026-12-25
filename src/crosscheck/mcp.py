@@ -169,7 +169,13 @@ class MCPServer:
                 receipt.dataset,
             )
         )
-        checks = verify_receipt(receipt, dataset, key=self.settings.receipt_key)
+        checks = verify_receipt(
+            receipt,
+            dataset,
+            key=self.settings.receipt_key,
+            approved_definitions=self.settings.approved_definition_set() or None,
+            reconciliation=self.settings.reconciliation_totals() or None,
+        )
         return {
             "ok": all(check.ok for check in checks),
             "checks": [

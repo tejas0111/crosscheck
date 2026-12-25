@@ -1,0 +1,76 @@
+"""Externally owned reconciliation totals can veto a shared wrong definition."""
+
+from __future__ import annotations
+
+import json
+
+from crosscheck.config import Settings
+from crosscheck.dataset import demo_dataset
+from crosscheck.events import EventStore
+from crosscheck.models import RunStatus
+from crosscheck.orchestrator import Orchestrator
+from crosscheck.receipts import verify_receipt
+from crosscheck.reconciliation import load_reconciliation
+from crosscheck.store import RunStore
+from crosscheck.tools.recompute import recompute_metric
+
+QUESTION = "What was net revenue in Q3 for enterprise customers?"
+FILTERS = {
+    "segment": "enterprise",
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+}
+
+
+def _write(path, dataset, expected: float):
+    path.write_text(
+        json.dumps(
+            {
+                dataset.sha256(): [
+                    {"metric": "revenue", "filters": FILTERS, "expected": expected}
+                ]
+            }
+        )
+    )
+
+
+def test_external_reconciliation_vetoes_a_shared_wrong_definition(tmp_path):
+    dataset = demo_dataset()
+    certified = recompute_metric(dataset, metric="revenue", **FILTERS)["value"] + 1234.56
+    path = tmp_path / "gl-totals.json"
+    _write(path, dataset, certified)
+    settings = Settings(reconciliation_path=str(path))
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(settings, events, runs).start(QUESTION, dataset, pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None
+    assert runs.get_receipt(outcome.run_id) is None
+    assert any(
+        e.type == "run.escalated" and "reconciliation" in str(e.payload)
+        for e in events.read(outcome.run_id)
+    )
+
+
+def test_matching_reconciliation_seals_a_verifiable_receipt(tmp_path):
+    dataset = demo_dataset()
+    certified = recompute_metric(dataset, metric="revenue", **FILTERS)["value"]
+    path = tmp_path / "gl-totals.json"
+    _write(path, dataset, certified)
+    settings = Settings(reconciliation_path=str(path))
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(settings, events, runs).start(QUESTION, dataset, pace_ms=0)
+    assert outcome.status is RunStatus.COMPLETED
+    receipt = runs.get_receipt(outcome.run_id)
+    assert receipt is not None
+    checks = verify_receipt(
+        receipt, dataset, reconciliation=load_reconciliation(str(path))
+    )
+    assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+
+    _write(path, dataset, certified + 1.0)
+    checks = verify_receipt(
+        receipt, dataset, reconciliation=load_reconciliation(str(path))
+    )
+    assert any(
+        c.name == "reconciliation.external" and not c.ok for c in checks
+    )

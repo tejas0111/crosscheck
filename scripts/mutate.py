@@ -495,8 +495,14 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "resume-sql-derivation-skipped",
         "src/crosscheck/orchestrator.py",
-        "            if not self._derivation_holds(\n                deps, sub_question, recorded.sql, float(recorded.scalar() or 0.0)\n            ):",
+        "            if not self._derivation_holds(\n                ctx, deps, sub_question, recorded.sql, float(recorded.scalar() or 0.0)\n            ):",
         "            if False:",
+    ),
+    (
+        "external-reconciliation-veto-disabled",
+        "src/crosscheck/orchestrator.py",
+        "        if certified is not None and not within_tolerance(value, certified):",
+        "        if False:",
     ),
     (
         "string-literals-forbidden-keyword",

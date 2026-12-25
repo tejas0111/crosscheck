@@ -3949,6 +3949,27 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 260 - panel round 76, optional externally owned reconciliation oracle
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 76** (three fresh judges, evaluated at `088d045`): weighted
+  **6.60 / 7.10 / 7.35**, rank **top 5%** — skeptical gave 9/10 on both
+  Architecture and Execution, crediting the burned-in offline-policy badge.
+- **Major local feature (addresses the recurring shared-definition objection),
+  tests first:** added `CROSSCHECK_RECONCILIATION`, an optional JSON file of
+  owner-certified external GL/ledger totals keyed by dataset SHA, metric and
+  filters. On a match, `_derivation_holds` vetoes acceptance and escalates when
+  the answer disagrees; `verify_receipt` enforces a `reconciliation.external`
+  check across CLI, API and MCP. `tests/test_reconciliation.py` proves a shared
+  wrong definition is caught and that a matching certified total verifies;
+  a mutation covers the veto. Documented in README, SECURITY.md, .env.example,
+  with the absence of shipped external totals stated honestly.
+- **Verify:** 519 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 119/119 (110 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

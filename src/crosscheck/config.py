@@ -49,6 +49,7 @@ class Settings:
     trust_proxy: bool = os.environ.get("CROSSCHECK_TRUST_PROXY") == "1"
     receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")
     approved_definitions: str = os.environ.get("CROSSCHECK_APPROVED_DEFINITIONS", "")
+    reconciliation_path: str = os.environ.get("CROSSCHECK_RECONCILIATION", "")
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).
@@ -59,6 +60,11 @@ class Settings:
         from .definition_policy import parse_approved_definitions
 
         return parse_approved_definitions(self.approved_definitions)
+
+    def reconciliation_totals(self) -> dict[str, object]:
+        from .reconciliation import load_reconciliation
+
+        return load_reconciliation(self.reconciliation_path)
 
     @property
     def online_model(self) -> bool:
