@@ -117,3 +117,36 @@ class Settings:
     @property
     def online_model(self) -> bool:
         return bool(self.model_base_url)
+
+    @staticmethod
+    def auto_duckdb_enabled() -> bool:
+        """DuckDB pushdown is automatic when the optional dependency is installed."""
+        return os.environ.get("CROSSCHECK_AUTO_DUCKDB", "1") != "0"
+
+    def ensure_duckdb(self, dataset) -> Settings:
+        """Return settings bound to a cached DuckDB warehouse for `dataset`.
+
+        Falls back unchanged to the SQLite path when DuckDB is unavailable or
+        explicitly disabled (CROSSCHECK_AUTO_DUCKDB=0). The cache key is the
+        canonical dataset hash, so a cached file always has the right identity.
+        """
+        from dataclasses import replace
+
+        if self.postgres_dsn or self.duckdb_path or not self.auto_duckdb_enabled():
+            return self
+        try:
+            import duckdb  # noqa: F401 - availability probe
+        except ImportError:
+            return self
+        from .duckdb_export import write_duckdb
+
+        target = Path(self.data_dir) / "duckdb" / f"{dataset.sha256()}.duckdb"
+        if not target.is_file():
+            tmp = target.with_name(f".{target.stem}.{os.getpid()}.tmp")
+            try:
+                write_duckdb(dataset, tmp)
+                tmp.replace(target)
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
+        return replace(self, duckdb_path=str(target))

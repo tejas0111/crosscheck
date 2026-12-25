@@ -159,6 +159,20 @@ def test_full_protocol_runs_against_a_duckdb_file(tmp_path):
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
 
 
+def test_challenge_copies_keep_entity_keys_join_consistent(tmp_path):
+    """Every table's cloned IDs must agree so joins scale with the copies."""
+    from crosscheck.agents.analyst import rigorous_order_count_sql, rigorous_revenue_sql
+    from crosscheck.duckdb_backend import DuckDBBackend
+
+    dataset = demo_dataset()
+    path = _duckdb_file(tmp_path, dataset)
+    filters = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
+    with DuckDBBackend(path) as backend:
+        for sql in (rigorous_order_count_sql(filters), rigorous_revenue_sql(filters)):
+            value = float(backend.execute(sql).scalar())
+            assert backend.derives_value(sql, value, probes=2) is True
+
+
 def test_backend_error_paths_are_reported_not_crashed(tmp_path):
     from crosscheck.duckdb_backend import DuckDBBackend
 

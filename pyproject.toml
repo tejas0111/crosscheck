@@ -44,6 +44,12 @@ warn_redundant_casts = true
 no_implicit_optional = true
 check_untyped_defs = true
 
+# Optional extras are not installed by `pip install -e ".[dev]"`; type-check
+# their use without requiring them in the base dev environment.
+[[tool.mypy.overrides]]
+module = ["cryptography.*", "psycopg.*"]
+ignore_missing_imports = true
+
 [tool.coverage.run]
 source = ["crosscheck"]
 

@@ -269,6 +269,7 @@ def test_run_detail_exposes_assurance_and_model_mode(tmp_path):
 
 
 def test_health_reports_active_backend_and_oracle_policy(tmp_path):
+    pytest.importorskip("psycopg", reason="requires the optional postgres extra")
     from fastapi.testclient import TestClient
 
     from crosscheck.api import create_app

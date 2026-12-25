@@ -145,6 +145,10 @@ def create_app(
     events = events or EventStore(settings.db_path)
     runs = runs or RunStore(settings.db_path)
     warehouse = warehouse or default_warehouse(settings)
+    # Materialize the default dataset into DuckDB once when the optional
+    # dependency is available; all SQL, table-read checks and randomized
+    # challenge copies then execute inside the columnar engine.
+    settings = settings.ensure_duckdb(warehouse.default())
     orchestrator = Orchestrator(settings, events, runs, warehouse=warehouse)
     manager = RunManager(orchestrator, warehouse, settings.run_workers)
 

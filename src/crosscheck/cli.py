@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -30,7 +31,7 @@ def _dataset(path: str, settings: Settings | None = None) -> Dataset:
     if settings.duckdb_path:
         from .duckdb_backend import DuckDBBackend
 
-        with DuckDBBackend(Settings().duckdb_path) as backend:
+        with DuckDBBackend(settings.duckdb_path) as backend:
             return backend.snapshot()
     p = Path(path)
     if p.is_dir() and any(p.glob("*.csv")):
@@ -40,15 +41,24 @@ def _dataset(path: str, settings: Settings | None = None) -> Dataset:
     return demo_dataset()
 
 
+def _backend_label(settings: Settings) -> str:
+    if settings.postgres_dsn:
+        return "postgres"
+    if settings.duckdb_path:
+        return "duckdb"
+    return "sqlite"
+
+
 def _run(args: argparse.Namespace) -> int:
-    settings = _settings_with_flags(args)
+    base = _settings_with_flags(args)
+    dataset = _dataset(args.dataset, base)
+    settings = base.ensure_duckdb(dataset)
     if args.db != "crosscheck.db":
         settings = replace(settings, db_path=args.db)
     events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
     orchestrator = Orchestrator(settings, events, runs)
-    outcomes = orchestrator.start_all(
-        args.question, _dataset(args.dataset, settings), pace_ms=args.pace_ms
-    )
+    print(f"backend: {_backend_label(settings)}", file=sys.stderr)
+    outcomes = orchestrator.start_all(args.question, dataset, pace_ms=args.pace_ms)
 
     if args.json:
         receipts = [o.receipt.model_dump() for o in outcomes if o.receipt is not None]
@@ -100,15 +110,16 @@ def _verify(args: argparse.Namespace) -> int:
     from .models import Receipt
 
     receipt = Receipt.model_validate(json.loads(Path(args.receipt).read_text()))
-    settings = _settings_with_flags(args)
+    base = _settings_with_flags(args)
     from .events import EventStore
     from .snapshots import load_snapshot
 
-    dataset = _dataset(args.dataset, settings)
+    dataset = _dataset(args.dataset, base)
     if dataset.sha256() != receipt.dataset_sha256:
-        snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
+        snapshot = load_snapshot(base.data_dir, receipt.dataset_sha256)
         if snapshot is not None:
             dataset = snapshot
+    settings = base.ensure_duckdb(dataset)
     sql_sandbox = None
     if settings.postgres_dsn:
         sql_sandbox = settings.postgres_backend()
@@ -306,6 +317,21 @@ def _resume(args: argparse.Namespace) -> int:
     return 2
 
 
+def _benchmark(args: argparse.Namespace) -> int:
+    from .benchmark import main as benchmark_main
+
+    return benchmark_main(
+        [
+            "--orders", str(args.orders),
+            "--out", args.out,
+            "--postgres-dsn", args.postgres_dsn,
+            "--only", args.only,
+            "--child", args.child,
+            "--duckdb-path", args.duckdb_path,
+        ]
+    )
+
+
 def _mcp(args: argparse.Namespace) -> int:
     from .mcp import serve
 
@@ -331,6 +357,8 @@ def _serve(args: argparse.Namespace) -> int:
 
 def _add_backend_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--postgres-dsn", default="", help="live PostgreSQL warehouse DSN")
+    parser.add_argument("--duckdb", default="", help="DuckDB warehouse file (auto by default)")
+    parser.add_argument("--sqlite", action="store_true", help="force the SQLite path")
     parser.add_argument("--oracle-pg-dsn", default="", help="separate PostgreSQL oracle DSN")
     parser.add_argument(
         "--require-oracle", action="store_true", help="fail closed without an oracle"
@@ -338,9 +366,15 @@ def _add_backend_flags(parser: argparse.ArgumentParser) -> None:
 
 
 def _settings_with_flags(args: argparse.Namespace) -> Settings:
+    if getattr(args, "sqlite", False):
+        os.environ["CROSSCHECK_AUTO_DUCKDB"] = "0"
     settings = Settings()
     if getattr(args, "postgres_dsn", ""):
         settings = replace(settings, postgres_dsn=args.postgres_dsn)
+    if getattr(args, "duckdb", ""):
+        settings = replace(settings, duckdb_path=args.duckdb)
+    if getattr(args, "sqlite", False):
+        settings = replace(settings, duckdb_path="", postgres_dsn="")
     if getattr(args, "oracle_pg_dsn", ""):
         settings = replace(settings, oracle_pg_dsn=args.oracle_pg_dsn)
     if getattr(args, "require_oracle", False):
@@ -408,6 +442,15 @@ def main(argv: list[str] | None = None) -> int:
     prune.add_argument("--limit", type=int, default=1000, help="how many runs to consider")
     prune.add_argument("--dry-run", action="store_true")
     prune.set_defaults(func=_prune)
+
+    bench = sub.add_parser("benchmark", help="measure SQLite vs DuckDB (and Postgres)")
+    bench.add_argument("--orders", type=int, default=5_000)
+    bench.add_argument("--out", default="", help="write the measured JSON report")
+    bench.add_argument("--postgres-dsn", default="", help="include a live PostgreSQL run")
+    bench.add_argument("--only", choices=["sqlite", "duckdb", "postgres"], default="")
+    bench.add_argument("--child", choices=["sqlite", "duckdb", "postgres"], default="")
+    bench.add_argument("--duckdb-path", default="")
+    bench.set_defaults(func=_benchmark)
 
     mcp = sub.add_parser("mcp", help="run the MCP server on stdio")
     mcp.set_defaults(func=_mcp)
