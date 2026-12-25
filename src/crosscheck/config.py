@@ -54,6 +54,7 @@ class Settings:
     # An independently extracted dataset (CSV dir/file or SQLite file) whose
     # canonical recompute must agree with the answer before acceptance.
     oracle_dataset: str = os.environ.get("CROSSCHECK_ORACLE_DATASET", "")
+    oracle_pg_dsn: str = os.environ.get("CROSSCHECK_ORACLE_PG_DSN", "")
     require_oracle: bool = os.environ.get("CROSSCHECK_REQUIRE_ORACLE") == "1"
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
@@ -92,6 +93,14 @@ class Settings:
             return backend.snapshot()
         finally:
             backend.close()
+
+    def load_oracle_db(self):
+        """Load the configured PostgreSQL oracle database, or None."""
+        if not self.oracle_pg_dsn:
+            return None
+        from .oracle_db import load_oracle_db
+
+        return load_oracle_db(self.oracle_pg_dsn)
 
     def load_oracle(self):
         """Load the configured independent oracle dataset, or None."""

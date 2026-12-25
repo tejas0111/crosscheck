@@ -176,6 +176,7 @@ class MCPServer:
             approved_definitions=self.settings.approved_definition_set() or None,
             reconciliation=self.settings.reconciliation_totals() or None,
             oracle=self.settings.load_oracle(),
+            oracle_db=self.settings.load_oracle_db(),
         )
         return {
             "ok": all(check.ok for check in checks),

@@ -519,6 +519,7 @@ def create_app(
                 approved_definitions=settings.approved_definition_set() or None,
                 reconciliation=settings.reconciliation_totals() or None,
                 oracle=settings.load_oracle(),
+                oracle_db=settings.load_oracle_db(),
             )
         finally:
             if sql_sandbox is not None:

@@ -4390,6 +4390,26 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 284 - PostgreSQL database as source-independent oracle
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 98** (three fresh `iceman-contributor-free` judges on `e4a077f`):
+  weighted **6.15 / 6.25 / 5.65**, rank **top 10-20%**; all runs were
+  interrupted by server restarts, and the sponsor caught two mutation patterns
+  broken by our in-flight oracle edits (now fixed).
+- **Built, tests first:** `src/crosscheck/oracle_db.py` wraps a **separate
+  PostgreSQL database** (`CROSSCHECK_ORACLE_PG_DSN`) as a source-independent
+  oracle: acceptance must agree with its canonical recompute, `oracle_sha256`
+  is sealed, `assurance=independent-source`, and `verify_receipt` (CLI/API/MCP)
+  enforces `oracle.present` + `oracle.source-agrees`. Three integration tests
+  against real `crosscheck_oracle` / `crosscheck_oracle_bad` databases cover
+  matching, mismatch (escalate with no receipt), and identity.
+- **Verify:** 569 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 129/129 (119 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -123,6 +123,7 @@ class Orchestrator:
         self.runs = runs
         self.warehouse = warehouse
         self.oracle_dataset = settings.load_oracle()
+        self.oracle_db = settings.load_oracle_db()
         if settings.metric_contracts:
             from .metric_contracts import load_contracts
 
@@ -1175,8 +1176,16 @@ class Orchestrator:
             },
             model_mode=model_mode,
             definition=definition_for(sub_question.metric),
-            oracle_sha256=self.oracle_dataset.sha256() if self.oracle_dataset else "",
-            assurance="independent-source" if self.oracle_dataset else "same-snapshot",
+            oracle_sha256=(
+                self.oracle_dataset.sha256()
+                if self.oracle_dataset
+                else (self.oracle_db.sha256 if self.oracle_db else "")
+            ),
+            assurance=(
+                "independent-source"
+                if (self.oracle_dataset or self.oracle_db)
+                else "same-snapshot"
+            ),
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(events))
             ),
@@ -1258,12 +1267,20 @@ class Orchestrator:
                 f"total ({certified:,.2f})"
             )
             return False
-        if self.settings.require_oracle and self.oracle_dataset is None:
+        if self.settings.require_oracle and self.oracle_dataset is None and self.oracle_db is None:
             ctx.oracle_reason = (
                 "an independently extracted oracle dataset is required by policy "
                 "(CROSSCHECK_REQUIRE_ORACLE=1)"
             )
             return False
+        if self.oracle_db is not None:
+            oracle_value = self.oracle_db.value(sub_question.metric, want)
+            if oracle_value is None or not within_tolerance(value, oracle_value):
+                ctx.oracle_reason = (
+                    f"the answer disagrees with the independent PostgreSQL oracle "
+                    f"dataset ({oracle_value})"
+                )
+                return False
         if self.oracle_dataset is not None:
             oracle_value = float(
                 recompute_metric(

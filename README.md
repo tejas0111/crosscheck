@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 566](https://img.shields.io/badge/tests-566%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 569](https://img.shields.io/badge/tests-569%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -265,7 +265,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **566 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **569 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -419,6 +419,7 @@ Stated because the protocol's value depends on knowing its edges:
   acceptance and receipt verification must also agree with an independent
   recomputation over that oracle (`oracle_sha256`, `oracle.source-agrees`), with
   `CROSSCHECK_REQUIRE_ORACLE=1` to fail closed when no oracle is configured, and
+  `CROSSCHECK_ORACLE_PG_DSN` for a separate PostgreSQL database as oracle, plus
   a sealed `assurance` field distinguishing `same-snapshot` from
   `independent-source` verification (`scripts/verify.sh` exercises the oracle path
   with a clearly labelled reformatted demo fixture, not an external GL), and
