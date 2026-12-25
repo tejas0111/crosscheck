@@ -408,6 +408,10 @@ def create_app(
             raise HTTPException(status_code=404, detail="run not found")
         receipt = runs.get_receipt(run_id)
         history = events.read(run_id)
+
+        def latest(event_type: str) -> dict[str, Any] | None:
+            return next((e.payload for e in reversed(history) if e.type == event_type), None)
+
         return {
             "run": record,
             "answer": receipt.answer.model_dump() if receipt else None,
@@ -417,22 +421,10 @@ def create_app(
             "claims": runs.claims_for(run_id),
             "chain_valid": events.verify_chain(run_id),
             "parts": runs.parts_for(run_id),
-            "ranking": next(
-                (
-                    event.payload
-                    for event in reversed(history)
-                    if event.type == "ranking.computed"
-                ),
-                None,
-            ),
-            "comparison": next(
-                (
-                    event.payload
-                    for event in reversed(history)
-                    if event.type == "comparison.computed"
-                ),
-                None,
-            ),
+            "ranking": latest("ranking.computed"),
+            "comparison": latest("comparison.computed"),
+            "escalation": latest("run.escalated"),
+            "failure": latest("run.failed"),
         }
 
     @app.post(

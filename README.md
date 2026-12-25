@@ -6,8 +6,8 @@ Ask your data a question. Get an answer with a receipt. If the agents disagree, 
 disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16380F.svg)](pyproject.toml)
-[![Tests: 638](https://img.shields.io/badge/tests-638%20passing-1E5B45.svg)](#engineering-quality)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
+[![Tests: 657](https://img.shields.io/badge/tests-657%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -65,6 +65,9 @@ before anything reaches the user.
    customers?"` or `"Compare net revenue in Q2 and Q3 for enterprise customers"`) runs both
    periods as separately verified receipts and emits `comparison.computed` with both values,
    the delta and percent change - only when every part is accepted (no partial comparison).
+   Entity comparisons (`"Compare net revenue for enterprise and smb in Q3"`, `between`, `vs`)
+   work the same way. API run detail exposes `escalation.reason` and the console shows it,
+   so a refusal reads as "I can't verify that" rather than a silent failure.
 
 The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -294,7 +297,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **638 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **657 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.

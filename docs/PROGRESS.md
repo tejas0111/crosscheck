@@ -4794,6 +4794,28 @@ every skill used.
 - **Next cycle target:** panel round 104 on the new commit; checkpoint 8 planning;
   user-only steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 311-312 - entity comparisons; escalation reasons in API/console
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 104** (fresh clone at `e7d2f50`, OpenRouter free router):
+  veteran **9 / 9 / 9 / 9 = 9.00** (top 5–10%); skeptic **8 / 8 / 7 / 7 = 7.60**
+  (~65th percentile, rank ~425). Sponsor result pending. Skeptic's actionable
+  flaws: unsupported trend questions refuse, narrow decompositions, and the
+  console did not show *why* a run escalated.
+- **Upgrades (astra workers):**
+  - Entity comparisons: "Compare net revenue for enterprise and smb in Q3" /
+    "between ... and ..." / "... vs ..." decompose into two verified parts and
+    emit `comparison.computed` only when both receipts exist. Measured CLI:
+    `comparison: enterprise $97,653.58 -> smb $88,172.10 (change -$9,481.48,
+    -9.71%)`. Extended `_emit_comparison` to labels + delta + pct_change.
+  - `GET /api/runs/{id}` exposes `escalation` (e.g. reason "This question does
+    not name something I can verify...") and `failure`; console renders the
+    reason distinctly from a breakage.
+- **Evidence:** 657 tests; verify.sh 6/6; mutate check 133/133; docs updated.
+- **Next cycle target:** checkpoint 8 (cycle 350 approaching); another panel
+  after next substantive change; user-only steps remain public repo, hosted
+  video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

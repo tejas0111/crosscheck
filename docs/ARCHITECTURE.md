@@ -95,6 +95,8 @@ flowchart LR
 
 ## 2. Core flow (sequence)
 
+For `Compare <metric> for A and B in Q3` (also `between A and B` or `for A vs B`), the planner verifies two segments independently, sharing the quarter, optional year and region/status filters; both receipts are required for `comparison.computed`.
+
 ```mermaid
 sequenceDiagram
   autonumber

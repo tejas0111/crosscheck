@@ -65,7 +65,7 @@ class Planner(Agent):
         )
         match = re.fullmatch(pattern + r"( (?:for|in|with) .+)?", text, re.IGNORECASE)
         if not match:
-            raise UnsupportedQuestion("Compare one metric across two quarters, e.g. Q2 and Q3.")
+            return self._entity_comparison_plan(text)
         phrase, qa, ya, qb, yb, suffix = match.groups()
         suffix = suffix or ""
         dataset = self.toolbox.dataset
@@ -99,6 +99,55 @@ class Planner(Agent):
             success_criteria=(
                 "Verify both periods independently before publishing the change. "
                 f"[compare periods={labels[0]}->{labels[1]}]"
+            ),
+        )
+
+    def _entity_comparison_plan(self, text: str) -> Plan:
+        """Decompose a comparison of two segment values in one quarter."""
+        pair = re.fullmatch(
+            r"Compare (.+?) (?:(?:for|between) )?(\w+) (?:and|vs) (\w+) "
+            r"in (Q[1-4])(?: (20\d\d))?( (?:for|in|with) .+)?",
+            text, re.IGNORECASE,
+        )
+        if pair is None:
+            raise UnsupportedQuestion(
+                "Compare one metric across two quarters or two segments in one quarter."
+            )
+        phrase, first, second, quarter, explicit, suffix = pair.groups()
+        suffix = suffix or ""
+        first, second = first.lower(), second.lower()
+        if first == second or first not in SEGMENTS or second not in SEGMENTS:
+            raise UnsupportedQuestion(f"Name two distinct segments: {', '.join(SEGMENTS)}.")
+        dataset = self.toolbox.dataset
+        pack = pack_for(dataset.table_names)
+        named = named_metrics(text, pack.metrics)
+        if len(named) != 1 or named_metrics(phrase, pack.metrics) != named:
+            raise UnsupportedQuestion("An entity comparison must name exactly one metric.")
+        year = _default_year(dataset)
+        shared = parse_intent(phrase + suffix, pack.metrics, year).filters()
+        if "segment" in shared or "start" in shared:
+            raise UnsupportedQuestion("A comparison cannot include another segment or period.")
+        resolved = explicit or year
+        if not resolved:
+            raise UnsupportedQuestion("Name the year for the quarter, e.g. Q3 2026.")
+        label = f"{quarter.upper()} {resolved}"
+        start, end = QUARTERS[quarter.lower()]
+        shared.update(start=f"{resolved}-{start}", end=f"{resolved}-{end}")
+        _check_point_in_time(shared, pack.name)
+        parts = [
+            SubQuestion(
+                id=f"sq-{index}",
+                question=f"What was {phrase} in {label}{suffix} for {value} customers?",
+                metric=named[0],
+                filters={**shared, "segment": value},
+            )
+            for index, value in enumerate((first, second), 1)
+        ]
+        return Plan(
+            sub_questions=parts,
+            success_criteria=(
+                "Verify both entities independently before publishing the change. "
+                f"[compare entities={first}->{second}]"
             ),
         )
 

@@ -312,14 +312,31 @@ function renderComparison({ labels, values, delta, pct_change, parts }) {
   );
 }
 
+function showOutcome(detail) {
+  const reason = detail.escalation?.reason;
+  const error = detail.failure?.error || detail.failure?.message || detail.failure?.reason;
+  const status = detail.run?.status;
+  if (detail.failure || status === "FAILED") {
+    $("#r-confidence").textContent = error ? `Run failed. Why: ${error}` : "Run failed.";
+    $("#run-status").textContent = "failed";
+    $("#run-status").className = "tag dispute";
+  } else if (reason || status === "ESCALATED") {
+    $("#r-confidence").textContent = reason
+      ? `Escalated — no answer published. Why: ${reason}`
+      : "Escalated (reason on server)";
+  }
+}
+
 async function loadParts(runId, retries = 0) {
   try {
     const detail = await (await fetch(`/api/runs/${encodeURIComponent(runId)}`)).json();
     if (state.runId && state.runId !== runId) return;
+    showOutcome(detail);
     const parts = detail.parts || [];
     const node = $("#parts");
     // The first quarter's stream can close before the second receipt is sealed.
-    if (retries && !detail.comparison && !parts.some((p) => ["FAILED", "ESCALATED"].includes(p.status))) {
+    if (retries && detail.run?.status === "COMPLETED" && !detail.comparison &&
+        !parts.some((p) => ["FAILED", "ESCALATED"].includes(p.status))) {
       setTimeout(() => loadParts(runId, retries - 1), 500 + PACE);
     }
     if (!parts.length && !detail.comparison) {
@@ -399,6 +416,7 @@ const handlers = {
   "run.status": (ev) => {
     const status = ev.payload.status;
     $("#run-status").textContent = status.toLowerCase();
+    if (status === "ESCALATED") showOutcome({ run: ev.payload });
     if (["COMPLETED", "ESCALATED", "FAILED"].includes(status)) {
       document.querySelectorAll(".actor").forEach((node) => {
         node.classList.remove("active", "on");
@@ -415,12 +433,17 @@ const handlers = {
   "verdict.rendered": (ev) => appendEvent(ev, ev.payload.kind === "DISPUTED" ? "dispute" : "accept", renderVerdict(ev)),
   "adjudication.ruled": (ev) => appendEvent(ev, null, renderRuling(ev)),
   "retry.requested": (ev) => appendEvent(ev, null, renderRetry(ev)),
-  "run.escalated": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Escalated to a human.")),
+  "run.escalated": (ev) => {
+    showOutcome({ escalation: ev.payload });
+    appendEvent(ev, "dispute", renderFailure(ev, "Escalated — no answer published."));
+  },
   "budget.exhausted": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Budget exhausted.")),
-  "run.failed": (ev) => appendEvent(ev, "dispute", renderFailure(ev, "Run failed.")),
+  "run.failed": (ev) => {
+    showOutcome({ failure: ev.payload });
+    appendEvent(ev, "dispute", renderFailure(ev, "Run failed."));
+  },
   "run.completed": (ev) => {
     if (ev.payload.answer) updateReceipt(ev.payload.answer);
-    if (state.runId) loadParts(state.runId, state.expectsComparison ? 40 : 0);
   },
   "receipt.issued": (ev) => issueReceipt(ev),
   "model.fallback": (ev) =>
@@ -456,6 +479,7 @@ function subscribe(runId) {
       if (type === "stream.end") {
         state.ended = true;
         source.close();
+        loadParts(runId, state.expectsComparison ? 40 : 0);
         $("#run").disabled = false;
         return;
       }
@@ -605,7 +629,7 @@ async function replay(runId, upto, still) {
     const value = $("#r-answer").dataset.value;
     if (value) $("#r-answer").textContent = money.format(Number(value));
   }
-  loadParts(runId);
+  if (slice.length === events.length) loadParts(runId);
   const scroll = Number(params.get("scroll") || 0);
   if (scroll) window.scrollTo(0, scroll);
   document.body.dataset.replayDone = "1";

@@ -438,10 +438,12 @@ class Orchestrator:
     def _emit_comparison(
         self, question: str, dataset: Dataset, outcomes: list[RunOutcome]
     ) -> None:
-        """Publish a change only when both periods have their own verified receipt."""
+        """Publish a change only when both parts have their own verified receipt."""
         plan = self._plan_from(self.events.read(outcomes[0].run_id))
         criteria = plan.success_criteria if plan else ""
         match = re.search(r"\[compare periods=(Q[1-4] \d{4})->(Q[1-4] \d{4})\]", criteria)
+        if match is None:
+            match = re.search(r"\[compare entities=(\w+)->(\w+)\]", criteria)
         if match is None:
             return
         labels = list(match.groups())

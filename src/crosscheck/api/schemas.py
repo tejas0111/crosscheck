@@ -82,6 +82,8 @@ class ClaimOut(BaseModel):
 
 
 class RunDetailOut(BaseModel):
+    escalation: dict[str, Any] | None = None
+    failure: dict[str, Any] | None = None
     run: RunRecordOut
     answer: FinalAnswer | None = None
     receipt_hash: str | None = None
