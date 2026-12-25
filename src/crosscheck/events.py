@@ -72,7 +72,7 @@ class EventStore:
         # The process-local lock does not stop a second process from allocating the
         # same seq; the primary key does, and the loser retries with a fresh read.
         seq, prev_hash, ts, digest = 0, GENESIS, "", ""
-        for attempt in range(5):
+        for attempt in range(30):
             try:
                 with self._lock, self._conn:
                     row = self._conn.execute(
@@ -100,9 +100,15 @@ class EventStore:
                         ),
                     )
                 break
-            except sqlite3.IntegrityError:
-                if attempt == 4:
+            except (sqlite3.IntegrityError, sqlite3.OperationalError):
+                # Cross-process seq collisions raise IntegrityError; a busy WAL
+                # can raise OperationalError even with busy_timeout set. Both are
+                # transient - back off briefly and re-read the chain head.
+                if attempt == 29:
                     raise
+                import time
+
+                time.sleep(0.005 * min(attempt + 1, 10))
         with self._condition:
             self._versions[run_id] = self._versions.get(run_id, 0) + 1
             self._condition.notify_all()

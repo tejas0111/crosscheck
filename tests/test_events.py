@@ -66,17 +66,17 @@ def test_concurrent_process_appends_keep_a_valid_hash_chain(tmp_path):
             store.append("run_shared", "step", "system", {"worker": count, "i": i})
         store.close()
 
-    procs = [multiprocessing.Process(target=worker, args=(20,)) for _ in range(2)]
+    procs = [multiprocessing.Process(target=worker, args=(20,)) for _ in range(5)]
     for proc in procs:
         proc.start()
     for proc in procs:
-        proc.join(timeout=30)
+        proc.join(timeout=60)
         assert proc.exitcode == 0
 
     store = EventStore(db)
     events = store.read("run_shared")
-    assert len(events) == 40
-    assert [e.seq for e in events] == list(range(1, 41))
+    assert len(events) == 100
+    assert [e.seq for e in events] == list(range(1, 101))
     assert store.verify_chain("run_shared") is True
     store.close()
 

@@ -400,7 +400,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "append-does-not-retry-a-collision",
         "src/crosscheck/events.py",
-        "        for attempt in range(5):",
+        "        for attempt in range(30):",
         "        for attempt in range(1):",
     ),
     (

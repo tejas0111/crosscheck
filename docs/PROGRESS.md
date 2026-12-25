@@ -4105,6 +4105,26 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 268 - panel round 84, harden WAL append under process contention
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 84** (three fresh `iceman-contributor-free` judges on `c5e6afb`):
+  weighted **5.90 / 6.40 / 5.60**, rank **top 15-25%**. All three confirmed
+  5/5 verify and the CLI dispute→accept receipt; objections remain the
+  user-gated publication/model-key items plus no live Postgres connector.
+- **Reproduced and fixed (from a fresh-clone verify flake under parallel load):**
+  5-process WAL append contention occasionally raised
+  `sqlite3.OperationalError: database is locked`, which `EventStore.append` did
+  not retry (only `IntegrityError` was caught). Now retries up to 30 times with
+  bounded backoff on both exception types, re-reading the chain head each time.
+  Contention test widened to 5 processes x 20 appends (100 ordered seq values);
+  5 repeated runs passed cleanly. Mutation catalogue updated to match.
+- **Verify:** 547 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 123/123 (113 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
