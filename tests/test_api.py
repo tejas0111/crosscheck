@@ -241,6 +241,33 @@ def test_mutations_require_the_token_when_configured(guarded):
     assert ok.status_code == 200
 
 
+def test_run_detail_exposes_assurance_and_model_mode(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api import create_app
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    app = create_app(Settings(data_dir=str(tmp_path / "var")), EventStore(), RunStore(), warehouse)
+    with TestClient(app) as client:
+        run_id = client.post(
+            "/api/runs",
+            json={"question": "What was net revenue in Q3 for enterprise customers?"},
+        ).json()["run_id"]
+        deadline = time.monotonic() + 20
+        detail = {}
+        while time.monotonic() < deadline:
+            detail = client.get(f"/api/runs/{run_id}").json()
+            if detail["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
+                break
+            time.sleep(0.05)
+        assert detail["assurance"] == "same-snapshot"
+        assert detail["model_mode"] == "offline-policy"
+
+
 def test_health_reports_active_backend_and_oracle_policy(tmp_path):
     from fastapi.testclient import TestClient
 

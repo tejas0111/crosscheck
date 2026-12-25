@@ -4573,6 +4573,21 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 297 - run detail exposes assurance and model mode; full site/video verify
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Fix:** `/api/runs/{id}` now exposes `assurance` (`same-snapshot` /
+  `independent-source`) and `model_mode` (`offline-policy` / `online` /
+  `online-fallback`) directly from the sealed receipt, with API test.
+- **Verify step:** headless Chromium 390x844 screenshots of `/`, `/console`,
+  `/runs`, `/guide` show clean mobile layout with no horizontal overflow; all
+  three demo MP4s decode error-free (64.5 / 73.5 / 126.93 s).
+- **Verify gate:** 580 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy
+  clean, `scripts/mutate.py --check` 133/133 (123 killable).
+- **Next cycle target:** checkpoint 7 at cycle 300, then continue; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

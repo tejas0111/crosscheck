@@ -407,6 +407,8 @@ def create_app(
             "run": record,
             "answer": receipt.answer.model_dump() if receipt else None,
             "receipt_hash": receipt.receipt_hash if receipt else None,
+            "assurance": receipt.assurance if receipt else "",
+            "model_mode": receipt.model_mode if receipt else "",
             "claims": runs.claims_for(run_id),
             "chain_valid": events.verify_chain(run_id),
             "parts": runs.parts_for(run_id),
