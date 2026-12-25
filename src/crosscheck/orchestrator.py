@@ -20,7 +20,7 @@ from .agents.planner import is_comparison_question
 from .agents.verifier import Challenged
 from .budget import Budget, BudgetExceeded
 from .config import Settings
-from .dataset import Dataset, load_dataset
+from .dataset import Dataset, load_dataset_or_demo
 from .events import EventStore
 from .intent import UnsupportedQuestion
 from .llm.base import ModelGateway
@@ -615,14 +615,7 @@ class Orchestrator:
 
             with DuckDBBackend(self.settings.duckdb_path) as backend:
                 return backend.snapshot()
-        path = Path(self.settings.dataset_path)
-        if path.is_dir() and any(path.glob("*.csv")):
-            return Dataset.load_csvs(path)
-        if path.is_file():
-            return load_dataset(path)
-        from .dataset import demo_dataset
-
-        return demo_dataset()
+        return load_dataset_or_demo(Path(self.settings.dataset_path))
 
     @staticmethod
     def _plan_from(events: list[Any]) -> Plan | None:

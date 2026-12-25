@@ -4850,6 +4850,23 @@ every skill used.
   cycle 350; user-only steps remain public repo, hosted video, model API key,
   Devpost submit.
 
+## Loop 314 - Parquet datasets; panel round 105 partial
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 105 so far** (free router, `e4d5c10`): veteran **9 / 7 / 8 / 8 =
+  8.10** (top 5–8%); skeptic **8 / 7 / 8 / 9 = 7.90** (top ~5%). Sponsor
+  pending. Recurring flaws: same-author definition semantics, no published public
+  artifacts (repo/video), single-tenant connectors.
+- **Upgrade (astra):** Parquet datasets via optional duckdb: `--dataset` accepts
+  a `.parquet`/`.pq` file or a directory of `*.parquet` (file stems become table
+  names; CSV takes precedence in mixed dirs). Measured: three-file demo parquet
+  export has identical dataset SHA-256 and resolves $97,653.58 with a verified
+  receipt (`RECEIPT VERIFIED`). Single-file loader added; API upload stays CSV.
+- **Evidence:** 674 tests (5 new parquet tests); verify.sh 6/6; mutate check
+  133/133; docs updated.
+- **Next cycle target:** sponsor round 105, checkpoint 8 at cycle 350; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

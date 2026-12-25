@@ -20,7 +20,7 @@ No API key, GPU, database or network access is needed after installation.
 bash scripts/verify.sh
 ```
 
-It runs, in order: `ruff`, `mypy`, the 669-test suite, a real protocol run whose receipt
+It runs, in order: `ruff`, `mypy`, the 674-test suite, a real protocol run whose receipt
 is re-verified, and an MCP server smoke test. Success looks like:
 
 ```
@@ -52,6 +52,10 @@ crosscheck run "What was the average order value in Q3 for enterprise customers?
 The dataset is generated with a fixed seed (`demo_dataset(seed=54)` in
 `src/crosscheck/dataset.py`) and written to `data/demo/*.csv`. Regenerating it produces
 byte-identical tables, so the disputes are identical too.
+
+With `duckdb` installed, `run` and `verify` accept `--dataset` pointing to a `.parquet`
+or `.pq` file or a directory of them. File stems become table names; CSV files take
+precedence in mixed directories.
 
 ## 4. Reproduce the video
 

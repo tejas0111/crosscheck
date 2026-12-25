@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .agents.planner import is_comparison_question
 from .config import Settings
-from .dataset import Dataset, demo_dataset, load_dataset
+from .dataset import Dataset, load_dataset_or_demo
 from .events import EventStore
 from .models import Receipt
 from .orchestrator import Orchestrator
@@ -36,12 +36,7 @@ def _dataset(path: str, settings: Settings | None = None) -> Dataset:
 
         with DuckDBBackend(settings.duckdb_path) as backend:
             return backend.snapshot()
-    p = Path(path)
-    if p.is_dir() and any(p.glob("*.csv")):
-        return Dataset.load_csvs(p)
-    if p.is_file():
-        return load_dataset(p)
-    return demo_dataset()
+    return load_dataset_or_demo(Path(path))
 
 
 def _backend_label(settings: Settings) -> str:

@@ -1,4 +1,4 @@
-"""Datasets: deterministic demo data and CSV loading.
+"""Datasets: deterministic demo data and local warehouse loading.
 
 The demo dataset is generated with a fixed seed so every number in the demo and the
 tests is reproducible. It is shaped like an ordinary e-commerce warehouse
@@ -15,6 +15,7 @@ import random
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -125,6 +126,45 @@ class Dataset:
         return cls(name=name or path.stem, tables=rows, columns=columns)
 
     @classmethod
+    def load_parquet(cls, path: Path, name: str | None = None) -> Dataset:
+        """Read a single Parquet file as one named table."""
+        try:
+            import duckdb
+        except ImportError as exc:  # pragma: no cover - depends on the install
+            raise RuntimeError("reading Parquet needs the 'duckdb' dependency") from exc
+        if not path.is_file():
+            raise FileNotFoundError(f"no Parquet file at {path}")
+        try:
+            with duckdb.connect() as conn:
+                cursor = conn.execute("SELECT * FROM read_parquet(?)", [str(path)])
+                columns = [d[0] for d in cursor.description]
+                rows = [
+                    dict(zip(columns, map(_parquet_value, row), strict=True))
+                    for row in cursor.fetchall()
+                ]
+        except duckdb.Error as exc:
+            raise ValueError(f"cannot read Parquet file {path}: {exc}") from exc
+        if not rows:
+            raise ValueError(f"Parquet file {path} has no rows")
+        table = name or path.stem
+        return cls(name=table, tables={table: rows}, columns={table: columns})
+
+    @classmethod
+    def load_parquet_dir(cls, directory: Path, name: str | None = None) -> Dataset:
+        """Read one table per Parquet file, using file stems as table names."""
+        tables: dict[str, list[dict[str, Any]]] = {}
+        columns: dict[str, list[str]] = {}
+        for path in sorted(_parquet_files(directory)):
+            if path.stem in tables:
+                raise ValueError(f"duplicate Parquet table {path.stem!r} in {directory}")
+            dataset = cls.load_parquet(path)
+            tables.update(dataset.tables)
+            columns.update(dataset.columns)
+        if not tables:
+            raise FileNotFoundError(f"no Parquet files in {directory}")
+        return cls(name=name or directory.name, tables=tables, columns=columns)
+
+    @classmethod
     def load_csvs(cls, directory: Path, name: str | None = None) -> Dataset:
         tables: dict[str, list[dict[str, Any]]] = {}
         columns: dict[str, list[str]] = {}
@@ -140,11 +180,35 @@ class Dataset:
 
 SQLITE_SUFFIXES = {".db", ".sqlite", ".sqlite3"}
 DUCKDB_SUFFIXES = {".duckdb", ".ddb"}
+PARQUET_SUFFIXES = {".parquet", ".pq"}
+
+
+def _parquet_value(value: Any) -> Any:
+    if isinstance(value, date):  # includes datetime
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return float(value)
+    if isinstance(value, bytes):
+        return str(value)
+    return value
+
+
+def _parquet_files(directory: Path) -> list[Path]:
+    return [p for p in directory.iterdir() if p.suffix.lower() in PARQUET_SUFFIXES and p.is_file()]
+
+
+def load_dataset_or_demo(path: Path) -> Dataset:
+    """Use the demo only when no local dataset is present."""
+    if path.is_file() or (path.is_dir() and (any(path.glob("*.csv")) or _parquet_files(path))):
+        return load_dataset(path)
+    return demo_dataset()
 
 
 def load_dataset(path: Path, name: str | None = None) -> Dataset:
-    """Load a dataset from a CSV directory, a CSV file or a SQLite database."""
+    """Load CSV, Parquet, SQLite or DuckDB data. CSV wins in mixed directories."""
     if path.is_dir():
+        if not any(path.glob("*.csv")) and _parquet_files(path):
+            return Dataset.load_parquet_dir(path, name=name)
         return Dataset.load_csvs(path, name=name)
     if not path.is_file():
         raise FileNotFoundError(f"no dataset at {path}")
@@ -152,6 +216,8 @@ def load_dataset(path: Path, name: str | None = None) -> Dataset:
         return Dataset.load_sqlite(path, name=name)
     if path.suffix.lower() in DUCKDB_SUFFIXES:
         return Dataset.load_duckdb(path, name=name)
+    if path.suffix.lower() in PARQUET_SUFFIXES:
+        return Dataset.load_parquet(path, name=name)
     return Dataset.load_csvs(path.parent, name=name or path.stem)
 
 
