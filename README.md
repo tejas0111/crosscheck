@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 569](https://img.shields.io/badge/tests-569%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 570](https://img.shields.io/badge/tests-570%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -265,7 +265,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **569 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
+- **570 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%; 426 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -330,7 +330,7 @@ recompute for built-in metrics to a read-only DuckDB pushdown backend
 the separate `scripts/duckdb_bench.py` process measures 13.97 s / 520 MB). Custom declared
 metrics still use their Python `independent` row walk.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 129 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 130 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -338,8 +338,8 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 119 are killable
-and all 119 are killed; the other 10 are equivalent (a redundant guard already
+one method, reads left open) and requires the suite to fail for each. 120 are killable
+and all 120 are killed; the other 10 are equivalent (a redundant guard already
 enforces the same rule), documented in `scripts/mutate.py`.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
@@ -396,8 +396,9 @@ Stated plainly, because an honest demo beats a polished claim:
 4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
 5. **Single-user deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
-   because EventSource cannot set headers). There is no multi-tenancy, and load numbers
-   come from one 4-vCPU box (`docs/LOADTEST.md`).
+   because EventSource cannot set headers); `CROSSCHECK_READ_TOKEN` adds a scoped
+   read-only role (GET and receipt verification only). There is no multi-tenancy, and
+   load numbers come from one 4-vCPU box (`docs/LOADTEST.md`).
 6. **Net revenue is booked revenue by default.** Every order row counts regardless of
    `status`; a question that names one (`completed`, `cancelled`, `refunded`) filters
    both methods. The default is pinned by a contract test so the definition cannot

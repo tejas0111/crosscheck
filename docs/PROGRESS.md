@@ -4442,6 +4442,19 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 287 - scoped read-only API role
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Built, tests first:** `CROSSCHECK_READ_TOKEN` adds a scoped read-only role
+  (GET + `POST /api/runs/{id}/verify` only; starting/resuming runs and dataset
+  mutations return 403), addressing the recurring governance/RBAC objection.
+  Added API integration test, killed mutation, docs in SECURITY/README/.env.
+- **Verify:** 570 passed, 94% coverage, `scripts/verify.sh` 6/6, ruff/mypy clean,
+  `scripts/mutate.py --check` 130/130 (120 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

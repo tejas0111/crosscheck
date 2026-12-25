@@ -241,6 +241,41 @@ def test_mutations_require_the_token_when_configured(guarded):
     assert ok.status_code == 200
 
 
+def test_read_only_token_permits_reads_and_verification_but_not_mutations(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api import create_app
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    app = create_app(
+        Settings(api_token="secret", read_token="readonly", data_dir=str(tmp_path / "var")),
+        EventStore(),
+        RunStore(),
+        warehouse,
+    )
+    reader = {"Authorization": "Bearer readonly"}
+    admin = {"Authorization": "Bearer secret"}
+    with TestClient(app) as client:
+        assert client.get("/api/health", headers=reader).status_code == 200
+        assert client.get("/api/runs", headers=reader).status_code == 200
+        payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
+        assert client.post("/api/runs", json=payload, headers=reader).status_code == 403
+        assert client.post("/api/runs", json=payload, headers=admin).status_code == 200
+        run_id = client.get("/api/runs", headers=admin).json()[0]["id"]
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            detail = client.get(f"/api/runs/{run_id}", headers=admin).json()
+            if detail["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
+                break
+            time.sleep(0.05)
+        assert client.post(f"/api/runs/{run_id}/verify", headers=reader).status_code == 200
+        assert client.delete("/api/datasets/demo", headers=reader).status_code == 403
+
+
 def test_rate_limit_applies_to_mutations(guarded):
     headers = {"Authorization": "Bearer secret"}
     payload = {"question": "What was net revenue in Q3 for enterprise customers?"}

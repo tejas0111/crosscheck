@@ -152,6 +152,7 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         metrics: Metrics,
         limiter: RateLimiter,
         api_token: str = "",
+        read_token: str = "",
         allow_local_datasets: bool = False,
         trust_proxy: bool = False,
     ) -> None:
@@ -159,6 +160,7 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         self.metrics = metrics
         self.limiter = limiter
         self.api_token = api_token
+        self.read_token = read_token
         self.allow_local_datasets = allow_local_datasets
         self.trust_proxy = trust_proxy
 
@@ -182,7 +184,26 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                 supplied = header.removeprefix("Bearer ").strip()
                 if not supplied and path.startswith("/api/runs/") and path.endswith("/events"):
                     supplied = request.query_params.get("token", "")
-                if not hmac.compare_digest(supplied, self.api_token):
+                if hmac.compare_digest(supplied, self.api_token):
+                    request.state.role = "admin"
+                elif self.read_token and hmac.compare_digest(supplied, self.read_token):
+                    # A read-only role may read runs/receipts and verify receipts,
+                    # but cannot start runs, resume, or mutate datasets.
+                    read_only_ok = method == "GET" or (
+                        method == "POST"
+                        and path.startswith("/api/runs/")
+                        and path.endswith("/verify")
+                    )
+                    if not read_only_ok:
+                        return self._finish(
+                            JSONResponse({"detail": "read-only token"}, status_code=403),
+                            request_id,
+                            started,
+                            method,
+                            path,
+                        )
+                    request.state.role = "reader"
+                else:
                     return self._finish(
                         JSONResponse({"detail": "unauthorized"}, status_code=401),
                         request_id,

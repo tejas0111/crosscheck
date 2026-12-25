@@ -513,6 +513,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "            assurance=\"same-snapshot\","
     ),
     (
+        "read-only-token-guard-disabled",
+        "src/crosscheck/api/middleware.py",
+        '                    if not read_only_ok:',
+        '                    if False:',
+    ),
+    (
         "require-oracle-policy-disabled",
         "src/crosscheck/orchestrator.py",
         "        if self.settings.require_oracle and self.oracle_dataset is None and self.oracle_db is None:",

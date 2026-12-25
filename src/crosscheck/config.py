@@ -46,6 +46,7 @@ class Settings:
     max_streams: int = _int("CROSSCHECK_MAX_STREAMS", 8)
     log_format: str = os.environ.get("CROSSCHECK_LOG_FORMAT", "text")
     api_token: str = os.environ.get("CROSSCHECK_API_TOKEN", "")
+    read_token: str = os.environ.get("CROSSCHECK_READ_TOKEN", "")
     allow_local_datasets: bool = os.environ.get("CROSSCHECK_ALLOW_LOCAL_DATASETS") == "1"
     trust_proxy: bool = os.environ.get("CROSSCHECK_TRUST_PROXY") == "1"
     receipt_key: str = os.environ.get("CROSSCHECK_RECEIPT_KEY", "")
