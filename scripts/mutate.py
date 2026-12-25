@@ -21,9 +21,11 @@ is restored by the next one.
 from __future__ import annotations
 
 import argparse
+import atexit
 import fcntl
 import os
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -841,6 +843,23 @@ def restore_leftovers(backup_dir: Path = BACKUP_DIR, root: Path = ROOT) -> list[
     return restored
 
 
+def _restore_on_signal(root: Path, backup_dir: Path):
+    """Restore in-place mutations on graceful termination (SIGTERM/SIGINT/SIGHUP)."""
+    def handle(signum: int, _frame: object) -> None:
+        restore_leftovers(backup_dir, root)
+        raise SystemExit(128 + signum)
+
+    return handle
+
+
+def install_restore_handlers(root: Path = ROOT, backup_dir: Path = BACKUP_DIR) -> None:
+    """Backstop restoration for both normal exit and signals that Python can trap."""
+    atexit.register(restore_leftovers, backup_dir, root)
+    handler = _restore_on_signal(root, backup_dir)
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, handler)
+
+
 def run_suite() -> int:
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     proc = subprocess.run(
@@ -880,6 +899,7 @@ def main() -> int:
     if lock is None:
         print("another mutation run is active; not starting")
         return 2
+    install_restore_handlers()
     try:
         return _run(args)
     finally:

@@ -3988,6 +3988,25 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 262 - panel round 78, signal-safe mutation restore
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 78** (three fresh judges, evaluated at `666f68b`): weighted
+  **7.50 / 7.10 / 6.70**, rank **top 5%** (average 7.43, tied for best recent panel).
+  Sponsor ranked top 5% (~#40-60 of 1,250).
+- **Fixed from the sponsor's engineering objection:** `scripts/mutate.py` edited
+  source in place and only recovered backups via `restore_leftovers()` on the
+  next run, so a SIGTERM-interrupted sweep (e.g. `timeout`) could leave mutated
+  source in the checkout (it did during this panel). Added `atexit` plus
+  `SIGINT`/`SIGTERM`/`SIGHUP` handlers that restore backups immediately on
+  graceful termination, with a regression test; SIGKILL recovery still works
+  via `restore_leftovers()` on next start.
+- **Verify:** 521 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 120/120 (110 killable, 10 equivalent).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

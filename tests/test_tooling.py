@@ -14,6 +14,35 @@ def _mutate_module():
     return module
 
 
+def test_signal_restore_recovers_an_interrupted_mutation(tmp_path):
+    """SIGTERM/SIGINT must restore in-place mutations, not only SIGKILL."""
+    import importlib.util
+    import signal
+
+    import pytest
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "mutate.py"
+    spec = importlib.util.spec_from_file_location("crosscheck_mutate", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    root = tmp_path / "repo"
+    (root / "src").mkdir(parents=True)
+    target = root / "src" / "mod.py"
+    target.write_text("ORIGINAL = 1\n")
+    backup = tmp_path / "backup"
+    (backup / "src").mkdir(parents=True)
+    (backup / "src" / "mod.py").write_text("ORIGINAL = 1\n")
+    target.write_text("ORIGINAL = 2\n")  # simulated interrupted mutation
+
+    handler = module._restore_on_signal(root, backup)
+    with pytest.raises(SystemExit):
+        handler(signal.SIGTERM, None)
+    assert target.read_text() == "ORIGINAL = 1\n"
+    assert not backup.exists()
+
+
 def test_execution_uses_the_exact_validated_statement():
     """Only comment-stripped validated SQL is executed; artifacts keep original text."""
     import pytest
