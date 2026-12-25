@@ -465,6 +465,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         '                True,',
     ),
     (
+        "online-claims-offline",
+        "src/crosscheck/orchestrator.py",
+        '                else "online"',
+        '                else "offline-policy"',
+    ),
+    (
         "fallback-claims-online",
         "src/crosscheck/orchestrator.py",
         '                "online-fallback"\n                if any(event.type == "model.fallback" for event in events)',

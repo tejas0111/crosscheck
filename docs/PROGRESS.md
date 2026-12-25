@@ -4201,6 +4201,27 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 273 - panel round 88, real HTTP online-path integration test
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 88** (three fresh `iceman-contributor-free` judges on `3351f4e`):
+  weighted **6.30 / 6.65 / 5.30**, rank **top 10-25%** — improved from
+  round 87's 5.15/5.55 on a clean tree with the oracle feature. All confirmed
+  552 passing tests and the live CLI/MCP/API surfaces.
+- **Built, tests first (strengthening online-path evidence without a real key):**
+  `tests/test_online_http.py` starts a real local HTTP server speaking the
+  OpenAI-compatible `/v1/chat/completions` contract (auth header, response shape,
+  usage fields) and exercises the full online protocol through
+  `OpenAICompatGateway` + `CROSSCHECK_MODEL_FALLBACK=none`: a complete run seals
+  `model_mode="online"` with a 100% verified receipt, and a 403 auth failure
+  raises `ModelError` and leaves the run `FAILED` with no receipt. Added a
+  killed mutation locking `model_mode` provenance.
+- **Verify:** 554 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 127/127 (117 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
