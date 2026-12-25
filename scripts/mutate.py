@@ -479,7 +479,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-sql-needs-derivation",
         "src/crosscheck/receipts.py",
-        "                derives = sandbox.derives_value(sql_text, value, expected)",
+        "                derives = sandbox.derives_value(sql_text, value, expected, **kwargs)",
         "                derives = True",
     ),
     (
@@ -491,7 +491,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "acceptance-sql-needs-derivation",
         "src/crosscheck/orchestrator.py",
-        "        return deps.toolbox.sql.derives_value(sql, value, expected)",
+        "        return deps.toolbox.sql.derives_value(sql, value, expected, **kwargs)",
         "        return True",
     ),
     (

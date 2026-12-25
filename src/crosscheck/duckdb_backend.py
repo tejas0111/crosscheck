@@ -241,12 +241,23 @@ class DuckDBBackend:
         for table in self.tables:
             self._conn.execute(f'DROP TABLE IF EXISTS temp.main."{table}"')
 
+    def recompute_value(
+        self, metric: str, filters: dict[str, str] | None = None
+    ) -> float | None:
+        """Independent row-level value computed in DuckDB, without a Python snapshot."""
+        from .duckdb_recompute import duckdb_recompute_value
+
+        if self._conn is None:
+            return None
+        return duckdb_recompute_value(self._conn, metric, filters)
+
     def derives_value(
         self,
         sql: str,
         baseline: float,
         expected_fn: Callable[[Dataset], float] | None = None,
         probes: int = 2,
+        recompute_spec: tuple[str, dict[str, str]] | None = None,
     ) -> bool:
         """True when the answer tracks the data on fresh challenge copies."""
         checked = self._check(sql)
@@ -257,10 +268,15 @@ class DuckDBBackend:
                 scalar = self.execute(checked).scalar()
                 if scalar is None or within_tolerance(float(scalar), baseline):
                     return False
-                if expected_fn is not None:
+                # Prefer streaming SQL recompute on the active challenge tables;
+                # only custom metrics fall back to a Python snapshot row walk.
+                expected: float | None = None
+                if recompute_spec is not None:
+                    expected = self.recompute_value(*recompute_spec)
+                if expected is None and expected_fn is not None:
                     expected = expected_fn(self.snapshot())
-                    if not within_tolerance(float(scalar), expected):
-                        return False
+                if expected is not None and not within_tolerance(float(scalar), expected):
+                    return False
             except (SQLError, ValueError, KeyError):
                 return False
             finally:

@@ -116,7 +116,10 @@ def _verify_with(
                     if label == "accepted" and metric
                     else None
                 )
-                derives = sandbox.derives_value(sql_text, value, expected)
+                kwargs: dict[str, Any] = {}
+                if hasattr(sandbox, "recompute_value"):
+                    kwargs["recompute_spec"] = (metric, want)
+                derives = sandbox.derives_value(sql_text, value, expected, **kwargs)
                 checks.append(
                     Check(
                         f"{name}.sql.derives-value",

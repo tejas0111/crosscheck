@@ -4059,6 +4059,35 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 266 - strategy change: streaming DuckDB independent recompute
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Why strategy changed:** ~10 consecutive panels plateaued around 6.3-7.5
+  weighted with the same top utility objection (whole-dataset in-memory copies
+  and per-probe Python snapshots) and the same user-gated blockers. Incremental
+  guardrail/doc fixes no longer move Utility, so we attacked the architecture.
+- **Panel round 82** (three fresh judges on `iceman-contributor-free`, run while
+  this feature was being staged): weighted **6.30 / 6.15 / 6.45**, rank
+  **top 10-20%**; they also hit `/health` instead of `/api/health` (404) and
+  reviewed a dirty tree.
+- **Built, tests first:** `src/crosscheck/duckdb_recompute.py` computes the
+  canonical row-level value for the four built-in metrics with streaming SQL
+  aggregation inside DuckDB; 22 equivalence tests prove it matches the Python
+  row walk over baseline, filters, MRR and in-DB challenge copies.
+  `DuckDBBackend.derives_value` now uses SQL recompute on active challenge tables
+  (`recompute_spec`) instead of `expected_fn(self.snapshot())` on every probe;
+  orchestrator and `verify_receipt` pass the spec. Custom metrics keep their
+  Python row walk; one baseline snapshot remains for artifact hashing.
+- **Measured (50k orders / 188,656 rows, `scripts/duckdb_bench.py`):**
+  DuckDB pushdown **2,175 ms / 304 MB** (was 2,997 ms / 543 MB), versus
+  default in-memory SQLite **13,972 ms / 520 MB** — ~6.4x faster and ~42%
+  lower peak RSS. `README.md`, `docs/DUCKDB.md` updated.
+- **Verify:** 547 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 123/123 (113 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

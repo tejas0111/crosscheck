@@ -1242,7 +1242,10 @@ class Orchestrator:
                 f"total ({certified:,.2f})"
             )
             return False
-        return deps.toolbox.sql.derives_value(sql, value, expected)
+        kwargs: dict[str, Any] = {}
+        if hasattr(deps.toolbox.sql, "recompute_value"):
+            kwargs["recompute_spec"] = (sub_question.metric, want)
+        return deps.toolbox.sql.derives_value(sql, value, expected, **kwargs)
 
     def _refuse_derivation(self, ctx: _Ctx, facts: RunFacts, attempts: int) -> _AttemptResult:
         facts.refused = True

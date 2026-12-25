@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 525](https://img.shields.io/badge/tests-525%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 547](https://img.shields.io/badge/tests-547%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -261,7 +261,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **525 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **547 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -314,10 +314,11 @@ receipt verification as the built-ins. See [`docs/METRIC_CONTRACTS.md`](docs/MET
 and `tests/test_metric_contracts_config.py` (a complete third-party `tickets` schema).
 
 For larger warehouses, `CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` switches
-the SQL method and its randomized derivation challenge copies to a read-only
-DuckDB pushdown backend ([`docs/DUCKDB.md`](docs/DUCKDB.md)): ~2.5x faster at
-50k orders. The independent Python recompute still streams a snapshot, so peak
-memory is not yet reduced.
+the SQL method, its randomized derivation challenge copies *and* the independent
+recompute for built-in metrics to a read-only DuckDB pushdown backend
+([`docs/DUCKDB.md`](docs/DUCKDB.md)): at 50k orders, **2.18 s and 304 MB** versus
+**13.97 s and 520 MB** on the default in-memory SQLite path. Custom declared
+metrics still use their Python `independent` row walk.
 
 Mutation testing backs the rules that matter: `scripts/mutate.py` injects 123 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
@@ -424,8 +425,9 @@ Stated because the protocol's value depends on knowing its edges:
   by someone who controls the store.
 - **Scale.** The default path holds the whole dataset in memory; `docs/SCALE.md`
   measures it (50k orders -> 13.7 s / 438 MB). The optional DuckDB pushdown path
-  runs SQL and challenge copies in the database (1.78 s), but Python recompute
-  still needs a snapshot; peak RSS is higher (432 MB), not lower.
+  runs SQL, challenge copies and built-in independent recomputation in the
+  database (2.18 s / 304 MB), avoiding per-probe Python snapshots; one baseline
+  snapshot is still materialised to hash the recompute artifact.
 
 ## Roadmap
 

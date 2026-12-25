@@ -46,11 +46,14 @@ Reproduce with `scripts/duckdb_bench.py --mode prepare|duckdb|sqlite`:
 
 | Mode | Run (ms) | Peak RSS (MB) |
 | --- | ---: | ---: |
-| In-memory SQLite (default) | 14,818 | 527 |
-| DuckDB pushdown | 2,997 | 543 |
+| In-memory SQLite (default) | 13,972 | 520 |
+| DuckDB pushdown + streaming recompute | 2,175 | 304 |
 
-Pushdown is ~4.9x faster on this workload (with two derivation probes). Peak RSS is **higher**, not lower:
-the independent Python recompute still streams a snapshot of the tables into
-Python, and DuckDB holds its own buffers alongside it. True streaming
-recomputation (no Python snapshot) is the next step; this backend is an opt-in
-pushdown path, not a memory ceiling fix.
+Pushdown is ~6.4x faster on this workload (with two derivation probes) and cuts
+peak RSS by ~42%. For the four built-in metrics,
+`src/crosscheck/duckdb_recompute.py` computes the independent row-level value
+inside DuckDB with SQL aggregation - so challenge copies need no Python
+snapshot and memory no longer scales with 2-3x row clones. One snapshot is
+still materialised on the baseline to hash the recompute artifact, and custom
+declared metrics still use their Python `independent` row walk. This backend
+remains opt-in (`CROSSCHECK_DUCKDB`); the default SQLite path is unchanged.
