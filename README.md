@@ -326,7 +326,8 @@ entirely inside PostgreSQL (`docs/POSTGRES.md`): at 50k orders, **17.47 s /
 the SQL method, its randomized derivation challenge copies *and* the independent
 recompute for built-in metrics to a read-only DuckDB pushdown backend
 ([`docs/DUCKDB.md`](docs/DUCKDB.md)): at 50k orders, **2.18 s and 304 MB** versus
-**13.97 s and 520 MB** on the default in-memory SQLite path. Custom declared
+**13.68 s and 438 MB** on the default in-memory SQLite path (`scripts/scale.py`;
+the separate `scripts/duckdb_bench.py` process measures 13.97 s / 520 MB). Custom declared
 metrics still use their Python `independent` row walk.
 
 Mutation testing backs the rules that matter: `scripts/mutate.py` injects 129 faults

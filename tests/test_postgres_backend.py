@@ -21,7 +21,7 @@ from crosscheck.store import RunStore
 from crosscheck.tools.recompute import recompute_metric
 from crosscheck.tools.sql import SQLError
 
-DSN = os.environ.get("CROSSCHECK_TEST_PG_DSN", "postgresql:///crosscheck_test")
+DSN = os.environ.get("CROSSCHECK_TEST_PG_DSN", "postgresql:///crosscheck_oracle")
 F = {"segment": "enterprise", "start": "2026-07-01", "end": "2026-09-30"}
 QUESTION = "What was net revenue in Q3 for enterprise customers?"
 
@@ -33,7 +33,7 @@ def pg_backend():
 
         from crosscheck.postgres_backend import PostgresBackend
 
-        backend = PostgresBackend(DSN)
+        backend = PostgresBackend(DSN, time_limit_s=30)
     except (ImportError, SQLError):
         pytest.skip("PostgreSQL test database unavailable")
     yield backend

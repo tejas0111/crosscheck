@@ -4423,6 +4423,25 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 286 - fix Postgres test fixture DSN and reconcile scale numbers
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Panel round 99** (three fresh `iceman-contributor-free` judges on `50d18d5`):
+  weighted **6.15 / 6.25 / 5.65**, rank **top 15-20%**. All three reproduced a
+  real local test failure: `tests/test_postgres_backend.py` defaulted to
+  `postgresql:///crosscheck_test`, which this sandbox had loaded with the
+  50,000-order benchmark dataset, so the 5s `statement_timeout` cancelled the
+  larger challenge-copy query. Fixed by pointing the default test DSN at the
+  clean 620-order `crosscheck_oracle` DB (CI still sets its own DSNs) and using
+  a 30s timeout in the fixture. Confirmed 569 passed, 6/6 `verify.sh`, 129/129
+  mutations.
+- **Doc fix:** reconciled two default-SQLite scale measurements from different
+  harnesses (`scripts/scale.py`: 13.68 s / 438 MB;
+  `scripts/duckdb_bench.py`: 13.97 s / 520 MB) across README and SUBMISSION.
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
