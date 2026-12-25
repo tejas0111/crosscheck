@@ -439,7 +439,7 @@ class Orchestrator:
             return
         plan = self._plan_from(self.events.read(outcomes[0].run_id))
         criteria = plan.success_criteria if plan else ""
-        match = re.search(r"\[rank=(highest|lowest), dimension=(segment|region)\]", criteria)
+        match = re.search(r"\[rank=(highest|lowest), dimension=(segment|region|status)\]", criteria)
         if match is None:
             return
         dimension = match.group(2)

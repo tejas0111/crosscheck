@@ -53,7 +53,7 @@ class Planner(Agent):
     def _grouped_plan(self, question: str) -> Plan | None:
         """Decompose 'by segment/region' or 'which ... highest/lowest' into parts."""
         lowered = question.lower()
-        dim = r"(segment|region)"
+        dim = r"(segment|region|status)"
         grouped = re.search(rf"\b(?:by|per|for each)\s+{dim}\b", lowered)
         rank = re.search(
             rf"\b(?:which|what)\s+{dim}\s+had\s+the\s+"
@@ -98,15 +98,24 @@ class Planner(Agent):
             for row in self.toolbox.dataset.table(table)
             if row.get(dimension)
         }
-        domain = SEGMENTS if dimension == "segment" else REGIONS
-        values = [value for value in domain if value in present] or list(domain)
+        default_domain = (
+            SEGMENTS if dimension == "segment"
+            else REGIONS if dimension == "region"
+            else ("completed", "cancelled", "refunded")
+        )
+        values = [value for value in default_domain if value in present] or list(default_domain)
         base = stripped.strip().rstrip("?")
+        lead = (
+            "for"
+            if dimension in {"segment", "region"}
+            else "with status"
+        )
         suffix = "customers" if dimension == "segment" else ""
         return Plan(
             sub_questions=[
                 SubQuestion(
                     id=f"sq-{index + 1}",
-                    question=f"{base} for {value} {suffix}?".replace("  ", " ").strip(),
+                    question=f"{base} {lead} {value} {suffix}?".replace("  ", " ").strip(),
                     metric=named[0],
                     filters={**filters, dimension: value},
                 )

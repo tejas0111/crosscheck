@@ -82,3 +82,17 @@ def test_region_ranking_is_decomposed_and_verified():
     assert ranked[-1].payload["direction"] == "lowest"
     values = [row["value"] for row in ranked[-1].payload["ranking"]]
     assert values == sorted(values)
+
+
+def test_grouping_by_status_produces_one_verified_receipt_per_status():
+    events, runs = EventStore(), RunStore()
+    outcomes = Orchestrator(Settings(), events, runs).start_all(
+        "What was net revenue by status in Q3?", demo_dataset(), pace_ms=0
+    )
+    assert len(outcomes) >= 3
+    assert all(o.status is RunStatus.COMPLETED for o in outcomes)
+    statuses = {
+        runs.get_receipt(o.run_id).filters.get("status")  # type: ignore[union-attr]
+        for o in outcomes
+    }
+    assert {"completed", "cancelled", "refunded"} <= statuses
