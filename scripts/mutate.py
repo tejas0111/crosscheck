@@ -781,6 +781,12 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
         "    custom = None\n    if custom is not None:\n        return custom.independent(", 
     ),
     (
+        "contract-child-join-ignored",
+        "src/crosscheck/metric_contracts.py",
+        '                if str(row.get(key)) in ids',
+        '                if True',
+    ),
+    (
         "registry-intent-ignored",
         "src/crosscheck/intent.py",
         "    if declared:\n        # An explicitly declared metric keyword takes precedence over a generic",

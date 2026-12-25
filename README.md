@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16130F.svg)](pyproject.toml)
-[![Tests: 547](https://img.shields.io/badge/tests-547%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 548](https://img.shields.io/badge/tests-548%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -261,7 +261,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **547 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
+- **548 tests** and **94% line coverage** (`make coverage`; the model gateway is 98%): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -320,7 +320,7 @@ recompute for built-in metrics to a read-only DuckDB pushdown backend
 **13.97 s and 520 MB** on the default in-memory SQLite path. Custom declared
 metrics still use their Python `independent` row walk.
 
-Mutation testing backs the rules that matter: `scripts/mutate.py` injects 123 faults
+Mutation testing backs the rules that matter: `scripts/mutate.py` injects 124 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
 SQLite source, dataset-path containment, receipt signing, intent parsing, the no-data
 guard, the multi-part runner (CLI and API) and the API auth gate (dropped invariants,
@@ -328,8 +328,8 @@ always-true checks, swapped method mapping, a registry the consumers ignore, a
 database seed ignored, an unchecked dataset path, an unverified signature, a relative
 date allowed, only the first named metric kept, the planner not splitting, only the
 first part run, a later part skipped after an escalation, a status filter dropped by
-one method, reads left open) and requires the suite to fail for each. 113 are killable
-and all 113 are killed; the other 10 are equivalent (a redundant guard already
+one method, reads left open) and requires the suite to fail for each. 114 are killable
+and all 114 are killed; the other 10 are equivalent (a redundant guard already
 enforces the same rule), documented in `scripts/mutate.py`.
 
 A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against

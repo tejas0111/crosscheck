@@ -4141,6 +4141,23 @@ every skill used.
 - **Next cycle target:** continue the loop; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loop 270 - multi-table declared metric contracts
+
+- **STOP check:** no STOP file; the loop continues.
+- **Rules re-checked:** no change.
+- **Response to "too shitty score, make it the best":** attacking the structural
+  Utility objection (single-table count/sum/avg contracts) rather than polish.
+- **Built, tests first:** JSON metric contracts now support two-table independent
+  walks via `independent.join_key`: parent rows are filtered first, then child
+  rows matching the foreign key are aggregated in Python. Added an end-to-end
+  `items_sold` contract test (orders + order_items, dispute → retry → 25-check
+  verified receipt), a killed mutation locking child-row filtering, and updated
+  `docs/METRIC_CONTRACTS.md`.
+- **Verify:** 548 passed, 94% coverage, `scripts/verify.sh` 5/5, ruff/mypy clean,
+  `scripts/mutate.py --check` 124/124 (114 killable).
+- **Next cycle target:** continue the loop; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

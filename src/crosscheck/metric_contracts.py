@@ -67,20 +67,37 @@ def _check_sql(template: str) -> None:
         raise ContractError("SQL template must be a SELECT / WITH statement")
 
 
-def _row_walk(name: str, table: str, op: str, field: str | None, filter_table: str):
+def _row_walk(
+    name: str,
+    table: str,
+    op: str,
+    field: str | None,
+    filter_table: str,
+    join_key: str | None = None,
+):
     def independent(
         dataset, segment=None, start=None, end=None, status=None, region=None
     ) -> dict[str, Any]:
-        rows = dataset.table(table)
+        parent = [
+            row
+            for row in dataset.table(filter_table)
+            if (not segment or row.get("segment") == segment)
+            and (not status or row.get("status") == status)
+            and (not region or row.get("region") == region)
+            and (not start or str(row.get("created_at", "")) >= start)
+            and (not end or str(row.get("created_at", "")) <= end)
+        ]
         if table == filter_table:
+            rows = parent
+        else:
+            # A child-table metric filters through matching parent keys, so the
+            # independent row walk works on multi-table schemas without Python code.
+            key = join_key or (filter_table.rstrip("s") + "_id")
+            ids = {str(row.get(key)) for row in parent if row.get(key) is not None}
             rows = [
                 row
-                for row in rows
-                if (not segment or row.get("segment") == segment)
-                and (not status or row.get("status") == status)
-                and (not region or row.get("region") == region)
-                and (not start or str(row.get("created_at", "")) >= start)
-                and (not end or str(row.get("created_at", "")) <= end)
+                for row in dataset.table(table)
+                if str(row.get(key)) in ids
             ]
         if op == "count" and field is None:
             value = float(len(rows))
@@ -140,8 +157,16 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
     field = independent.get("field")
     if table not in requires:
         raise ContractError(f"{name}: independent.table must be one of 'requires'")
+    join_key = independent.get("join_key")
     if table != filter_table:
-        raise ContractError(f"{name}: independent.table must equal filter_table")
+        # Multi-table contracts must name the child's foreign key to the parent.
+        if not (isinstance(join_key, str) and _IDENTIFIER.match(join_key)):
+            raise ContractError(
+                f"{name}: independent.join_key (identifier) is required when "
+                "independent.table differs from filter_table"
+            )
+    elif join_key is not None and not (isinstance(join_key, str) and _IDENTIFIER.match(join_key)):
+        raise ContractError(f"{name}: invalid independent.join_key")
     if op not in _ALLOWED_OPS:
         raise ContractError(f"{name}: unsupported independent op {op!r}")
     if op in {"sum", "avg"} and (not isinstance(field, str) or not _IDENTIFIER.match(field)):
@@ -168,7 +193,7 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
         tables=frozenset(requires),
         first_pass_sql=_sql_template(first_pass, filter_table),
         verified_sql=_sql_template(verified, filter_table),
-        independent=_row_walk(name, table, op, field, filter_table),
+        independent=_row_walk(name, table, op, field, filter_table, join_key),
         keywords=tuple(keywords),
         pack_name=pack_name,
         requires=frozenset(requires),

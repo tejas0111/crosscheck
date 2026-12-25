@@ -22,7 +22,7 @@ Or call `crosscheck.metric_contracts.load_contracts(path)` before starting an
 | `filter_table` | Table carrying `segment`, `created_at`, `status`, `region` for `{filters}`. |
 | `first_pass_sql` | Analyst's SQL template; `{filters}` expands to a safe WHERE clause. |
 | `verified_sql` | Optional retry SQL template (defaults to `first_pass_sql`). This is the analyst's second-pass query; the protocol's *independent* method is always the Python row walk below, so distinctness is engine-level (SQL vs Python), not between the two SQL templates. |
-| `independent` | `{"table": ..., "op": "count"\|"sum"\|"avg", "field": ...}`: a plain-Python row walk on `filter_table`, structurally different from SQL. |
+| `independent` | `{"table": ..., "op": "count"\|"sum"\|"avg", "field": ..., "join_key": ...}`: a plain-Python row walk, structurally different from SQL. When `table` differs from `filter_table`, `join_key` names the child table's foreign key to the parent (e.g. `order_id` for `order_items` under `orders`), enabling two-table metrics. |
 | `keywords` | Phrases the question parser uses to identify this metric. |
 | `statuses` | Status words valid for this domain (e.g. `open`, `closed`). |
 | `pack_name` | Optional explicit pack name; defaults to `declared_<metric>`. |
@@ -43,9 +43,10 @@ complete third-party schema run (`tickets`) end to end.
 
 - Both methods in a contract are authored by the same configurator: this proves
   derivation and disagreement recovery, not organisational independence.
-- The independent row walk filters one table (`filter_table`), so contracts that
-  need cross-table filters must express them in both SQL templates or declare a
-  flattened table.
+- Multi-table independent walks are supported via `independent.join_key` (parent
+  rows are filtered first, then matching child rows are aggregated), but deeper
+  join graphs or arithmetic ratios still need a flattened table or a Python
+  `MetricDefinition`.
 - Derivation challenge copies scale numeric columns to prove the SQL tracks the
   data, so predicates on numeric columns are outside the supported contract DSL;
   filters are text/date columns (`segment`, `status`, `region`, `created_at`).

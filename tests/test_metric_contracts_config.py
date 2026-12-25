@@ -113,6 +113,65 @@ def test_a_declared_metric_on_a_new_schema_runs_end_to_end(tmp_path):
         unregister_metric("open_tickets")
 
 
+def test_a_two_table_contract_verifies_joined_rows_end_to_end(tmp_path):
+    """A declared metric may aggregate a child table filtered through its parent."""
+    from crosscheck.metric_contracts import load_contracts
+
+    contract = {
+        "metrics": [
+            {
+                "name": "items_sold",
+                "label": "Items sold",
+                "unit": "items",
+                "requires": ["orders", "order_items"],
+                "filter_table": "orders",
+                "first_pass_sql": "SELECT COUNT(*) AS value FROM order_items",
+                "verified_sql": (
+                    "SELECT COUNT(*) AS value FROM order_items oi "
+                    "JOIN orders ON orders.order_id = oi.order_id WHERE {filters}"
+                ),
+                "independent": {
+                    "table": "order_items",
+                    "join_key": "order_id",
+                    "op": "count",
+                },
+                "keywords": ["items sold"],
+            }
+        ]
+    }
+    path = _write(tmp_path / "items.json", contract)
+    dataset = Dataset(
+        name="items",
+        tables={
+            "orders": [
+                {"order_id": "O-1", "segment": "enterprise", "created_at": "2026-07-05"},
+                {"order_id": "O-2", "segment": "smb", "created_at": "2026-08-05"},
+            ],
+            "order_items": [
+                {"order_id": "O-1", "qty": 2, "unit_price": 10.0},
+                {"order_id": "O-1", "qty": 1, "unit_price": 20.0},
+                {"order_id": "O-2", "qty": 3, "unit_price": 30.0},
+            ],
+        },
+    )
+    try:
+        load_contracts(path)
+        events, runs = EventStore(), RunStore()
+        outcome = Orchestrator(Settings(), events, runs).start(
+            "How many items sold in Q3 for enterprise customers?",
+            dataset,
+            pace_ms=0,
+        )
+        assert outcome.status is RunStatus.COMPLETED
+        assert outcome.answer is not None and outcome.answer.value == 2.0
+        receipt = runs.get_receipt(outcome.run_id)
+        assert receipt is not None
+        checks = verify_receipt(receipt, dataset)
+        assert all(check.ok for check in checks), [c.line() for c in checks if not c.ok]
+    finally:
+        unregister_metric("items_sold")
+
+
 def test_adjudicator_grounds_a_declared_metric_from_its_independent_method(tmp_path):
     """Declared metrics also get an adjudicator-owned reference, not payload trust."""
     from crosscheck.agents.adjudicator import Adjudicator
