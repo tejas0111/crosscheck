@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Receipt verifier - Crosscheck</title>
+    <meta name="description" content="How a Crosscheck receipt is verified, and how to try to forge it: edit the answer, recompute the seal, and watch re-execution fail on evidence." />
+    <meta name="theme-color" content="#f7f3ec" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the verifier</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="/console">Demo</a>
+          <a href="/runs">Runs</a>
+          <a href="/verify" aria-current="page">Verify receipt</a>
+          <a href="/guide">Docs</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap verify-page" id="main">
+      <div class="section-head verify-head">
+        <div>
+          <p class="eyebrow">Receipt verifier &middot; tamper lab</p>
+          <h1>Try to forge a receipt.</h1>
+        </div>
+        <p>
+          A Crosscheck receipt is plain JSON: the question, the data hash, both methods, the
+          rejected attempt and the seal. On the interactive service (<code>docker compose up
+          --build</code>, then <code>/verify</code>) you can edit it, recompute the seal and
+          re-verify: re-execution against the dataset catches the forgery and names the
+          failing check.
+        </p>
+      </div>
+
+      <div class="split verify-grid">
+        <section class="panel" aria-label="Sample receipt">
+          <div class="panel-head">
+            <span>Sample receipt JSON</span>
+            <span class="tag">real sealed run</span>
+          </div>
+          <div class="panel-body">
+            <pre id="receipt-preview" style="max-height: 430px; overflow: auto"><code>Loading /assets/sample-receipt.json...</code></pre>
+            <p class="small muted" style="margin-top: 10px">
+              This is the same receipt the live tamper lab loads. It verifies 22/22 checks.
+            </p>
+          </div>
+        </section>
+
+        <aside class="panel" aria-label="Verification notes" aria-live="polite">
+          <div class="panel-head">
+            <span>The verdict</span>
+            <span class="tag verdict">22/22 on the live service</span>
+          </div>
+          <div class="panel-body">
+            <div class="v-verdict">What the live lab shows</div>
+            <p class="small">
+              Press <strong>Edit the answer (+$1)</strong> with <strong>Re-seal after
+              tampering</strong>: the seal passes and <strong>21/22 checks pass</strong> -
+              one fails on <code>answer</code> (<code>97,654.58 vs evidence
+              97,653.58</code>). Restore returns to 22/22.
+            </p>
+            <div class="v-explainer">
+              <p class="eyebrow">Why the forgery fails</p>
+              <ul class="problem-list">
+                <li><span class="y">&check;</span><span><strong>The seal is a checksum.</strong> It catches an accidental edit, and anyone can recompute it.</span></li>
+                <li><span class="y">&check;</span><span><strong>Re-execution is the lock.</strong> Verification runs the SQL and the independent recompute again on the dataset hash.</span></li>
+                <li><span class="y">&check;</span><span><strong>Stateless.</strong> No stored run is consulted; the receipt and the data are the whole proof.</span></li>
+              </ul>
+            </div>
+            <p class="small muted">
+              GitHub Pages cannot run the API, so this page is the explainer and receipt
+              download. The interactive lab, console and runs history run from the local
+              service; the film on the <a href="/console">demo page</a> shows the lab in action.
+            </p>
+            <p style="margin-top: 14px">
+              <a class="btn small ghost" href="/assets/sample-receipt.json">Download receipt JSON</a>
+              <a class="btn small ghost" href="/guide/getting-started">Run it locally</a>
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="/" style="font-size: 16px"><span class="mark">X</span>Crosscheck</a>
+          <p class="small" style="margin-top: 8px">The verification layer for AI analytics.</p>
+        </div>
+        <div class="small">
+          <a href="/guide">Documentation</a> &middot; <a href="/guide/architecture">Architecture</a> &middot;
+          <a href="/console">Demo</a> &middot; Apache-2.0
+        </div>
+      </div>
+    </footer>
+    <script>
+      fetch("../assets/sample-receipt.json")
+        .then((r) => r.json())
+        .then((receipt) => {
+          const node = document.querySelector("#receipt-preview code");
+          if (node) node.textContent = JSON.stringify(receipt, null, 2);
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>
