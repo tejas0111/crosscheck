@@ -7,7 +7,8 @@ Every command below avoids printing secrets.
 ## 1. Publish the repository
 
 The local git bundle at `/data/workspace/crosscheck.bundle` contains the full
-history (HEAD `aa573ba` or newer). From the project root:
+history (current HEAD is in `git log --oneline -1`; the bundle is refreshed after
+every verified commit). From the project root:
 
 ```bash
 export GITHUB_TOKEN=...        # set in your shell, never printed or committed
@@ -44,8 +45,8 @@ export CROSSCHECK_MODEL_API_KEY=...     # never printed or committed
 export CROSSCHECK_MODEL=subq-savant-1.4-free
 export CROSSCHECK_MODEL_FALLBACK=none   # refuse instead of silently using the offline policy
 
-crosscheck run "What was net revenue in Q3 for enterprise customers?"
-crosscheck verify receipt.json --dataset data/demo
+crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
+crosscheck verify receipt.json --dataset data/demo --json
 ```
 
 `Receipt.model_mode` seals `online`, `online-fallback`, or `offline-policy`, and

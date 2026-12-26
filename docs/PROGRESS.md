@@ -5111,6 +5111,30 @@ every skill used.
   deadline/STOP; user-only steps remain public repo, hosted video, model API
   key, Devpost submit.
 
+## Loops 339-340 - fresh-clone release QA; mobile /runs overflow and link fixes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Release QA (astra, fresh clone + separate venv at `41c3cb8`):**
+  - PASS: README quickstart (uv venv, install 33 packages, CLI run/verify,
+    verify--json single + array, verify-chain, verify-all 4/4, oracle example,
+    local server health/console/root, online demo, 26 targeted tests, full
+    `scripts/verify.sh` 6/6, submission audit 32/32 + PENDING 5).
+  - PASS: live `/`, `/console`, `/runs`, `/guide`, `/api/health` 200 and all 15
+    same-origin assets/links 200; no console/page errors at 390x844 or 1280x800
+    on /, /console, /guide; videos play (73.5 s, 64.5 s, 126.9 s, H.264/AAC,
+    captions present).
+  - FOUND: `/runs` overflowed 390px viewport to 653px because the absolutely
+    positioned `.sr-only` "Open" header escaped the horizontally scrolling
+    wrapper. Fixed with `position: relative` on the wrapper; regression test
+    asserts the style. FOUND: README linked nonexistent `docs/SECURITY.md`;
+    corrected to root `SECURITY.md` at both references; new test resolves every
+    relative Markdown link in README.
+  - Also corrected stale release-checklist HEAD/command text so the model check
+    pipes `--json > receipt.json` before verifying.
+- **Evidence:** 785 tests; verify.sh 6/6 PASS after lint fix; audit 32/32.
+- **Next cycle target:** checkpoint 8 at cycle 350; continue loop; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

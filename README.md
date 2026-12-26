@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 783](https://img.shields.io/badge/tests-783%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 785](https://img.shields.io/badge/tests-785%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -85,7 +85,7 @@ The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`
 **Operate it:** `docker compose up --build` for a durable local deployment;
 `docs/DEPLOYMENT.md` lists every environment variable and the `admin` / `analyst` /
 `reader` token model (`CROSSCHECK_TOKENS`, optional per-dataset scopes);
-`crosscheck benchmark --orders N` measures SQLite vs DuckDB; `docs/SECURITY.md` is
+`crosscheck benchmark --orders N` measures SQLite vs DuckDB; [`SECURITY.md`](SECURITY.md) is
 the threat model; `docs/SCALE.md`, `docs/DUCKDB.md` and `docs/POSTGRES.md` cover
 scaling; `docs/REPRODUCE.md` reproduces every number in this repository.
 
@@ -323,7 +323,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **783 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-25;
+- **785 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-25;
   model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -431,7 +431,7 @@ submission/         the Devpost write-up draft
 - [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) - problem, user, workflow, scope cut line
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - diagrams, data model, trust boundaries
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) - every environment variable, roles, auth, Docker, hosting
-- [`docs/SECURITY.md`](docs/SECURITY.md) - threat model, sandbox guarantees, disclosure policy
+- [`SECURITY.md`](SECURITY.md) - threat model, sandbox guarantees, disclosure policy
 - [`docs/DUCKDB.md`](docs/DUCKDB.md) / [`docs/POSTGRES.md`](docs/POSTGRES.md) / [`docs/SCALE.md`](docs/SCALE.md) - backends and measured scale
 - [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md) - third-party schemas as JSON (with `data/tickets-demo`)
 - [`docs/ONLINE_DEMO.md`](docs/ONLINE_DEMO.md) - the scripted loopback online-path demo

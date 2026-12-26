@@ -253,3 +253,27 @@ def test_mobile_layout_prevents_horizontal_overflow():
 def test_console_displays_receipt_assurance():
     js = (ROOT / "web/assets/console.js").read_text()
     assert "ev.payload.assurance" in js
+
+
+def test_runs_table_scroll_wrapper_contains_sr_only_header():
+    """The absolutely-positioned sr-only header must not widen a 390px viewport."""
+    html = (ROOT / "web/runs.html").read_text()
+    wrapper = html.split('class="panel-body"', 1)[1].split(">", 1)[0]
+    assert "overflow-x: auto" in wrapper
+    assert "position: relative" in wrapper
+
+
+def test_readme_relative_links_resolve():
+    import re
+
+    readme = (ROOT / "README.md").read_text()
+    missing = []
+    for match in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", readme):
+        target = match.group(1).split("#", 1)[0]
+        if (
+            target
+            and not target.startswith(("http://", "https://", "mailto:"))
+            and not (ROOT / target).exists()
+        ):
+            missing.append(target)
+    assert missing == []
