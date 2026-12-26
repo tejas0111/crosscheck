@@ -5148,6 +5148,21 @@ every skill used.
   loop; user-only steps remain public repo, hosted video, model API key,
   Devpost submit.
 
+## Loop 342 - CHANGELOG refreshed to cover shipped capabilities
+
+- **STOP check:** no STOP file; the loop continues.
+- **Docs (astra):** `CHANGELOG.md` [Unreleased] regrouped into Added / Changed /
+  Fixed, accurately covering five metrics + refund_rate, ratio/difference
+  contracts, tickets demo, comparisons/entity comparisons/monthly trend series,
+  natural phrasing, multi-part MCP, verify arrays + --json + verify-all +
+  benchmark, DuckDB core/auto pushdown, Parquet load/upload, PostgreSQL
+  pushdown, stateless POST /api/verify, RBAC tokens + dataset scopes + actor +
+  whoami, escalation/series/comparison in API/console, mobile /runs overflow
+  and coverage/link fixes, online scripted demo + sealed model derivation.
+  Only CHANGELOG.md changed; `git diff --check` clean.
+- **Next cycle target:** checkpoint 8 at cycle 350; next panel round; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -7,33 +7,83 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
-- Metric-agnostic verification: net revenue, order count and average order value, each
-  with its own naive query and independent row-level re-derivation (join fan-out for sums,
-  joined-row counting for counts, and both for AOV).
-- Metric-aware claims, displays (`55 orders` vs `$97,653.58`), adjudicator critiques and
-  receipt inputs; receipts re-verify the exact metric that produced them.
-- Console example chips for the new metrics, and tests proving each metric disputes and
-  then reconciles.
-- Dataset registry with validated CSV uploads, dataset selection in the console, and a
-  runs history page.
-- Graceful model fallback to the offline policy, recorded as a `model.fallback` event.
-- Operational middleware: request ids, timing, security headers + CSP, rate limiting,
-  optional bearer auth, and Prometheus/JSON metrics.
-- SEO/404 surface: robots.txt, a request-aware sitemap, Open Graph tags with an injected
-  base URL, and a designed 404 page.
-- Proof-carrying receipts now include the rejected attempt and the adjudicator's ruling;
-  `crosscheck verify` re-executes the wrong method too, so a receipt proves the correction.
+- **Five built-in metrics**
+  - Net revenue (`revenue`), `order_count` and average order value (`aov`) each have a naive
+    query and an independent row-level check for join fan-out, joined-row counting or both.
+  - `refund_rate` shows how join fan-out distorts a ratio: 5.55% naive vs 3.72% verified
+    in the Q3 enterprise demo. The SaaS dataset adds monthly recurring revenue (`mrr`).
+  - Claims, displays (`55 orders` vs `$97,653.58`), adjudicator critiques and receipt inputs
+    reflect the metric. Console examples and tests cover disputes and reconciliation.
+- **Declarative metrics**
+  - JSON contracts support `count`, `sum`, `avg`, `ratio` and `difference`. Contracts
+    that share tables load as one pack.
+  - `data/tickets-demo` and `config/metrics.example.json` demonstrate Q3 results: 4 open
+    enterprise tickets, 8.50 SMB support hours, grouped counts of 4/3/2 and rankings.
+- **Multi-part questions**
+  - Relative periods use the dataset's latest date. Group by segment, region or status,
+    rank results (`ranking.computed`), or compare periods (Q2 to Q3) or entities
+    (enterprise vs SMB).
+  - Monthly trends emit `series.computed` only when all 12 monthly points verify.
+- **Receipts and model evidence**
+  - Receipts include the rejected attempt and adjudicator's ruling. `crosscheck verify`
+    replays the rejected method and re-verifies the exact metric that produced the answer.
+  - Online runs can seal a model-proposed, read-only second derivation as `model_derivation`.
+    `verify_receipt` re-executes it (`model.derivation-reexecuted`). Fallback to the
+    offline policy records `model.fallback`.
+  - `scripts/online_demo.py` and `docs/ONLINE_DEMO.md` provide a scripted loopback
+    simulation of the online path.
+- **Datasets and execution**
+  - Dataset registry, validated CSV uploads, console dataset selection and run history.
+  - Parquet datasets accept a `.parquet` or `.pq` file or a directory of tables.
+    `POST /api/datasets` accepts Parquet and mixed CSV/Parquet uploads, bounds decoding,
+    detects duplicate tables and returns supported metrics.
+  - Live PostgreSQL query pushdown and a SQLite `temp_store=MEMORY` guard.
+- **API and access control**
+  - `CROSSCHECK_TOKENS` accepts `label:role:token[@dataset1|dataset2]` for admin, analyst
+    and reader roles with dataset scopes. `GET /api/whoami` reports the caller's identity,
+    and `run.created` records the actor.
+  - `POST /api/verify` verifies a single receipt or batch without storing state. Readers
+    and analysts can use it.
+  - `crosscheck mcp` exposes `ask_data`, `verify_receipt` and `list_datasets` over stdio
+    JSON-RPC, with tests for framing and every tool. The Python SDK (`crosscheck.client`)
+    has an integration test against a live Uvicorn server.
+- **Run management and benchmarks**
+  - `crosscheck list` and `crosscheck show <run_id>` inspect stored runs. `crosscheck resume`
+    and `POST /api/runs/{id}/resume` resume from the event log, tested after a mid-challenge crash.
+  - `crosscheck verify-chain` checks stored event hash chains. `crosscheck verify-all`
+    audits all stored receipts against their dataset snapshots.
+  - `crosscheck benchmark` measures SQLite, DuckDB and PostgreSQL. `scripts/bench.py`
+    reproduces the full disputed-run benchmark in `docs/BENCHMARK.md`.
+- **Operations and project tooling**
+  - Middleware adds request IDs, timing, security headers, CSP, rate limiting, optional
+    bearer authentication and Prometheus/JSON metrics.
+  - `robots.txt`, a request-aware sitemap, Open Graph tags with an injected base URL
+    and a custom 404 page.
+  - Deployment guide, pre-commit hooks, Dependabot, CodeQL, EditorConfig and gitattributes.
 
-- MCP server (`crosscheck mcp`) exposing `ask_data`, `verify_receipt` and `list_datasets`
-  over stdio JSON-RPC, with tests for framing and every tool.
-- Python SDK (`crosscheck.client`) and an integration test against a real uvicorn server.
-- Resume is exposed (`crosscheck resume`, `POST /api/runs/{id}/resume`) and tested by
-  crashing a run mid-challenge and completing it from the event log.
-- A reproducible benchmark (`scripts/bench.py` -> `docs/BENCHMARK.md`): a measured full disputed run (see
-  `docs/BENCHMARK.md`).
+### Changed
 
-- `crosscheck list` and `crosscheck show <run_id>` for inspecting stored runs.
-- Deployment guide, pre-commit hooks, Dependabot, CodeQL, EditorConfig and gitattributes.
+- **Question handling**
+  - The parser normalizes phrasing such as “What's…”, “tell me…”, “during”, “place” and
+    “bring”. It still refuses median, forecast, future-period and percentage questions.
+  - MCP `ask_data` now runs multi-part questions and returns `parts`, `ranking` and
+    `comparison` as applicable. The MCP `verify_receipt` interface is unchanged.
+- **CLI and console**
+  - `crosscheck verify` accepts one receipt or a JSON array, supports structured `--json`
+    output and loads declared contracts. Repeated `load_contracts` calls are idempotent.
+  - `crosscheck run` shows the period, ranking, parsed comparison, series and assurance
+    in human-readable output.
+  - `/api/runs/{id}` exposes `comparison`, `series`, `escalation` and `failure`. The console
+    displays comparisons, series and the reason for escalation.
+- **DuckDB** is now a core dependency. Automatic query pushdown uses a hash-keyed cache
+  in `var/duckdb`. Opt out with `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`.
+
+### Fixed
+
+- DuckDB challenge copies now remap keys consistently across joined tables.
+- Fixed mobile overflow on `/runs`.
+- Corrected README links and coverage figures: 94% coverage measured across 785 tests
+  on 2026-12-26.
 
 ## [0.1.0] - 2026-12-22
 
