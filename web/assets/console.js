@@ -499,7 +499,7 @@ function updateBudget() {
 const handlers = {
   "run.created": (ev) => {
     $("#d-question").textContent = ev.payload.question;
-    $("#d-run").textContent = ev.payload.dataset_sha256.slice(0, 16);
+    $("#d-run").textContent = ev.run_id || state.runId;
     $("#run-status").textContent = "running";
     $("#run-status").className = "tag stamp";
     $("#empty")?.remove();
@@ -710,6 +710,7 @@ async function startRun(question) {
   }
   const body = await response.json();
   state.runId = body.run_id;
+  $("#d-run").textContent = body.run_id;
   subscribe(body.run_id);
 }
 

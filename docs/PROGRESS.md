@@ -5830,6 +5830,48 @@ every skill used.
   steps remain public repo, hosted video URL, model API key, durable hosting,
   Devpost submit.
 
+## Loops 395-400 - panel round 122; positioning validated; fix docket/verifier/prompt defects; checkpoint 9
+
+- **STOP check:** no STOP file; the loop continues.
+- **Scene-two fixture fix:** the synthetic reconciliation control initially
+  keyed to Q3 midmarket revenue collided with the generic segment ranking and
+  the console ranking chip (midmarket part escalated). Moved it to the
+  `status=completed` midmarket slice (both methods $93,097.63; control
+  $91,500.00); added a test that Q3 segment ranking still verifies with the
+  shipped config; re-recorded the ledger beat and 81.9 s film; curated live
+  history rebuilt with all parts completed and one ledger escalation.
+- **Panel round 122** (HEAD `2d584af`, repositioned build + tamper lab + scene 2):
+  - iceman sponsor **8 / 7 / 6 / 8 = 7.25**; confirmed live fan-out, ledger
+    block no receipt, tamper lab 22/22 -> 21/22 (seal passes, answer fails),
+    stateless `/api/verify`; video not watched frame-by-frame; rank ~top 8-12%.
+  - beam veteran **8 / 7 / 6 / 8 = 7.25**; ran verify.sh 6/6 (TMPDIR moved on
+    full `/tmp`), confirmed 910 collected, fan-out $18,069.05, ledger block,
+    tamper lab exact; rank ~60-75 of ~1,350 (top ~5%).
+  - astra skeptic **9 / 8 / 6 / 8.67 = 7.95**; live Chromium verified all
+    three scenes, film 81.93 s/subtitles, runs history; "tamper lab is the
+    strongest addition"; remembers $18,069 mistake, unanimous agents
+    overruled, editing the receipt; missing proof is a real model making an
+    unexpected error; rank ~38-102, central ~60.
+  - Weighted mean **7.48** (up from 6.71).
+- **Fixes from round 122:**
+  - Console docket `#d-run` now shows the real run ID (`run.created` + start
+    response), not `dataset_sha256.slice(0,16)`; tests assert it.
+  - Verifier clears the previous verdict/checks/summary while a new check is
+    in flight (`Checking the receipt...`), so stale success never sits beside
+    a `CHECKING` stamp.
+  - `docs/SCENARIOS.md` corrected to "21/22 checks passed (one failed)".
+  - Exclusion questions ("excluding cancelled orders") now escalate with a
+    specific exclusion reason instead of the generic grouping/trend message.
+  - `docs/REPRODUCE.md` notes the `TMPDIR` workaround for a full `/tmp`.
+- **Docs:** `docs/checkpoint-9.md` written (cycles 351-400); test count now
+  **913** after the new console/verifier/exclusion tests.
+- **Evidence:** **913 tests**, **93% coverage** (5,891 statements, 388 missed,
+  measured 2026-12-26) after these fixes; verify.sh on the commit below; mutation catalogue 133/133; audit 35/35 + PENDING 5; live scenes
+  re-verified after fixture change.
+- **Next cycle target:** final coverage/counts, verify.sh 6/6, commit + bundle
+  + judge clone + live restart; then user-only publication steps (public repo,
+  hosted video, model key, durable host, manual Devpost submit) remain.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

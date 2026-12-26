@@ -100,6 +100,9 @@ async function verifyNow() {
   }
   showError("");
   setStamp("checking", "");
+  verdict.textContent = "Checking the receipt...";
+  summary.textContent = "";
+  checksBox.replaceChildren();
   setBusy(true);
   try {
     // Send the raw JSON text so float spellings in the receipt are preserved.

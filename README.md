@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 910](https://img.shields.io/badge/tests-910%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 913](https://img.shields.io/badge/tests-913%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -38,10 +38,11 @@ cannot defend is a liability, not a deliverable.
 ![Tamper lab](docs/screenshots/verifier-verified.png)
 
 Open [`/verify`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify). It loads a
-real sealed receipt and verifies it statelessly. Press **Edit the answer (+$1)**: the page
-recomputes the seal (a checksum everyone can compute), then re-executes the SQL and the
-independent recompute against the dataset hash. The seal passes; `answer` fails:
-`97,654.58 vs evidence 97,653.58`. **Restore the real receipt** returns to 22/22 checks.
+real sealed receipt and verifies it statelessly (**22/22 checks passed**). Press **Edit
+the answer (+$1)**: the page recomputes the seal (a checksum everyone can compute), then
+re-executes the SQL and the independent recompute against the dataset hash. The seal
+passes and **21/22 checks pass - one fails** on `answer`: `97,654.58 vs evidence
+97,653.58`. **Restore the real receipt** returns to 22/22.
 
 ## Who pays
 
@@ -353,8 +354,8 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **910 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
-  5,888 statements, 388 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
+- **913 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
+  5,891 statements, 388 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

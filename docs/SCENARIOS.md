@@ -29,7 +29,8 @@ CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
   crosscheck run "What was net revenue in Q3 for completed midmarket customers?" --dataset data/demo
 ```
 
-- SQL and recompute both agree on **$93,097.63**.
+- The opening SQL is disputed and retried; SQL and recompute then both agree on
+  **$93,097.63** (the receipt for that agreement is still withheld).
 - The operator-supplied certified control total is **$91,500.00** (synthetic fixture).
 - The run **escalates with no receipt**:
   `the answer disagrees with an external certified reconciliation total (91,500.00)`.
@@ -49,7 +50,7 @@ Open `/verify` on the live deployment (or `serve` locally). It loads
 1. Press **Edit the answer (+$1)**. With **Re-seal after tampering** checked, the page
    calls `POST /api/receipts/seal` to recompute the checksum (a checksum is public; it is
    not a signature), then `POST /api/verify`.
-2. The verdict becomes **REJECTED** with `21/22 checks failed`: the `seal` check passes,
+2. The verdict becomes **REJECTED** with **21/22 checks passed** (one failed): the `seal` check passes,
    and `answer` fails with `answer 97,654.58 vs evidence 97,653.58`. Editing a step or the
    question fails the re-executed step or `question.binds-metric` the same way.
 3. **Restore the real receipt** returns to verified. The same page accepts

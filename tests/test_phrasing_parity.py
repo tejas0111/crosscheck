@@ -193,3 +193,15 @@ def test_relative_quarter_with_data_verifies(tmp_path):
     assert outcomes[0].receipt is not None
     checks = verify_receipt(outcomes[0].receipt, demo_dataset(), events=events)
     assert all(check.ok for check in checks)
+
+
+def test_exclusion_question_escalates_with_an_exclusion_reason(tmp_path):
+    outcomes, events = _run(
+        "What was net revenue in Q3 for enterprise customers excluding cancelled orders?",
+        tmp_path,
+    )
+    assert all(o.status.value == "ESCALATED" and o.answer is None for o in outcomes)
+    reason = " ".join(
+        str(e.payload.get("reason", "")) for e in events.read(outcomes[0].run_id)
+    )
+    assert "exclusion" in reason

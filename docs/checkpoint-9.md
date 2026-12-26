@@ -65,7 +65,7 @@
 
 ## Evidence
 
-- **Tests:** **910 collected**, all passing; **93% line coverage** (5,888 statements,
+- **Tests:** **913 collected**, all passing; **93% line coverage** (5,891 statements,
   388 missed) measured 2026-12-26 after the verifier + ledger work (source unchanged
   by the final fixture adjustment; only fixtures/docs/tests changed).
 - **Gates:** `scripts/verify.sh` 6/6 (lint, mypy, pytest, protocol run, independent
@@ -86,7 +86,8 @@
 ## Judge panel history (weighted means)
 
 - Round 111 8.19; 112 8.55; 113 7.32; 114 7.39; 115 7.25; 116 7.57; 117 7.20;
-  118 7.10; 119 7.20; 120 6.87; 121 6.71.
+  118 7.10; 119 7.20; 120 6.87; 121 6.71; **122 7.48** after repositioning
+  (iceman 7.25, beam 7.25, astra 7.95).
 - The post-112 dip reflects tougher adversarial judges finding real verified-wrong
   answers (multi-region drop, single-day year drop, thresholds/ids, SaaS invented
   statuses, empty-period zeros, relative-year wrong period, API cross-dataset DuckDB).
@@ -119,5 +120,9 @@
   oracle/reconciliation, not cured); two built-in packs plus declared JSON metrics; no
   Snowflake/BigQuery; single shared workspace; synthetic ledger fixture is not a real
   GL; no customers/pilots/revenue.
-- **Next after checkpoint 9:** round 122 panel on the new positioning and tamper lab;
-  fix any reproducible defects; freeze code; user publishes repo + video + submits.
+- **Port after round 122:** fixed console docket run ID, verifier clears stale
+  evidence while rechecking, corrected scenario wording, specific exclusion
+  refusal, and moved the synthetic ledger control to the completed-midmarket
+  slice so generic rankings still verify. 913 tests after those fixes; 93% coverage (5,891 statements, 388 missed).
+- **Next after checkpoint 9:** final coverage/verify, freeze code; user publishes
+  repo + video + submits.

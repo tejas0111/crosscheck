@@ -17,6 +17,7 @@ from crosscheck.orchestrator import Orchestrator
 from crosscheck.store import RunStore
 
 JS = Path("web/assets/console.js").read_text()
+JS_VERIFIER = Path("web/assets/verifier.js").read_text()
 
 
 def _node_format(value, unit, display):
@@ -181,3 +182,13 @@ def test_comparison_confidence_includes_positive_percent_sign():
     summary = JS.split("function showDerivedSummary", 1)[1].split("function showOutcome", 1)[0]
     assert 'pct_change > 0 ? "+" : ""' in summary
     assert "verified comparison · change" in summary
+
+
+def test_console_docket_shows_the_run_id_not_the_dataset_hash():
+    assert "payload.dataset_sha256.slice" not in JS
+    assert "ev.run_id || state.runId" in JS
+    assert '$("#d-run").textContent = body.run_id;' in JS
+
+
+def test_verifier_clears_stale_success_while_rechecking():
+    assert 'verdict.textContent = "Checking the receipt..."' in JS_VERIFIER

@@ -20,7 +20,7 @@ No API key, GPU, database or network access is needed after installation.
 bash scripts/verify.sh
 ```
 
-It runs, in order: `ruff`, `mypy`, the 910-test suite, a real protocol run whose receipt
+It runs, in order: `ruff`, `mypy`, the 913-test suite, a real protocol run whose receipt
 is re-verified, the independent-oracle demo fixture, and an MCP server smoke test.
 Success looks like:
 
@@ -38,7 +38,9 @@ ALL CHECKS PASSED (6)
 ```
 
 The same script is the CI test step, so "it works on my machine" and "CI is green" mean
-the same thing.
+the same thing. If the host's `/tmp` is small or full, point pytest's temp directory at a
+larger filesystem: `TMPDIR=$PWD/.tmp bash scripts/verify.sh` (the script itself needs no
+network access or model key).
 
 ## 3. Reproduce the demo numbers by hand
 

@@ -217,11 +217,17 @@ def check_supported(
     # An explicit "<month> <year>" is a precise period, not an unsupported month
     # name or relative date.
     lowered = _MONTH_YEAR.sub(" ", lowered)
-    if _UNSUPPORTED.search(lowered):
+    unsupported = _UNSUPPORTED.search(lowered)
+    if unsupported:
+        if unsupported.group(0).lower() in {"excluding", "except", "only"}:
+            raise UnsupportedQuestion(
+                "This question asks for an exclusion I cannot verify; I can filter one "
+                "segment, region, order status and period, but I cannot exclude values."
+            )
         raise UnsupportedQuestion(
-            "This question asks for an analysis I cannot verify (grouping, ranking, a "
-            "trend, a rate or a relative date). I can check a single metric: "
-            f"{', '.join(metrics)}."
+            "This question asks for an analysis or qualifier I cannot verify (grouping, "
+            "ranking, a trend, a rate, a relative date or a temporal granularity). "
+            f"I can check a single metric: {', '.join(metrics)}."
         )
 
 
