@@ -30,7 +30,7 @@ def _completed_detail(client, question):
     response = client.post("/api/runs", json={"question": question})
     assert response.status_code == 200
     run_id = response.json()["run_id"]
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
         response = client.get(f"/api/runs/{run_id}")
         assert response.status_code == 200

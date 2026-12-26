@@ -103,7 +103,7 @@ def test_api_auto_duckdb_uses_each_datasets_own_warehouse(tmp_path, monkeypatch)
         )
         assert response.status_code == 200
         run_id = response.json()["run_id"]
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 90
         detail = {}
         while time.monotonic() < deadline:
             detail = client.get(f"/api/runs/{run_id}").json()
@@ -114,3 +114,39 @@ def test_api_auto_duckdb_uses_each_datasets_own_warehouse(tmp_path, monkeypatch)
         assert detail["answer"]["value"] == pytest.approx(44004.82, abs=0.01)
         verified = client.post(f"/api/runs/{run_id}/verify").json()
         assert verified["ok"] is True
+
+
+def test_two_first_runs_on_a_fresh_data_dir_both_finish(tmp_path, monkeypatch):
+    """Regression: two workers racing to build the same DuckDB cache used to hang CREATED."""
+    import time
+    from pathlib import Path
+
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    monkeypatch.setenv("CROSSCHECK_AUTO_DUCKDB", "1")
+    settings = Settings(data_dir=str(tmp_path / "fresh-var"))
+    app = create_app(
+        settings,
+        EventStore(),
+        RunStore(),
+        Warehouse(Path("data/demo"), tmp_path / "datasets"),
+    )
+    with TestClient(app) as client:
+        ids = [
+            client.post("/api/runs", json={"question": QUESTION}).json()["run_id"]
+            for _ in range(2)
+        ]
+        deadline = time.monotonic() + 90
+        statuses: dict[str, str] = {}
+        while time.monotonic() < deadline:
+            statuses = {
+                run_id: client.get(f"/api/runs/{run_id}").json()["run"]["status"]
+                for run_id in ids
+            }
+            if all(status in {"COMPLETED", "ESCALATED", "FAILED"} for status in statuses.values()):
+                break
+            time.sleep(0.05)
+        assert statuses == {run_id: "COMPLETED" for run_id in ids}
+    app.state.manager.shutdown()

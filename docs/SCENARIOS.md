@@ -1,11 +1,19 @@
 # Three ten-second scenes
 
-Every figure below is computed at run time from the seed warehouse. The ledger control
-total in scene two is a **labelled synthetic fixture** in
-`config/reconciliation.example.json`; it is not a real customer's GL. The live review
-deployment and `docker compose up --build` load:
-`CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json` and
-`CROSSCHECK_RECONCILIATION=config/reconciliation.example.json`.
+Every figure below is computed at run time from the seed warehouse. Facts about the two
+model modes, so the scenes are read correctly:
+
+- With no model endpoint configured, runs use the deterministic **offline policy**; the
+  fan-out scene below is that policy's first query (also recorded in the technical
+  walkthrough, the sample receipt, and `web/assets/sample-receipt.json`).
+- With a real model configured (the live deployment used a free model,
+  `cheaperinference/beam-contributor`), the model writes the plan and SQL and the
+  protocol checks it; the live run `run_31960e12fefa` was `ACCEPTED` on attempt 1 at
+  $97,653.58 (`model_mode: online`, receipt verified).
+- The ledger control total in scene two is a **labelled synthetic fixture** in
+  `config/reconciliation.example.json`; it is not a real customer's GL. Both modes load:
+  `CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json` and
+  `CROSSCHECK_RECONCILIATION=config/reconciliation.example.json` on the live service.
 
 ## 1. Catch the fan-out (methods disagree -> verified retry)
 
@@ -29,8 +37,9 @@ CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
   crosscheck run "What was net revenue in Q3 for completed midmarket customers?" --dataset data/demo
 ```
 
-- The opening SQL is disputed and retried; SQL and recompute then both agree on
-  **$93,097.63** (the receipt for that agreement is still withheld).
+- In offline-policy runs the opening SQL is disputed and retried; SQL and recompute then
+  both agree on **$93,097.63**. In the live free-model run `run_6f8ceec3aa9c` both
+  methods agreed on the first pass at **$93,097.63** (the receipt is still withheld).
 - The operator-supplied certified control total is **$91,500.00** (synthetic fixture).
 - The run **escalates with no receipt**:
   `the answer disagrees with an external certified reconciliation total (91,500.00)`.

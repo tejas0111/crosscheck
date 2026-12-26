@@ -75,9 +75,12 @@ function renderChecks(result) {
     if (names) summary.textContent = `Failed: ${names}${failed.length > 3 ? " ..." : ""}`;
   }
   if (result.ok) {
+    const scope = result.provenance_checked === false
+      ? " · data + methods verified; model_mode/assurance are sealed claims, not event-log-checked in this portable lab"
+      : "";
     summary.textContent = `${passed}/${checks.length} checks passed · receipt ${String(
       result.receipt_hash || "",
-    ).slice(0, 16)}…`;
+    ).slice(0, 16)}…${scope}`;
   } else {
     const prefix = `${passed}/${checks.length} passed`;
     summary.textContent = summary.textContent

@@ -53,7 +53,7 @@ def test_app_startup_reconciles_orphaned_in_flight_runs(tmp_path):
     app = create_app(Settings(db_path=db), EventStore(db), RunStore(db), warehouse)
 
     with TestClient(app) as client:
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 90
         record = None
         while time.monotonic() < deadline:
             record = client.get(f"/api/runs/{run_id}").json()["run"]

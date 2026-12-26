@@ -45,19 +45,26 @@
         <div class="hero-grid">
           <div>
             <p class="eyebrow">Verification layer for AI analytics &middot; open source</p>
-            <h1>This number was wrong by <em>$18,069.05</em>.</h1>
+            <h1>A second method, or <em>no answer</em>.</h1>
             <p class="lede">
               Crosscheck is the verification layer your analytics agent calls. No answer is
               published until a second agent re-derives it by a
               <strong>different method</strong> - and when the two disagree, a third agent
-              adjudicates on rows before anything is published. Every accepted answer ships
-              with a receipt anyone can re-run, including the wrong attempt it caught.
+              adjudicates on rows before anything is published. In a real live run of a free
+              model, the model wrote the SQL and the verifier reproduced
+              <strong>$97,653.58</strong> from 131 raw rows: accepted on attempt one, with a
+              receipt anyone can re-run.
             </p>
             <div class="hero-cta">
-              <a class="btn" href="/console">Open the console</a>
+              <a class="btn" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console">Open live console</a>
               <a class="btn ghost" href="/verify">Try to forge a receipt</a>
               <a class="btn ghost" href="/guide/architecture">Read the architecture</a>
             </div>
+            <p class="small muted" style="margin-top: 10px">
+              Live console runs on a temporary review sandbox. This Pages site keeps the
+              replay, film, docs and verifier notes without one; <code>docker compose up
+              --build</code> is the durable path.
+            </p>
             <div class="hero-proof">
               <div><strong>2 methods</strong>SQL + row-level recompute</div>
               <div><strong>4 roles</strong>plan, compute, verify, adjudicate</div>
@@ -92,7 +99,7 @@
             <p class="small muted" style="margin: 10px 4px 0">
               A real run, replayed from its event log - recorded on the live service with a
               free AI model (beam-contributor via FreeAI, model_mode online), no backend
-              needed.
+              needed. <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console?run=run_31960e12fefa&amp;still=1">Open it in the live console</a>.
             </p>
           </div>
         </div>

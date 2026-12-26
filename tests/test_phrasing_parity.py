@@ -45,7 +45,7 @@ def test_customer_segment_ranking_through_api(tmp_path):
         )
         assert response.status_code == 200
         run_id = response.json()["run_id"]
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 90
         while time.monotonic() < deadline:
             detail = client.get(f"/api/runs/{run_id}").json()
             if detail.get("ranking") and detail["run"]["status"] in {

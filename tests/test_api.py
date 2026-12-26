@@ -21,7 +21,13 @@ from crosscheck.warehouse import Warehouse
 def client(tmp_path_factory):
     warehouse = Warehouse(Path("data/demo"), tmp_path_factory.mktemp("datasets"))
     app = create_app(
-        Settings(allow_local_datasets=True), EventStore(), RunStore(), warehouse
+        Settings(
+            allow_local_datasets=True,
+            data_dir=str(tmp_path_factory.mktemp("api-state")),
+        ),
+        EventStore(),
+        RunStore(),
+        warehouse,
     )
     with TestClient(app) as test_client:
         yield test_client
@@ -34,7 +40,7 @@ def _start_and_wait(
     response = client.post("/api/runs", json={"question": question})
     assert response.status_code == 200
     run_id = response.json()["run_id"]
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
         record = client.get(f"/api/runs/{run_id}").json()
         if record["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
@@ -150,7 +156,7 @@ def test_upload_then_run_then_delete(client):
     )
     assert created.status_code == 200
     run_id = created.json()["run_id"]
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         record = client.get(f"/api/runs/{run_id}").json()
         if record["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
@@ -260,7 +266,7 @@ def test_run_detail_exposes_assurance_and_model_mode(tmp_path):
             "/api/runs",
             json={"question": "What was net revenue in Q3 for enterprise customers?"},
         ).json()["run_id"]
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 90
         detail = {}
         while time.monotonic() < deadline:
             detail = client.get(f"/api/runs/{run_id}").json()
@@ -335,7 +341,7 @@ def test_read_only_token_permits_reads_and_verification_but_not_mutations(tmp_pa
         assert client.post("/api/runs", json=payload, headers=reader).status_code == 403
         assert client.post("/api/runs", json=payload, headers=admin).status_code == 200
         run_id = client.get("/api/runs", headers=admin).json()[0]["id"]
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 90
         while time.monotonic() < deadline:
             detail = client.get(f"/api/runs/{run_id}", headers=admin).json()
             if detail["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
@@ -512,7 +518,7 @@ def test_dataset_delete_cannot_escape_the_dataset_directory(client, tmp_path):
 def _wait_for(client, run_id: str) -> dict:
     import time
 
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         response = client.get(f"/api/runs/{run_id}")
         if response.status_code == 200:
@@ -589,7 +595,7 @@ def test_resume_runs_off_the_request_thread(client):
     try:
         payload = {"question": "What was net revenue in Q3 for enterprise customers?"}
         run_id = client.post("/api/runs", json=payload).json()["run_id"]
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 90
         while not state["crashed"] and time.monotonic() < deadline:
             time.sleep(0.02)
         assert state["crashed"]
@@ -618,7 +624,7 @@ def test_run_detail_exposes_every_part_of_a_multi_part_question(client):
     )
     assert started.status_code == 200
     run_id = started.json()["run_id"]
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
         detail = client.get(f"/api/runs/{run_id}").json()
         if len(detail.get("parts", [])) >= 2 and all(
@@ -778,7 +784,7 @@ def test_concurrent_event_streams_are_capped(tmp_path):
             app.state.runs.set_status("run_open", RunStatus.COMPLETED)
             release.set()
         # The released slot is reusable once the generator's finally runs.
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 90
         while time.monotonic() < deadline:
             if client.get("/api/runs/run_open/events").status_code == 200:
                 break

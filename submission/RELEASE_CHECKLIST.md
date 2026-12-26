@@ -31,16 +31,21 @@ commit to `master` or dispatch the Deploy GitHub Pages workflow to redeploy.
 
 ## 2. Host the demo video
 
-Upload `docs/demo/crosscheck-demo.mp4` (81.9 s main cut) and optionally
-`docs/demo/crosscheck-walkthrough.mp4` (126.9 s technical walkthrough) to
+Upload `docs/demo/crosscheck-demo.mp4` (**79.8 s main cut**, live free-model run) and
+optionally `docs/demo/crosscheck-demo-60s.mp4` (66.7 s short cut) or
+`docs/demo/crosscheck-walkthrough.mp4` (126.9 s offline-policy technical walkthrough) to
 YouTube or Vimeo as Public or Unlisted, then paste the main URL into
-`submission/SUBMISSION.md` and the Devpost Video URL field. Captions
+`submission/SUBMISSION.md` and the Devpost Video URL field. The compiled event rules
+require YouTube/Vimeo as the host (`docs/challenge-brief.md`). Captions
 (`docs/demo/crosscheck-demo.srt`, `.vtt`) and transcripts are included.
 
-## 3. Optional: run a real model-backed evaluation
+## 3. Live model status (done via a free provider; OpenRouter optional)
 
-OpenRouter's free tier is supported (`scripts/live_model_demo.py`, `docs/ONLINE_DEMO.md`);
-use only a zero-cost free model and never commit the key. Quota resets at 00:00 UTC.
+A real free-model run is already live and recorded (`run_31960e12fefa`,
+`run_6f8ceec3aa9c`; `docs/ONLINE_DEMO.md`). The live service runs on the temporary
+review sandbox with `model_mode: online`, model `cheaperinference/beam-contributor`.
+To reproduce with another OpenAI-compatible free model (`scripts/live_model_demo.py`),
+never commit the key:
 
 ```bash
 export CROSSCHECK_MODEL_BASE_URL=https://openrouter.ai/api/v1

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -18,6 +19,12 @@ def _int(name: str, default: int) -> int:
 def _float(name: str, default: float) -> float:
     raw = os.environ.get(name)
     return float(raw) if raw else default
+
+
+# Two API workers can ask for the same dataset's DuckDB cache at the same moment
+# (for example the first two runs on a fresh checkout). Serialise the build so
+# they share one file instead of racing to replace it.
+_DUCKDB_BUILD_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -182,11 +189,15 @@ class Settings:
 
         target = Path(self.data_dir) / "duckdb" / f"{dataset.sha256()}.duckdb"
         if not target.is_file():
-            tmp = target.with_name(f".{target.stem}.{os.getpid()}.tmp")
-            try:
-                write_duckdb(dataset, tmp)
-                tmp.replace(target)
-            finally:
-                if tmp.exists():
-                    tmp.unlink()
+            with _DUCKDB_BUILD_LOCK:
+                if not target.is_file():
+                    tmp = target.with_name(
+                        f".{target.stem}.{os.getpid()}.{threading.get_ident()}.tmp"
+                    )
+                    try:
+                        write_duckdb(dataset, tmp)
+                        os.replace(tmp, target)
+                    finally:
+                        if tmp.exists():
+                            tmp.unlink()
         return replace(self, duckdb_path=str(target))

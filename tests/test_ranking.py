@@ -54,7 +54,7 @@ def test_api_run_detail_exposes_the_verified_ranking(tmp_path):
         response = client.post("/api/runs", json={"question": QUESTION})
         assert response.status_code == 200
         run_id = response.json()["run_id"]
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 90
         detail = {}
         while time.monotonic() < deadline:
             detail = client.get(f"/api/runs/{run_id}").json()

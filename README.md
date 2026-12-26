@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 922](https://img.shields.io/badge/tests-922%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 926](https://img.shields.io/badge/tests-926%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -65,11 +65,14 @@ tamper lab and adding `$1` (re-sealed) is rejected: 1 of 14 checks fails on `ans
 
 Open [`/verify`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify) on the
 running service (or read the [Pages verifier notes](https://tejas0111.github.io/crosscheck/verify/)).
-It loads a real sealed receipt and verifies it statelessly (**22/22 checks passed**). Press **Edit
+By default it loads the sample offline-policy receipt and verifies it statelessly
+(**22/22 checks passed**); [`/verify?run=run_31960e12fefa`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa)
+loads the live free-model receipt (**14/14**). Press **Edit
 the answer (+$1)**: the page recomputes the seal (a checksum everyone can compute), then
 re-executes the SQL and the independent recompute against the dataset hash. The seal
-passes and **21/22 checks pass - one fails** on `answer`: `97,654.58 vs evidence
-97,653.58`. **Restore the real receipt** returns to 22/22.
+passes and **one check fails** on `answer`: `97,654.58 vs evidence 97,653.58`
+(21/22 on the sample; 13/14 on the live receipt). **Restore the real receipt** returns
+to verified.
 
 ## Who pays
 
@@ -382,8 +385,8 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **922 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
-  5,897 statements, 387 missed; model gateway: 98%). This figure requires the optional
+- **926 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
+  model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
@@ -514,19 +517,32 @@ submission/         the Devpost write-up draft
 
 Stated plainly, because an honest demo beats a polished claim:
 
-1. **Model dependence is optional and labelled.** The hero cut and the Pages replay use a
-   real live run of a free model (`run_31960e12fefa`, `model_mode: online`). The
-   deterministic offline policy still exists as a fallback/demo mode and is used by the
-   older technical walkthrough (badge-burned). The model proposes plans/SQL; protocol
-   checks (schema, metric contracts, artifact binding, independent recompute) decide what
-   is published. Provider availability and free-tier quotas are outside our control; the
-   committed run export and the receipt re-execution are reproducible without the model.
-2. **Both methods were written by the same author.** They are structurally independent -
+1. **Model dependence is optional and labelled - and the model's role is bounded.** The
+   hero cut and the Pages replay use a real live run of a free model
+   (`run_31960e12fefa`, `model_mode: online`): the model plans and writes SQL, the protocol
+   binds its stated claim to the SQL artifact (`0.0` corrected to `$97,653.58`), and the
+   verifier's independent recompute agrees on the first pass. The dramatic fan-out dispute
+   (`$115,722.63` vs `$97,653.58`) is the deterministic offline policy's scenario, shown in
+   the badge-labelled walkthrough and sample receipt - not a mistake the live model made.
+   The protocol's deterministic checks (schema, metric contracts, artifact binding,
+   independent recompute, challenge copies) decide what is published; they are the
+   product, and the model is a replaceable proposer. Provider availability and free-tier
+   quotas are outside our control.
+2. **What a receipt proves - and what it does not.** Re-verification re-executes both
+   accepted methods and every rejected step against the dataset, binds the question to the
+   metric/filters, and requires `attempts`, rejected steps and rulings to agree (a forger
+   cannot strip the rejected attempt and re-seal). A portable receipt with no event log
+   proves the answer and methods, not *who* produced them: `model_mode`/`assurance` are
+   sealed claims flagged `provenance_checked: false` in `/api/verify`; verifying against
+   the stored run (`/api/runs/{id}/verify` or `crosscheck verify --db`) checks the event
+   hash chain and model provenance. Signatures are optional (`CROSSCHECK_RECEIPT_KEY`);
+   without one the seal is a checksum, so the real defence is re-execution.
+3. **Both methods were written by the same author.** They are structurally independent -
    the agent's SQL is checked against a canonical recompute (a Python row walk with no
    joins on SQLite and for custom metrics; a separate aggregation query in DuckDB for
    built-ins) - but they share one author and one definition, so they are not
    independently sourced.
-3. **Two built-in packs ship** (warehouse: revenue, order count, AOV, refund rate; SaaS:
+4. **Two built-in packs ship** (warehouse: revenue, order count, AOV, refund rate; SaaS:
    MRR from a subscription history), with user-declared JSON metric contracts for new
    schemas (including `ratio` and `difference` derived metrics). The SQL method,
    table-read checks and challenge copies
@@ -534,8 +550,8 @@ Stated plainly, because an honest demo beats a polished claim:
    measures 3.1 s / 338 MB vs 31.1 s / 457 MB SQLite on 50k orders).
    `CROSSCHECK_POSTGRES_DSN` runs the same pushdown inside a live PostgreSQL database
    (`docs/POSTGRES.md`); `--sqlite` forces the in-memory path.
-4. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
-5. **Single workspace deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
+5. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
+6. **Single workspace deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
    because EventSource cannot set headers); `CROSSCHECK_READ_TOKEN` adds a scoped
    read-only role (GET and receipt verification only). `CROSSCHECK_TOKENS` adds named
@@ -545,7 +561,7 @@ Stated plainly, because an honest demo beats a polished claim:
    `GET /api/whoami` reports the principal. Roles share one workspace and storage -
    scopes restrict API access, not physical tenant isolation - and load numbers come
    from one 4-vCPU box (`docs/LOADTEST.md`).
-6. **Net revenue is booked revenue by default.** Every order row counts regardless of
+7. **Net revenue is booked revenue by default.** Every order row counts regardless of
    `status`; a question that names one (`completed`, `cancelled`, `refunded`) filters
    both methods. The default is pinned by a contract test so the definition cannot
    drift silently. A refund attached to an order with no item rows is ignored by both

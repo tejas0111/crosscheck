@@ -101,3 +101,42 @@ def test_tampering_a_step_or_the_question_is_caught_even_after_reseal(client):
         assert result["ok"] is False
         failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
         assert failed
+
+
+def test_stripping_the_rejected_attempt_from_a_two_attempt_receipt_fails(client):
+    """Attempts > 1 must carry the rejected evidence and rulings that justify them."""
+    forged = json.loads(json.dumps(_sample()))
+    forged["rejected_steps"] = []
+    forged["rulings"] = []
+    resealed = client.post("/api/receipts/seal", json=forged).json()["receipt"]
+    result = client.post("/api/verify", json=resealed).json()
+    assert result["ok"] is False
+    failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
+    assert "attempts" in failed
+    assert result["receipts"][0]["provenance_checked"] is False
+
+
+def test_first_pass_receipt_cannot_carry_rejected_steps(client):
+    forged = json.loads(json.dumps(_sample()))
+    forged["answer"]["attempts"] = 1
+    resealed = client.post("/api/receipts/seal", json=forged).json()["receipt"]
+    result = client.post("/api/verify", json=resealed).json()
+    assert result["ok"] is False
+    failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
+    assert "attempts" in failed
+
+
+def test_inconsistent_provenance_fields_fail_even_after_reseal(client):
+    mutations = (
+        lambda r: r.__setitem__("assurance", "externally-reconciled"),
+        lambda r: r.__setitem__("assurance", "independent-source"),  # no oracle bound
+        lambda r: r.__setitem__("model_mode", "quantum-oracle"),
+    )
+    for mutate in mutations:
+        forged = json.loads(json.dumps(_sample()))
+        mutate(forged)
+        resealed = client.post("/api/receipts/seal", json=forged).json()["receipt"]
+        result = client.post("/api/verify", json=resealed).json()
+        assert result["ok"] is False
+        failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
+        assert "provenance.fields" in failed

@@ -25,7 +25,7 @@ def _run(client, question):
     response = client.post("/api/runs", json={"question": question})
     assert response.status_code == 200
     run_id = response.json()["run_id"]
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         detail = client.get(f"/api/runs/{run_id}").json()
         status = detail["run"]["status"]

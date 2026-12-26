@@ -614,10 +614,13 @@ def create_app(
             if sql_sandbox is not None:
                 sql_sandbox.close()
 
-    def _verification_result(checks: list[Check]) -> dict[str, Any]:
+    def _verification_result(
+        checks: list[Check], prove_events: bool = False
+    ) -> dict[str, Any]:
         return {
             "ok": all(c.ok for c in checks),
             "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks],
+            "provenance_checked": prove_events,
         }
 
     @app.post("/api/verify", response_model=VerifyBatchOut)
@@ -693,7 +696,7 @@ def create_app(
                 f"expected {receipt.events_hash[:16]}..., got {expected[:16]}...",
             )
         )
-        return _verification_result(checks)
+        return _verification_result(checks, prove_events=True)
 
     if (web / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=web / "assets"), name="assets")

@@ -1,9 +1,10 @@
 # Devpost submission draft
 
-> **Do not submit yet.** This is the package for review; the repository and GitHub Pages
-> site are published and the film is self-hosted at
-> https://tejas0111.github.io/crosscheck/assets/demo.mp4. The final publish click is the
-> reviewer's; a YouTube/Vimeo mirror is optional only if Devpost requires that host.
+> **Ready for the human reviewer; never auto-submitted.** The repository, GitHub Pages
+> site and self-hosted film (https://tejas0111.github.io/crosscheck/assets/demo.mp4) are
+> published. Two user-only actions remain before the final Devpost click: upload the
+> 79.8 s film to YouTube/Vimeo as Public or Unlisted (the compiled rules require that
+> host; see `docs/challenge-brief.md`) and paste that URL into the Video URL field.
 
 ## Title
 
@@ -12,9 +13,11 @@
 ## Subtitle / elevator pitch
 
 A number is published only after a second agent re-derives it a different way - and every
-answer ships with a receipt anyone can re-run, including the wrong attempt it caught. In
-the demo, that catches a board-deck revenue number that was wrong by $18,069.05. Try to
-[forge the receipt yourself](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify).
+answer ships with a receipt anyone can re-run. In a live run of a free model
+(`cheaperinference/beam-contributor`, `model_mode: online`), Crosscheck verified
+**$97,653.58** from 131 raw rows, accepted on the first attempt; in the offline-policy
+walkthrough the same protocol catches a join fan-out that misses by $18,069.05. Try to
+[forge the receipt yourself](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa).
 
 ## One-line identity
 
@@ -119,9 +122,13 @@ Crosscheck is a multi-agent runtime for answers that can be checked.
   are accepted. A monthly trend in a named year emits `series.computed` only after
   all 12 monthly parts are accepted.
 
-In the demo, the first query joins refunds before aggregating, so refunds duplicate item
-rows. The two methods land $18,069.05 apart; the adjudicator reads the row counts, points
-at the join, and the retry lands exactly on the independent total.
+In the offline-policy fan-out scene (also shown in the technical walkthrough and the
+sample receipt), the first query joins refunds before aggregating, so refunds duplicate
+item rows. The two methods land $18,069.05 apart; the adjudicator reads the row counts,
+points at the join, and the retry lands exactly on the independent total. The live-model
+hero film instead shows the actual live run: the free model's plan and SQL, the protocol
+correcting its stated claim to the artifact, independent recomputation to $97,653.58,
+accepted on attempt one.
 
 ## How we built it
 
@@ -173,7 +180,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 922 tests collected and 93% line coverage with optional Postgres/signing extras and the test database present (plain installs skip optional tests and report ~90%; measured 2026-12-26: 5,897 statements, 387 missed), including tamper detection,
+- A working protocol with 926 tests collected and 93% line coverage with optional Postgres/signing extras and the test database present (plain installs skip optional tests and report ~90%; measured 2026-12-26), including tamper detection,
   sandbox escapes, the model path with a scripted gateway, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on five built-in metrics
   across two dataset packs.

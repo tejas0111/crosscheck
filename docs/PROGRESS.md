@@ -5936,6 +5936,95 @@ every skill used.
 - **Next target:** at quota reset, complete live-model run + Pages update; check
   GitHub Actions CI/Pages green; continue until deadline/STOP.
 
+## Loops 411-415 - real free AI goes live; film re-cut with live output; Pages replays online run
+
+- **STOP check:** no STOP file; deadline Dec 31.
+- **Real live AI achieved (free model):** OpenRouter free quota remained exhausted
+  (429, reset 00:00Z), so switched the gateway to another configured free
+  OpenAI-compatible provider (`freeai`, model `cheaperinference/beam-contributor`);
+  key loaded from OpenCode config via a secret-safe helper, never printed or
+  committed. Prompt fixes in `src/crosscheck/llm/prompts.py` (planner rule for
+  single-metric net revenue + ISO date filters; analyst metric definitions and
+  "use only supplied filters") made the small free model produce valid plans/SQL.
+  Live `/api/health` reports `"model":"online","model_name":"cheaperinference/beam-contributor"`.
+- **Real online runs (committed in `web/assets/demo-run.json`):**
+  - `run_31960e12fefa`: "What was net revenue in Q3 for enterprise customers?" —
+    four `model.called` events (planner/analyst/verifier×2), claim corrected
+    0.0 → artifact $97,653.58, verifier recompute agreed (131 item rows, 20
+    refunds), verdict ACCEPTED on attempt 1, delta $0.00, receipt
+    `10453071…ad7e`, `model_mode: online`; `POST /api/runs/{id}/verify` → ok true.
+  - `run_6f8ceec3aa9c`: midmarket ledger scenario — live model run, both methods
+    $93,097.63, ESCALATED on the labelled 91,500.00 control total, no receipt.
+- **Landing/Pages replay:** `replay.js` now handles accepted-first-try runs
+  (`status`, `model`, delta $0, ruling); `web/index.html` and `web/demo.html`
+  fallback show the live run ($97,653.58, online · beam-contributor, 131/150
+  rows); copy and `tests/test_site_assets.py` updated to assert online mode and
+  the live model name.
+- **Film minimally re-cut with real output (user asked: edit, don't remake):**
+  new livehook card + 4 new live beats (live console screenshots: `live-console.png`,
+  `live-receipt.png`; tamper recaptured from `/verify?run=run_31960e12fefa` with
+  the real receipt edited +$1 and re-sealed → REJECTED 1/14 checks failed);
+  ledger beat recaptured from live `run_6f8ceec3aa9c`; tamper/close audio reused.
+  Badge updated to `LIVE FREE MODEL - BEAM-CONTRIBUTOR - MODEL_MODE ONLINE` for
+  hero/short cuts; walkthrough keeps `OFFLINE POLICY - NO MODEL KEY` (documented
+  in `docs/demo/NOTES.md`). Hero **79.8 s**, short cut (without ledger) **66.7 s**,
+  walkthrough 126.9 s; SRT/VTT/transcripts/web captions regenerated; `web/assets/demo.mp4`,
+  poster, docs, README, FAQ, JUDGE_PACK, SUBMISSION updated.
+- **Verification:** targeted tests pass; staged Pages build contains the new
+  video + live demo-run.json; audit 33/33 refs, 0 placeholders; pushed
+  `a36fed3` + `509ffc0` (GitHub Pages + CI workflows running). Next: confirm
+  both workflows green, full `scripts/verify.sh`, live/Pages browser pass with
+  the new film, refresh bundle, panel round 124.
+
+## Loops 416-420 - panel round 124; receipt provenance binding; live-path CTA fixes; CI race root-caused
+
+- **STOP check:** no STOP file; deadline Dec 31 2026 07:15 PST (15:15 UTC).
+- **Panel round 124** (3 fresh judges on pushed `509ffc0`):
+  - veteran judge **6.8** (8 / 7 / 6 / 5.2); skept user **7.10** (8 / 7 / 6 / 7);
+    sponsor engineer **7.1** (8 / 7 / 6 / 7); mean ~**7.0**, top ~12-15% (veteran),
+    ~85-88th pct (skeptic), ~94th pct (sponsor).
+  - Confirmed strengths: real protocol/event chain/receipt re-execution, live free
+    model run, honest badges/captions, 14/14 live receipt and 22/22 sample checks,
+    tamper lab caught value/step/question forgeries.
+  - Top flaws found: (1) Pages hero still promised the $18,069.05 catch next to a
+    live replay that was accepted first-pass ($0 delta); Pages had no link to the
+    live console/tamper lab; (2) portable `/api/verify` accepted a re-sealed sample
+    receipt with `rejected_steps`/`rulings` stripped, faked `assurance` or unknown
+    `model_mode`; (3) over-claiming model agency (model proposes; deterministic
+    protocol verifies; fan-out dispute is offline policy); (4) public CI red on
+    `509ffc0` (`test_full_run_over_http` "run did not finish"); YouTube/Vimeo upload
+    remains user-only.
+- **Fixes this round:**
+  - **Hero & live links:** `web/index.html` now headlines `A second method, or no
+    answer` + the real live run ($97,653.58, 131 raw rows); hero/demo/verify pages
+    link to the live console and live tamper lab (temporary sandbox URL);
+    `web/demo.html` meta/copy updated; $18,069.05 explicitly labelled offline-policy
+    scene in README/FAQ/JUDGE_PACK/SCENARIOS/SUBMISSION/tutorial.
+  - **Receipt integrity (`receipts.py`):** new `attempts` check requires
+    `len(rejected_steps) == 2*(attempts-1)` and `len(rulings) == attempts-1` (strip
+    or pad a correction -> fails even after re-seal); new `provenance.fields` check
+    rejects unknown `model_mode`/`assurance` and `independent-source` without an
+    oracle binding. `/api/verify` now returns `provenance_checked: false` and the
+    tamper-lab UI says model_mode/assurance are sealed claims not event-log-checked
+    in the portable lab; `/api/runs/{id}/verify` returns `provenance_checked: true`.
+    README limitation now states what a receipt proves and does not (unsigned seals
+    are checksums; optional `CROSSCHECK_RECEIPT_KEY`; event-log/CLI --db checks
+    provenance).
+  - **CI root cause found and fixed (`config.py`):** on a fresh checkout two
+    concurrent first runs both raced to build the same DuckDB cache with the same
+    temp filename, hanging runs in `CREATED` (the exact CI `test_full_run_over_http`
+    failure). `ensure_duckdb` now serialises cache builds with a lock and uses a
+    per-thread temp name + atomic replace. Regression test added (two first runs on
+    a fresh data_dir both COMPLETE). All test polling deadlines raised (20-30s -> 90s,
+    60s -> 180s); `test_api` uses an isolated tmp data_dir.
+  - **Counts/tests:** new tests for stripped rejected steps, padded first-pass,
+    inconsistent provenance fields, portable `provenance_checked: false`; test
+    count now **926**. Submission/checklist corrected to 79.8 s main cut, 66.7 s
+    short cut, 22/22 sample vs 14/14 live receipt; banner says ready for human
+    reviewer (never auto-submitted), YouTube/Vimeo upload is the remaining user step.
+- **Next:** full `scripts/verify.sh` + CI green on the new commit, verify Pages
+  live links/browser, refresh bundle, rerun panel if time; continue until deadline.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
@@ -5968,12 +6057,10 @@ See `docs/adr/` for the long versions and `docs/research/decision.md` for the id
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
 | Overview reportedly says "students only" while rules do not | Eligibility | Assumed open; confirm with zyrelyx@gmail.com before submitting |
-| No GitHub token here | Cannot publish the repo | Local git repo + bundle; push commands documented |
-| Live URL dies when the sandbox stops | Judges may not reach it | Docker Compose is the durable path; video is self-contained |
-| The demo uses the offline policy, not a hosted LLM | "Is it AI?" | Model gateway is real and tested; the protocol is the point; documented |
+| Free model quota / availability | Live run cannot be repeated on demand | Committed run export + re-executable receipt; tests cover model path; hero cut recorded live; offline policy remains a labelled fallback |
+| Live URL dies when the sandbox stops | Judges may not reach console | Docker Compose is the durable path; static Pages replay + self-hosted film remain |
 | One metric family | Narrow utility | Documented; tool layer is pluggable |
 | ~1,000+ competing participants | Win probability | Differentiated pattern, polished demo, deep architecture |
-| The demo video predates the metric-family extension | It shows one of three workflows | The console and README cover all three; the video remains accurate |
 
 ## Skills used
 

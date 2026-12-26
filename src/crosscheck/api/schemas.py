@@ -106,6 +106,7 @@ class CheckOut(BaseModel):
 class VerifyOut(BaseModel):
     ok: bool
     checks: list[CheckOut]
+    provenance_checked: bool = False
 
 
 class VerifyReceiptIn(BaseModel, extra="forbid"):

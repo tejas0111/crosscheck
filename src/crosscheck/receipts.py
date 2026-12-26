@@ -181,6 +181,49 @@ def verify_receipt(
             f"expected {receipt.dataset_sha256[:16]}..., got {dataset.sha256()[:16]}...",
         ),
     ]
+    # Attempts, rejected evidence and rulings move together. Without this a forger could
+    # keep attempts=2 but strip the rejected attempt and re-seal, turning a proof of
+    # correction into a clean-looking first-pass receipt.
+    attempts = receipt.answer.attempts
+    expected_rejected = 2 * (attempts - 1) if attempts >= 1 else -1
+    expected_rulings = attempts - 1 if attempts >= 1 else -1
+    attempts_ok = (
+        attempts >= 1
+        and len(receipt.rejected_steps) == expected_rejected
+        and len(receipt.rulings) == expected_rulings
+    )
+    checks.append(
+        Check(
+            "attempts",
+            attempts_ok,
+            f"attempts={attempts} requires {expected_rejected} rejected step(s) and "
+            f"{expected_rulings} ruling(s); got {len(receipt.rejected_steps)} and "
+            f"{len(receipt.rulings)}",
+        )
+    )
+    # Provenance fields are sealed, but they must at least be known values consistent
+    # with the oracle binding. Cryptographically binding model_mode to the run needs
+    # the event log (verify with a database) or a receipt signature.
+    mode_ok = receipt.model_mode in {"", "offline-policy", "online", "online-fallback"}
+    if receipt.assurance == "independent-source":
+        assurance_ok = bool(receipt.oracle_sha256)
+    elif receipt.assurance == "same-snapshot":
+        assurance_ok = not receipt.oracle_sha256
+    else:
+        assurance_ok = receipt.assurance == ""
+    checks.append(
+        Check(
+            "provenance.fields",
+            mode_ok and assurance_ok,
+            (
+                "model_mode and assurance are known values consistent with the oracle "
+                "binding (event-log verification separately checks model provenance)"
+            )
+            if mode_ok and assurance_ok
+            else f"inconsistent provenance fields: model_mode={receipt.model_mode!r}, "
+            f"assurance={receipt.assurance!r}, oracle_sha256={bool(receipt.oracle_sha256)}",
+        )
+    )
     if receipt.signature or key:
         signed = receipt.verify_signature(key)
         checks.append(

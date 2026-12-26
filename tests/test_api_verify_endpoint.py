@@ -46,6 +46,7 @@ def test_verify_without_run(client, receipts):
         assert result[field] == receipt[field]
     assert result["ok"] is True and result["checks"]
     assert all(check["ok"] for check in result["checks"])
+    assert result["provenance_checked"] is False  # portable verify has no event log
 
 
 def test_verify_batch(client, receipts):
