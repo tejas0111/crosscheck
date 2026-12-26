@@ -5587,6 +5587,18 @@ every skill used.
   deadline/STOP; checkpoint 9 at cycle 400; user-only steps remain public repo,
   hosted video, model API key, durable hosting, Devpost submit.
 
+## Loop 377 - coverage re-measured 93% at 848 tests
+
+- **STOP check:** no STOP file; the loop continues.
+- **Measurement:** `pytest --cov=crosscheck` on `57384e8` -> **848 passed**,
+  **93% line coverage** (5,761 statements, 377 missed; 13 files 100%) in
+  469.5 s on 2026-12-26. README/submission/checkpoint 8 counts updated.
+- **Evidence:** verify.sh 6/6 and mutate --check 133/133 on same tree;
+  audit 33/33 + PENDING 5.
+- **Next cycle target:** continue toward checkpoint 9 at cycle 400 (23 cycles);
+  next panel/fixes; user-only steps remain public repo, hosted video, model API
+  key, durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
