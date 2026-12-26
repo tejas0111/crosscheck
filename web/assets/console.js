@@ -155,7 +155,8 @@ function renderPlan(ev) {
   const plan = ev.payload.plan;
   const criteria = plan.success_criteria || "";
   state.partsRetries = criteria.includes("[series months=") ? 120
-    : (criteria.includes("[compare periods=") || criteria.includes("[compare entities=")) ? 40 : 0;
+    : (criteria.includes("[compare periods=") || criteria.includes("[compare entities=")) ? 40
+    : criteria.includes("[rank=") ? 120 : 0;
   const list = el("ul", { class: "small" });
   for (const sub of plan.sub_questions) {
     const filters = Object.entries(sub.filters || {})
@@ -378,8 +379,10 @@ function showDerivedSummary(detail) {
     node.dataset.value = "";
     node.dataset.unit = unit || "";
     node.dataset.display = text;
-    $("#r-confidence").textContent =
-      `verified comparison · change ${change}${Number.isFinite(pct_change) ? `, ${pct_change.toFixed(2)}%` : ""}`;
+    const pct = Number.isFinite(pct_change)
+      ? `, ${pct_change > 0 ? "+" : ""}${pct_change.toFixed(2)}%`
+      : "";
+    $("#r-confidence").textContent = `verified comparison · change ${change}${pct}`;
     return;
   }
   if (detail.series) {
@@ -422,7 +425,8 @@ async function loadParts(runId, retries = 0) {
       return;
     }
     // The first part's stream can close before the remaining receipts are sealed.
-    if (retries && detail.run?.status === "COMPLETED" && !detail.comparison &&
+    const hasRanking = Boolean(detail.ranking && detail.ranking.ranking && detail.ranking.ranking.length);
+    if (retries && detail.run?.status === "COMPLETED" && !detail.comparison && !hasRanking &&
         !parts.some((p) => ["FAILED", "ESCALATED"].includes(p.status))) {
       setTimeout(() => loadParts(runId, retries - 1), 500 + PACE);
     }

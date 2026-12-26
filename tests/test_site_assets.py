@@ -248,6 +248,17 @@ def test_mobile_layout_prevents_horizontal_overflow():
     mobile = css.split("@media (max-width: 640px)", 1)[1]
     assert "overflow-x: hidden" in mobile
     assert "flex-wrap: wrap" in mobile
+    # Grid children with min-width:auto let a wide <pre> or <video> widen the
+    # track past the viewport; the receipt section needs minmax(0, 1fr) tracks.
+    assert "grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)" in css
+    assert ".split > *," in css and "min-width: 0;" in css
+    small_screen = css.split("@media (max-width: 1080px)", 1)[1]
+    assert ".split {\n    grid-template-columns: minmax(0, 1fr);" in small_screen
+    assert ".mini {\n    max-width: min(520px, 100%);" in small_screen
+    # closed <details> must actually hide the upload row; an always-flex
+    # upload-body overflowed its 92px summary box and the 390px viewport.
+    assert ".upload-body {\n  display: none;" in css
+    assert ".upload[open] .upload-body {\n  display: flex;" in css
 
 
 def test_console_displays_receipt_assurance():

@@ -5633,6 +5633,42 @@ every skill used.
   user-only steps remain public repo, hosted video, model API key, durable
   hosting, Devpost submit.
 
+## Loop 380 - live browser QA fixes; coverage re-measured 93% at 856 tests
+
+- **STOP check:** no STOP file; the loop continues.
+- **Live QA on db7a575 found 3 defects, fixed tests-first:**
+  - **Ranking stale headline (P1):** the console only polled for delayed parts
+    for series/comparison; when a ranking run's first stream ended before the
+    other parts sealed, `#r-answer` stayed on part 1 ($97,653.58) with
+    "ADJUDICATING" in parts. Ranking plans now poll up to 120 times and stop as
+    soon as `detail.ranking` is present; retry condition excludes sealed rankings.
+  - **Comparison confidence sign (P2):** `#r-confidence` showed `23.30%` without
+    the `+`; now `+23.30%` matching the parts summary.
+  - **Mobile homepage clipping (P1):** at 390x844 the receipt section grew to
+    433-449px because grid children kept `min-width: auto` with a wide `<pre>`.
+    `.split`/`.hero-grid`/`.section-head` use `minmax(0, 1fr)` and `min-width: 0`;
+    `.mini` capped at `min(520px, 100%)`. Verified live at 390px: docW/bodyW 390
+    on `/`, `/console`, `/runs`, `/guide`.
+  - **Upload row (P2):** closed `<details class="upload">` showed its flex
+    `.upload-body` (92px wide) with a 289px file input; closed rows now hidden
+    and open rows span 100% with contained file input. Live check: closed body
+    hidden; open fits 29-361px.
+- **Live browser re-verification (headless Chromium, live URL):**
+  - Comparison replay: `#r-answer 3.72% → 4.59%`, confidence
+    `verified comparison · change +0.87 pp, +23.30%`.
+  - Ranking replay: `#r-answer $107,655.67`, confidence
+    `verified ranking · top: midmarket (highest segment)`, 3 ranked links.
+  - Concurrent ranking + comparison submission: ranking completed in 4.1s with
+    the correct ranking headline.
+- **Coverage re-measured:** 856 tests, **93%** (5,773 statements, 377 missed;
+  13 files 100%) on 2026-12-26. README/SUBMISSION/JUDGE_PACK/REPRODUCE/
+  checkpoint-8 counts corrected (README had stale 793/94%).
+- **Evidence:** 856 tests pass; verify.sh 6/6 after commit; mutate check 133/133;
+  audit 33/33 refs + PENDING 5.
+- **Next cycle target:** fresh 3-judge round 119 on latest HEAD; continue toward
+  checkpoint 9 at cycle 400; user-only steps remain public repo, hosted video,
+  model API key, durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

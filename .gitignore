@@ -38,3 +38,5 @@ var/
 # coverage output
 .coverage
 .coverage.*
+
+pytest-of-user/

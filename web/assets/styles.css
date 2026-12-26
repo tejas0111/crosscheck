@@ -498,9 +498,20 @@ pre code {
 
 .split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(32px, 5vw, 80px);
   align-items: start;
+}
+/* Grid items default to min-width:auto, which lets a <pre> with long lines
+   widen the track past the viewport on mobile. */
+.split > *,
+.hero-grid > *,
+.section-head > * {
+  min-width: 0;
+}
+.split pre,
+.hero-grid pre {
+  max-width: 100%;
 }
 .problem-list {
   list-style: none;
@@ -1126,21 +1137,21 @@ pre code {
     display: none;
   }
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mini {
-    max-width: 520px;
+    max-width: min(520px, 100%);
   }
   .section-head {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: var(--space-4);
   }
   .split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .steps {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .step {
     border-right: 0;
@@ -1249,11 +1260,21 @@ label.inline {
   color: var(--ink);
 }
 .upload-body {
-  display: flex;
+  display: none;
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 8px;
   align-items: center;
+}
+.upload[open] {
+  flex-basis: 100%;
+}
+.upload[open] .upload-body {
+  display: flex;
+}
+.upload-body input[type="file"] {
+  max-width: 100%;
+  min-width: 0;
 }
 .upload-body input[type="text"] {
   padding: 6px 8px;

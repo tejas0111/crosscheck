@@ -168,3 +168,16 @@ def test_console_summary_uses_ranking_winner_not_first_part():
     assert "showDerivedSummary(detail);" in JS
     load_parts = JS.split("async function loadParts", 1)[1]
     assert load_parts.index("showDerivedSummary(detail);") < load_parts.index("if (detail.series)")
+
+
+def test_ranking_parts_poll_until_ranking_is_sealed():
+    assert 'criteria.includes("[rank=") ? 120' in JS
+    load_parts = JS.split("async function loadParts", 1)[1]
+    assert "const hasRanking" in load_parts
+    assert "!detail.comparison && !hasRanking" in load_parts
+
+
+def test_comparison_confidence_includes_positive_percent_sign():
+    summary = JS.split("function showDerivedSummary", 1)[1].split("function showOutcome", 1)[0]
+    assert 'pct_change > 0 ? "+" : ""' in summary
+    assert "verified comparison · change" in summary
