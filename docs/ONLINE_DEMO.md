@@ -1,65 +1,73 @@
-# Online HTTP demo: scripted model simulation
+# Online model paths: a real live run, and a scripted simulation
 
-**This is not a real LLM.** `model_mode: online` means Crosscheck used its
-OpenAI-compatible HTTP gateway. The replies are scripted for one question on
-the bundled dataset. No provider account or API key is needed.
+## Real live free-model run (recorded 26 Dec 2026)
 
-From the repository root in an environment with Crosscheck installed
-(`python -m pip install -e .`):
+The running service has completed real runs through an OpenAI-compatible gateway using a
+**free model** (`cheaperinference/beam-contributor`). The endpoint and key are supplied
+only through environment variables (never committed, never logged); `/api/health`
+reports `"model":"online","model_name":"cheaperinference/beam-contributor"`.
+
+Real run `run_31960e12fefa` on the shipped demo data:
+
+- question: "What was net revenue in Q3 for enterprise customers?"
+- four live model calls recorded as `model.called` (planner, analyst, verifier twice)
+- the analyst claim was corrected to its SQL artifact: **$97,653.58**
+- the verifier re-derived **$97,653.58** from 131 item rows / 20 refunds
+- verdict **ACCEPTED**, attempts **1**, delta **$0.00**
+- receipt `10453071236385f9d1ebfb4a7d856453778816238e90d8388a421019e564ad7e`,
+  `model_mode: online`; `POST /api/runs/run_31960e12fefa/verify` returns `ok: true`
+- loading that receipt in `/verify?run=run_31960e12fefa`, editing the answer by `+$1`
+  and re-sealing it is **REJECTED** ("Forgery caught: 1 of 14 checks failed", failing
+  check `answer`)
+
+Real run `run_6f8ceec3aa9c` ("Q3 completed midmarket") shows the block: both methods
+agree on **$93,097.63**, then the run **ESCALATES** with no receipt because the labelled
+certified reconciliation control total ($91,500.00) disagrees.
+
+Committed evidence: `web/assets/demo-run.json` (exported run/events/receipt),
+`assets/video/shots/live-*.png`, `docs/screenshots/console-live.png`,
+`docs/screenshots/verify-live-tamper.png`, and the 79.8 s hero film
+(`docs/demo/crosscheck-demo.mp4`).
+
+### Serve with any OpenAI-compatible model
+
+```sh
+export CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json
+export CROSSCHECK_RECONCILIATION=config/reconciliation.example.json
+export CROSSCHECK_MODEL_BASE_URL=https://<openai-compatible-gateway>/v1
+export CROSSCHECK_MODEL_API_KEY=...        # environment only; never commit
+export CROSSCHECK_MODEL=<free-model-name>
+export CROSSCHECK_MODEL_TIMEOUT=120
+export CROSSCHECK_MAX_WALL_SECONDS=300
+.venv/bin/crosscheck serve --port 8000
+```
+
+`scripts/live_model_demo.py` runs one question against the configured endpoint and prints
+the verified receipt. `CROSSCHECK_MODEL_FALLBACK=none` makes a failed model call fail
+closed (no answer) instead of silently switching to the deterministic offline policy;
+`policy` opts into the labelled `online-fallback` mode.
+
+Note: the free-model quota of the originally configured OpenRouter key was exhausted
+(HTTP 429, daily free-model limit) when this was recorded, so the live run used another
+free OpenAI-compatible provider. Free-tier availability is not guaranteed; use your own
+free model/key if needed. The protocol checks are provider-independent.
+
+## Scripted loopback simulation (not a real LLM)
+
+`scripts/online_demo.py` exercises the HTTP gateway without any provider account or API
+key. **`model_mode: online` there only means Crosscheck used its HTTP gateway**; the
+replies are scripted for one question on the bundled dataset. In JSON mode the banner
+goes to stderr and stdout contains one object with `scripted_simulation: true`.
 
 ```sh
 python scripts/online_demo.py
 python scripts/online_demo.py --json
 ```
 
-The script starts a temporary server on `127.0.0.1` with an OS-assigned port.
-The Planner, Analyst, Verifier and Adjudicator use `POST /v1/chat/completions`.
-The server shuts down before receipt verification. In JSON mode the banner goes
-to stderr and stdout contains one object with `scripted_simulation: true`.
-
-## What to look for
-
-For “What was net revenue in Q3 for enterprise customers?”:
-
-1. `model.called` records the HTTP calls. The Analyst initially states $999.00.
-   `claim.corrected` replaces that claim with the executed SQL result, $115,722.63.
-2. The join counts some items and refunds multiple times. The independent Python
-   calculation finds $97,653.58. After the Adjudicator's critique, the Analyst
-   aggregates each table per order before joining and gets **$97,653.58**.
-3. The Verifier also supplies a separate SQL query using correlated sums.
-   `model.derivation-reexecuted` checks the sealed query against independent
-   recomputation on challenge copies. Look for `Receipt verification: PASS`
-   or `verified: true` in JSON.
-
-The demo exercises HTTP transport, schema validation, SQL execution, correction
-and receipt replay. It does not measure a model's reasoning ability.
-
-
-## Real live model (OpenRouter free tier)
-
-Crosscheck also speaks to any OpenAI-compatible endpoint with a real key. The key is
-read from the environment and never logged or committed:
-
-```sh
-export CROSSCHECK_MODEL_BASE_URL=https://openrouter.ai/api/v1
-export CROSSCHECK_MODEL_API_KEY=sk-or-...   # or OPENROUTER_API_KEY
-export CROSSCHECK_MODEL=google/gemma-4-31b-it:free
-python scripts/live_model_demo.py
-```
-
-or for the serving process (the console then reports the model name and online mode):
-
-```sh
-CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
-CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
-CROSSCHECK_MODEL_BASE_URL=https://openrouter.ai/api/v1 \
-CROSSCHECK_MODEL_API_KEY=sk-or-... \
-CROSSCHECK_MODEL=google/gemma-4-31b-it:free \
-  .venv/bin/crosscheck serve --port 8000
-```
-
-Use only a free model on a zero-credit key. OpenRouter's free-model quota is rate
-limited per day; the gateway retries transient 429s, then fails closed (no answer) unless
-`CROSSCHECK_MODEL_FALLBACK=policy` is set explicitly. The script prints the actual
-`model_mode` (`online` when the model produced the run; `online-fallback` only if you opt
-into fallback) and verifies the resulting receipt.
+It starts a temporary server on `127.0.0.1` with an OS-assigned port. The Planner,
+Analyst, Verifier and Adjudicator call `POST /v1/chat/completions`; the server shuts
+down before receipt verification. The scripted path initially states $999.00, gets
+corrected to the SQL artifact, and after a fan-out dispute the verifier finds
+$97,653.58; verification re-executes the sealed query on challenge copies
+(`Receipt verification: PASS` / `verified: true`). It tests transport, schema validation,
+SQL execution, correction and receipt replay; it does not measure model reasoning.

@@ -62,7 +62,7 @@ narrated demo, the 2:07 technical walkthrough, and captions/transcripts for both
 | **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 922 tests, ruff + mypy clean |
 | **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). Differentiated from all 12 surveyed products (`docs/research/competitors.md`). |
 | **Real-World Utility & Scalability (25%)** | A named user in `docs/PRODUCT_SPEC.md`; five built-in metrics across two packs; dataset uploads with validation; the audit-receipt framing (`docs/research/ai-act-record-keeping.md`, explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in `docs/BENCHMARK.md`. |
-| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, an 81.9-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
+| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, a 79.8-second narrated live-model video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
 
 ## What is genuinely different
 
@@ -75,10 +75,12 @@ narrated demo, the 2:07 technical walkthrough, and captions/transcripts for both
 
 ## Honest limits
 
-- The recorded demo runs a deterministic **offline policy**, not a hosted LLM. The model
-  path is real and tested (`tests/test_llm_path.py`); set `CROSSCHECK_MODEL_BASE_URL` to use
-  an OpenAI-compatible model. `python scripts/online_demo.py` runs a scripted
-  loopback simulation through the HTTP gateway.
+- The hero film and Pages replay use a real live run of a free model
+  (`cheaperinference/beam-contributor`, `run_31960e12fefa`, `model_mode: online`; see
+  `docs/ONLINE_DEMO.md`). The 3-minute technical walkthrough was recorded earlier under the
+  deterministic offline policy and keeps its `OFFLINE POLICY - NO MODEL KEY` badge. The
+  free-model provider can be rate-limited; `tests/test_llm_path.py` and
+  `tests/test_online_http.py` exercise the model path without it.
 - The independent method is **same-author** - structurally different (SQL engine vs a plain
   Python row walk), not independently sourced.
 - The built-in packs cover warehouse metrics (net revenue, order count, AOV and refund

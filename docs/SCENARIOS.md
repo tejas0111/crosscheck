@@ -64,5 +64,6 @@ endpoint exists only so the lab can demonstrate the distinction between a checks
 
 - No real customer ledger, pilot or payment is claimed. The GL control is synthetic and
   labelled.
-- No hosted model key exists in this environment. The model path is implemented and
-  tested; the recorded demo and default runs use the labelled offline policy.
+- The live-model hero film and replay use a real free-model run
+  (`run_31960e12fefa`, `model_mode: online`). The deterministic offline policy remains a
+  labelled fallback and is used by the older technical walkthrough.

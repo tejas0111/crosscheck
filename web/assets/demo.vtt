@@ -1,109 +1,105 @@
 WEBVTT
 
 1
-00:00:00.150 --> 00:00:02.635
+00:00:00.150 --> 00:00:02.663
 This number is going into a board deck.
 
 2
-00:00:02.715 --> 00:00:06.319
-It is wrong by eighteen thousand and sixty-nine dollars.
+00:00:02.743 --> 00:00:06.652
+A live, free AI model ran the query, and Crosscheck verified
 
 3
-00:00:06.399 --> 00:00:07.700
-Crosscheck caught it.
+00:00:06.732 --> 00:00:10.840
+the answer before it shipped, with a receipt anyone can re-run.
 
 4
-00:00:08.130 --> 00:00:10.876
-An analyst asks for Q3 enterprise revenue.
+00:00:11.270 --> 00:00:13.819
+The question: Q3 enterprise net revenue.
 
 5
-00:00:10.956 --> 00:00:15.249
-The query joins orders, items and refunds and reports one hundred
+00:00:13.899 --> 00:00:18.289
+The free model, beam-contributor, plans the work and writes the SQL.
 
 6
-00:00:15.329 --> 00:00:18.680
-fifteen thousand, seven hundred twenty-two dollars.
+00:00:18.369 --> 00:00:23.088
+Its stated value is corrected to the artifact: ninety-seven thousand, six
 
 7
-00:00:19.110 --> 00:00:23.522
-A verifier re-derives the same number a different way: raw rows,
+00:00:23.168 --> 00:00:26.375
+hundred fifty-three dollars and fifty-eight cents.
 
 8
-00:00:23.602 --> 00:00:25.487
-grouped per order, no joins.
+00:00:26.455 --> 00:00:28.610
+Every model call is on the record.
 
 9
-00:00:25.567 --> 00:00:29.348
-It gets ninety-seven thousand, six hundred fifty-three.
+00:00:29.040 --> 00:00:32.067
+Then the verifier re-derives it from raw rows.
 
 10
-00:00:29.428 --> 00:00:30.190
-Not close.
+00:00:32.147 --> 00:00:36.862
+No joins: one hundred thirty-one item rows, twenty refunds, grouped per
 
 11
-00:00:30.620 --> 00:00:35.325
-The adjudicator reads both artifacts and explains the gap: every refund
+00:00:36.942 --> 00:00:37.672
+order.
 
 12
-00:00:35.405 --> 00:00:37.078
-duplicated every item row.
+00:00:37.752 --> 00:00:39.293
+Exactly the same number.
 
 13
-00:00:37.158 --> 00:00:40.380
-It names the culprit and asks for a targeted fix.
+00:00:39.373 --> 00:00:42.130
+Accepted on the first attempt, delta zero.
 
 14
-00:00:40.810 --> 00:00:43.930
-The analyst retries with a pre-aggregated query.
+00:00:42.560 --> 00:00:47.119
+The receipt records model mode online, both artifact hashes, and a
 
 15
-00:00:44.010 --> 00:00:47.730
-Both methods now agree, and only now is the number shown.
+00:00:47.199 --> 00:00:48.243
+verified answer.
 
 16
-00:00:48.160 --> 00:00:52.404
-The answer ships with a receipt: both methods, both hashes, the
+00:00:48.323 --> 00:00:52.460
+Verification re-executes both methods and checks every hash.
 
 17
-00:00:52.484 --> 00:00:54.600
-rejected attempt and the ruling.
-
-18
-00:00:55.030 --> 00:00:56.290
+00:00:52.890 --> 00:00:54.150
 Then the harder case.
 
-19
-00:00:56.370 --> 00:01:01.075
+18
+00:00:54.230 --> 00:00:58.935
 Both methods agree on ninety-three thousand and ninety-seven dollars for Q3
 
-20
-00:01:01.155 --> 00:01:02.861
+19
+00:00:59.015 --> 00:01:00.721
 completed midmarket revenue.
 
-21
-00:01:02.941 --> 00:01:07.710
+20
+00:01:00.801 --> 00:01:05.570
 A certified ledger total disagrees, so Crosscheck blocks publication anyway.
 
-22
-00:01:08.140 --> 00:01:11.713
+21
+00:01:06.000 --> 00:01:09.573
 Or try to forge the receipt: edit the answer, recompute the
 
-23
-00:01:11.793 --> 00:01:13.013
+22
+00:01:09.653 --> 00:01:10.873
 seal, and re-seal it.
 
-24
-00:01:13.093 --> 00:01:16.790
+23
+00:01:10.953 --> 00:01:14.650
 Re-execution catches the forgery and names the failing check.
 
-25
-00:01:17.220 --> 00:01:18.142
+24
+00:01:15.080 --> 00:01:16.002
 Crosscheck.
 
-26
-00:01:18.222 --> 00:01:20.063
+25
+00:01:16.082 --> 00:01:17.923
 Don't trust the agents.
 
-27
-00:01:20.143 --> 00:01:21.650
+26
+00:01:18.003 --> 00:01:19.510
 Trust the protocol.

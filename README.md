@@ -13,7 +13,7 @@ the adjudicator rules on rows before anything is published.
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
-[![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
+[![Watch the demo](docs/screenshots/console-live.png)](docs/demo/crosscheck-demo.mp4)
 
 **[Website & replay](https://tejas0111.github.io/crosscheck/)** ·
 **[GitHub](https://github.com/tejas0111/crosscheck)** ·
@@ -34,6 +34,30 @@ This is not a niche worry. In Devpost's 2026 developer data, the top blockers fo
 building with AI are API cost (43%), **reasoning errors (40%)** and **unpredictable
 outputs (32%)** - two of the top three are trust in what the model produced. A number you
 cannot defend is a liability, not a deliverable.
+
+## A real live-model run (recorded 26 Dec 2026)
+
+![Live console run of a free model, verified](docs/screenshots/console-live.png)
+
+The running service produced `run_31960e12fefa` with a **free online model**
+(`cheaperinference/beam-contributor` through an OpenAI-compatible gateway,
+`model_mode: online`). It asked for Q3 enterprise net revenue; the planner and analyst
+made four live model calls, the protocol corrected the stated claim to the SQL artifact
+**$97,653.58**, the verifier re-derived the same figure from 131 item rows / 20 refunds,
+and the run was `ACCEPTED` on attempt 1 with **delta $0.00** and a verified receipt
+(`POST /api/runs/run_31960e12fefa/verify` → `ok: true`). Loading that receipt in the
+tamper lab and adding `$1` (re-sealed) is rejected: 1 of 14 checks fails on `answer`.
+
+- **Committed evidence:** [`web/assets/demo-run.json`](web/assets/demo-run.json) (full
+  exported run, events and receipt) · [`docs/demo/NOTES.md`](docs/demo/NOTES.md) ·
+  [`docs/screenshots/console-live.png`](docs/screenshots/console-live.png)
+- **Pages replay:** [tejas0111.github.io/crosscheck](https://tejas0111.github.io/crosscheck/demo/)
+  replays this run statically. The temporary live console sits at
+  [`/console`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console).
+- **In the film:** the 79.8-second hero cut (`docs/demo/crosscheck-demo.mp4`) opens on
+  this live run and carries the badge `LIVE FREE MODEL - BEAM-CONTRIBUTOR - MODEL_MODE ONLINE`.
+  The 3-minute technical walkthrough was recorded earlier under the offline policy and
+  keeps its `OFFLINE POLICY - NO MODEL KEY` badge.
 
 ## Try to forge a receipt (20 seconds)
 
@@ -471,7 +495,7 @@ submission/         the Devpost write-up draft
 - [`SECURITY.md`](SECURITY.md) - threat model, sandbox guarantees, disclosure policy
 - [`docs/DUCKDB.md`](docs/DUCKDB.md) / [`docs/POSTGRES.md`](docs/POSTGRES.md) / [`docs/SCALE.md`](docs/SCALE.md) - backends and measured scale
 - [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md) - third-party schemas as JSON (with `data/tickets-demo`)
-- [`docs/ONLINE_DEMO.md`](docs/ONLINE_DEMO.md) - the scripted loopback online-path demo
+- [`docs/ONLINE_DEMO.md`](docs/ONLINE_DEMO.md) - the live free-model run and the scripted loopback online-path demo
 - [`docs/DESIGN.md`](docs/DESIGN.md) - visual direction and motion
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the demo script, beat by beat
 - [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
@@ -490,9 +514,13 @@ submission/         the Devpost write-up draft
 
 Stated plainly, because an honest demo beats a polished claim:
 
-1. **The recorded demo runs the offline policy**, not a hosted LLM. The model path is
-   implemented and covered end to end (`tests/test_llm_path.py`), but the video's reasoning
-   is the deterministic policy. Set `CROSSCHECK_MODEL_BASE_URL` to use a real model.
+1. **Model dependence is optional and labelled.** The hero cut and the Pages replay use a
+   real live run of a free model (`run_31960e12fefa`, `model_mode: online`). The
+   deterministic offline policy still exists as a fallback/demo mode and is used by the
+   older technical walkthrough (badge-burned). The model proposes plans/SQL; protocol
+   checks (schema, metric contracts, artifact binding, independent recompute) decide what
+   is published. Provider availability and free-tier quotas are outside our control; the
+   committed run export and the receipt re-execution are reproducible without the model.
 2. **Both methods were written by the same author.** They are structurally independent -
    the agent's SQL is checked against a canonical recompute (a Python row walk with no
    joins on SQLite and for custom metrics; a separate aggregation query in DuckDB for

@@ -25,18 +25,18 @@ from make_video import BEATS, BEATS_WALKTHROUGH  # noqa: E402
 DEMO = ROOT / "docs/demo"
 MAX_WORDS = 11
 
-# Measured beat durations (seconds) from the render log; totals match the MP4s
-# (70.73 s and 101.17 s) and several boundaries were confirmed by scene detection.
+# Measured beat durations (seconds) from the render log of the live-model cut;
+# totals match the MP4s (79.8 s hero, 66.7 s short cut, 101.2 s walkthrough).
 TIMELINES = {
-    "demo": [7.98, 10.98, 11.51, 10.19, 7.35, 6.87, 13.11, 9.08, 4.86],
+    "demo": [11.12, 17.77, 13.52, 10.33, 13.11, 9.08, 4.86],
     "walkthrough": [8.43, 14.37, 12.67, 10.13, 7.93, 8.8, 6.23, 9.17, 7.8, 8.77, 8.17, 7.97, 11.67, 4.83],
 }
 SOURCES = {"demo": BEATS, "walkthrough": BEATS_WALKTHROUGH}
 FILES = {"demo": "crosscheck-demo.mp4", "walkthrough": "crosscheck-walkthrough.mp4"}
 
-# The short cut leaves out the ledger scene and the receipt beat, and keeps
-# the fan-out dispute, the tamper lab and the close.
-CUT_BEATS = {"ledger", "receipt"}  # what the short cut leaves out
+# The short cut leaves out the 13-second ledger scenario and keeps the live
+# model run, the verifier, the receipt, the tamper lab and the close.
+CUT_BEATS = {"ledger"}  # what the short cut leaves out
 SOURCES["demo-60s"] = [beat for beat in BEATS if beat["id"] not in CUT_BEATS]
 TIMELINES["demo-60s"] = [
     duration

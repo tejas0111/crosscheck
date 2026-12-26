@@ -35,53 +35,46 @@ FPS = 30
 # (id, line, visual) where visual is ("card", name) or ("shot", file, y0, y1, caption)
 BEATS: list[dict] = [
     {
-        "id": "hook",
+        "id": "livehook",
         "line": (
-            "This number is going into a board deck. It is wrong by eighteen thousand "
-            "and sixty-nine dollars. Crosscheck caught it."
+            "This number is going into a board deck. A live, free AI model ran the query, "
+            "and Crosscheck verified the answer before it shipped - with a receipt anyone "
+            "can re-run."
         ),
-        "visual": ("card", "hook"),
+        "visual": ("card", "livehook"),
     },
     {
-        "id": "number",
+        "id": "livemodel",
         "line": (
-            "An analyst asks for Q3 enterprise revenue. The query joins orders, items and "
-            "refunds and reports one hundred fifteen thousand, seven hundred twenty-two "
-            "dollars."
+            "The question: Q3 enterprise net revenue. The free model, beam-contributor, "
+            "plans the work and writes the SQL. Its stated value is corrected to the "
+            "artifact: ninety-seven thousand, six hundred fifty-three dollars and fifty-eight "
+            "cents. Every model call is on the record."
         ),
-        "visual": ("shot", "state5.png", 0, 0, "A number, and the query that produced it."),
+        "visual": (
+            "shot",
+            "live-console.png",
+            0,
+            297,
+            "Live free model: plan, SQL, corrected claim, accepted answer.",
+        ),
     },
     {
-        "id": "catch",
+        "id": "liveverify",
         "line": (
-            "A verifier re-derives the same number a different way: raw rows, grouped per "
-            "order, no joins. It gets ninety-seven thousand, six hundred fifty-three. Not close."
+            "Then the verifier re-derives it from raw rows. No joins: one hundred thirty-one "
+            "item rows, twenty refunds, grouped per order. Exactly the same number. Accepted "
+            "on the first attempt - delta zero."
         ),
-        "visual": ("shot", "state9.png", 130, 430, "A second method, not a second opinion."),
+        "visual": ("shot", "live-console.png", 120, 297, "A second method re-derived it from raw rows."),
     },
     {
-        "id": "ruling",
+        "id": "livereceipt",
         "line": (
-            "The adjudicator reads both artifacts and explains the gap: every refund "
-            "duplicated every item row. It names the culprit and asks for a targeted fix."
+            "The receipt records model mode online, both artifact hashes, and a verified "
+            "answer. Verification re-executes both methods and checks every hash."
         ),
-        "visual": ("shot", "state14.png", 560, 800, "The ruling cites rows, not vibes."),
-    },
-    {
-        "id": "fix",
-        "line": (
-            "The analyst retries with a pre-aggregated query. Both methods now agree - and "
-            "only now is the number shown."
-        ),
-        "visual": ("shot", "state25.png", 0, 0, "Accepted only when both methods agree."),
-    },
-    {
-        "id": "receipt",
-        "line": (
-            "The answer ships with a receipt: both methods, both hashes, the rejected "
-            "attempt and the ruling."
-        ),
-        "visual": ("shot", "state28.png", 60, 480, "Sealed, hash-chained, re-runnable."),
+        "visual": ("shot", "live-receipt.png", 0, 297, "Receipt: model mode online, both hashes, re-executable."),
     },
     {
         "id": "ledger",
@@ -90,7 +83,7 @@ BEATS: list[dict] = [
             "ninety-seven dollars for Q3 completed midmarket revenue. A certified ledger "
             "total disagrees, so Crosscheck blocks publication anyway."
         ),
-        "visual": ("shot", "ledger-blocked.png", 0, 0, "Both methods agree. The ledger says no - no receipt."),
+        "visual": ("shot", "ledger-live.png", 0, 0, "Both methods agree. The ledger says no - no receipt."),
     },
     {
         "id": "tamper",

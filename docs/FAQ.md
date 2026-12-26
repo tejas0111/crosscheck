@@ -15,10 +15,13 @@ independently computed numbers.
 ## 2. Where is the AI model?
 
 Behind a gateway (`src/crosscheck/llm/`). Any OpenAI-compatible endpoint can power the
-agents via `CROSSCHECK_MODEL_BASE_URL`. In this sandbox no model key exists, so the recorded
-demo uses a deterministic *policy* instead - labelled as such everywhere, never presented as
-a model. The model path is implemented and tested end to end
-(`tests/test_llm_path.py`), and `docs/adr/0004` explains the decision.
+agents via `CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and
+`CROSSCHECK_MODEL`. The 79.8-second hero film and the Pages replay now come from a real
+live run of a free model (`cheaperinference/beam-contributor` via FreeAI),
+`run_31960e12fefa`, `model_mode: online` - four model calls, verified receipt. A
+deterministic *policy* remains available when no endpoint is configured and is used by
+the older technical walkthrough, labelled as such everywhere. See `docs/ONLINE_DEMO.md`;
+`docs/adr/0004` explains the gateway decision.
 
 ## 3. What is genuinely new?
 

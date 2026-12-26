@@ -83,6 +83,24 @@ def hook() -> str:
     )
 
 
+def livehook() -> str:
+    """Opening card for the live-model cut: the real online run, no demo figures."""
+    return page(
+        """
+<div class="frame">
+  <div class="kicker"><span class="sq"></span>Crosscheck &middot; live run &middot; free model via FreeAI</div>
+  <div class="mid">
+    <div class="num" style="font-size:168px;color:var(--verdict)">$97,653.58</div>
+    <div class="big" style="font-size:92px;margin-top:44px;max-width:1580px">Verified before it shipped.</div>
+    <div class="mono" style="font-size:27px;color:var(--ink-2);margin-top:30px">
+      run_31960e12fefa &middot; cheaperinference/beam-contributor &middot; model_mode online
+    </div>
+  </div>
+  <div class="footer"><span>Q3 enterprise net revenue &middot; 131 item rows re-derived &middot; delta $0.00</span><span class="stamp">Verified</span></div>
+</div>"""
+    )
+
+
 def problem() -> str:
     return page(
         """
@@ -243,6 +261,7 @@ def close() -> str:
 
 
 CARDS = {
+    "livehook": livehook,
     "hook": hook,
     "problem": problem,
     "metrics": metrics,
@@ -276,10 +295,13 @@ def shoot(html: Path, png: Path) -> bool:
 
 
 def main() -> int:
+    import sys
+
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, builder in CARDS.items():
+    selected = sys.argv[1:] or list(CARDS)
+    for name in selected:
         html = OUT / f"{name}.html"
-        html.write_text(builder())
+        html.write_text(CARDS[name]())
         png = OUT / f"{name}.png"
         ok = shoot(html, png)
         print(f"{name}: {'ok' if ok else 'FAILED'} {png}")

@@ -183,7 +183,8 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   landing page, console, runs history and guide pages plus all 15 same-origin
   assets returned 200 with no console errors at 390x844 and 1280x800 (the runs
   history mobile overflow was found and fixed); all three MP4s play
-  (81.9 s / 61.9 s / 126.9 s, H.264/AAC, captions).
+  (earlier cuts: 81.9 s / 61.9 s / 126.9 s, H.264/AAC, captions; the hero cuts
+  were re-rendered with a live free-model run on 2026-12-26 at 79.8 s / 66.7 s).
   The live demo database was reset to a curated set whose stored receipts verify
   21/21 with `crosscheck verify-all`.
 - Offline-policy measurements distinguish the in-process benchmark (docs/BENCHMARK.md,
@@ -243,13 +244,17 @@ the project itself. No third-party source code was copied into the application.
 - **Static site / replay / docs (GitHub Pages):** https://tejas0111.github.io/crosscheck/
 - **Live console (temporary review sandbox):** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (`docker compose up --build` is the durable path)
-- **Video (main cut, 81.9s):** https://tejas0111.github.io/crosscheck/assets/demo.mp4
+- **Video (main cut, 79.8s):** https://tejas0111.github.io/crosscheck/assets/demo.mp4
   (self-hosted on GitHub Pages; YouTube/Vimeo upload still pending if Devpost requires that host)
-- **Video (short cut, 61.9s):** local `docs/demo/crosscheck-demo-60s.mp4`
+- **Video (short cut, 66.7s):** `docs/demo/crosscheck-demo-60s.mp4`
 - **Technical walkthrough (2:07):** https://tejas0111.github.io/crosscheck/assets/walkthrough.mp4
-- **What the videos show:** the deterministic offline policy, not a hosted LLM -
-  there is no model key in the recording environment, and the videos never pretend
-  otherwise (see `docs/demo/NOTES.md`).
+- **What the videos show:** the 79.8 s hero cut and its 66.7 s short cut were captured
+  from the running service with a live free model (`cheaperinference/beam-contributor`,
+  `model_mode: online`, run `run_31960e12fefa` completed and verified; run
+  `run_6f8ceec3aa9c` escalated on the labelled ledger control). Both carry a burned-in
+  `LIVE FREE MODEL - BEAM-CONTRIBUTOR - MODEL_MODE ONLINE` badge. The 3-minute technical
+  walkthrough was recorded earlier under the deterministic offline policy and keeps its
+  `OFFLINE POLICY - NO MODEL KEY` badge. Details and limits: `docs/demo/NOTES.md`.
 - **Captions / transcripts:** `docs/demo/crosscheck-demo.srt`, `docs/demo/crosscheck-demo-60s.srt`, `docs/demo/crosscheck-walkthrough.srt`, `docs/demo/TRANSCRIPT-demo.md`, `docs/demo/TRANSCRIPT-demo-60s.md`
 - **Architecture write-up:** `docs/ARCHITECTURE.md`
 - **Business case (unvalidated, one page):** `submission/BUSINESS_CASE.md`

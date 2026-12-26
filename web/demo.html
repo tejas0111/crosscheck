@@ -77,7 +77,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">The film</p>
-            <h2>Eighty-two seconds. One dispute, one ledger, one forgery.</h2>
+            <h2>Eighty seconds. One live run, one blocked ledger, one forgery.</h2>
           </div>
           <p>
             The replay is a real live-model run (free model via the OpenAI-compatible
@@ -90,7 +90,7 @@
             <track kind="captions" src="/assets/demo.vtt" srclang="en" label="English" default />
           </video>
           <p class="small muted" style="margin: 10px 4px 2px">
-            The 81.9-second cut &middot; <a href="/assets/walkthrough.mp4">technical walkthrough (2:07)</a>
+            The 79.8-second cut &middot; <a href="/assets/walkthrough.mp4">technical walkthrough (2:07)</a>
             &middot; <a href="/assets/sample-receipt.json">sample receipt JSON</a>
           </p>
         </div>
@@ -114,8 +114,8 @@
                 <tr><th>Question</th><th>Dataset</th><th>Status</th><th>Answer</th><th>Proof</th></tr>
               </thead>
               <tbody>
-                <tr><td>Q3 enterprise net revenue</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$97,653.58</td><td>disputed $115,722.63 &rarr; retried &rarr; receipt verified (22/22)</td></tr>
-                <tr><td>Q3 completed midmarket net revenue</td><td>demo</td><td><span class="tag dispute">ESCALATED</span></td><td>&mdash;</td><td>both methods $93,097.63; ledger control $91,500.00; no receipt</td></tr>
+                <tr><td>Q3 enterprise net revenue</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$97,653.58</td><td>live free model (beam-contributor) &middot; accepted first pass &middot; receipt verified</td></tr>
+                <tr><td>Q3 completed midmarket net revenue</td><td>demo</td><td><span class="tag dispute">ESCALATED</span></td><td>&mdash;</td><td>live free model &middot; both methods $93,097.63; ledger control $91,500.00; no receipt</td></tr>
                 <tr><td>Q3 enterprise refund rate</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>3.72%</td><td>verified receipt</td></tr>
                 <tr><td>Current enterprise MRR</td><td>demo-saas</td><td><span class="tag verdict">COMPLETED</span></td><td>$44,004.82</td><td>verified receipt</td></tr>
                 <tr><td>Q3 enterprise open tickets</td><td>tickets-demo</td><td><span class="tag verdict">COMPLETED</span></td><td>4 tickets</td><td>verified receipt (declared metrics)</td></tr>
