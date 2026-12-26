@@ -22,8 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .dataset import Dataset
-from .protocol import within_tolerance
-from .tools.sql import SQLError, SQLResult, SQLSandbox
+from .tools.sql import SQLError, SQLResult, SQLSandbox, probe_agrees
 
 _NUMERIC_TYPES = frozenset(
     {"tinyint", "smallint", "integer", "bigint", "hugeint", "utinyint",
@@ -260,7 +259,7 @@ class DuckDBBackend:
             try:
                 self._challenge_tables()
                 scalar = self.execute(checked).scalar()
-                if scalar is None or within_tolerance(float(scalar), baseline):
+                if scalar is None:
                     return False
                 # Prefer streaming SQL recompute on the active challenge tables;
                 # only custom metrics fall back to a Python snapshot row walk.
@@ -269,7 +268,7 @@ class DuckDBBackend:
                     expected = self.recompute_value(*recompute_spec)
                 if expected is None and expected_fn is not None:
                     expected = expected_fn(self.snapshot())
-                if expected is not None and not within_tolerance(float(scalar), expected):
+                if not probe_agrees(float(scalar), baseline, expected):
                     return False
             except (SQLError, ValueError, KeyError):
                 return False

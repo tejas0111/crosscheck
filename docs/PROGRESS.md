@@ -5384,6 +5384,29 @@ every skill used.
   checkpoint 9 at cycle 400; user-only steps remain public repo, hosted video,
   model API key, durable hosting, Devpost submit.
 
+## Loop 363 - legitimate zero answers pass derivation probes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Bug + fix (astra):** a true zero answer (e.g. a month with no refunds ->
+  refund_rate 0.0) was rejected by challenge-copy derivation probes because
+  scaled copies keep zero at zero, so `derives_value` saw scalar == baseline
+  and returned False. SQLite, DuckDB and PostgreSQL backends now share the
+  rule: scalar None -> False; moved values follow the existing expected-recompute
+  match; unchanged values are accepted only when baseline and scalar are both
+  zero AND either the expected independent recompute is also zero (when
+  provided) or the early tool precheck defers to acceptance (expected_fn None).
+  Nonzero canned constants remain rejected.
+- **Reproduction now fixed:** `What was the monthly trend of refund rate in
+  2026 for enterprise customers?` -> 12 verified monthly receipts (February
+  2026 = 0.00%, unit `%`, receipt passes all checks), sealed `series.computed`
+  with 12 points and unit `%`.
+- **Evidence:** 833 tests (8 new zero-value tests covering SQLite/DuckDB/
+  PostgreSQL + end-to-end series); verify.sh 6/6 PASS; mutate check 133/133;
+  audit 33/33 refs + PENDING 5.
+- **Next cycle target:** continue to deadline/STOP; checkpoint 9 at cycle 400;
+  user-only steps remain public repo, hosted video, model API key, durable
+  hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

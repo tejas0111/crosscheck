@@ -155,6 +155,18 @@ class SQLResult:
         }
 
 
+def probe_agrees(scalar: float, baseline: float, expected: float | None) -> bool:
+    """Scaling can preserve zero. Prechecks defer its confirmation to acceptance."""
+    moved = not within_tolerance(scalar, baseline)
+    if moved:
+        return expected is None or within_tolerance(scalar, expected)
+    return (
+        within_tolerance(baseline, 0.0)
+        and within_tolerance(scalar, 0.0)
+        and (expected is None or within_tolerance(expected, 0.0))
+    )
+
+
 class SQLSandbox:
     def __init__(self, dataset: Dataset, row_limit: int = 500, time_limit_s: float = 5.0) -> None:
         self._dataset = dataset
@@ -298,10 +310,8 @@ class SQLSandbox:
 
         Naming a table is not a derivation: `SELECT 97653.58 FROM orders LIMIT 1`
         reads `orders` yet returns the same constant on any dataset. Re-run the
-        query on `probes` different randomly perturbed copies; the value must move
-        every time, and, when the metric's independent method is known, agree with
-        it on every copy. That binds the SQL result to the same derivation as the
-        verifier, so a canned number or a fingerprinting branch cannot pass.
+        query on `probes` different randomly perturbed copies. Nonzero values must
+        move, and every probe must agree with the independent method when known.
         """
         self._check(sql)
         for _ in range(probes):
@@ -314,11 +324,10 @@ class SQLSandbox:
             finally:
                 probe.close()
             scalar = result.scalar()
-            if scalar is None or within_tolerance(float(scalar), baseline):
+            if scalar is None:
                 return False
-            if expected_fn is not None and not within_tolerance(
-                float(scalar), expected_fn(perturbed)
-            ):
+            expected = expected_fn(perturbed) if expected_fn is not None else None
+            if not probe_agrees(float(scalar), baseline, expected):
                 return False
         return True
 

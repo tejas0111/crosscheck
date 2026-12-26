@@ -17,7 +17,7 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
-from .tools.sql import SQLError, SQLResult, SQLSandbox
+from .tools.sql import SQLError, SQLResult, SQLSandbox, probe_agrees
 
 _NUMERIC_TYPES = frozenset(
     {"smallint", "integer", "bigint", "real", "double precision", "numeric", "decimal"}
@@ -258,8 +258,6 @@ class PostgresBackend:
         probes: int = 2,
         recompute_spec: tuple[str, dict[str, str]] | None = None,
     ) -> bool:
-        from .protocol import within_tolerance
-
         checked = self._check(sql)
         for _ in range(probes):
             self._drop_challenge_tables()
@@ -269,7 +267,7 @@ class PostgresBackend:
                     cur = self._conn.execute(checked)
                     row = cur.fetchone() if cur.description else None
                     scalar = row[0] if row else None
-                if scalar is None or within_tolerance(float(scalar), baseline):
+                if scalar is None:
                     return False
                 expected: float | None = None
                 if recompute_spec is not None:
@@ -277,7 +275,7 @@ class PostgresBackend:
                         expected = self.recompute_value(*recompute_spec)
                 if expected is None and expected_fn is not None:
                     expected = expected_fn(self.snapshot())
-                if expected is not None and not within_tolerance(float(scalar), expected):
+                if not probe_agrees(float(scalar), baseline, expected):
                     return False
             except (SQLError, ValueError, KeyError, Exception):  # noqa: BLE001
                 return False
