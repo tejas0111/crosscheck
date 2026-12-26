@@ -1345,6 +1345,14 @@ class Orchestrator:
             )
         else:
             model_mode = "offline-policy"
+        from .reconciliation import matching_entry
+
+        applied_control = matching_entry(
+            self.settings.reconciliation_totals(),
+            ctx.dataset.sha256(),
+            sub_question.metric,
+            {key: value for key, value in sub_question.filters.items() if key in FILTER_KEYS},
+        )
         receipt = Receipt(
             run_id=ctx.run_id,
             question=ctx.question,
@@ -1402,6 +1410,9 @@ class Orchestrator:
                 "independent-source"
                 if (self.oracle_dataset or self.oracle_db)
                 else "same-snapshot"
+            ),
+            reconciliation_expected=(
+                float(applied_control["expected"]) if applied_control is not None else None
             ),
             model_derivation=challenge.model_derivation,
             events_hash=sha256_text(

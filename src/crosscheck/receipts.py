@@ -343,15 +343,21 @@ def verify_receipt(
         checks.append(approval)
     from .reconciliation import expected_total
 
-    certified = expected_total(
-        reconciliation, receipt.dataset_sha256, receipt.metric, receipt.filters
-    )
+    certified: float | None
+    if receipt.reconciliation_expected is not None:
+        certified = float(receipt.reconciliation_expected)
+        control_source = "sealed labelled control total"
+    else:
+        certified = expected_total(
+            reconciliation, receipt.dataset_sha256, receipt.metric, receipt.filters
+        )
+        control_source = "labelled control total"
     if certified is not None:
         checks.append(
             Check(
                 "reconciliation.external",
                 within_tolerance(receipt.answer.value, certified),
-                f"labelled control total {certified:,.2f} vs receipt "
+                f"{control_source} {certified:,.2f} vs receipt "
                 f"{receipt.answer.value:,.2f}",
             )
         )

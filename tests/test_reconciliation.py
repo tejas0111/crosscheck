@@ -67,13 +67,20 @@ def test_matching_reconciliation_seals_a_verifiable_receipt(tmp_path):
     )
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
 
+    # Changing the configured control total later does not rewrite the expectation
+    # sealed in the receipt issued under the old total ...
     _write(path, dataset, certified + 1.0)
     checks = verify_receipt(
         receipt, dataset, reconciliation=load_reconciliation(str(path))
     )
-    assert any(
-        c.name == "reconciliation.external" and not c.ok for c in checks
+    assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+    sealed = next(c for c in checks if c.name == "reconciliation.external")
+    assert "sealed labelled control total" in sealed.detail
+    # ... but a new run under the changed total is blocked.
+    later = Orchestrator(Settings(reconciliation_path=str(path)), EventStore(), RunStore()).start(
+        QUESTION, dataset, pace_ms=0
     )
+    assert later.status is RunStatus.ESCALATED and later.answer is None
 
 
 def test_shipped_ledger_scenario_blocks_midmarket_but_not_enterprise():

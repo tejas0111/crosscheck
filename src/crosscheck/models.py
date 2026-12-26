@@ -202,6 +202,10 @@ class Receipt(BaseModel):
     definition: str = ""
     oracle_sha256: str = ""
     assurance: str = ""  # same-snapshot | independent-source
+    # The operator control total that applied when this answer was accepted. Sealed
+    # with the receipt so changing the live control total later does not retroactively
+    # invalidate evidence issued under the earlier total.
+    reconciliation_expected: float | None = None
     model_derivation: dict[str, Any] = Field(default_factory=dict)
     receipt_hash: str = ""
     signature: str = ""
@@ -225,6 +229,8 @@ class Receipt(BaseModel):
             body.pop("oracle_sha256", None)
         if not self.assurance:
             body.pop("assurance", None)
+        if self.reconciliation_expected is None:
+            body.pop("reconciliation_expected", None)
         if not self.model_derivation:
             body.pop("model_derivation", None)
         return body

@@ -94,9 +94,12 @@ a dataset sha256 + metric + filter slice to an operator-supplied total, persiste
   `reconciliation.external` (`labelled control total 2.00 vs receipt 2.00`).
 
 Runtime totals override env-file entries for the same slice; a mismatch vetoes
-publication and fails `reconciliation.external` during receipt verification. The gate
-matches metric/dataset mutations (API token on production; local flag on the disposable
-review sandbox). This remains an operator-supplied check, not an ERP/GL connector.
+publication and fails `reconciliation.external` during receipt verification. The accepted
+receipt seals the applied `reconciliation_expected` total, so a later control-total edit
+applies to new runs instead of retroactively invalidating older receipts (receipts issued
+before the field existed keep checking the configured total). The gate matches
+metric/dataset mutations (API token on production; local flag on the disposable review
+sandbox). This remains an operator-supplied check, not an ERP/GL connector.
 
 ## Scripted loopback simulation (not a real LLM)
 

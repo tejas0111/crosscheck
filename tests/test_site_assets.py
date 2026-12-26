@@ -340,3 +340,11 @@ def test_console_sandbox_banner_only_when_anonymous_mutations_are_enabled(tmp_pa
             assert "CROSSCHECK_API_TOKEN" in html or not expected
         finally:
             app.state.manager.shutdown()
+
+
+def test_console_replay_loads_the_runs_own_dataset():
+    js = (ROOT / "web/assets/console.js").read_text()
+    replay = js[js.index("async function replay(") : js.index("async function boot()")]
+    assert "/api/runs/${encodeURIComponent(runId)}" in replay
+    assert "detail?.run?.dataset" in replay
+    assert "loadDatasets(detail.run.dataset)" in replay

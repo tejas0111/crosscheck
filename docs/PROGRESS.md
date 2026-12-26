@@ -6223,6 +6223,31 @@ every skill used.
   `test_reconciliation.py`, `test_e2e.py`, ruff/mypy pass. Next: full verify + CI on
   the new commit, bundle refresh, fresh panel round 127 if time.
 
+## Loops 436-440 - round 127 follow-ups: sealed control-total expectation; replay shows the run's dataset
+
+- **STOP check:** no STOP file; deadline Dec 31 2026 07:15 PST.
+- **Round 127 skeptical judge:** **7.9** (8.5 / 8.0 / 7.5 / 7.0), ~93-95th percentile;
+  verified sandbox banner, own metric + CSV + live run (`run_02fa1e200d18`), wrong
+  control total `4.00` escalation with accurate operator-source reason
+  (`run_20f2fe36af1e`), corrected `3.00` completed (`run_a436406b61c1`), tamper resistance,
+  all disclosures. Flaws: video host (user-only), disposable/shared live state, and
+  **console replay showed default demo dataset for non-demo runs** (`console.js replay()`
+  only loaded events; `boot()` loaded default dataset); also later control-total edits
+  flipped old receipt verify (`reconciliation.external`).
+- **Fixes:**
+  - **Console replay uses the run's own dataset:** `replay()` fetches `/api/runs/{id}` and
+    calls `loadDatasets(detail.run.dataset)` before rendering; new test asserts it.
+  - **Receipts seal the applied control total (`Receipt.reconciliation_expected`):**
+    optional sealed field included only when a control total applies (old hashes/
+    signatures unchanged); orchestrator stores the matched expected total; `verify_receipt`
+    checks `reconciliation.external` against the sealed total ("sealed labelled control
+    total") when present, else the configured total. Changing a runtime total now blocks
+    new runs while older receipts keep verifying; `test_reconciliation` and
+    `test_control_totals_api` cover both directions (and sealed detail).
+  - Docs updated (README/ONLINE_DEMO); tests now **940**; ruff/mypy/targeted tests pass.
+- **Next:** wait for sponsor/veteran round-127 reports, apply any critical fixes, restart
+  live on the new code, run full verify + CI/Pages + live QA, refresh bundle.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

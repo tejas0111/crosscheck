@@ -814,6 +814,13 @@ async function startRun(question) {
 async function replay(runId, upto, still) {
   if (still) document.body.classList.add("still");
   if (params.get("bare") === "1") document.body.classList.add("bare");
+  // Show the dataset this run actually used, not the default seed selection.
+  try {
+    const detail = await (await fetch(`/api/runs/${encodeURIComponent(runId)}`)).json();
+    if (detail?.run?.dataset) await loadDatasets(detail.run.dataset);
+  } catch {
+    // The docket still replays even if dataset metadata is unavailable.
+  }
   const events = await (await fetch(`/api/runs/${runId}/events.json`)).json();
   const slice = events.slice(0, upto > 0 ? upto : events.length);
   document.querySelector("#empty")?.remove();

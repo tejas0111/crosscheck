@@ -87,10 +87,23 @@ def test_control_total_vetoes_then_replacement_accepts_and_verifies(app_client):
     accepted = _run(client)
     assert accepted["run"]["status"] == "COMPLETED", accepted
     assert accepted["answer"]["value"] == pytest.approx(97653.58, abs=0.01)
+    receipt = client.get(f"/api/runs/{accepted['_run_id']}/receipt").json()
+    assert receipt["reconciliation_expected"] == pytest.approx(97653.58)
     verified = client.post(f"/api/runs/{accepted['_run_id']}/verify").json()
     assert verified["ok"] is True, verified
     external = next(c for c in verified["checks"] if c["name"] == "reconciliation.external")
     assert external["ok"] is True
+    assert "sealed labelled control total 97,653.58" in external["detail"]
+
+    # Changing the live control total later must block new runs but not rewrite the
+    # evidence sealed in an older receipt.
+    moved = client.post("/api/reconciliation/totals", json=_control(sha, 123456.0))
+    assert moved.status_code == 201
+    old_still = client.post(f"/api/runs/{accepted['_run_id']}/verify").json()
+    assert old_still["ok"] is True, old_still
+    new_run = _run(client)
+    assert new_run["run"]["status"] == "ESCALATED"
+    assert "123,456.00" in new_run["escalation"]["reason"]
 
 
 def test_control_total_validation(app_client):
