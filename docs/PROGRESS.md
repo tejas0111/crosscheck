@@ -5509,6 +5509,35 @@ every skill used.
   at cycle 400; user-only steps remain public repo, hosted video, model API key,
   durable hosting, Devpost submit.
 
+## Loops 372-373 - panel round 116; JSON-acceptance parity and docs contradictions
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 116** (free fallback models, clone `4e3fb63`):
+  - iceman sponsor **8 / 7 / 6 / 8 = 7.25** (~82–88th percentile); no
+    functional defect; verified refund receipt, percent pp outputs, comparison/
+    ranking/series, tickets contract, verify-all, bare-receipt API, online demo.
+  - beam veteran **8 / 8 / 7 / 7 = 7.60** (top 5–10%).
+  - astra skeptic **9 / 8 / 6 / 8 = 7.85** (~92–97th percentile); confirmed
+    precise relative pct change (23.2994 / -78.3102) and percentage points;
+    found 3 real issues.
+  - Panel mean **7.57**.
+- **Fixes:**
+  1. `--json` changed accepted questions: "Which customer segment had the
+     highest net revenue in Q3?" worked in human mode but escalated with
+     `--json` because normalization ran only for non-JSON. Normalization now
+     always runs; regression test covers both modes and derived ranking.
+  2. `docs/DUCKDB.md` verify example referenced `var/receipt.json` that the
+     preceding non-JSON run never created; updated run to `--json > var/receipt.json`.
+  3. `docs/SCALE.md` still called pushdown a future step; updated to current
+     architecture (DuckDB core/default auto pushdown, measured 50k benchmark,
+     optional Postgres; only cloud warehouse connectors remain future work).
+- **Evidence:** 842 tests; verify.sh 6/6 PASS (after cleanup of /tmp pytest
+  accumulation that had nearly filled tmpfs); mutate check 133/133; audit
+  33/33 refs + PENDING 5.
+- **Next cycle target:** continue to deadline/STOP; checkpoint 9 at cycle 400;
+  user-only steps remain public repo, hosted video, model API key, durable
+  hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

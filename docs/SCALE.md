@@ -29,11 +29,16 @@ retry, accept).
   memory, which is why warehouse pushdown matters at scale.
 - These numbers are the **offline policy**. A model-backed run adds the
   model's own latency and cost, which this environment cannot measure.
-- Memory is dominated by holding the whole dataset in Python and copying it
-  into an in-memory SQLite database per run, plus one doubled challenge copy at
-  a time. A real warehouse deployment would push the query down and stream
-  results instead of loading everything - that is the documented next step,
-  not something this repo does.
+- The table above measures the in-memory SQLite path via `scripts/scale.py`.
+  Current releases make **DuckDB a core dependency with automatic pushdown by
+  default**: the CLI/API materialize the dataset into a hash-keyed read-only
+  DuckDB file and run the SQL method, table-read checks and challenge copies
+  there (opt out with `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`). On 50,000
+  orders, `crosscheck benchmark --orders 50000` measured 3.1 s / 338 MB on
+  DuckDB versus 31.1 s / 457 MB on SQLite, identical verified answers
+  (`docs/benchmark-latest.json`, `docs/DUCKDB.md`). Live PostgreSQL pushdown is
+  available with `CROSSCHECK_POSTGRES_DSN` (`docs/POSTGRES.md`). What remains
+  future work is connectors to cloud warehouses such as Snowflake/BigQuery.
 - Peak RSS is for the process, so it includes the dataset build at each size.
 
 Regenerate with `.venv/bin/python scripts/scale.py`; the numbers move with the

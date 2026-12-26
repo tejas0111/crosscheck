@@ -94,3 +94,14 @@ def test_json_mode_stdout_is_pure_json(settings, capsys):
     assert len(receipts) == 12
     assert "backend:" not in captured.out
     assert "backend:" not in captured.err
+
+
+def test_json_mode_accepts_customer_segment_phrasing(settings, capsys):
+    question = "Which customer segment had the highest net revenue in Q3?"
+    assert cli.main(["run", question, "--json"]) == 0
+    receipts = json.loads(capsys.readouterr().out)
+    assert len(receipts) == 3
+    ranking = receipts[0]["derived"]["ranking"]["ranking"]
+    assert [row["label"] for row in ranking] == ["midmarket", "enterprise", "smb"]
+    assert cli.main(["run", question]) == 0
+    assert "ranking: 1. midmarket: $107,655.67" in capsys.readouterr().out
