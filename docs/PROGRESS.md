@@ -6245,8 +6245,42 @@ every skill used.
     new runs while older receipts keep verifying; `test_reconciliation` and
     `test_control_totals_api` cover both directions (and sealed detail).
   - Docs updated (README/ONLINE_DEMO); tests now **940**; ruff/mypy/targeted tests pass.
-- **Next:** wait for sponsor/veteran round-127 reports, apply any critical fixes, restart
-  live on the new code, run full verify + CI/Pages + live QA, refresh bundle.
+- **Round 127 sponsor report (6.6: 7/7/6/6):** verified self-serve contract/CSV/control
+  workflow, signed receipts, CI test/Docker green; found (a) live free-model verifier
+  sometimes FAILED core question (`verifier: could not produce valid Challenge`) with
+  `CROSSCHECK_MODEL_FALLBACK=none`; (b) online custom-contract semantics gap — model
+  guessed `SUM(qty)` for a `COUNT(*)` contract because catalog lacked SQL semantics;
+  (c) video host user-only. **Veteran report (6.95: 8/7/6/6):** found stale check counts
+  due fallback reconciliation lookup, curated-DB claim mismatch, landing receipt block
+  showing offline sample hashes/count as if live, `REPRODUCE` test count.
+- **Fixes after round 127:**
+  - **Contract SQL semantics in prompts (`metrics.metric_catalog_entry` +
+    `prompts.analyst_system`):** declared metrics now expose `sql_example`
+    (`first_pass_sql({})`, bounded 600 chars) in the planner/analyst catalog; analyst
+    explicitly told to keep the declared aggregation/tables. Live probe with numeric
+    `qty` column and COUNT contract `probe_widgets_live` accepted **attempt 1** with
+    2 widgets, `model_mode: online`, 20/20 (probe then removed from live to keep it
+    curated). Test asserts `sql_example` reaches the analyst prompt.
+  - **Review sandbox fallback policy:** live start script sets
+    `CROSSCHECK_MODEL_FALLBACK=policy` so free-model glitches become labelled
+    `online-fallback` runs instead of bare failures; durable default remains `none`
+    (fail closed). Documented in ONLINE_DEMO.
+  - **No retroactive reconciliation checks:** `verify_receipt` now checks
+    `reconciliation.external` ONLY against `receipt.reconciliation_expected` sealed at
+    acceptance; legacy receipts without field do not gain/lose checks when config
+    changes. Test covers both sealed & legacy receipts; new sealed control run
+    **`run_eb0cbd327631`**: 21/21 stored, 18/18 portable, detail "sealed labelled
+    control total 2.00 vs receipt 2.00".
+  - **Landing sample block relabelled:** web/index now explicitly says offline-policy
+    sample (2 attempts, rejected join re-executed), hash prefix `4868a21ddaea5a9b…`;
+    not confused with 1-attempt live run. `REPRODUCE` test count → 940.
+  - **Live curated state (clean after judge probes):** 21 runs = 19 verified receipts
+    + 2 escalated/no receipt; datasets seed 3 + `live-deals-demo`; contracts
+    `live_deals` + env example 2; control total only live_deals=2.0. Live browser
+    replay check on `run_eb0cbd327631` now shows dataset `live-deals-demo` and
+    `verifies live_deals` (not demo seed) — fixes round-127 replay bug.
+- **Next:** full verify + CI/Pages + bundle on final commit, live final QA, remaining
+  user-only YouTube/Vimeo + durable host + submit click.
 
 ## Next
 

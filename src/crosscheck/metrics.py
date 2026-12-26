@@ -194,12 +194,16 @@ def metric_catalog_entry(name: str) -> dict[str, Any]:
             "statuses": [],
             "custom": False,
         }
+    example_sql = " ".join(str(definition.first_pass_sql({})).split())
+    if len(example_sql) > 600:
+        example_sql = example_sql[:597] + "..."
     return {
         "name": definition.name,
         "label": definition.label,
         "unit": definition.unit,
         "keywords": list(definition.keywords),
         "statuses": list(definition.statuses),
+        "sql_example": example_sql,
         "custom": True,
     }
 

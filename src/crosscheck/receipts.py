@@ -341,23 +341,16 @@ def verify_receipt(
     approval = approved_definition_check(receipt, approved_definitions)
     if approval is not None:
         checks.append(approval)
-    from .reconciliation import expected_total
-
-    certified: float | None
+    
+    # Only a control total sealed into the receipt at acceptance is re-checked here.
+    # Later config edits cannot retroactively validate or invalidate old receipts.
     if receipt.reconciliation_expected is not None:
         certified = float(receipt.reconciliation_expected)
-        control_source = "sealed labelled control total"
-    else:
-        certified = expected_total(
-            reconciliation, receipt.dataset_sha256, receipt.metric, receipt.filters
-        )
-        control_source = "labelled control total"
-    if certified is not None:
         checks.append(
             Check(
                 "reconciliation.external",
                 within_tolerance(receipt.answer.value, certified),
-                f"{control_source} {certified:,.2f} vs receipt "
+                f"sealed labelled control total {certified:,.2f} vs receipt "
                 f"{receipt.answer.value:,.2f}",
             )
         )

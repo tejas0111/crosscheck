@@ -359,8 +359,12 @@
               hash, both methods, both artifact hashes and the final answer. A verifier
               re-executes each step against the data and checks the hashes.
             </p>
+            <p class="small muted" style="margin-bottom: 8px">
+              Offline-policy sample receipt (2 attempts; the rejected join is re-executed
+              too), not the 1-attempt live-model run above.
+            </p>
             <pre><code>$ crosscheck verify receipt.json --dataset data/demo
-[PASS] seal: receipt hash d024b0eab36e5681...
+[PASS] seal: receipt hash 4868a21ddaea5a9b...
 [PASS] dataset: expected 1c0eb393dea4297e...
 [PASS] step[0].sql.hash: expected ecc0d2346fe51f65...
 [PASS] step[0].sql.value: expected 97,653.58, got 97,653.58
@@ -381,10 +385,10 @@ RECEIPT VERIFIED</code></pre>
               </div>
               <div class="eyebrow" style="margin-bottom: 4px">Verified answer</div>
               <div class="mono" style="font-size: 30px; letter-spacing: -0.02em">$97,653.58</div>
-              <div class="small muted" style="margin-bottom: 14px">verified &middot; 2 attempts</div>
+              <div class="small muted" style="margin-bottom: 14px">verified offline-policy sample &middot; 2 attempts</div>
               <div class="mini-row"><span>method A</span><span class="val">sql sandbox</span></div>
               <div class="mini-row"><span>method B</span><span class="val">row recompute</span></div>
-              <div class="mini-row"><span>receipt</span><span class="val">b604781c186364cc...</span></div>
+              <div class="mini-row"><span>receipt</span><span class="val">4868a21ddaea5a9b...</span></div>
               <div style="margin-top: 18px; text-align: right">
                 <span class="stamp verdict">Verified</span>
               </div>

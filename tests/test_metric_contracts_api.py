@@ -165,3 +165,26 @@ def test_prompts_carry_declared_metric_catalog_and_filter_rules():
     analyst = analyst_system("deals(deal_id)", "live_deals", entry)
     assert "Declared metric live_deals" in analyst and "Live deals" in analyst
     assert "never add a status" in analyst
+    # A real declared contract exposes its SQL semantics (aggregation/tables) to the model.
+    from crosscheck.metric_contracts import register_contracts
+
+    contract = {
+        "name": "prompt_widgets",
+        "requires": ["widgets"],
+        "filter_table": "widgets",
+        "first_pass_sql": "SELECT COUNT(*) AS value FROM widgets WHERE {filters}",
+        "independent": {"table": "widgets", "op": "count"},
+        "keywords": ["prompt widgets"],
+    }
+    try:
+        register_contracts({"metrics": [contract]})
+        custom_entry = metric_catalog_entry("prompt_widgets")
+        assert "SELECT COUNT(*) AS value FROM widgets" in custom_entry["sql_example"]
+        prompt = analyst_system(
+            "widgets(widget_id, segment, created_at)", "prompt_widgets", custom_entry
+        )
+        assert "SELECT COUNT(*) AS value FROM widgets" in prompt
+    finally:
+        from crosscheck.metrics import unregister_metric
+
+        unregister_metric("prompt_widgets")

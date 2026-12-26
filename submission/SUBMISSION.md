@@ -193,8 +193,9 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   history mobile overflow was found and fixed); all three MP4s play
   (earlier cuts: 81.9 s / 61.9 s / 126.9 s, H.264/AAC, captions; the hero cuts
   were re-rendered with a live free-model run on 2026-12-26 at 80.0 s / 66.7 s).
-  The live demo database is curated: at final QA **18/18 stored receipts verified on
-  the live service, 0 failed, 2 escalated runs correctly have no receipt**; local
+  The live demo database is curated: at final QA **19/19 stored receipts verified on
+  the live service, 0 failed, 2 escalated runs correctly have no receipt (21 runs)**;
+  the live workspace uses its own isolated database/data dir. Local
   `crosscheck verify-all --dataset data/demo` re-checks the same records with snapshots.
 - Offline-policy measurements distinguish the in-process benchmark (docs/BENCHMARK.md,
   excluding dataset generation and HTTP) from the running service. The HTTP load

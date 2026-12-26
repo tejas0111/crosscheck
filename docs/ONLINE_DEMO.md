@@ -60,8 +60,10 @@ free model/key if needed. The protocol checks are provider-independent.
 
 The review deployment keeps `CROSSCHECK_ALLOW_LOCAL_DATASETS=1` on its disposable
 sandbox (the console shows a **Disposable review sandbox** banner whenever anonymous
-local mutations are enabled), so the whole workflow runs from the console's **Define a
-metric** and **Upload CSVs** controls (or the API):
+local mutations are enabled) and runs with `CROSSCHECK_MODEL_FALLBACK=policy` so a
+flaky free-model reply degrades to a labelled `online-fallback` run instead of a bare
+FAILED run; durable deployments keep `none` (fail closed). The whole workflow runs from
+the console's **Define a metric** and **Upload CSVs** controls (or the API):
 
 1. `POST /api/metrics/contracts` registered `live_deals` (table `deals`, SQL count
    template + independent row walk; keyword `live deals`; statuses `open`, `won`).
@@ -89,17 +91,18 @@ a dataset sha256 + metric + filter slice to an operator-supplied total, persiste
   source: operator control total (live self-serve demo)` and published no receipt.
   Runtime totals no longer borrow the synthetic demo-fixture suffix; the shipped
   ledger fixture still names itself synthetic;
-- replacing it with `2.00` → live run `run_9f49b9caea3d` **COMPLETED** at **2 deals**,
-  stored verify **21/21**, portable verify **18/18**, both including
-  `reconciliation.external` (`labelled control total 2.00 vs receipt 2.00`).
+- replacing it with `2.00` → sealed-control run **`run_eb0cbd327631` COMPLETED** at
+  **2 deals**, stored verify **21/21**, portable verify **18/18**, both including
+  `reconciliation.external` (`sealed labelled control total 2.00 vs receipt 2.00`;
+  receipt carries `reconciliation_expected: 2.0`).
 
 Runtime totals override env-file entries for the same slice; a mismatch vetoes
-publication and fails `reconciliation.external` during receipt verification. The accepted
-receipt seals the applied `reconciliation_expected` total, so a later control-total edit
-applies to new runs instead of retroactively invalidating older receipts (receipts issued
-before the field existed keep checking the configured total). The gate matches
-metric/dataset mutations (API token on production; local flag on the disposable review
-sandbox). This remains an operator-supplied check, not an ERP/GL connector.
+publication. The accepted receipt seals the applied `reconciliation_expected` total, and
+verification checks that sealed number: a later control-total edit applies to new runs
+but can neither validate nor invalidate older receipts (legacy receipts without the field
+do not carry `reconciliation.external`). The gate matches metric/dataset mutations (API
+token on production; local flag on the disposable review sandbox). This remains an
+operator-supplied check, not an ERP/GL connector.
 
 ## Scripted loopback simulation (not a real LLM)
 

@@ -65,7 +65,8 @@ def planner_system(
             + ". Use the exact metric name whose keywords or label appear in the question; "
             "never substitute a similar-sounding metric. For a custom metric, include a "
             "filter key only when the question states that word/value (e.g. status only "
-            "when the question says open/closed or lists it in statuses)."
+            "when the question says open/closed or lists it in statuses); use its "
+            "sql_example to understand what the metric counts or sums."
         )
     return (
         "You are the Planner in Crosscheck, a verification-first multi-agent system. "
@@ -123,6 +124,12 @@ def analyst_system(
             "only the supplied Filters; never add a status, segment, region or date "
             "filter the question did not state."
         )
+        example_sql = definition_info.get("sql_example")
+        if example_sql:
+            rule += (
+                f" Declared SQL semantics (adapt the WHERE clause to the supplied "
+                f"Filters; keep the same aggregation and tables): {example_sql}"
+            )
     return (
         "You are the Analyst in Crosscheck. You write ONE read-only SQLite query that "
         "answers the sub-question, run it, and state the resulting number as a claim. "

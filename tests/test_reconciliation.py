@@ -76,6 +76,13 @@ def test_matching_reconciliation_seals_a_verifiable_receipt(tmp_path):
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
     sealed = next(c for c in checks if c.name == "reconciliation.external")
     assert "sealed labelled control total" in sealed.detail
+    # A legacy receipt with no sealed expectation is never checked against later config.
+    legacy = receipt.model_copy(update={"reconciliation_expected": None}).sealed()
+    legacy_checks = verify_receipt(
+        legacy, dataset, reconciliation=load_reconciliation(str(path))
+    )
+    assert all(c.ok for c in legacy_checks)
+    assert not any(c.name == "reconciliation.external" for c in legacy_checks)
     # ... but a new run under the changed total is blocked.
     later = Orchestrator(Settings(reconciliation_path=str(path)), EventStore(), RunStore()).start(
         QUESTION, dataset, pace_ms=0

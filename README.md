@@ -293,11 +293,11 @@ flowchart LR
   (persisted runtime, overriding the env file; gated the same way). A mismatch blocks
   publication with an accurate source label; receipt verification adds
   `reconciliation.external`. Verified live on uploaded data: wrong total `3.00` →
-  escalation for `run_88abc47cda50`; corrected `2.00` → `run_9f49b9caea3d` completed at
+  escalation for `run_88abc47cda50`; corrected `2.00` → `run_eb0cbd327631` completed at
   2 deals, 21/21 stored and 18/18 portable. An accepted receipt seals the
   `reconciliation_expected` total that applied when issued: later control-total edits
-  affect new runs, not old evidence (receipts without the sealed field still check the
-  configured total).
+  affect new runs, not old evidence (legacy receipts without the sealed field simply do
+  not carry `reconciliation.external`).
 - **Fail-closed model boundary**: by default (`CROSSCHECK_MODEL_FALLBACK=none`) a
   failed model aborts the run with no answer. Setting `CROSSCHECK_MODEL_FALLBACK=policy`
   opts into an explicit offline-policy fallback, recorded as `model_mode=online-fallback`
