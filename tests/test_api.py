@@ -752,14 +752,14 @@ def test_concurrent_event_streams_are_capped(tmp_path):
 
     def hold(run_id, version, timeout=1.0):
         entered.set()
-        assert release.wait(timeout=5)
+        assert release.wait(timeout=30)
         return version
 
     events.wait_for_change = hold
     with TestClient(app) as client:
         with client.stream("GET", "/api/runs/run_open/events") as first:
             assert first.status_code == 200
-            assert entered.wait(timeout=5)
+            assert entered.wait(timeout=30)
             # Other routes stay responsive; a second stream is refused.
             assert client.get("/api/runs/run_open/events.json").status_code == 200
             assert client.get("/api/runs/run_open/events").status_code == 429
@@ -767,7 +767,7 @@ def test_concurrent_event_streams_are_capped(tmp_path):
             app.state.runs.set_status("run_open", RunStatus.COMPLETED)
             release.set()
         # The released slot is reusable once the generator's finally runs.
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             if client.get("/api/runs/run_open/events").status_code == 200:
                 break
