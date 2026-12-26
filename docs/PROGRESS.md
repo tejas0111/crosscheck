@@ -5090,6 +5090,27 @@ every skill used.
 - **Next cycle target:** checkpoint 8 at cycle 350; user-only steps remain
   public repo, hosted video, model API key, Devpost submit.
 
+## Loops 335-338 - panel round 109; README ops index; env doc fix
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 109** (free router, `15e1784`):
+  - sponsor **9 / 8 / 9 / 9 = 8.75** (rank ~85th percentile); verified
+    `verify.sh` 6/6, refund rate 3.72%, tickets demo 4 tickets / 8.50h /
+    grouped 4-3-2 / ranking, `verify-all` 25/25 checks, stateless `/api/verify`,
+    online demo PASS.
+  - veteran **9 / 8 / 9 / 9 = 8.75** (top 5–10%, 90–95th percentile).
+  - skeptic **8 / 7 / 6 / 7 = 7.10** (~85th percentile; docs-discoverability
+    and complexity complaints).
+  - Panel mean **8.20**.
+- **Actionable doc fix:** `docs/DEPLOYMENT.md` said default
+  `CROSSCHECK_MODEL_FALLBACK=policy`; code default is `none` (fail closed) —
+  corrected, and README now surfaces Deployment/Security/DuckDB/Postgres/
+  Scale/Metric-contract/Online-demo docs plus an operations line in the
+  quick start.
+- **Next cycle target:** checkpoint 8 at cycle 350 (draft next); continue until
+  deadline/STOP; user-only steps remain public repo, hosted video, model API
+  key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

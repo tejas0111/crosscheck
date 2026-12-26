@@ -50,7 +50,7 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_MODEL_BASE_URL` | empty | Any OpenAI-compatible endpoint; empty = offline policy |
 | `CROSSCHECK_MODEL_API_KEY` | empty | Never logged |
 | `CROSSCHECK_MODEL` | `gpt-4o-mini` | Model name for the endpoint |
-| `CROSSCHECK_MODEL_FALLBACK` | `policy` | `policy` degrades to the offline policy on model failure, `fail` aborts |
+| `CROSSCHECK_MODEL_FALLBACK` | `none` | `none` fails closed (aborts the run on model failure); `policy` explicitly opts into the labelled offline-policy fallback |
 | `CROSSCHECK_API_TOKEN` | empty | When set, every `/api` route requires `Authorization: Bearer <token>` (health stays public; SSE may use `?token=`) |
 | `CROSSCHECK_RATE_LIMIT` | `120` | Mutations per client per minute |
 | `CROSSCHECK_MAX_RETRIES` | `2` | Protocol retries before escalation |
