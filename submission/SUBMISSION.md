@@ -35,9 +35,9 @@ can re-run.**
   (`scripts/scale.py`; `scripts/duckdb_bench.py` measures 13.97 s / 520 MB); opting into
   `CROSSCHECK_DUCKDB` pushes SQL, randomized challenge copies and the independent
   recompute for built-in metrics into DuckDB, cutting that to **2.18 s / 304 MB**
-  (`docs/SCALE.md`, `docs/DUCKDB.md`). DuckDB pushdown is now **automatic by
-  default** whenever the optional `duckdb` dependency is installed (it is in
-  `.[dev]`; `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0` opts out), and
+  (`docs/SCALE.md`, `docs/DUCKDB.md`). DuckDB is now a **core dependency**
+  (`pip install .`) and pushdown is **automatic by default** (`--sqlite` or
+  `CROSSCHECK_AUTO_DUCKDB=0` opts out), and
   `crosscheck benchmark --orders N` reproduces the per-backend comparison with
   receipt verification in separate processes. **Live PostgreSQL pushdown**
   (`CROSSCHECK_POSTGRES_DSN`,
@@ -155,7 +155,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 719 tests at 93% line coverage, including tamper detection,
+- A working protocol with 732 tests at 93% line coverage, including tamper detection,
   sandbox escapes, the LLM path end to end, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on five built-in metrics
   across two dataset packs.

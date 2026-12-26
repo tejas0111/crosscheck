@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 719](https://img.shields.io/badge/tests-719%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 732](https://img.shields.io/badge/tests-732%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -75,7 +75,7 @@ before anything reaches the user.
    `series`, and the console renders the 12 monthly points with their receipts. API
    run detail exposes `escalation.reason` and the console shows it, so a refusal reads
    as "I can't verify that" rather than a silent failure. `POST /api/datasets` accepts Parquet tables or a
-   mixed CSV/Parquet upload (with `duckdb` installed); the uploaded demo Parquet export
+   mixed CSV/Parquet upload; the uploaded demo Parquet export
    keeps the exact canonical dataset SHA-256.
 
 The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -114,11 +114,11 @@ CROSSCHECK_ORACLE_DATASET=/tmp/demo-oracle CROSSCHECK_REQUIRE_ORACLE=1 \
   crosscheck run "What was net revenue in Q3 for enterprise customers?"
 ```
 
-When the `duckdb` dependency is installed (it is in `.[dev]`), the CLI and API
-automatically materialize the dataset into a hash-keyed read-only DuckDB file and
-push the SQL method, table-read checks and randomized challenge copies down to it;
-`crosscheck run --sqlite` (or `CROSSCHECK_AUTO_DUCKDB=0`) forces the in-memory
-SQLite path.
+**DuckDB is a core dependency** included in `pip install .`. By default, the CLI
+and API materialize the dataset into a hash-keyed DuckDB file and open it read-only
+to run SQL, table-read checks and randomized challenge copies. Opt out with
+`crosscheck run --sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`. If DuckDB cannot be
+imported, automatic execution falls back to in-memory SQLite transparently.
 
 Every run also writes an immutable content-addressed dataset snapshot under
 `var/snapshots/<dataset_sha256>/`, so `crosscheck verify` can still re-run an old
@@ -133,10 +133,10 @@ online path end to end without a key, run the clearly labelled loopback simulati
 `claim.corrected`, sealed `model_derivation` re-executed on challenge copies).
 
 `--dataset` accepts a directory of CSVs, a CSV file (which selects its directory - a
-dataset is a set of tables), a **Parquet** file or directory of `*.parquet` files (with
-`duckdb` installed; file stems become table names and the demo export has the exact same
+dataset is a set of tables), a **Parquet** file or directory of `*.parquet` files (file
+stems become table names and the demo export has the exact same
 dataset SHA-256), a **SQLite database** (`.db`, `.sqlite`, `.sqlite3`) or a **DuckDB
-database** (`.duckdb`, `.ddb`, with the `duckdb` extra) - an existing warehouse is read,
+database** (`.duckdb`, `.ddb`) - an existing warehouse is read,
 without an export step.
 Uploads accept either verified shape, warehouse or SaaS.
 
@@ -309,7 +309,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **719 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
+- **732 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
@@ -361,22 +361,26 @@ its tables, SQL template(s), a safe Python row-walk independent method, keywords
 status vocabulary; it gets the same protocol, challenge-copy lineage check and
 receipt verification as the built-ins. See [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md)
 and `tests/test_metric_contracts_config.py` (a complete third-party `tickets` schema).
+Try the shipped sample in one command (no files to write):
 
-By default the CLI/API materialize datasets into a hash-keyed DuckDB file
-whenever `duckdb` is installed (~6x faster than the in-memory SQLite path at 50k
-orders; `crosscheck benchmark` reproduces the comparison). Set
+```bash
+CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
+  crosscheck run "How many open tickets in Q3 for enterprise customers?" --dataset data/tickets-demo
+# Verified answer: 4 tickets - grouped/ranking questions work on this schema too
+```
+
+By default the CLI/API materialize datasets into a hash-keyed DuckDB file. Set
 `CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` to point at an existing DuckDB
 warehouse instead, or `--sqlite` / `CROSSCHECK_AUTO_DUCKDB=0` to force SQLite.
 
-For a live warehouse, `CROSSCHECK_POSTGRES_DSN=postgresql://...` runs the SQL
+For an optional live warehouse, `CROSSCHECK_POSTGRES_DSN=postgresql://...` runs the SQL
 method, its randomized challenge copies and the built-in independent recompute
 entirely inside PostgreSQL (`docs/POSTGRES.md`): at 50k orders, **17.47 s /
-264 MB** versus **18.40 s / 478 MB** on the default in-memory SQLite path.
-`CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` switches
-the SQL method, its randomized derivation challenge copies *and* the independent
-recompute for built-in metrics to a read-only DuckDB pushdown backend
+264 MB** versus **18.40 s / 478 MB** on the in-memory SQLite path.
+The default read-only DuckDB backend runs the SQL method, its randomized
+derivation challenge copies *and* the independent recompute for built-in metrics
 ([`docs/DUCKDB.md`](docs/DUCKDB.md)): at 50k orders, **2.18 s and 304 MB** versus
-**13.68 s and 438 MB** on the default in-memory SQLite path (`scripts/scale.py`;
+**13.68 s and 438 MB** on the in-memory SQLite path (`scripts/scale.py`;
 the separate `scripts/duckdb_bench.py` process measures 13.97 s / 520 MB). Custom declared
 metrics still use their Python `independent` row walk.
 
@@ -392,8 +396,7 @@ one method, reads left open) and requires the suite to fail for each. 123 are ki
 and all 123 are killed; the other 10 are equivalent (a redundant guard already
 enforces the same rule), documented in `scripts/mutate.py`.
 
-A second SQL engine (DuckDB, a dev-only dependency) re-runs the rigorous queries against
-the same constructed truth, so the SQL is checked by an engine the project does not ship.
+The rigorous queries run against the same constructed truth in both SQLite and DuckDB.
 A shadow-mode evaluation (`scripts/evaluate.py`, results in `docs/EVALUATION.md`) runs
 the protocol on plan-built datasets and counts false accepts: 400 runs, every dispute
 caught and resolved, **0 accepted wrong answers** (95% upper bound 0.75%).
@@ -440,8 +443,8 @@ Stated plainly, because an honest demo beats a polished claim:
    (SQL engine vs a Python row walk with no joins), but not independently sourced.
 3. **Two dataset shapes ship** (warehouse: revenue, order count, AOV, refund rate; SaaS:
    MRR from a subscription history), with user-declared JSON metric contracts for new
-   schemas (including `ratio` and `difference` derived metrics). When `duckdb` is
-   installed (it is in `.[dev]`), the SQL method, table-read checks and challenge copies
+   schemas (including `ratio` and `difference` derived metrics). The SQL method,
+   table-read checks and challenge copies
    run by default in a hash-keyed read-only DuckDB database (`crosscheck benchmark`
    measures 3.1 s / 338 MB vs 31.1 s / 457 MB SQLite on 50k orders).
    `CROSSCHECK_POSTGRES_DSN` runs the same pushdown inside a live PostgreSQL database
@@ -498,8 +501,8 @@ Stated because the protocol's value depends on knowing its edges:
   HMAC by default, Ed25519 when an Ed25519 key is configured.
 - **A compromised host or dataset.** The hash chain detects edits, not a full rewrite
   by someone who controls the store.
-- **Scale.** The default path holds the whole dataset in memory; `docs/SCALE.md`
-  measures it (50k orders -> 13.7 s / 438 MB). The optional DuckDB pushdown path
+- **Scale.** The SQLite path holds the whole dataset in memory; `docs/SCALE.md`
+  measures it (50k orders -> 13.7 s / 438 MB). The default DuckDB pushdown path
   runs SQL, challenge copies and built-in independent recomputation in the
   database (2.18 s / 304 MB), avoiding per-probe Python snapshots; one baseline
   snapshot is still materialised to hash the recompute artifact.

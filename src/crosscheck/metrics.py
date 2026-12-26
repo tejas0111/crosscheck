@@ -141,22 +141,22 @@ def custom_metrics() -> tuple[MetricDefinition, ...]:
 def _rebuild_packs() -> None:
     global PACKS
     base: list[MetricPack] = [WAREHOUSE_PACK, SAAS_PACK]
-    seen: set[str] = set()
+    declared: dict[str | frozenset[str], list[MetricDefinition]] = {}
     for definition in _CUSTOM.values():
         if definition.pack_name or definition.requires:
-            name = definition.pack_name or f"declared_{definition.name}"
-            if name in seen:
-                continue
-            seen.add(name)
-            base.append(
-                MetricPack(
-                    name=name,
-                    requires=definition.requires or definition.tables,
-                    metrics=(definition.name,),
-                    default_metric=definition.name,
-                    description=f"Declared metric {definition.label}.",
-                )
+            key = definition.pack_name or definition.requires
+            declared.setdefault(key, []).append(definition)
+    for group in declared.values():
+        first = group[0]
+        base.append(
+            MetricPack(
+                name=first.pack_name or f"declared_{first.name}",
+                requires=first.requires or first.tables,
+                metrics=tuple(d.name for d in group),
+                default_metric=first.name,
+                description=f"Declared metric {first.label}.",
             )
+        )
     rebuilt: list[MetricPack] = []
     for pack in base:
         added = tuple(

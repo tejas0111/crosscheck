@@ -43,6 +43,9 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_DB` | `crosscheck.db` | SQLite file for runs, events, artifacts, receipts |
 | `CROSSCHECK_DATASET` | `data/demo` | Seed dataset directory (CSV) |
 | `CROSSCHECK_DATA_DIR` | `var` | Uploaded datasets live in `var/datasets` |
+| `CROSSCHECK_AUTO_DUCKDB` | `1` | Set to `0` to disable automatic DuckDB materialization |
+| `CROSSCHECK_DUCKDB` | empty | Existing DuckDB warehouse to open read-only |
+| `CROSSCHECK_POSTGRES_DSN` | empty | Optional [PostgreSQL backend](POSTGRES.md) |
 | `CROSSCHECK_WEB` | `web` | Static console/docs directory |
 | `CROSSCHECK_MODEL_BASE_URL` | empty | Any OpenAI-compatible endpoint; empty = offline policy |
 | `CROSSCHECK_MODEL_API_KEY` | empty | Never logged |
@@ -55,6 +58,12 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_MAX_TOOL_CALLS` | `24` | Per run |
 | `CROSSCHECK_MAX_TOKENS` | `60000` | Per run |
 | `CROSSCHECK_MAX_WALL_SECONDS` | `120` | Per run |
+
+DuckDB is a core dependency. By default, the CLI and API materialize each dataset
+under `CROSSCHECK_DATA_DIR/duckdb/<dataset_sha256>.duckdb` and open the file
+read-only to run SQL and randomized challenge copies. Use `--sqlite` on the CLI
+or set `CROSSCHECK_AUTO_DUCKDB=0` to opt out. If DuckDB cannot be imported,
+automatic execution falls back to SQLite transparently.
 
 ## Team access
 
@@ -78,8 +87,7 @@ direct runs use `CROSSCHECK_ACTOR` when set.
 ## Persistence and backup
 
 `POST /api/datasets` accepts CSV and Parquet (`.parquet` or `.pq`) together, one
-file per table name. Install the `duckdb` extra (`pip install '.[duckdb]'`) for
-Parquet uploads. The warehouse stores validated tables as CSV in either case.
+file per table name. The warehouse stores validated tables as CSV in either case.
 
 Everything that matters is in the SQLite file (`CROSSCHECK_DB`) plus uploaded datasets
 under `CROSSCHECK_DATA_DIR/datasets`. Back up both:

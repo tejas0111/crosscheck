@@ -193,10 +193,21 @@ class Planner(Agent):
             )
         filters = parse_filters(stripped, default_year, reference_date)
         _check_point_in_time(filters, pack.name)
-        table = "orders" if pack.name == "warehouse" else "accounts"
+        dataset = self.toolbox.dataset
+        if pack.name == "warehouse":
+            table = "orders"
+        elif pack.name == "saas":
+            table = "accounts"
+        else:
+            tables = dataset.table_names
+            preferred = sorted(tables, key=lambda name: name not in pack.requires)
+            table = next(
+                (name for name in preferred if dimension in dataset.columns_for(name)),
+                tables[0],
+            )
         present = {
             str(row.get(dimension))
-            for row in self.toolbox.dataset.table(table)
+            for row in dataset.table(table)
             if row.get(dimension)
         }
         default_domain = (

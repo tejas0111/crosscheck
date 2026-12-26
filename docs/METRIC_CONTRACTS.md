@@ -12,6 +12,33 @@ CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
 Or call `crosscheck.metric_contracts.load_contracts(path)` before starting an
 `Orchestrator`. The same contracts load in the CLI, API, MCP server and SDK.
 
+## Try it
+
+From the repository root with the virtual environment active, run the bundled
+24-ticket sample:
+
+```bash
+CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json crosscheck run "How many open tickets in Q3 for enterprise customers?" --dataset data/tickets-demo
+```
+
+The CLI prints `Verified answer: 4 tickets` for July 1 through September 30,
+2026. Contracts in one file that require the same tables coalesce into one pack,
+so both declared metrics are reachable without editing the file:
+
+```bash
+CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json crosscheck run "What were the support hours in Q3 for smb customers?" --dataset data/tickets-demo
+# Verified answer: 8.50 hours
+
+CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json crosscheck run "How many open tickets by segment in Q3?" --dataset data/tickets-demo
+# three verified parts: enterprise 4, midmarket 3, smb 2
+
+CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json crosscheck run "Which segment had the highest open tickets in Q3?" --dataset data/tickets-demo
+# ranking: 1. enterprise 4.00, 2. midmarket 3.00, 3. smb 2.00
+```
+
+Grouped and ranking decompositions pick a table that actually carries the
+dimension column, so they work on declared schemas too (`tests/test_declared_packs.py`).
+
 ## Contract fields
 
 | Field | Meaning |

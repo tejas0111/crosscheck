@@ -4961,6 +4961,33 @@ every skill used.
   focused judge panel or targeted UX/docs pass; user-only steps remain public
   repo, hosted video, model API key, Devpost submit.
 
+## Loops 322-324 - DuckDB core dependency; tickets third-schema demo; declared pack fixes
+
+- **STOP check:** no STOP file; the loop continues.
+- **DuckDB core dependency (astra):** `duckdb>=1` moved into
+  `[project].dependencies` (extras kept for compatibility); README/DUCKDB/
+  DEPLOYMENT state the columnar pushdown is the default for every `pip install .`
+  with `--sqlite`/`CROSSCHECK_AUTO_DUCKDB=0` as explicit opt-outs. This answers
+  the recurring "default install is slow in-memory SQLite" judge objection.
+- **Third-schema demo (astra):** shipped deterministic `data/tickets-demo/tickets.csv`
+  (24 tickets, Q2/Q3) + `config/metrics.example.json` contracts: verified
+  `4 tickets` for "How many open tickets in Q3 for enterprise customers?",
+  `8.50 hours` for support hours on SMB, plus grouped/ranking proof. README and
+  docs/METRIC_CONTRACTS.md show copy-paste commands.
+- **Real bugs found and fixed (astra):**
+  1. Declared contracts sharing `requires` tables produced separate packs so
+     only the first metric was reachable; `_rebuild_packs` now coalesces by
+     explicit pack name or shared requirements, preserving registration order.
+  2. Grouped/ranking plans crashed on custom packs (`KeyError: 'accounts'`);
+     planner now selects a dataset table that actually carries the dimension
+     column. Verified grouped open tickets: enterprise 4, midmarket 3, smb 2;
+     ranking top = enterprise 4.0.
+- **Evidence:** 732 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  32/32 references; docs/counts updated.
+- **Next cycle target:** checkpoint 8 at cycle 350 (drafting); fresh 3-judge
+  panel after next commit; user-only steps remain public repo, hosted video,
+  model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

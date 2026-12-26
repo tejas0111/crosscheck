@@ -1,11 +1,12 @@
 # DuckDB pushdown backend
 
-**Automatic by default.** When the optional `duckdb` dependency is installed (it
-is part of `.[dev]`), the CLI and API materialize any dataset into a hash-keyed
+**DuckDB is a core dependency.** A plain `pip install .` includes it. By
+default, the CLI and API materialize the dataset into a hash-keyed
 database under `var/duckdb/<dataset_sha256>.duckdb` and execute the SQL method,
 its table-read checks and challenge copies inside **read-only DuckDB** instead of
 loading every table into Python and copying it into in-memory SQLite. Opt out
-with `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`. Set
+with `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`. If DuckDB cannot be imported,
+automatic execution falls back to SQLite transparently. Set
 `CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` to point at an existing warehouse
 instead of materializing one.
 
@@ -73,8 +74,5 @@ peak RSS and receipt verification for each backend):
 # add --postgres-dsn postgresql:///... to include a live PostgreSQL run
 ```
 
-DuckDB is used automatically whenever the dependency is importable and neither
-Postgres is configured nor `--sqlite` / `CROSSCHECK_AUTO_DUCKDB=0` is set. On a
-dev-only install (`pip install -e ".[dev]"`) DuckDB is present; a minimal install
-(`pip install -e .`) without the optional dependency falls back to SQLite
-transparently.
+The optional [PostgreSQL backend](POSTGRES.md) takes precedence over automatic
+DuckDB materialization when configured.
