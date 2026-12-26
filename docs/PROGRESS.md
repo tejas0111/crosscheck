@@ -6095,10 +6095,16 @@ every skill used.
   (`test_events.py::test_concurrent_process_appends…`). Raised `EventStore.append`
   to 300 attempts with short capped jittered backoff; repeated local concurrency runs
   pass. Pushed for final CI.
-- **Next:** confirm final CI tests 3.11/3.12 + Docker and Pages for the retry fix,
-  regenerate `/data/workspace/crosscheck.bundle` (removed temporarily for disk
-  space), browser-check final Pages/live; report user-only blockers (YouTube/Vimeo
-  upload, durable host, final Devpost click).
+- **Round-125 follow-up (`afde6b0`):** landing interactive CTAs now route to the
+  live console/tamper lab directly (hero "Try to forge a receipt",
+  "Open in live console" for both scenes, footer live console, CTA buttons);
+  fan-out section explicitly separates the offline-policy walkthrough dispute
+  from the live free-model first-pass acceptance and no longer ships a "Run the
+  dispute" button that lands on a static page. Pages build/tests pass.
+- **Next:** confirm final CI tests 3.11/3.12 + Docker and Pages for `afde6b0`,
+  regenerate `/data/workspace/crosscheck.bundle`, browser-check final Pages/live;
+  report user-only blockers (YouTube/Vimeo upload, durable host, final Devpost
+  click).
 
 ## Next
 
