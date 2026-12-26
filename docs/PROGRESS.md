@@ -5163,6 +5163,31 @@ every skill used.
 - **Next cycle target:** checkpoint 8 at cycle 350; next panel round; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loops 343-344 - panel round 110 on refreshed docs/QA build
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 110** (free router, `a400853`):
+  - sponsor **9 / 8 / 9 / 8 = 8.60** (their written rank estimate ~72nd
+    percentile despite high scores); verified verify.sh 6/6, refund-rate
+    receipt, tickets demo, POST /api/verify, online demo, oracle verify-all.
+  - veteran **9 / 8 / 7 / 9 = 8.25** (top 10–15%); confirmed 785 tests/94%,
+    contract kill list, measured load/scale, full multi-part/console surface.
+  - skeptic **8 / 7.5 / 7 / 8 = 7.63** (reported ~7.3; rank ~15–25%); tested
+    natural phrasing, tickets demo, verify-all, receipts.
+  - Panel mean **8.16**.
+- **Recurring flaws (unchanged, structural/user-gated):** same-author method
+  semantics with operator-supplied oracle, offline-policy demo because no real
+  model key is available, limited metric/warehouse connector surface, public
+  repo/video/durable hosting awaiting user action.
+- **Note:** `crosscheck verify-all` on the dev database reports historical
+  receipts created under older definitions/oracle environments as failing
+  (657 stored receipts accumulated during development; current release
+  receipts verify). Consider pruning dev DB before final packaging; not part
+  of repo deliverables.
+- **Next cycle target:** checkpoint 8 at cycle 350; continue loop until
+  deadline/STOP; user-only steps remain public repo, hosted video, model API
+  key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
