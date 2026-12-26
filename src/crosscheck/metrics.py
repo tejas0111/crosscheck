@@ -182,6 +182,28 @@ def metric_unit(name: str) -> str:
     return BUILTIN_UNITS.get(name, "")
 
 
+def metric_catalog_entry(name: str) -> dict[str, Any]:
+    """Describe a metric for prompts and self-serve API responses."""
+    definition = custom_metric(name)
+    if definition is None:
+        return {
+            "name": name,
+            "label": metric_label(name),
+            "unit": metric_unit(name),
+            "keywords": [],
+            "statuses": [],
+            "custom": False,
+        }
+    return {
+        "name": definition.name,
+        "label": definition.label,
+        "unit": definition.unit,
+        "keywords": list(definition.keywords),
+        "statuses": list(definition.statuses),
+        "custom": True,
+    }
+
+
 def pack_for(tables: Iterable[str]) -> MetricPack:
     table_set = set(tables)
     for pack in PACKS:

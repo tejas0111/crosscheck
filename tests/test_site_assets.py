@@ -304,3 +304,16 @@ def test_landing_scenes_and_console_ledger_chip_are_wired():
     assert "CROSSCHECK_METRIC_CONTRACTS: config/metrics.example.json" in compose
     dockerfile = (ROOT / "Dockerfile").read_text()
     assert "COPY config ./config" in dockerfile
+
+
+def test_console_self_serve_metric_contract_controls():
+    html = (ROOT / "web/console.html").read_text()
+    js = (ROOT / "web/assets/console.js").read_text()
+    for needle in ('id="contract-upload"', 'id="dc-file"', 'id="dc-register"', 'id="dc-status"'):
+        assert needle in html
+    assert "/api/metrics/contracts" in js
+    assert "registerContract" in js and "loadDatasets()" in js
+    example = ROOT / "web/assets/metrics.example.json"
+    assert example.is_file()
+    assert json.loads(example.read_text())["metrics"]
+    assert example.read_text() == (ROOT / "config/metrics.example.json").read_text()

@@ -672,6 +672,48 @@ async function uploadDataset() {
   }
 }
 
+async function registerContract() {
+  const files = $("#dc-file").files;
+  if (!files.length) {
+    showError("Choose a metric contract JSON file first.");
+    return;
+  }
+  let payload;
+  try {
+    payload = JSON.parse(await files[0].text());
+  } catch {
+    showError("That contract file is not valid JSON.");
+    return;
+  }
+  const status = $("#dc-status");
+  $("#dc-register").disabled = true;
+  status.textContent = "Registering...";
+  try {
+    const response = await fetch("/api/metrics/contracts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      status.textContent = "";
+      showError(
+        typeof body.detail === "string"
+          ? body.detail
+          : `Contract rejected (HTTP ${response.status}).`,
+      );
+      return;
+    }
+    const names = (body.registered || []).join(", ");
+    $("#dc-file").value = "";
+    status.textContent = `Registered ${names}. Upload matching CSVs, then ask.`;
+    showError(`Metric contract registered: ${names}.`, true);
+    await loadDatasets();
+  } finally {
+    $("#dc-register").disabled = false;
+  }
+}
+
 async function startRun(question) {
   $("#run").disabled = true;
   state.partsRetries = 0;
@@ -740,6 +782,7 @@ async function boot() {
   await loadModelMode();
   await loadDatasets(params.get("dataset") || undefined);
   $("#ds-upload").addEventListener("click", uploadDataset);
+  $("#dc-register").addEventListener("click", registerContract);
   $("#dataset").addEventListener("change", () => showDatasetInfo(datasetIndex[$("#dataset").value]));
   const replayId = params.get("run");
   if (replayId) {

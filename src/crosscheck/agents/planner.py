@@ -369,9 +369,14 @@ class Planner(Agent):
                     raise UnsupportedDataset("no metric pack supports this dataset")
                 default_year = _default_year(dataset)
                 reference_date = dataset_reference_date(dataset)
+                from ..metrics import metric_catalog_entry
+
+                catalog = [metric_catalog_entry(name) for name in pack.metrics]
                 plan = self._ask(
                     Plan,
-                    planner_system(schema, pack.metrics, default_year, reference_date),
+                    planner_system(
+                        schema, pack.metrics, default_year, reference_date, catalog
+                    ),
                     planner_user(question),
                 )
                 # A model's plan gets no more authority than the offline parser:

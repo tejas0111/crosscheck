@@ -109,6 +109,20 @@
                 <button type="button" class="btn small ghost" id="ds-upload">Upload</button>
               </div>
             </details>
+            <details class="upload" id="contract-upload">
+              <summary>Define a metric</summary>
+              <div class="upload-body">
+                <p class="small muted" style="flex-basis: 100%; margin: 0">
+                  No built-in metric for your tables? Register a JSON metric contract
+                  (SQL template + independent row walk), then upload matching CSVs.
+                  <a href="/assets/metrics.example.json" download>Example contract</a> &middot;
+                  <a href="https://github.com/tejas0111/crosscheck/blob/master/docs/METRIC_CONTRACTS.md">Schema</a>
+                </p>
+                <input id="dc-file" type="file" accept=".json,application/json" aria-label="Metric contract JSON" />
+                <button type="button" class="btn small ghost" id="dc-register">Register contract</button>
+                <span id="dc-status" class="small muted" role="status"></span>
+              </div>
+            </details>
           </div>
           <p class="error" id="ask-error" role="alert" hidden></p>
           <label for="q">Ask the data</label>

@@ -148,6 +148,22 @@ class SealReceiptOut(BaseModel):
     receipt: Receipt
 
 
+class MetricContractOut(BaseModel):
+    name: str
+    label: str
+    unit: str
+    requires: list[str]
+    keywords: list[str]
+
+
+class MetricContractsOut(BaseModel):
+    metrics: list[MetricContractOut]
+
+
+class MetricContractRegisteredOut(MetricContractsOut):
+    registered: list[str]
+
+
 class ResumeOut(BaseModel):
     run_id: str
     status: str
@@ -173,6 +189,9 @@ __all__ = [
     "VerifyBatchIn",
     "VerifyBatchOut",
     "VerifyOut",
+    "MetricContractOut",
+    "MetricContractsOut",
+    "MetricContractRegisteredOut",
     "VerifyReceiptIn",
     "VerifyReceiptOut",
 ]

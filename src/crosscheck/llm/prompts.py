@@ -28,6 +28,7 @@ def planner_system(
     metrics: tuple[str, ...] = (),
     default_year: int | None = None,
     reference_date: str | None = None,
+    catalog: list[dict[str, Any]] | None = None,
 ) -> str:
     verifiable = (
         f" The dataset can verify these metrics: {', '.join(metrics)}; every "
@@ -37,23 +38,39 @@ def planner_system(
     )
     rules = (
         " Rules: (1) If the question asks for ONE metric, return exactly ONE "
-        "sub-question. (2) 'net revenue', 'revenue' and 'sales' all map to the metric "
-        "'revenue' (the metric already subtracts refunds); never split net revenue into "
-        "revenue and refund_rate. (3) Copy the user's question into "
-        "sub_questions[0].question. (4) filters keys are only segment, region, status, "
-        "start and end; dates are ISO YYYY-MM-DD; never use a 'quarter' or 'year' key."
-        if "revenue" in metrics
-        else " Rules: return one sub-question per metric asked; never invent filters."
+        "sub-question. (2) Copy the user's question into sub_questions[0].question. "
+        "(3) filters keys are ONLY segment, region, status, start and end; dates are "
+        "ISO YYYY-MM-DD strings. Never use 'quarter', 'year', 'created_at' or other "
+        "keys. (4) A quarter becomes start and end dates for that quarter (Q3 = July 1 "
+        "to September 30; use the default year when the question gives none). (5) Add "
+        "a status filter only when the question states that status word; never invent "
+        "filters not present in the question."
     )
+    if "revenue" in metrics:
+        rules += (
+            " (6) 'net revenue', 'revenue' and 'sales' all map to the metric 'revenue' "
+            "(the metric already subtracts refunds); never split net revenue into "
+            "revenue and refund_rate."
+        )
     hint = ""
     if default_year is not None:
         hint += f" Default year for a bare quarter: {default_year}."
     if reference_date:
         hint += f" Dataset reference date: {reference_date}."
+    catalog_hint = ""
+    if catalog:
+        catalog_hint = (
+            " Metric catalog: "
+            + json.dumps(catalog, separators=(",", ":"))
+            + ". Use the exact metric name whose keywords or label appear in the question; "
+            "never substitute a similar-sounding metric. For a custom metric, include a "
+            "filter key only when the question states that word/value (e.g. status only "
+            "when the question says open/closed or lists it in statuses)."
+        )
     return (
         "You are the Planner in Crosscheck, a verification-first multi-agent system. "
         "Split the user's question into the smallest set of independently checkable "
-        f"sub-questions. Tables: {schema}.{verifiable}{hint}{rules} "
+        f"sub-questions. Tables: {schema}.{verifiable}{hint}{catalog_hint}{rules} "
         "Do not answer the question. " + SAFETY
     )
 
@@ -94,8 +111,18 @@ _METRIC_RULES = {
 }
 
 
-def analyst_system(schema: str, metric: str = "") -> str:
+def analyst_system(
+    schema: str, metric: str = "", definition_info: dict[str, Any] | None = None
+) -> str:
     rule = _METRIC_RULES.get(metric, "")
+    if definition_info:
+        rule += (
+            f" Declared metric {definition_info['name']}: label "
+            f"{definition_info['label']!r}, unit {definition_info['unit']!r}, statuses "
+            f"{definition_info['statuses']}. Compute exactly this declared metric with "
+            "only the supplied Filters; never add a status, segment, region or date "
+            "filter the question did not state."
+        )
     return (
         "You are the Analyst in Crosscheck. You write ONE read-only SQLite query that "
         "answers the sub-question, run it, and state the resulting number as a claim. "

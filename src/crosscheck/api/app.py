@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import threading
 import uuid
 from collections.abc import AsyncIterator
@@ -11,7 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import (
     FileResponse,
     JSONResponse,
@@ -25,7 +26,8 @@ from pydantic import BaseModel, Field
 from ..config import Settings
 from ..dataset import Dataset
 from ..events import EventStore
-from ..metrics import UnsupportedDataset, pack_for
+from ..metric_contracts import ContractError, load_contracts, register_contracts
+from ..metrics import UnsupportedDataset, custom_metrics, pack_for
 from ..models import Event, Receipt, RunStatus, sha256_text
 from ..orchestrator import Orchestrator, RunOutcome
 from ..receipts import Check, verify_receipt
@@ -38,6 +40,8 @@ from .schemas import (
     DemoDatasetOut,
     ErrorOut,
     HealthOut,
+    MetricContractRegisteredOut,
+    MetricContractsOut,
     ResumeOut,
     RunCreatedOut,
     RunDetailOut,
@@ -164,6 +168,13 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings()
     tokens = settings.parsed_tokens()
+    contracts_path = Path(settings.data_dir) / "metric_contracts.json"
+    if contracts_path.is_file():
+        try:
+            load_contracts(contracts_path)
+        except ContractError as exc:
+            raise RuntimeError(f"saved metric contracts are invalid: {exc}") from exc
+    contract_lock = threading.Lock()
     events = events or EventStore(settings.db_path)
     runs = runs or RunStore(settings.db_path)
     warehouse = warehouse or default_warehouse(settings)
@@ -289,6 +300,70 @@ def create_app(
         if not target.exists():
             raise HTTPException(status_code=404)
         return FileResponse(target)
+
+    # -- metric contracts ------------------------------------------------------
+    def _contract_catalog() -> list[dict[str, Any]]:
+        return [
+            {
+                "name": definition.name,
+                "label": definition.label,
+                "unit": definition.unit,
+                "requires": sorted(definition.tables),
+                "keywords": list(definition.keywords),
+            }
+            for definition in custom_metrics()
+        ]
+
+    @app.get("/api/metrics/contracts", response_model=MetricContractsOut)
+    def list_metric_contracts() -> dict[str, Any]:
+        return {"metrics": _contract_catalog()}
+
+    @app.post(
+        "/api/metrics/contracts",
+        status_code=201,
+        response_model=MetricContractRegisteredOut,
+        responses=MUTATION_ERRORS,
+    )
+    def add_metric_contract(
+        payload: dict[str, Any] = Body(...),  # noqa: B008 - FastAPI dependency pattern
+    ) -> dict[str, Any]:
+        """Declare a metric pair (SQL template + independent row walk) at runtime."""
+        try:
+            with contract_lock:
+                names = register_contracts(payload)
+                merged: dict[str, dict[str, Any]] = {}
+                if contracts_path.is_file():
+                    try:
+                        previous = json.loads(contracts_path.read_text(encoding="utf-8"))
+                        merged = {
+                            item["name"]: item
+                            for item in previous.get("metrics", [])
+                            if isinstance(item, dict) and isinstance(item.get("name"), str)
+                        }
+                    except (OSError, json.JSONDecodeError) as exc:
+                        raise HTTPException(
+                            status_code=500,
+                            detail=f"saved metric contract file is unreadable: {exc}",
+                        ) from exc
+                for item in payload["metrics"]:
+                    merged[item["name"]] = item
+                contracts_path.parent.mkdir(parents=True, exist_ok=True)
+                temp = contracts_path.with_name(f".{contracts_path.name}.{uuid.uuid4().hex}.tmp")
+                try:
+                    temp.write_text(
+                        json.dumps(
+                            {"metrics": [merged[name] for name in sorted(merged)]},
+                            indent=2,
+                        )
+                        + "\n",
+                        encoding="utf-8",
+                    )
+                    temp.replace(contracts_path)
+                finally:
+                    temp.unlink(missing_ok=True)
+        except ContractError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"registered": names, "metrics": _contract_catalog()}
 
     # -- datasets --------------------------------------------------------------
     def _with_metrics(info: Any) -> dict[str, Any]:

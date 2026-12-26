@@ -56,6 +56,26 @@ Note: the free-model quota of the originally configured OpenRouter key was exhau
 free OpenAI-compatible provider. Free-tier availability is not guaranteed; use your own
 free model/key if needed. The protocol checks are provider-independent.
 
+## Self-serve metric contract + uploaded CSV, verified live (26 Dec 2026)
+
+The review deployment keeps `CROSSCHECK_ALLOW_LOCAL_DATASETS=1` on its disposable
+sandbox, so the whole workflow runs from the console's **Define a metric** and **Upload
+CSVs** controls (or the API):
+
+1. `POST /api/metrics/contracts` registered `live_deals` (table `deals`, SQL count
+   template + independent row walk; keyword `live deals`; statuses `open`, `won`).
+2. `POST /api/datasets` uploaded `deals.csv` as dataset `live-deals-demo` and returned
+   `metrics: ["live_deals"]`.
+3. Live free-model run `run_03cdbb459692` answered *"How many live deals in Q3 for
+   enterprise customers?"* with **2 deals**, `model_mode: online`, accepted on attempt 1.
+   `POST /api/runs/run_03cdbb459692/verify` → `ok: true`, **20/20** checks,
+   `provenance_checked: true` (the planner and analyst prompts now carry the declared
+   metric catalog/keywords/statuses and the universal filter-key rules; the model's plan
+   is still checked against the deterministic intent parser before it runs).
+4. Receipts for declared metrics carry the same Ed25519 signature and challenge-copy
+   derivation checks as the built-ins. The durable deployment should use
+   `CROSSCHECK_API_TOKEN` instead of allowing anonymous local dataset changes.
+
 ## Scripted loopback simulation (not a real LLM)
 
 `scripts/online_demo.py` exercises the HTTP gateway without any provider account or API

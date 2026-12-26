@@ -114,6 +114,37 @@ independent-recompute binding at acceptance and in `verify_receipt`, and the
 tamper-evident event log. See `tests/test_metric_contracts_config.py` for a
 complete third-party schema run (`tickets`) end to end.
 
+## Register a contract at runtime (console or API)
+
+The console has a **Define a metric** control next to **Upload CSVs**. Choose a contract
+JSON file (same shape as `config/metrics.example.json`, downloadable from
+`/assets/metrics.example.json`), press **Register contract**, then upload the matching
+CSVs and ask a question. No restart or environment variable is needed.
+
+The same operation is one HTTP call:
+
+```bash
+curl -sS -X POST http://localhost:8000/api/metrics/contracts \
+  -H 'Content-Type: application/json' \
+  --data @config/metrics.example.json
+# {"registered":["open_tickets","support_hours"],"metrics":[...]}
+```
+
+- `GET /api/metrics/contracts` lists the active declared contracts (name, label, unit,
+  required tables, keywords).
+- Contracts are validated by the same code as file loading (safe SQL template, closed
+  filter vocabulary, bounded row-walk). Invalid input returns `422` with the reason and
+  is not saved.
+- Registered contracts persist to `<CROSSCHECK_DATA_DIR or var>/metric_contracts.json`
+  and are reloaded at startup, so `verify`/receipt re-checks still know the metric.
+- Mutation gating matches dataset uploads: on a public deployment require
+  `CROSSCHECK_API_TOKEN`/scoped admin token; on a trusted local/review sandbox set
+  `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`. Without either, the endpoint is `403` and nothing
+  is registered.
+- The review deployment sets `CROSSCHECK_ALLOW_LOCAL_DATASETS=1` on its disposable
+  sandbox so a reviewer can register a contract and upload CSVs live; the durable
+  deployment keeps the token gate.
+
 ## Arbitrary CSV uploads
 
 `CROSSCHECK_METRIC_CONTRACTS=/path/to/contracts.json` also unlocks arbitrary CSV

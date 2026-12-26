@@ -6121,6 +6121,41 @@ every skill used.
   the temporary instabox sandbox (`docker compose up --build` is ready); (3)
   human review and final Devpost submit click (never auto-submitted).
 
+## Loops 426-430 - self-serve metric contracts + CSV upload (live-model verified); round-125 follow-through
+
+- **STOP check:** no STOP file; deadline Dec 31 2026 07:15 PST.
+- **Goal gap addressed (round 125 utility flaw #3):** uploaded arbitrary CSVs previously
+  reported `metrics: []` and there was no in-console way to declare definitions or use
+  them live.
+- **Built:**
+  - `metric_contracts.register_contracts(body)` (refactored from file loader).
+  - `GET /api/metrics/contracts` (catalog) and `POST /api/metrics/contracts`
+    (validated, gated like dataset mutations, persisted to
+    `<data_dir>/metric_contracts.json`, reloaded at app startup).
+  - Console **Define a metric** control (`#contract-upload`, `#dc-file`,
+    `#dc-register`, `#dc-status`): upload contract JSON, register, reload dataset
+    metrics; example at `web/assets/metrics.example.json`.
+  - Planner/analyst prompts now include declared metric catalog (label/keywords/
+    statuses/unit) and universal filter-key rules (start/end ISO dates, never
+    quarter/year/created_at keys, no invented status) — prior prompt only gave the
+    detailed filter rules for revenue questions, so a live custom-metric plan failed
+    validation (`created_at: Q3`).
+  - Review sandbox env: `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`, `CROSSCHECK_DATA_DIR`
+    under `/data/home/.local/share/crosscheck-local/live-data` (keeps local repo `var/`
+    clean for tests); durable deployments keep token gate.
+- **Live proof:** registered `live_deals` contract + uploaded `deals.csv` as
+  `live-deals-demo` (`metrics: ["live_deals"]`); live free-model run
+  `run_03cdbb459692` answered "How many live deals in Q3 for enterprise customers?"
+  → **2 deals**, `model_mode: online`, attempt 1; `POST /runs/{id}/verify` → `ok: true`,
+  **20/20** checks, `provenance_checked: true`. Signed receipt verified.
+- **Tests:** new `tests/test_metric_contracts_api.py` (4 API/e2e tests + prompt catalog
+  test = 5 new) and `test_console_self_serve_metric_contract_controls` → **935 tests**.
+  Targeted contract/prompt/api/site tests pass; ruff/mypy clean.
+- **Follow-through:** interactive landing CTAs now point to live console/tamper lab;
+  Pages walkthrough badge fixed; PROGRESS sync.
+- **Next:** full verify.sh + CI/Pages, update bundle, fresh judge panel round 126 to
+  measure utility score after self-serve workflow.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

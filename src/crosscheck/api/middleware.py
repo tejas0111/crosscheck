@@ -252,7 +252,7 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                         path,
                     )
             if (
-                path.startswith("/api/datasets")
+                (path.startswith("/api/datasets") or path.startswith("/api/metrics/contracts"))
                 and method in {"POST", "PUT", "PATCH", "DELETE"}
                 and not self.api_token
                 and not self.tokens
@@ -262,9 +262,10 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                     JSONResponse(
                         {
                             "detail": (
-                                "dataset changes need CROSSCHECK_API_TOKEN "
-                                "(or CROSSCHECK_ALLOW_LOCAL_DATASETS=1 on a trusted "
-                                "local deployment)"
+                                "dataset and metric-contract changes need "
+                                "CROSSCHECK_API_TOKEN (or "
+                                "CROSSCHECK_ALLOW_LOCAL_DATASETS=1 on a trusted local "
+                                "deployment)"
                             )
                         },
                         status_code=403,

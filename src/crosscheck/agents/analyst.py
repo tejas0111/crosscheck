@@ -250,10 +250,19 @@ class Analyst(Agent):
         culprit: str | None = None,
     ) -> Proposed:
         if self.online:
+            from ..metrics import metric_catalog_entry
+
+            definition_info = metric_catalog_entry(sub_question.metric)
+
+            def system_prompt() -> str:
+                return analyst_system(
+                    self._schema(), sub_question.metric, definition_info
+                )
+
             try:
                 proposal = self._ask(
                     Proposal,
-                    analyst_system(self._schema(), sub_question.metric),
+                    system_prompt(),
                     analyst_user(sub_question.question, sub_question.filters, critique),
                 )
                 result = self.toolbox.run_sql(proposal.sql)
@@ -263,7 +272,7 @@ class Analyst(Agent):
                 try:
                     proposal = self._ask(
                         Proposal,
-                        analyst_system(self._schema(), sub_question.metric),
+                        system_prompt(),
                         analyst_user(
                             sub_question.question,
                             sub_question.filters,

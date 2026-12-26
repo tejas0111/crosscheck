@@ -227,22 +227,21 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
 _LOADED_SIGNATURES: dict[str, str] = {}
 
 
-def load_contracts(path: str | Path) -> list[str]:
-    """Load and register every metric in a contract JSON file.
+def register_contracts(body: Any) -> list[str]:
+    """Validate and register every metric in a contract JSON object.
 
-    Idempotent for the same file/definitions: re-loading identical contracts is a
-    no-op (so a CLI process can load contracts for both run and verify), while a
-    different definition under an already-registered name is rejected.
+    Idempotent for identical definitions: re-loading the same contract is a no-op
+    (so a CLI process can load contracts for both run and verify, or an operator
+    can re-post the saved file), while a different definition under an already
+    registered name is rejected. No file IO: callers may persist the object.
     """
-    file = Path(path)
-    try:
-        body = json.loads(file.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ContractError(f"cannot read metric contracts: {exc}") from exc
     if not isinstance(body, dict) or not isinstance(body.get("metrics"), list):
         raise ContractError("contract file must contain a 'metrics' list")
-    definitions = [_validate(contract) for contract in body["metrics"]]
-    for raw, definition in zip(body["metrics"], definitions, strict=True):
+    raw_metrics = body["metrics"]
+    if not raw_metrics:
+        raise ContractError("contract must declare at least one metric")
+    definitions = [_validate(contract) for contract in raw_metrics]
+    for raw, definition in zip(raw_metrics, definitions, strict=True):
         signature = json.dumps(raw, sort_keys=True, default=str)
         existing = custom_metric(definition.name)
         if existing is not None:
@@ -258,3 +257,13 @@ def load_contracts(path: str | Path) -> list[str]:
             raise ContractError(str(exc)) from exc
         _LOADED_SIGNATURES[definition.name] = signature
     return [definition.name for definition in definitions]
+
+
+def load_contracts(path: str | Path) -> list[str]:
+    """Load and register every metric in a contract JSON file."""
+    file = Path(path)
+    try:
+        body = json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ContractError(f"cannot read metric contracts: {exc}") from exc
+    return register_contracts(body)

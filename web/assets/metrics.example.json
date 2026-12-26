@@ -1,0 +1,26 @@
+{
+  "metrics": [
+    {
+      "name": "open_tickets",
+      "label": "Open tickets",
+      "unit": "tickets",
+      "requires": ["tickets"],
+      "filter_table": "tickets",
+      "first_pass_sql": "SELECT COUNT(*) AS value FROM tickets WHERE {filters}",
+      "independent": {"table": "tickets", "op": "count"},
+      "keywords": ["open tickets", "ticket count"],
+      "statuses": ["open", "closed"]
+    },
+    {
+      "name": "support_hours",
+      "label": "Support hours",
+      "unit": "hours",
+      "requires": ["tickets"],
+      "filter_table": "tickets",
+      "first_pass_sql": "SELECT ROUND(SUM(hours), 2) AS value FROM tickets WHERE {filters}",
+      "independent": {"table": "tickets", "op": "sum", "field": "hours"},
+      "keywords": ["support hours", "hours logged"],
+      "statuses": ["open", "closed"]
+    }
+  ]
+}

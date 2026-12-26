@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 929](https://img.shields.io/badge/tests-929%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 935](https://img.shields.io/badge/tests-935%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -210,7 +210,7 @@ stems become table names and the demo export has the exact same
 dataset SHA-256), a **SQLite database** (`.db`, `.sqlite`, `.sqlite3`) or a **DuckDB
 database** (`.duckdb`, `.ddb`) - an existing warehouse is read,
 without an export step.
-Uploads support both built-in packs and configured metric contracts.
+Uploads support both built-in packs and metric contracts - configured by env file **or registered at runtime** from the console's **Define a metric** control / `POST /api/metrics/contracts` (validated, persisted in `<data_dir>/metric_contracts.json`, and reloaded on restart).
 
 ## The run you will see
 
@@ -279,11 +279,14 @@ flowchart LR
 
 ## Production surface
 
-- **Dataset registry**: `POST /api/datasets` accepts CSV, Parquet or mixed uploads and returns
-  the dataset's supported metrics. Validation includes a name allowlist,
+- **Dataset registry + self-serve metrics**: `POST /api/datasets` accepts CSV, Parquet or mixed
+  uploads and returns the dataset's supported metrics. Validation includes a name allowlist,
   size and row caps, required columns, numeric/date checks and actionable 422s. With
-  `CROSSCHECK_METRIC_CONTRACTS` configured, schemas matching a declared
-  contract can be uploaded and verified without editing package code. Pick a dataset
+  `CROSSCHECK_METRIC_CONTRACTS` configured, or a contract registered at runtime from the
+  console / `POST /api/metrics/contracts` (persisted and reloaded at startup), schemas
+  matching a declared contract can be uploaded, queried and verified without editing
+  package code. `GET /api/metrics/contracts` lists active declarations; registration is
+  gated like dataset mutations (token or `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`). Pick a dataset
   in the console or via the API.
 - **Fail-closed model boundary**: by default (`CROSSCHECK_MODEL_FALLBACK=none`) a
   failed model aborts the run with no answer. Setting `CROSSCHECK_MODEL_FALLBACK=policy`
@@ -385,7 +388,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **929 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
+- **935 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
   model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the
@@ -434,7 +437,9 @@ implemented - but nothing else in the package changes. `tests/test_metric_extens
 runs a declared metric end to end.
 
 For a **new schema without any Python**, put the same declaration in a JSON contract
-and set `CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json`. A contract declares
+and set `CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json` - or register it at
+runtime in the console's **Define a metric** control / `POST /api/metrics/contracts`
+(see [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md)). A contract declares
 its tables, SQL template(s), a safe Python row-walk independent method, keywords and
 status vocabulary; it gets the same protocol, challenge-copy lineage check and
 receipt verification as the built-ins. See [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md)
@@ -552,7 +557,11 @@ Stated plainly, because an honest demo beats a polished claim:
    run by default in a hash-keyed read-only DuckDB database (`crosscheck benchmark`
    measures 3.1 s / 338 MB vs 31.1 s / 457 MB SQLite on 50k orders).
    `CROSSCHECK_POSTGRES_DSN` runs the same pushdown inside a live PostgreSQL database
-   (`docs/POSTGRES.md`); `--sqlite` forces the in-memory path.
+   (`docs/POSTGRES.md`); `--sqlite` forces the in-memory path. Contracts can be loaded
+   from env or registered at runtime from the console / `POST /api/metrics/contracts`
+   and persisted; verified live on uploaded `live-deals-demo` CSV (`run_03cdbb459692`,
+   2 deals, 20/20 with event log). The review sandbox enables local uploads/contracts on
+   its disposable instance; production should set `CROSSCHECK_API_TOKEN`.
 5. **The live URL** lives while the review sandbox runs; Docker Compose is the durable path.
 6. **Single workspace deployment.** Auth is optional; when `CROSSCHECK_API_TOKEN` is set it
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
