@@ -1,6 +1,6 @@
 # What the demo videos show - and what they do not
 
-## Hero cut (79.8 s) and short cut (66.7 s): recorded on a live free model
+## Hero cut (80.0 s) and short cut (66.7 s): recorded on a live free model
 
 `docs/demo/crosscheck-demo.mp4` and `docs/demo/crosscheck-demo-60s.mp4` were captured on
 2026-12-26 from the running service backed by a **real online model call**. The service
@@ -19,12 +19,13 @@ Two real live runs appear in the film:
 | Run | What happened | Evidence |
 | --- | --- | --- |
 | `run_31960e12fefa` | Q3 enterprise net revenue. Four live model calls (planner, analyst, verifier twice). The analyst's stated value was corrected to its SQL artifact: **$97,653.58**. The verifier re-derived the same value from 131 item rows / 20 refunds. `ACCEPTED` on attempt 1, delta $0.00. Receipt verified with `model_mode: online`. | `assets/video/shots/live-console.png`, `live-receipt.png` |
-| `run_6f8ceec3aa9c` | Q3 completed-midmarket net revenue. Live model run: both methods agree on **$93,097.63**, then the run **escalates** because the labelled certified reconciliation control total ($91,500.00) disagrees. No receipt. | `assets/video/shots/ledger-live.png` |
+| `run_df2f458bffea` | Q3 completed-midmarket net revenue. Live model run: both methods agree on **$93,097.63**, then the run **escalates** because the labelled reconciliation control total ($91,500.00) disagrees (the shipped fixture is synthetic, not a real GL). No receipt. | `assets/video/shots/ledger-live.png` |
 
 The tamper beat is the live `/verify` lab loaded with that same live receipt
 (`/verify?run=run_31960e12fefa`): the answer is edited by `+$1` (to $97,654.58) and
-re-sealed, then verification reports **REJECTED - Forgery caught: 1 of 16 checks failed**
-on `answer` (the seal check passes). See `assets/video/shots/verify-tamper.png`.
+re-sealed, then verification reports **REJECTED - Forgery caught: 2 of 17 checks failed**
+on `signature` and `answer` (the seal check passes). Hosted receipts are Ed25519-signed
+(public key `config/receipt-public-key.pem`); editing and re-sealing breaks the signature. See `assets/video/shots/verify-tamper.png`.
 
 The opening card shows only the live run's output ($97,653.58, run id, model name,
 `model_mode online`), not the earlier offline-policy demo figures. The narration for the

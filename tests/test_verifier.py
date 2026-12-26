@@ -19,6 +19,7 @@ from crosscheck.warehouse import Warehouse
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / "web" / "assets" / "sample-receipt.json"
+PUBLIC_KEY = (ROOT / "config" / "receipt-public-key.pem").read_text()
 
 
 def _sample() -> dict:
@@ -27,8 +28,10 @@ def _sample() -> dict:
 
 def test_sample_receipt_verifies_statelessly():
     receipt = Receipt.model_validate(_sample())
-    checks = verify_receipt(receipt, demo_dataset())
+    checks = verify_receipt(receipt, demo_dataset(), key=PUBLIC_KEY)
     assert checks and all(check.ok for check in checks)
+    names = {check.name for check in checks}
+    assert "signature" in names  # the hosted sample receipt is Ed25519-signed
 
 
 @pytest.fixture(scope="module")
@@ -140,3 +143,62 @@ def test_inconsistent_provenance_fields_fail_even_after_reseal(client):
         assert result["ok"] is False
         failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
         assert "provenance.fields" in failed
+
+
+def test_rewriting_attempts_and_stripping_correction_fails_the_signature(client):
+    """Round-125 bypass: set attempts=1, strip rejected steps/rulings, re-seal."""
+    forged = json.loads(json.dumps(_sample()))
+    forged["answer"]["attempts"] = 1
+    forged["rejected_steps"] = []
+    forged["rulings"] = []
+    resealed = client.post("/api/receipts/seal", json=forged).json()["receipt"]
+    result = client.post("/api/verify", json=resealed).json()
+    assert result["ok"] is False
+    failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
+    assert "signature" in failed
+
+
+def test_faking_model_mode_or_events_hash_on_a_signed_receipt_fails(client):
+    for mutate in (
+        lambda r: r.__setitem__("model_mode", "online"),
+        lambda r: r.__setitem__("events_hash", "0" * 64),
+        lambda r: r.__setitem__("run_id", "run_forged0000"),
+    ):
+        forged = json.loads(json.dumps(_sample()))
+        mutate(forged)
+        resealed = client.post("/api/receipts/seal", json=forged).json()["receipt"]
+        result = client.post("/api/verify", json=resealed).json()
+        assert result["ok"] is False
+        failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
+        assert "signature" in failed
+
+
+def test_hosted_verifier_requires_a_signature_when_signing_key_is_set(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api import create_app
+    from crosscheck.config import Settings
+    from crosscheck.warehouse import Warehouse
+
+    key = (Path("/data/home/.local/share/crosscheck-local/receipt_signing_key.pem"))
+    if not key.exists():
+        pytest.skip("hosted signing key not present in this environment")
+    app = create_app(
+        Settings(receipt_key=key.read_text()),
+        EventStore(),
+        RunStore(),
+        Warehouse(Path("data/demo"), tmp_path / "datasets"),
+    )
+    with TestClient(app) as client:
+        signed = client.post("/api/verify", json=_sample()).json()
+        assert signed["ok"] is True
+        unsigned = json.loads(json.dumps(_sample()))
+        unsigned["signature"] = ""
+        unsigned["signature_algorithm"] = ""
+        # Keep the body hash valid for an unsigned twin: recompute the seal first.
+        sealed = client.post("/api/receipts/seal", json=unsigned).json()["receipt"]
+        result = client.post("/api/verify", json=sealed).json()
+        assert result["ok"] is False
+        failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
+        assert "signature" in failed
+    app.state.manager.shutdown()

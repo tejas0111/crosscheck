@@ -32,15 +32,23 @@ def main() -> int:
         default="net revenue",
         help="pick the most recent run whose question contains this",
     )
+    parser.add_argument("--run-id", default="", help="export this exact run id")
     args = parser.parse_args()
 
     runs, events = RunStore(args.db), EventStore(args.db)
     record = next(
-        (r for r in runs.list_runs(limit=50) if args.question_contains in r["question"]),
+        (
+            r
+            for r in runs.list_runs(limit=500)
+            if (r["id"] == args.run_id if args.run_id else args.question_contains in r["question"])
+        ),
         None,
     )
     if record is None:
-        print(f"no run containing {args.question_contains!r} in {args.db}", file=sys.stderr)
+        print(
+            f"no matching run ({args.run_id or args.question_contains!r}) in {args.db}",
+            file=sys.stderr,
+        )
         return 1
     receipt = runs.get_receipt(record["id"])
     payload = {

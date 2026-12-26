@@ -26,9 +26,9 @@ DEMO = ROOT / "docs/demo"
 MAX_WORDS = 11
 
 # Measured beat durations (seconds) from the render log of the live-model cut;
-# totals match the MP4s (79.8 s hero, 66.7 s short cut, 101.2 s walkthrough).
+# totals match the MP4s (80.0 s hero, 66.7 s short cut, 101.2 s walkthrough).
 TIMELINES = {
-    "demo": [11.12, 17.77, 13.52, 10.33, 13.11, 9.08, 4.86],
+    "demo": [11.12, 17.77, 13.52, 10.33, 13.38, 9.08, 4.86],
     "walkthrough": [8.43, 14.37, 12.67, 10.13, 7.93, 8.8, 6.23, 9.17, 7.8, 8.77, 8.17, 7.97, 11.67, 4.83],
 }
 SOURCES = {"demo": BEATS, "walkthrough": BEATS_WALKTHROUGH}

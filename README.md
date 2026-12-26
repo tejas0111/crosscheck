@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 926](https://img.shields.io/badge/tests-926%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 929](https://img.shields.io/badge/tests-929%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -46,7 +46,7 @@ made four live model calls, the protocol corrected the stated claim to the SQL a
 **$97,653.58**, the verifier re-derived the same figure from 131 item rows / 20 refunds,
 and the run was `ACCEPTED` on attempt 1 with **delta $0.00** and a verified receipt
 (`POST /api/runs/run_31960e12fefa/verify` → `ok: true`). Loading that receipt in the
-tamper lab and adding `$1` (re-sealed) is rejected: 1 of 16 checks fails on `answer`.
+tamper lab and adding `$1` (re-sealed) is rejected: 2 of 17 checks fail (`signature` and `answer`).
 
 - **Committed evidence:** [`web/assets/demo-run.json`](web/assets/demo-run.json) (full
   exported run, events and receipt) · [`docs/demo/NOTES.md`](docs/demo/NOTES.md) ·
@@ -54,7 +54,7 @@ tamper lab and adding `$1` (re-sealed) is rejected: 1 of 16 checks fails on `ans
 - **Pages replay:** [tejas0111.github.io/crosscheck](https://tejas0111.github.io/crosscheck/demo/)
   replays this run statically. The temporary live console sits at
   [`/console`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console).
-- **In the film:** the 79.8-second hero cut (`docs/demo/crosscheck-demo.mp4`) opens on
+- **In the film:** the 80.0-second hero cut (`docs/demo/crosscheck-demo.mp4`) opens on
   this live run and carries the badge `LIVE FREE MODEL - BEAM-CONTRIBUTOR - MODEL_MODE ONLINE`.
   The 3-minute technical walkthrough was recorded earlier under the offline policy and
   keeps its `OFFLINE POLICY - NO MODEL KEY` badge.
@@ -66,12 +66,12 @@ tamper lab and adding `$1` (re-sealed) is rejected: 1 of 16 checks fails on `ans
 Open [`/verify`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify) on the
 running service (or read the [Pages verifier notes](https://tejas0111.github.io/crosscheck/verify/)).
 By default it loads the sample offline-policy receipt and verifies it statelessly
-(**24/24 checks passed**); [`/verify?run=run_31960e12fefa`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa)
-loads the live free-model receipt (**16/16**). Press **Edit
+(**25/25 checks passed**, signature included); [`/verify?run=run_31960e12fefa`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa)
+loads the live free-model receipt (**17/17**, Ed25519-signed). Press **Edit
 the answer (+$1)**: the page recomputes the seal (a checksum everyone can compute), then
 re-executes the SQL and the independent recompute against the dataset hash. The seal
 passes and **one check fails** on `answer`: `97,654.58 vs evidence 97,653.58`
-(23/24 on the sample; 15/16 on the live receipt). **Restore the real receipt** returns
+(23/25 on the sample; 15/17 on the live receipt - both `signature` and `answer` fail). **Restore the real receipt** returns
 to verified.
 
 ## Who pays
@@ -385,7 +385,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **926 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
+- **929 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
   model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the
@@ -530,13 +530,16 @@ Stated plainly, because an honest demo beats a polished claim:
    quotas are outside our control.
 2. **What a receipt proves - and what it does not.** Re-verification re-executes both
    accepted methods and every rejected step against the dataset, binds the question to the
-   metric/filters, and requires `attempts`, rejected steps and rulings to agree (a forger
-   cannot strip the rejected attempt and re-seal). A portable receipt with no event log
-   proves the answer and methods, not *who* produced them: `model_mode`/`assurance` are
-   sealed claims flagged `provenance_checked: false` in `/api/verify`; verifying against
-   the stored run (`/api/runs/{id}/verify` or `crosscheck verify --db`) checks the event
-   hash chain and model provenance. Signatures are optional (`CROSSCHECK_RECEIPT_KEY`);
-   without one the seal is a checksum, so the real defence is re-execution.
+   metric/filters, and requires `attempts`, rejected steps and rulings to agree. Receipts
+   served by the live workspace are **Ed25519-signed** (public key:
+   `config/receipt-public-key.pem`): editing the body, stripping the rejected attempt,
+   lowering `attempts`, changing `run_id`/`events_hash` or faking `model_mode` and
+   re-sealing breaks the `signature` check. Unsigned receipts (local offline runs) verify
+   only the data + methods; `model_mode`/`assurance` are sealed claims flagged
+   `provenance_checked: false` in `/api/verify`. Verifying against the stored run
+   (`/api/runs/{id}/verify` or `crosscheck verify --db`) also checks the event hash chain
+   and model provenance. For unsigned receipts the seal is only a checksum, so the real
+   defence is re-execution.
 3. **Both methods were written by the same author.** They are structurally independent -
    the agent's SQL is checked against a canonical recompute (a Python row walk with no
    joins on SQLite and for custom metrics; a separate aggregation query in DuckDB for
@@ -587,7 +590,7 @@ Stated because the protocol's value depends on knowing its edges:
   a sealed `assurance` field distinguishing `same-snapshot` from
   `independent-source` verification (`scripts/verify.sh` exercises the oracle path
   with a clearly labelled reformatted demo fixture, not an external GL), and
-  `CROSSCHECK_RECONCILIATION` to a JSON file of certified GL/ledger totals keyed
+  `CROSSCHECK_RECONCILIATION` to a JSON file of operator-supplied GL/ledger control totals keyed
   by dataset hash, metric and filters: a matching total that disagrees with the
   answer makes the run escalate without a receipt, and `verify_receipt` (CLI,
   API, MCP) fails the `reconciliation.external` check. No such external oracle is

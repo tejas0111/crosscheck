@@ -167,6 +167,6 @@
   "assurance": "same-snapshot",
   "model_derivation": {},
   "receipt_hash": "4868a21ddaea5a9b1202c8aee4d50fb4bc2ca0849e5db1090b967d05926b061f",
-  "signature": "",
-  "signature_algorithm": ""
+  "signature": "JrWzhu4jgbsDg6uQ/FpRKOVCi/oO2mmxBj+wpwSScz56dvcpkDUeEjiKjX/vmeJCay8FDIfselwYyQ23jJWOCw==",
+  "signature_algorithm": "ed25519"
 }

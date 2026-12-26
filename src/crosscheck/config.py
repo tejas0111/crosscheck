@@ -11,6 +11,15 @@ from pathlib import Path
 TokenEntry = tuple[str, str, str, frozenset[str] | None]
 
 
+def bundled_receipt_public_key() -> str:
+    """Public key shipped with the project for verifying hosted-service receipts."""
+    path = Path("config/receipt-public-key.pem")
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
 def _int(name: str, default: int) -> int:
     raw = os.environ.get(name)
     return int(raw) if raw else default

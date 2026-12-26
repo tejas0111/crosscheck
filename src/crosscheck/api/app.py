@@ -601,14 +601,22 @@ def create_app(
                 time_limit_s=run_settings.sql_time_limit_s,
             )
         try:
+            from ..config import bundled_receipt_public_key
+
             return verify_receipt(
-                receipt, dataset, key=settings.receipt_key,
-                sql_sandbox=sql_sandbox, events=log,
+                receipt,
+                dataset,
+                key=settings.receipt_key or bundled_receipt_public_key(),
+                sql_sandbox=sql_sandbox,
+                events=log,
                 approved_definitions=settings.approved_definition_set() or None,
                 reconciliation=settings.reconciliation_totals() or None,
                 oracle=settings.load_oracle(),
                 oracle_db=settings.load_oracle_db(),
                 require_oracle=settings.require_oracle,
+                # When the service holds a signing key, every receipt it verifies
+                # must carry a valid signature; unsigned or re-sealed files fail.
+                require_signature=bool(settings.receipt_key),
             )
         finally:
             if sql_sandbox is not None:

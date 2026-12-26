@@ -1486,8 +1486,8 @@ class Orchestrator:
         )
         if certified is not None and not within_tolerance(value, certified):
             ctx.reconciliation_reason = (
-                f"the answer disagrees with an external certified reconciliation "
-                f"total ({certified:,.2f})"
+                f"the answer disagrees with the labelled reconciliation control "
+                f"total ({certified:,.2f}); the demo fixture is synthetic, not a real GL"
             )
             return False
         if self.settings.require_oracle and self.oracle_dataset is None and self.oracle_db is None:

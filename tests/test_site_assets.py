@@ -215,8 +215,10 @@ def test_replay_receipt_still_verifies():
     from crosscheck.receipts import verify_receipt
 
     receipt = Receipt.model_validate(load()["receipt"])
-    checks = verify_receipt(receipt, demo_dataset())
+    public_key = (ROOT / "config" / "receipt-public-key.pem").read_text()
+    checks = verify_receipt(receipt, demo_dataset(), key=public_key)
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+    assert any(c.name == "signature" and c.ok for c in checks)
 
 
 def test_the_console_shows_the_model_mode():

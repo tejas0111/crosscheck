@@ -58,7 +58,7 @@ reporting cycle, and at least one dispute it would have missed is caught.
 
 ## Evidence we have, and do not
 
-- **Have:** a working protocol, 922 tests collected, a temporary review deployment,
+- **Have:** a working protocol, 929 tests collected, a temporary review deployment,
   zero false accepts on 400 plan-built runs, MCP and Python SDK integrations,
   DuckDB by default and an optional live PostgreSQL connector.
 - **Do not have:** a customer, a pilot, a price anyone paid, a hosted-model demo,

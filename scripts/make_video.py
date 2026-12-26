@@ -80,10 +80,16 @@ BEATS: list[dict] = [
         "id": "ledger",
         "line": (
             "Then the harder case. Both methods agree on ninety-three thousand and "
-            "ninety-seven dollars for Q3 completed midmarket revenue. A certified ledger "
-            "total disagrees, so Crosscheck blocks publication anyway."
+            "ninety-seven dollars for Q3 completed midmarket revenue. A labelled synthetic "
+            "control total disagrees, so Crosscheck blocks publication anyway."
         ),
-        "visual": ("shot", "ledger-live.png", 0, 0, "Both methods agree. The ledger says no - no receipt."),
+        "visual": (
+            "shot",
+            "ledger-live.png",
+            0,
+            0,
+            "Both methods agree. A labelled synthetic control total says no - no receipt.",
+        ),
     },
     {
         "id": "tamper",

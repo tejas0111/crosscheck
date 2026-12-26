@@ -6044,6 +6044,52 @@ every skill used.
   until deadline if time permits; next target: rerun 3-judge panel on the fixed
   public build and close any remaining top flaw.
 
+## Loops 421-425 - panel round 125; Ed25519-signed receipts; real 2-of-17 tamper proof; synthetic ledger relabelled; walkthrough badge synced
+
+- **STOP check:** no STOP file; deadline Dec 31 2026 07:15 PST.
+- **Panel round 125** (3 fresh judges on pushed `d167ac7`/Pages):
+  - sponsor **7.35** (8 / 7 / 7 / 7), veteran **6.95** (8 / 7 / 6 / 6),
+    skeptic **6.15** (6 / 7 / 5 / 7); mean ~**6.82**, top ~6-7% (sponsor/veteran),
+    ~75-80th pct (skeptic). All three confirmed the hero/live-run mismatch was fixed.
+  - New verified flaws found: (1) portable `/api/verify` accepted a re-sealed sample
+    with `attempts=1` + rejected steps stripped, or fake `model_mode`/`events_hash`/
+    `run_id` (unsigned seals are only checksums); (2) synthetic reconciliation
+    fixture was narrated/shown as "certified"/"external certified" in film and
+    escalation reason; (3) `web/assets/walkthrough.mp4` lacked the offline badge
+    (only `docs/demo/` copy had it), stale 22-check/922-test counts, self-scored 9s
+    in `docs/JUDGES.md`; (4) YouTube/Vimeo upload + durable hosting remain user-only.
+- **Fixes:**
+  - **Ed25519 receipt signing enabled on the live service:** generated operator key
+    (private key outside repo, `0600`; public key `config/receipt-public-key.pem`);
+    private key passed only via env by the live start script. Re-signed existing
+    workspace receipts (body + receipt hash unchanged; issuer signature added) and
+    `web/assets/sample-receipt.json`; re-exported `web/assets/demo-run.json` for
+    `run_31960e12fefa`. `verify_receipt` gained `require_signature`; hosted API
+    requires signatures when the service holds a signing key; CLI/MCP/API fall back
+    to the bundled public key so signed receipts verify without the private key.
+    Tests added: `attempts=1`+strip bypass now fails `signature`; fake
+    `model_mode`/`events_hash`/`run_id` fail `signature`; hosted verifier requires
+    signatures. **Live proof:** sample 25/25; stripped+attempts=1 bypass → `signature`
+    failed; live answer +$1 re-sealed → **2 of 17 failed (`signature`, `answer`)**;
+    stored run verify **20/20**, `provenance_checked: true`.
+  - **Synthetic ledger relabelled in product + film:** escalation reason now
+    `the answer disagrees with the labelled reconciliation control total (…); the
+    demo fixture is synthetic, not a real GL`; ran a new live ledger run
+    `run_df2f458bffea` (41.4 s) and recaptured `ledger-live.png`; new ledger
+    narration explicitly says "A labelled synthetic control total disagrees";
+    caption overlay says the same; hero rebuilt (now **80.0 s**, short cut 66.7 s),
+    new tamper frame shows `Forgery caught: 2 of 17 checks failed` (signature,
+    answer), subtitles/transcripts/poster/web assets synced.
+  - **Walkthrough badge:** copied the badged `docs/demo/crosscheck-walkthrough.mp4`
+    (hash `88979b1c902f…`) over `web/assets/walkthrough.mp4` — Pages copy now shows
+    `OFFLINE POLICY - NO MODEL KEY` at 0:02.
+  - **Docs honesty:** counts synced (sample 25/25, live 17/17, stored 20/20, tamper
+    23/25 & 15/17, tests **929**); `docs/JUDGES.md` marked historical internal
+    rehearsal, not external verdict; FAQ/SCENARIOS/DEPLOYMENT wording changed from
+    "certified" to operator-supplied/labelled reconciliation controls.
+- **Next:** full verify.sh + CI/Pages on final commit, browser check, bundle refresh;
+  report user-only blockers (YouTube/Vimeo upload, durable host, final Devpost click).
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

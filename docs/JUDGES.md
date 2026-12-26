@@ -1,4 +1,9 @@
-# Judge simulation
+# Judge simulation (historical internal rehearsal)
+
+> **Read this as development history, not an external verdict.** These persona scores
+> were self-simulated during early builds and are superseded by fresh-judge rounds in
+> `docs/PROGRESS.md` (which are lower and name concrete flaws). The current public
+> evidence is the live service, the signed receipts, the film and `docs/JUDGE_PACK.md`.
 
 Three personas score every rubric criterion 1-10, each names the single biggest
 objection, the lowest criterion is fixed, and the panel re-scores. Scores are honest

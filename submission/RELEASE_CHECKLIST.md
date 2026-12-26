@@ -31,7 +31,7 @@ commit to `master` or dispatch the Deploy GitHub Pages workflow to redeploy.
 
 ## 2. Host the demo video
 
-Upload `docs/demo/crosscheck-demo.mp4` (**79.8 s main cut**, live free-model run) and
+Upload `docs/demo/crosscheck-demo.mp4` (**80.0 s main cut**, live free-model run) and
 optionally `docs/demo/crosscheck-demo-60s.mp4` (66.7 s short cut) or
 `docs/demo/crosscheck-walkthrough.mp4` (126.9 s offline-policy technical walkthrough) to
 YouTube or Vimeo as Public or Unlisted, then paste the main URL into
@@ -42,7 +42,7 @@ require YouTube/Vimeo as the host (`docs/challenge-brief.md`). Captions
 ## 3. Live model status (done via a free provider; OpenRouter optional)
 
 A real free-model run is already live and recorded (`run_31960e12fefa`,
-`run_6f8ceec3aa9c`; `docs/ONLINE_DEMO.md`). The live service runs on the temporary
+`run_df2f458bffea`; `docs/ONLINE_DEMO.md`). The live service runs on the temporary
 review sandbox with `model_mode: online`, model `cheaperinference/beam-contributor`.
 To reproduce with another OpenAI-compatible free model (`scripts/live_model_demo.py`),
 never commit the key:

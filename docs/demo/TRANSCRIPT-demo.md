@@ -23,11 +23,11 @@ track and exported as `.srt` / `.vtt` next to it.
 | 00:48 | Verification re-executes both methods and checks every hash. |
 | 00:52 | Then the harder case. |
 | 00:54 | Both methods agree on ninety-three thousand and ninety-seven dollars for Q3 |
-| 00:59 | completed midmarket revenue. |
-| 01:00 | A certified ledger total disagrees, so Crosscheck blocks publication anyway. |
+| 00:58 | completed midmarket revenue. |
+| 01:00 | A labelled synthetic control total disagrees, so Crosscheck blocks publication anyway. |
 | 01:06 | Or try to forge the receipt: edit the answer, recompute the |
 | 01:09 | seal, and re-seal it. |
-| 01:10 | Re-execution catches the forgery and names the failing check. |
+| 01:11 | Re-execution catches the forgery and names the failing check. |
 | 01:15 | Crosscheck. |
 | 01:16 | Don't trust the agents. |
 | 01:18 | Trust the protocol. |

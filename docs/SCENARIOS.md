@@ -38,11 +38,11 @@ CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
 ```
 
 - In offline-policy runs the opening SQL is disputed and retried; SQL and recompute then
-  both agree on **$93,097.63**. In the live free-model run `run_6f8ceec3aa9c` both
+  both agree on **$93,097.63**. In the live free-model run `run_df2f458bffea` both
   methods agreed on the first pass at **$93,097.63** (the receipt is still withheld).
-- The operator-supplied certified control total is **$91,500.00** (synthetic fixture).
+- The configured reconciliation control total is **$91,500.00** (labelled synthetic fixture in the demo config).
 - The run **escalates with no receipt**:
-  `the answer disagrees with an external certified reconciliation total (91,500.00)`.
+  `the answer disagrees with the labelled reconciliation control total (91,500.00); the demo fixture is synthetic, not a real GL`.
 - The enterprise Q3 question above is unaffected and still verifies.
 
 This is the answer to the "same-author methods share a blind spot" objection: when a
@@ -54,14 +54,15 @@ override it. Without an operator-supplied control the limit remains, and is stat
 
 Open `/verify` on the live deployment (or `serve` locally). It loads
 `web/assets/sample-receipt.json`, a real sealed run, and verifies it statelessly:
-**24/24 checks passed**. Then:
+**25/25 checks passed** (signature included). Then:
 
 1. Press **Edit the answer (+$1)**. With **Re-seal after tampering** checked, the page
    calls `POST /api/receipts/seal` to recompute the checksum (a checksum is public; it is
    not a signature), then `POST /api/verify`.
-2. The verdict becomes **REJECTED** with **23/24 checks passed** (one failed): the `seal` check passes,
-   and `answer` fails with `answer 97,654.58 vs evidence 97,653.58`. Editing a step or the
-   question fails the re-executed step or `question.binds-metric` the same way.
+2. The verdict becomes **REJECTED** with **23/25 checks passed** (two failed): the `seal`
+   check passes, `signature` fails (the body changed after the issuer signed it), and
+   `answer` fails with `answer 97,654.58 vs evidence 97,653.58`. Editing a step or the
+   question fails the signature, the re-executed step or `question.binds-metric` too.
 3. **Restore the real receipt** returns to verified. The same page accepts
    `/verify?run=<run_id>` from the Runs table and can load the latest completed run.
 

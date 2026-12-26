@@ -381,8 +381,8 @@
   "rejected_steps": [],
   "rulings": [],
   "run_id": "run_31960e12fefa",
-  "signature": "",
-  "signature_algorithm": "",
+  "signature": "91nU6g8FK1iYl1aun/khL3OJgPphSj5hJPO3b5thwQJrHgO5PmjDaZu9ZClTNl59rIqYqmlsMZwUUyFJt+doDg==",
+  "signature_algorithm": "ed25519",
   "steps": [
    {
     "artifact_sha256": "5200802922a44d2f2c55c7be9beb1856f461fe6bc7b1984a241d8391853020ec",

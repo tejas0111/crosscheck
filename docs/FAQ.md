@@ -16,7 +16,7 @@ independently computed numbers.
 
 Behind a gateway (`src/crosscheck/llm/`). Any OpenAI-compatible endpoint can power the
 agents via `CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and
-`CROSSCHECK_MODEL`. The 79.8-second hero film and the Pages replay now come from a real
+`CROSSCHECK_MODEL`. The 80.0-second hero film and the Pages replay now come from a real
 live run of a free model (`cheaperinference/beam-contributor` via FreeAI),
 `run_31960e12fefa`, `model_mode: online` - four model calls, verified receipt. A
 deterministic *policy* remains available when no endpoint is configured and is used by
@@ -31,11 +31,12 @@ Three things, together:
 - **Artifact-grounded adjudication** - the ruling compares row counts and hashes, and the
   numbers can never come from model prose.
 - **A receipt that proves the correction** - verification re-executes rejected and
-  accepted steps and checks that a dispute has a ruling with a critique.
+  accepted steps, checks that a dispute has a ruling with a critique, and hosted
+  receipts are Ed25519-signed so attempts/provenance cannot be edited and re-sealed.
 
 ## 3a. How do I try to break it in 20 seconds?
 
-Open `/verify`. It loads a real sealed receipt and verifies it statelessly (22 checks).
+Open `/verify`. It loads a real signed receipt and verifies it statelessly (25 checks, signature included).
 Edit the answer, step value or question; the tamper lab recomputes the seal (a public
 checksum, not a secret) and re-verifies. The seal passes, then re-execution fails the
 forged step or answer and names the failing check. Restore returns to verified. The same
@@ -105,7 +106,7 @@ connectors, tenant isolation, and a trained adjudicator adapter from exported di
 
 ## 10b. Both methods could share the same wrong definition. What then?
 
-Set `CROSSCHECK_RECONCILIATION` to certified ledger/GL totals and even unanimous agreement
+Set `CROSSCHECK_RECONCILIATION` to your own reconciliation/GL totals (the shipped demo fixture is synthetic and labelled) and even unanimous agreement
 is blocked when the control disagrees. Scene two in `docs/SCENARIOS.md` shows it: SQL and
 recompute both get $93,097.63 for Q3 completed midmarket revenue, the labelled synthetic control
 total is $91,500.00, and the run escalates with no receipt. The control total in the demo

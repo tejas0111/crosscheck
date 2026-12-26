@@ -17,16 +17,20 @@ Real run `run_31960e12fefa` on the shipped demo data:
 - receipt `10453071236385f9d1ebfb4a7d856453778816238e90d8388a421019e564ad7e`,
   `model_mode: online`; `POST /api/runs/run_31960e12fefa/verify` returns `ok: true`
 - loading that receipt in `/verify?run=run_31960e12fefa`, editing the answer by `+$1`
-  and re-sealing it is **REJECTED** ("Forgery caught: 1 of 16 checks failed", failing
-  check `answer`)
+  and re-sealing it is **REJECTED** ("Forgery caught: 2 of 17 checks failed", failing
+  `signature` and `answer`). Stripping `rejected_steps`/`rulings` (with or without
+  lowering `attempts`) or editing `model_mode`/`events_hash` and re-sealing fails
+  `signature`. Hosted receipts are Ed25519-signed; the public key is
+  `config/receipt-public-key.pem` (private key lives only in the operator environment).
 
-Real run `run_6f8ceec3aa9c` ("Q3 completed midmarket") shows the block: both methods
+Real run `run_df2f458bffea` ("Q3 completed midmarket") shows the block: both methods
 agree on **$93,097.63**, then the run **ESCALATES** with no receipt because the labelled
-certified reconciliation control total ($91,500.00) disagrees.
+reconciliation control total ($91,500.00) disagrees (the shipped demo fixture is
+synthetic, not a real GL).
 
 Committed evidence: `web/assets/demo-run.json` (exported run/events/receipt),
 `assets/video/shots/live-*.png`, `docs/screenshots/console-live.png`,
-`docs/screenshots/verify-live-tamper.png`, and the 79.8 s hero film
+`docs/screenshots/verify-live-tamper.png`, and the 80.0 s hero film
 (`docs/demo/crosscheck-demo.mp4`).
 
 ### Serve with any OpenAI-compatible model

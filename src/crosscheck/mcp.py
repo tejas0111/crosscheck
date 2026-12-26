@@ -184,10 +184,12 @@ class MCPServer:
                 receipt.dataset,
             )
         )
+        from .config import bundled_receipt_public_key
+
         checks = verify_receipt(
             receipt,
             dataset,
-            key=self.settings.receipt_key,
+            key=self.settings.receipt_key or bundled_receipt_public_key(),
             approved_definitions=self.settings.approved_definition_set() or None,
             reconciliation=self.settings.reconciliation_totals() or None,
             oracle=self.settings.load_oracle(),

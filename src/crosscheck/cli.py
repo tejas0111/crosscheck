@@ -326,8 +326,12 @@ def _verify_one(
             time_limit_s=settings.sql_time_limit_s,
         )
     try:
+        from .config import bundled_receipt_public_key
+
         checks = verify_receipt(
-            receipt, dataset, key=settings.receipt_key,
+            receipt,
+            dataset,
+            key=settings.receipt_key or bundled_receipt_public_key(),
             sql_sandbox=sql_sandbox,
             events=events,
             approved_definitions=settings.approved_definition_set() or None,

@@ -3,7 +3,7 @@
 > **Ready for the human reviewer; never auto-submitted.** The repository, GitHub Pages
 > site and self-hosted film (https://tejas0111.github.io/crosscheck/assets/demo.mp4) are
 > published. Two user-only actions remain before the final Devpost click: upload the
-> 79.8 s film to YouTube/Vimeo as Public or Unlisted (the compiled rules require that
+> 80.0 s film to YouTube/Vimeo as Public or Unlisted (the compiled rules require that
 > host; see `docs/challenge-brief.md`) and paste that URL into the Video URL field.
 
 ## Title
@@ -180,7 +180,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 926 tests collected and 93% line coverage with optional Postgres/signing extras and the test database present (plain installs skip optional tests and report ~90%; measured 2026-12-26), including tamper detection,
+- A working protocol with 929 tests collected and 93% line coverage with optional Postgres/signing extras and the test database present (plain installs skip optional tests and report ~90%; measured 2026-12-26), including tamper detection,
   sandbox escapes, the model path with a scripted gateway, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on five built-in metrics
   across two dataset packs.
@@ -191,7 +191,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   assets returned 200 with no console errors at 390x844 and 1280x800 (the runs
   history mobile overflow was found and fixed); all three MP4s play
   (earlier cuts: 81.9 s / 61.9 s / 126.9 s, H.264/AAC, captions; the hero cuts
-  were re-rendered with a live free-model run on 2026-12-26 at 79.8 s / 66.7 s).
+  were re-rendered with a live free-model run on 2026-12-26 at 80.0 s / 66.7 s).
   The live demo database was reset to a curated set whose stored receipts verify
   21/21 with `crosscheck verify-all`.
 - Offline-policy measurements distinguish the in-process benchmark (docs/BENCHMARK.md,
@@ -251,14 +251,17 @@ the project itself. No third-party source code was copied into the application.
 - **Static site / replay / docs (GitHub Pages):** https://tejas0111.github.io/crosscheck/
 - **Live console (temporary review sandbox):** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (`docker compose up --build` is the durable path)
-- **Video (main cut, 79.8s):** https://tejas0111.github.io/crosscheck/assets/demo.mp4
+- **Video (main cut, 80.0s):** https://tejas0111.github.io/crosscheck/assets/demo.mp4
   (self-hosted on GitHub Pages; YouTube/Vimeo upload still pending if Devpost requires that host)
 - **Video (short cut, 66.7s):** `docs/demo/crosscheck-demo-60s.mp4`
 - **Technical walkthrough (2:07):** https://tejas0111.github.io/crosscheck/assets/walkthrough.mp4
-- **What the videos show:** the 79.8 s hero cut and its 66.7 s short cut were captured
+- **Receipts:** hosted receipts are Ed25519-signed; the public key is
+  `config/receipt-public-key.pem`. Editing/re-sealing fails `signature` + the changed
+  check; portable sample 25/25, live receipt 17/17, stored-run verify 20/20.
+- **What the videos show:** the 80.0 s hero cut and its 66.7 s short cut were captured
   from the running service with a live free model (`cheaperinference/beam-contributor`,
   `model_mode: online`, run `run_31960e12fefa` completed and verified; run
-  `run_6f8ceec3aa9c` escalated on the labelled ledger control). Both carry a burned-in
+  `run_df2f458bffea` escalated on the labelled ledger control). Both carry a burned-in
   `LIVE FREE MODEL - BEAM-CONTRIBUTOR - MODEL_MODE ONLINE` badge. The 3-minute technical
   walkthrough was recorded earlier under the deterministic offline policy and keeps its
   `OFFLINE POLICY - NO MODEL KEY` badge. Details and limits: `docs/demo/NOTES.md`.

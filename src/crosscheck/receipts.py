@@ -172,6 +172,7 @@ def verify_receipt(
     oracle: Dataset | None = None,
     oracle_db: Any | None = None,
     require_oracle: bool = False,
+    require_signature: bool = False,
 ) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -224,7 +225,7 @@ def verify_receipt(
             f"assurance={receipt.assurance!r}, oracle_sha256={bool(receipt.oracle_sha256)}",
         )
     )
-    if receipt.signature or key:
+    if receipt.signature or require_signature:
         signed = receipt.verify_signature(key)
         checks.append(
             Check(
