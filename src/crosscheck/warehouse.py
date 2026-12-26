@@ -13,12 +13,13 @@ import io
 import json
 import re
 import shutil
+import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .dataset import Dataset, _coerce, load_dataset
+from .dataset import PARQUET_SUFFIXES, Dataset, _coerce, _parquet_value, load_dataset
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_ROWS_PER_TABLE = 100_000
@@ -233,6 +234,33 @@ def _parse_csv(raw: bytes, table: str) -> tuple[list[str], list[dict[str, Any]]]
     return columns, rows
 
 
+def _parse_parquet(raw: bytes, filename: str) -> tuple[list[str], list[dict[str, Any]]]:
+    try:
+        import duckdb
+    except ImportError as exc:
+        raise DatasetError("Parquet uploads need the optional duckdb dependency") from exc
+
+    with tempfile.NamedTemporaryFile(suffix=".parquet") as upload:
+        upload.write(raw)
+        upload.flush()
+        try:
+            with duckdb.connect() as conn:
+                # Bound the decoded row count even for highly compressed uploads.
+                cursor = conn.execute(
+                    "SELECT * FROM read_parquet(?) LIMIT ?", [upload.name, MAX_ROWS_PER_TABLE + 1]
+                )
+                columns = [d[0] for d in cursor.description]
+                rows = [
+                    dict(zip(columns, map(_parquet_value, row), strict=True))
+                    for row in cursor.fetchall()
+                ]
+        except duckdb.Error as exc:
+            raise DatasetError(f"cannot read Parquet file {filename}: invalid data") from exc
+    if len(rows) > MAX_ROWS_PER_TABLE:
+        raise DatasetError(f"{filename} has more than {MAX_ROWS_PER_TABLE:,} rows")
+    return columns, rows
+
+
 class Warehouse:
     def __init__(self, seed_dir: Path, runtime_dir: Path, seed_name: str = "demo") -> None:
         self.seed_dir = seed_dir
@@ -340,14 +368,23 @@ class Warehouse:
         if total > MAX_UPLOAD_BYTES:
             raise DatasetError(f"upload is {total:,} bytes; the limit is {MAX_UPLOAD_BYTES:,}")
         if not files:
-            raise DatasetError("no CSV files uploaded")
+            raise DatasetError("no CSV or Parquet files uploaded")
         tables: dict[str, list[dict[str, Any]]] = {}
         columns: dict[str, list[str]] = {}
         for filename, content in files.items():
-            table = Path(filename).stem
+            path = Path(filename)
+            table = path.stem
             if not table:
                 raise DatasetError(f"invalid filename {filename!r}")
-            columns[table], tables[table] = _parse_csv(content, table)
+            suffix = path.suffix.lower()
+            if suffix != ".csv" and suffix not in PARQUET_SUFFIXES:
+                raise DatasetError(f"{path.name}: only .csv, .parquet or .pq files are supported")
+            if table in tables:
+                raise DatasetError(f"duplicate table {table!r}; upload one file per table")
+            if suffix in PARQUET_SUFFIXES:
+                columns[table], tables[table] = _parse_parquet(content, path.name)
+            else:
+                columns[table], tables[table] = _parse_csv(content, table)
         candidate = Dataset(name=name, tables=tables, columns=columns)
         validate_dataset(candidate)
 

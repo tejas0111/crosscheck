@@ -77,6 +77,10 @@ direct runs use `CROSSCHECK_ACTOR` when set.
 
 ## Persistence and backup
 
+`POST /api/datasets` accepts CSV and Parquet (`.parquet` or `.pq`) together, one
+file per table name. Install the `duckdb` extra (`pip install '.[duckdb]'`) for
+Parquet uploads. The warehouse stores validated tables as CSV in either case.
+
 Everything that matters is in the SQLite file (`CROSSCHECK_DB`) plus uploaded datasets
 under `CROSSCHECK_DATA_DIR/datasets`. Back up both:
 

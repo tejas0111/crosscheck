@@ -298,14 +298,16 @@ def create_app(
         contents: dict[str, bytes] = {}
         for upload in files:
             filename = Path(upload.filename or "upload.csv").name
-            if not filename.endswith(".csv"):
-                raise HTTPException(status_code=422, detail=f"{filename}: only .csv files")
+            if filename in contents:
+                raise HTTPException(
+                    status_code=422, detail=f"duplicate table {Path(filename).stem!r}"
+                )
             contents[filename] = await upload.read()
         try:
             info = warehouse.save_upload(name, contents)
         except DatasetError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        return info.to_dict()
+        return _with_metrics(info)
 
     @app.delete("/api/datasets/{name}", response_model=DatasetDeletedOut, responses=NOT_FOUND)
     def delete_dataset(name: str) -> dict[str, str]:

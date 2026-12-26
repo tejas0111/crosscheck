@@ -12,7 +12,7 @@ import json
 import os
 import re
 import sys
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -159,6 +159,17 @@ def _run(args: argparse.Namespace) -> int:
     return 0 if all(o.answer is not None for o in outcomes) else 2
 
 
+def _verification_json(receipt: Receipt, checks: list[Check], ok: bool) -> dict[str, object]:
+    return {
+        "ok": ok,
+        "receipt_hash": receipt.receipt_hash,
+        "run_id": receipt.run_id,
+        "assurance": receipt.assurance,
+        "model_mode": receipt.model_mode,
+        "checks": [asdict(check) for check in checks],
+    }
+
+
 def _verify(args: argparse.Namespace) -> int:
     try:
         payload = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
@@ -188,15 +199,25 @@ def _verify(args: argparse.Namespace) -> int:
     dataset = _dataset(args.dataset, base)
     total = len(receipts)
     verified = 0
+    results = []
     for index, receipt in enumerate(receipts, 1):
-        if batch:
+        if batch and not args.json:
             print(f"receipt {index}/{total} {receipt.run_id}")
         checks, ok = _verify_one(receipt, args, base, dataset)
+        verified += ok
+        if args.json:
+            results.append(_verification_json(receipt, checks, ok))
+            continue
         for check in checks:
             print(check.line())
         _print_assurance(receipt)
-        verified += ok
 
+    if args.json:
+        summary = {
+            "ok": verified == total, "count": total, "verified": verified, "receipts": results,
+        }
+        print(json.dumps(summary if batch else results[0]))
+        return 0 if verified == total else 1
     if verified == total:
         print("\nRECEIPT VERIFIED" + (f" ({verified}/{total} receipts)" if batch else ""))
         return 0
@@ -482,6 +503,7 @@ def main(argv: list[str] | None = None) -> int:
 
     verify = sub.add_parser("verify", help="re-execute a receipt and check it")
     verify.add_argument("receipt")
+    verify.add_argument("--json", action="store_true", help="print verification results as JSON")
     verify.add_argument("--dataset", default="data/demo")
     verify.add_argument(
         "--db", default="", help="also check the event digest against this run database"

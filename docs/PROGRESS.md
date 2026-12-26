@@ -4921,6 +4921,26 @@ every skill used.
   3-judge panel after next commit; user-only steps remain public repo, hosted
   video, real model API key, Devpost submit.
 
+## Loops 318-319 - Parquet API uploads; scriptable verify --json
+
+- **STOP check:** no STOP file; the loop continues.
+- **Upgrade 1 (astra):** `POST /api/datasets` accepts `.parquet`/`.pq` files and
+  mixed CSV/Parquet uploads: bounded decode via duckdb (row limit + 8 MB cap),
+  duplicate table detection, clear 422s, persisted as the existing runtime CSV
+  format. The demo three-file Parquet upload reproduces the exact canonical
+  dataset SHA-256; POST response now includes computed supported `metrics`
+  (fix found during review: previously POST returned `[]` while GET computed).
+- **Upgrade 2 (astra):** `crosscheck verify --json` for a single receipt or a
+  receipt array: structured `{ok, receipt_hash, run_id, assurance, model_mode,
+  checks}` and `{ok, count, verified, receipts}`; exit 0 iff all pass; default
+  text output unchanged. Supports `--db` checks in JSON.
+- **Evidence:** 716 tests (5 parquet-upload + 12 verify-json + regression tests
+  in test_api); verify.sh 6/6 PASS; mutate check 133/133; targeted 96 + 23
+  passed. (A concurrent pytest collision on the shared Postgres challenge
+  schema was diagnosed and cleared; run suites serially around Postgres.)
+- **Next cycle target:** fresh 3-judge free-router panel; checkpoint 8 at cycle
+  350; user-only steps remain public repo, hosted video, model API key, submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
