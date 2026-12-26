@@ -54,3 +54,31 @@ def test_single_receipt_json_has_no_derived_key(settings, capsys):
     assert cli.main(["run", "What was net revenue in Q3 for enterprise customers?", "--json"]) == 0
     receipt = json.loads(capsys.readouterr().out)
     assert "derived" not in receipt
+
+
+def test_escalated_json_includes_reason(settings, capsys):
+    assert cli.main(["run", "What is the CEO's favorite color?", "--json"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "ESCALATED"
+    assert payload["answer"] is None
+    assert payload["escalation"]["reason"]
+
+
+def test_incomplete_comparison_json_includes_escalation(settings, capsys, monkeypatch):
+    from crosscheck.orchestrator import Orchestrator
+
+    def refuse_second(self, sub_question, dataset, **kwargs):
+        return self.start(
+            "What was revenue for a made-up segment?", dataset, run_id=kwargs["run_id"]
+        )
+
+    monkeypatch.setattr(Orchestrator, "start_part", refuse_second)
+    code = cli.main(
+        ["run", "How much did net revenue change from Q2 to Q3 for enterprise customers?",
+         "--json"]
+    )
+    assert code != 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "ESCALATED"
+    assert payload["answer"] is None
+    assert payload["escalation"]["reason"]

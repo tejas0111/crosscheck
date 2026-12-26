@@ -5294,6 +5294,20 @@ every skill used.
   400; user-only steps remain public repo, hosted video, model API key,
   durable hosting, Devpost submit.
 
+## Loop 358 - escalated --json includes reason/failure payload
+
+- **STOP check:** no STOP file; the loop continues.
+- **Polish:** when `crosscheck run --json` has no receipt (refusal, failed
+  run, or an incomplete comparison after withholding the lone period), the
+  JSON payload now includes the sealed `escalation` payload (reason/attempts)
+  or `failure` payload instead of only `{status, answer:null}`. Single and
+  multi-part success outputs unchanged; 2 new tests in
+  `tests/test_cli_json_derived.py` (refused question + incomplete comparison).
+- **Evidence:** 799 tests; verify.sh 6/6 PASS; mutate check 133/133.
+- **Next cycle target:** continue to deadline/STOP; next checkpoint 9 at cycle
+  400; user-only steps remain public repo, hosted video, model API key,
+  durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -91,7 +91,15 @@ def _run(args: argparse.Namespace) -> int:
     if args.json:
         receipts = [o.receipt.model_dump() for o in outcomes if o.receipt is not None]
         if not receipts:
-            print(json.dumps({"status": outcomes[-1].status.value, "answer": None}, indent=2))
+            payload: dict[str, object] = {"status": outcomes[-1].status.value, "answer": None}
+            for event in reversed(events.read(outcomes[-1].run_id)):
+                if event.type == "run.escalated":
+                    payload["escalation"] = event.payload
+                    break
+                if event.type == "run.failed":
+                    payload["failure"] = event.payload
+                    break
+            print(json.dumps(payload, indent=2))
             return 1
         # Sealed multi-part summary events are derived metadata (covered by the
         # run's event chain, not by each receipt hash); attach them for JSON users.
