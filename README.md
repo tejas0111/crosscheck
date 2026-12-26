@@ -82,6 +82,13 @@ The full state machine, invariants and data model are in [`docs/ARCHITECTURE.md`
 
 ## 60-second quick start
 
+**Operate it:** `docker compose up --build` for a durable local deployment;
+`docs/DEPLOYMENT.md` lists every environment variable and the `admin` / `analyst` /
+`reader` token model (`CROSSCHECK_TOKENS`, optional per-dataset scopes);
+`crosscheck benchmark --orders N` measures SQLite vs DuckDB; `docs/SECURITY.md` is
+the threat model; `docs/SCALE.md`, `docs/DUCKDB.md` and `docs/POSTGRES.md` cover
+scaling; `docs/REPRODUCE.md` reproduces every number in this repository.
+
 ```bash
 docker compose up --build     # then open http://localhost:8000
 ```
@@ -423,6 +430,11 @@ submission/         the Devpost write-up draft
 - `README.md` - this file
 - [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) - problem, user, workflow, scope cut line
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - diagrams, data model, trust boundaries
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) - every environment variable, roles, auth, Docker, hosting
+- [`docs/SECURITY.md`](docs/SECURITY.md) - threat model, sandbox guarantees, disclosure policy
+- [`docs/DUCKDB.md`](docs/DUCKDB.md) / [`docs/POSTGRES.md`](docs/POSTGRES.md) / [`docs/SCALE.md`](docs/SCALE.md) - backends and measured scale
+- [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md) - third-party schemas as JSON (with `data/tickets-demo`)
+- [`docs/ONLINE_DEMO.md`](docs/ONLINE_DEMO.md) - the scripted loopback online-path demo
 - [`docs/DESIGN.md`](docs/DESIGN.md) - visual direction and motion
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the demo script, beat by beat
 - [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
