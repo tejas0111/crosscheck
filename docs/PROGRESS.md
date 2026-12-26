@@ -6101,10 +6101,25 @@ every skill used.
   fan-out section explicitly separates the offline-policy walkthrough dispute
   from the live free-model first-pass acceptance and no longer ships a "Run the
   dispute" button that lands on a static page. Pages build/tests pass.
-- **Next:** confirm final CI tests 3.11/3.12 + Docker and Pages for `afde6b0`,
-  regenerate `/data/workspace/crosscheck.bundle`, browser-check final Pages/live;
-  report user-only blockers (YouTube/Vimeo upload, durable host, final Devpost
-  click).
+- **Final verification state (`42d1a54`):** GitHub CI run `51993735508` — **test
+  (3.11) success, test (3.12) success, docker success**; mutation catalogue
+  `133/133 apply and compile` (pattern updated for the widened event-store retry)
+  and mutation shards running. Pages `42d1a54` deployed; browser checks at
+  390/1280 on `/`, `/demo/`, `/verify/`, `/guide/` pass (0 overflow, 0 JS errors,
+  replay `$97,653.58` / `online · beam-contributor`, video readyState 4; static
+  walkthrough now carries the offline badge; film served 4,265,130 bytes, 80.0 s).
+  Live `/api/health` online `cheaperinference/beam-contributor`; signing enabled;
+  sample 25/25, live receipt 17/17, stored run 20/20, tamper re-seal 2 failures
+  (`signature` + `answer`).
+- **Final local checks:** `bash scripts/verify.sh` 6/6 passed on the final code
+  (including 929 tests); `mutate.py --check` 133/133; audit 34/34 refs + 0
+  placeholders; bundle `/data/workspace/crosscheck.bundle` refreshed (77 MB).
+- **Remaining user-only blockers:** (1) upload `docs/demo/crosscheck-demo.mp4`
+  (80.0 s, 1080p, captions) to YouTube or Vimeo as Public/Unlisted and put that
+  URL in the Devpost Video URL field + `submission/SUBMISSION.md` (compiled rules
+  require that host; self-hosted MP4 is not compliant); (2) durable hosting beyond
+  the temporary instabox sandbox (`docker compose up --build` is ready); (3)
+  human review and final Devpost submit click (never auto-submitted).
 
 ## Next
 
