@@ -83,9 +83,11 @@ a dataset sha256 + metric + filter slice to an operator-supplied total, persiste
 `<data_dir>/reconciliation.json` and merged ahead of the env file. On the uploaded
 `live-deals-demo` slice (`live_deals`, enterprise Q3 2026):
 
-- setting a wrong control total `3.00` → live run `run_ecd3567c4981` **ESCALATED** with
-  `the answer disagrees with the labelled reconciliation control total (3.00); the demo
-  fixture is synthetic, not a real GL` and published no receipt;
+- setting a wrong control total `3.00` → live run **`run_88abc47cda50` ESCALATED**
+  with `the answer disagrees with the labelled reconciliation control total (3.00);
+  source: operator control total (live self-serve demo)` and published no receipt.
+  Runtime totals no longer borrow the synthetic demo-fixture suffix; the shipped
+  ledger fixture still names itself synthetic;
 - replacing it with `2.00` → live run `run_9f49b9caea3d` **COMPLETED** at **2 deals**,
   stored verify **21/21**, portable verify **18/18**, both including
   `reconciliation.external` (`labelled control total 2.00 vs receipt 2.00`).

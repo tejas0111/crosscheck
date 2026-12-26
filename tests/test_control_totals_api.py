@@ -68,7 +68,8 @@ def test_control_total_vetoes_then_replacement_accepts_and_verifies(app_client):
     assert vetoed["answer"] is None
     reason = vetoed["escalation"]["reason"]
     assert "labelled reconciliation control total (100,000.00)" in reason
-    assert "synthetic, not a real GL" in reason
+    assert "source: operator GL extract (test)" in reason
+    assert "synthetic" not in reason  # runtime totals are operator-supplied, not demo fixtures
 
     # Replacing the same dataset/metric/filter slice must not create a duplicate,
     # and the runtime total takes precedence over the shipped example file.

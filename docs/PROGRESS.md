@@ -6168,6 +6168,48 @@ every skill used.
 - **Next:** full verify.sh + CI/Pages, update bundle, fresh judge panel round 126 to
   measure utility score after self-serve workflow.
 
+## Loops 431-435 - panel round 126; operator-supplied control-total wording; live DB curate (all stored receipts verify)
+
+- **STOP check:** no STOP file; deadline Dec 31 2026 07:15 PST.
+- **Panel round 126** (3 fresh judges on `833f759` with self-serve metric contracts + control totals):
+  - sponsor **7.2** (8 / 7 / 7 / 6), veteran **6.95** (8 / 7 / 6 / 6), skeptic
+    **7.35** (8 / 8 / 6 / 7); mean ~**7.17** (up from ~6.82). All three verified
+    the self-serve live workflow end-to-end, the signed receipt tamper resistance,
+    the fixed story/badges, and the 938 tests.
+  - New flaws found: (1) mandatory YouTube/Vimeo host still missing (user-only);
+    (2) live deployment ephemeral + anonymous mutation on allow-local sandbox;
+    (3) live DB had stale test receipts failing verify (4 oracle-bound, 5 unsigned
+    old receipts; 18/29 verified with no --dataset flag) and judge test artifacts;
+    (4) runtime operator control total was labelled "demo fixture is synthetic";
+    (5) residual "certified" wording; `docs/REPRODUCE.md` still said 922 tests;
+    (6) local unsigned receipts remain checksum-only (disclosed; hosted receipts are
+    Ed25519-signed and portable verify flags `provenance_checked: false`).
+- **Fixes this round:**
+  - **Control-total reason is source-aware (`orchestrator.py` + `reconciliation.matching_entry`):**
+    synthetic demo fixtures keep "demo fixture is synthetic, not a real GL"; runtime
+    operator totals append `source: <label>` with no synthetic claim. `receipts.py`
+    detail now says "labelled control total". Verified live: setting `3.00` on
+    `live-deals-demo` → **`run_88abc47cda50` ESCALATED** with
+    `... (3.00); source: operator control total (live self-serve demo)`; restoring
+    `2.00` keeps the accepted run `run_9f49b9caea3d` verifying.
+  - **Live DB + sandbox state curated (backup first under
+    `/data/home/.local/share/crosscheck-local/backups/`):** removed 21 stale/judge-test
+    runs (oracle-bound, unsigned legacy, judge metric uploads, old wording escalations)
+    via `RunStore.delete_run` + `EventStore.delete_run`; kept 19 real runs (film live
+    hero + ledger escalation, self-serve `live_deals` accepted/mismatch, curated seed
+    runs/parts). Removed judge datasets `judge-widgets`, `review-trials-mtca` and their
+    snapshots/contracts/control totals. Final live QA: **18/18 stored receipts verify,
+    0 fail, 2 escalated runs have no receipt** (also checked `/api/runs/{id}/verify` live).
+  - **Wording/docs:** residual "certified" reconciliation references replaced with
+    operator-supplied/labelled control totals (`README`, `SECURITY`, `.env.example`,
+    `SUBMISSION`, `reconciliation.py`); `docs/REPRODUCE.md` 922→938; `ONLINE_DEMO`
+    updated with new mismatch run id and reason; curated DB note in SUBMISSION updated
+    to 18/18 final QA.
+- **Local verification:** full `scripts/verify.sh` passed **6/6** on `833f759`; after
+  this wording/cleanup patch targeted `test_control_totals_api.py`,
+  `test_reconciliation.py`, `test_e2e.py`, ruff/mypy pass. Next: full verify + CI on
+  the new commit, bundle refresh, fresh panel round 127 if time.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

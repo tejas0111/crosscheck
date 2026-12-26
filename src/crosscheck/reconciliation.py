@@ -1,4 +1,4 @@
-"""Owner-certified reconciliation totals from an external system of record.
+"""Operator-supplied reconciliation control totals (e.g. a GL extract).
 
 Both derivation methods can share a wrong business definition. Setting
 `CROSSCHECK_RECONCILIATION` (or the runtime console/API control-total control) to a
@@ -28,7 +28,7 @@ from typing import Any
 
 
 def load_reconciliation(path: str | None = None) -> dict[str, Any]:
-    """Load certified totals from `path` or the CROSSCHECK_RECONCILIATION env var."""
+    """Load operator-supplied control totals from `path` or CROSSCHECK_RECONCILIATION."""
     raw = path if path is not None else os.environ.get("CROSSCHECK_RECONCILIATION", "")
     if not raw:
         return {}
@@ -67,13 +67,13 @@ def merge_totals(*layers: dict[str, Any] | None) -> dict[str, Any]:
     return {digest: entries for digest, entries in merged.items() if entries}
 
 
-def expected_total(
+def matching_entry(
     reconciliation: dict[str, Any] | None,
     dataset_sha256: str,
     metric: str,
     filters: dict[str, str],
-) -> float | None:
-    """Return the certified total for this exact dataset/metric/filter tuple."""
+) -> dict[str, Any] | None:
+    """Return the control-total entry for this exact dataset/metric/filter slice."""
     if not reconciliation:
         return None
     entries = reconciliation.get(dataset_sha256)
@@ -85,5 +85,16 @@ def expected_total(
         if entry.get("metric") == metric and entry.get("filters", {}) == filters:
             value = entry.get("expected")
             if isinstance(value, (int, float)) and not isinstance(value, bool):
-                return float(value)
+                return entry
     return None
+
+
+def expected_total(
+    reconciliation: dict[str, Any] | None,
+    dataset_sha256: str,
+    metric: str,
+    filters: dict[str, str],
+) -> float | None:
+    """Return the operator-supplied control total for this exact slice."""
+    entry = matching_entry(reconciliation, dataset_sha256, metric, filters)
+    return float(entry["expected"]) if entry is not None else None

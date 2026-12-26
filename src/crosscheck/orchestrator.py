@@ -1476,18 +1476,24 @@ class Orchestrator:
         # An externally owned reconciliation total (e.g. a GL extract) vetoes a
         # shared wrong business definition that both methods would otherwise agree on.
         from .protocol import within_tolerance
-        from .reconciliation import expected_total
+        from .reconciliation import matching_entry
 
-        certified = expected_total(
-            self.settings.reconciliation_totals(),
-            ctx.dataset.sha256(),
-            sub_question.metric,
-            want,
-        )
+        entries = self.settings.reconciliation_totals()
+        entry = matching_entry(entries, ctx.dataset.sha256(), sub_question.metric, want)
+        certified = float(entry["expected"]) if entry is not None else None
         if certified is not None and not within_tolerance(value, certified):
+            label = str((entry or {}).get("label") or (entry or {}).get("note") or "").strip()
+            synthetic = "synthetic" in (
+                label + " " + str((entry or {}).get("note", ""))
+            ).lower()
+            suffix = (
+                "; the demo fixture is synthetic, not a real GL"
+                if synthetic
+                else (f"; source: {label}" if label else "")
+            )
             ctx.reconciliation_reason = (
                 f"the answer disagrees with the labelled reconciliation control "
-                f"total ({certified:,.2f}); the demo fixture is synthetic, not a real GL"
+                f"total ({certified:,.2f}){suffix}"
             )
             return False
         if self.settings.require_oracle and self.oracle_dataset is None and self.oracle_db is None:

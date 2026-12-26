@@ -58,7 +58,8 @@ open-source core free.
   acceptance and `verify_receipt` to agree with an independently extracted
   CSV/SQLite ledger dataset (`oracle_sha256` sealed in the receipt), with
   `CROSSCHECK_REQUIRE_ORACLE=1` to make that external check mandatory, and
-  `CROSSCHECK_RECONCILIATION` lets a dataset owner supply externally certified
+  `CROSSCHECK_RECONCILIATION` (or runtime `POST /api/reconciliation/totals` / the
+  console's control-total form) lets a dataset owner supply operator-supplied
   GL/ledger totals that veto acceptance and fail receipt verification on mismatch.
   No real external oracle is shipped; a labelled synthetic control total in
   `config/reconciliation.example.json` powers the second live scene where both methods
@@ -192,8 +193,9 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   history mobile overflow was found and fixed); all three MP4s play
   (earlier cuts: 81.9 s / 61.9 s / 126.9 s, H.264/AAC, captions; the hero cuts
   were re-rendered with a live free-model run on 2026-12-26 at 80.0 s / 66.7 s).
-  The live demo database was reset to a curated set whose stored receipts verify
-  21/21 with `crosscheck verify-all`.
+  The live demo database is curated: at final QA **18/18 stored receipts verified on
+  the live service, 0 failed, 2 escalated runs correctly have no receipt**; local
+  `crosscheck verify-all --dataset data/demo` re-checks the same records with snapshots.
 - Offline-policy measurements distinguish the in-process benchmark (docs/BENCHMARK.md,
   excluding dataset generation and HTTP) from the running service. The HTTP load
   test (20 runs x 3 rounds at concurrency 5) completed

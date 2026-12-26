@@ -594,7 +594,7 @@ Stated because the protocol's value depends on knowing its edges:
   the same semantics; a wrong business definition (what counts as revenue, which
   status, refund timing) passes both. The receipt now seals a versioned
   `definition` (e.g. `revenue:booked-all-statuses-v1`) so an auditor can see the
-  exact semantics certified, and `CROSSCHECK_APPROVED_DEFINITIONS` lets the
+  definitions pinned, and `CROSSCHECK_APPROVED_DEFINITIONS` lets the
   dataset owner pin which definitions their verifier will accept. To bind
   acceptance to an **externally owned** source of truth, set
   `CROSSCHECK_ORACLE_DATASET` to a separately extracted CSV/SQLite dataset so
