@@ -6087,8 +6087,18 @@ every skill used.
     23/25 & 15/17, tests **929**); `docs/JUDGES.md` marked historical internal
     rehearsal, not external verdict; FAQ/SCENARIOS/DEPLOYMENT wording changed from
     "certified" to operator-supplied/labelled reconciliation controls.
-- **Next:** full verify.sh + CI/Pages on final commit, browser check, bundle refresh;
-  report user-only blockers (YouTube/Vimeo upload, durable host, final Devpost click).
+- **Verification:** full `bash scripts/verify.sh` → **ALL CHECKS PASSED (6)** on this
+  tree (`45e5749`), after freeing `/data` disk space that had made one local PostgreSQL
+  test fail with `DiskFull`; Pages `45e5749` deployed and browser-checked 390/1280.
+  GitHub CI `45e5749` exposed one more concurrency flake: 5 processes × 20 appends
+  exhausted the event-store's 30-collision retry budget under CI load
+  (`test_events.py::test_concurrent_process_appends…`). Raised `EventStore.append`
+  to 300 attempts with short capped jittered backoff; repeated local concurrency runs
+  pass. Pushed for final CI.
+- **Next:** confirm final CI tests 3.11/3.12 + Docker and Pages for the retry fix,
+  regenerate `/data/workspace/crosscheck.bundle` (removed temporarily for disk
+  space), browser-check final Pages/live; report user-only blockers (YouTube/Vimeo
+  upload, durable host, final Devpost click).
 
 ## Next
 
