@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 935](https://img.shields.io/badge/tests-935%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 938](https://img.shields.io/badge/tests-938%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -286,7 +286,13 @@ flowchart LR
   console / `POST /api/metrics/contracts` (persisted and reloaded at startup), schemas
   matching a declared contract can be uploaded, queried and verified without editing
   package code. `GET /api/metrics/contracts` lists active declarations; registration is
-  gated like dataset mutations (token or `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`). Pick a dataset
+  gated like dataset mutations (token or `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`).
+  - **Self-serve control totals**: `POST /api/reconciliation/totals` / console **Set
+  control total** binds a dataset/metric/filter slice to an operator-supplied number
+  (persisted runtime, overriding the env file; gated the same way). A mismatch blocks
+  publication; receipt verification adds `reconciliation.external`. Verified live on
+  uploaded data: wrong total `3.00` → escalation for `run_ecd3567c4981`; corrected
+  `2.00` → `run_9f49b9caea3d` completed at 2 deals, 21/21 stored and 18/18 portable. Pick a dataset
   in the console or via the API.
 - **Fail-closed model boundary**: by default (`CROSSCHECK_MODEL_FALLBACK=none`) a
   failed model aborts the run with no answer. Setting `CROSSCHECK_MODEL_FALLBACK=policy`
@@ -388,7 +394,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **935 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
+- **938 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
   model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the

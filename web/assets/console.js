@@ -714,6 +714,57 @@ async function registerContract() {
   }
 }
 
+async function saveControlTotal() {
+  const dataset = datasetIndex[$("#dataset").value];
+  const status = $("#ct-status");
+  const metric = $("#ct-metric").value.trim();
+  const expected = Number($("#ct-expected").value);
+  let filters;
+  try {
+    filters = JSON.parse($("#ct-filters").value.trim() || "{}");
+  } catch {
+    showError("Filters must be a JSON object, e.g. {\"segment\":\"enterprise\"}.");
+    return;
+  }
+  if (!dataset || !metric || !Number.isFinite(expected)) {
+    showError("Pick a dataset, name the metric and enter a numeric control total.");
+    return;
+  }
+  if (!filters || typeof filters !== "object" || Array.isArray(filters)) {
+    showError("Filters must be a JSON object, e.g. {\"segment\":\"enterprise\"}.");
+    return;
+  }
+  $("#ct-save").disabled = true;
+  status.textContent = "Saving...";
+  try {
+    const response = await fetch("/api/reconciliation/totals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        dataset_sha256: dataset.sha256,
+        metric,
+        filters,
+        expected,
+        label: "console control total",
+      }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      status.textContent = "";
+      showError(
+        typeof body.detail === "string"
+          ? body.detail
+          : `Control total rejected (HTTP ${response.status}).`,
+      );
+      return;
+    }
+    status.textContent = `Control total stored for ${body.metric} (${body.expected}).`;
+    showError(`Control total stored for ${body.metric} on ${dataset.name}.`, true);
+  } finally {
+    $("#ct-save").disabled = false;
+  }
+}
+
 async function startRun(question) {
   $("#run").disabled = true;
   state.partsRetries = 0;
@@ -783,6 +834,7 @@ async function boot() {
   await loadDatasets(params.get("dataset") || undefined);
   $("#ds-upload").addEventListener("click", uploadDataset);
   $("#dc-register").addEventListener("click", registerContract);
+  $("#ct-save").addEventListener("click", saveControlTotal);
   $("#dataset").addEventListener("change", () => showDatasetInfo(datasetIndex[$("#dataset").value]));
   const replayId = params.get("run");
   if (replayId) {

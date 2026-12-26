@@ -148,6 +148,26 @@ class SealReceiptOut(BaseModel):
     receipt: Receipt
 
 
+class ControlTotalIn(BaseModel):
+    dataset_sha256: str = Field(min_length=64, max_length=64)
+    metric: str = Field(min_length=1, max_length=80)
+    filters: dict[str, str] = Field(default_factory=dict)
+    expected: float = Field(allow_inf_nan=False)
+    label: str = Field(default="", max_length=200)
+
+
+class ControlTotalOut(BaseModel):
+    dataset_sha256: str
+    metric: str
+    filters: dict[str, str]
+    expected: float
+    label: str
+
+
+class ControlTotalListOut(BaseModel):
+    totals: list[ControlTotalOut]
+
+
 class MetricContractOut(BaseModel):
     name: str
     label: str
@@ -189,6 +209,9 @@ __all__ = [
     "VerifyBatchIn",
     "VerifyBatchOut",
     "VerifyOut",
+    "ControlTotalIn",
+    "ControlTotalOut",
+    "ControlTotalListOut",
     "MetricContractOut",
     "MetricContractsOut",
     "MetricContractRegisteredOut",

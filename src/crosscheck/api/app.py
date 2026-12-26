@@ -35,6 +35,9 @@ from ..store import RunStore, substantive_events
 from ..warehouse import DatasetError, Warehouse
 from .middleware import GovernanceMiddleware, Metrics, RateLimiter
 from .schemas import (
+    ControlTotalIn,
+    ControlTotalListOut,
+    ControlTotalOut,
     DatasetDeletedOut,
     DatasetOut,
     DemoDatasetOut,
@@ -300,6 +303,98 @@ def create_app(
         if not target.exists():
             raise HTTPException(status_code=404)
         return FileResponse(target)
+
+    # -- reconciliation control totals -----------------------------------------
+    @app.get("/api/reconciliation/totals", response_model=ControlTotalListOut)
+    def list_control_totals() -> dict[str, Any]:
+        totals: list[dict[str, Any]] = []
+        for digest, entries in settings.reconciliation_totals().items():
+            if not isinstance(entries, list):
+                continue
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                totals.append(
+                    {
+                        "dataset_sha256": str(digest),
+                        "metric": str(entry.get("metric", "")),
+                        "filters": {
+                            str(k): str(v)
+                            for k, v in (entry.get("filters") or {}).items()
+                        },
+                        "expected": float(entry.get("expected", 0.0)),
+                        "label": str(entry.get("label") or entry.get("note") or ""),
+                    }
+                )
+        return {"totals": totals}
+
+    @app.post(
+        "/api/reconciliation/totals",
+        status_code=201,
+        response_model=ControlTotalOut,
+        responses=MUTATION_ERRORS,
+    )
+    def set_control_total(payload: ControlTotalIn) -> dict[str, Any]:
+        """Bind a dataset/metric/filter slice to an operator-supplied control total.
+
+        A disagreement blocks publication (escalation, no receipt); a match is checked
+        again by receipt verification (`reconciliation.external`).
+        """
+        if not any(info.sha256 == payload.dataset_sha256 for info in warehouse.list()):
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown dataset sha256 {payload.dataset_sha256[:16]}...",
+            )
+        bad = set(payload.filters) - {"segment", "start", "end", "status", "region"}
+        if bad:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"unsupported filter keys {sorted(bad)}; use "
+                    "segment/start/end/status/region"
+                ),
+            )
+        entry = {
+            "metric": payload.metric,
+            "filters": dict(payload.filters),
+            "expected": float(payload.expected),
+            "label": payload.label,
+        }
+        runtime_path = Path(settings.data_dir) / "reconciliation.json"
+        with contract_lock:
+            stored: dict[str, Any] = {}
+            if runtime_path.is_file():
+                try:
+                    loaded = json.loads(runtime_path.read_text(encoding="utf-8"))
+                    if not isinstance(loaded, dict):
+                        raise ValueError("not an object")
+                    stored = loaded
+                except (OSError, ValueError) as exc:
+                    raise HTTPException(
+                        status_code=500,
+                        detail=f"stored control totals are unreadable: {exc}",
+                    ) from exc
+            entries = [
+                item
+                for item in stored.get(payload.dataset_sha256, [])
+                if not (
+                    isinstance(item, dict)
+                    and item.get("metric") == payload.metric
+                    and (item.get("filters") or {}) == payload.filters
+                )
+            ]
+            entries.append(entry)
+            stored[payload.dataset_sha256] = entries
+            runtime_path.parent.mkdir(parents=True, exist_ok=True)
+            temp = runtime_path.with_name(f".{runtime_path.name}.{uuid.uuid4().hex}.tmp")
+            try:
+                temp.write_text(
+                    json.dumps(stored, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+                )
+                temp.replace(runtime_path)
+            finally:
+                temp.unlink(missing_ok=True)
+        return {"dataset_sha256": payload.dataset_sha256, **entry}
 
     # -- metric contracts ------------------------------------------------------
     def _contract_catalog() -> list[dict[str, Any]]:

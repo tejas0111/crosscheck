@@ -126,9 +126,13 @@ class Settings:
         return parse_approved_definitions(self.approved_definitions)
 
     def reconciliation_totals(self) -> dict[str, object]:
-        from .reconciliation import load_reconciliation
+        """Operator-supplied control totals: runtime/console entries first, then env file."""
+        from .reconciliation import load_reconciliation, merge_totals
 
-        return load_reconciliation(self.reconciliation_path)
+        runtime_path = Path(self.data_dir) / "reconciliation.json"
+        runtime = load_reconciliation(str(runtime_path)) if runtime_path.is_file() else {}
+        configured = load_reconciliation(self.reconciliation_path)
+        return merge_totals(runtime, configured)
 
     def postgres_backend(self):
         """Open a pushdown backend over a live PostgreSQL database, if configured."""

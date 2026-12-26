@@ -252,7 +252,11 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                         path,
                     )
             if (
-                (path.startswith("/api/datasets") or path.startswith("/api/metrics/contracts"))
+                (
+                    path.startswith("/api/datasets")
+                    or path.startswith("/api/metrics/contracts")
+                    or path.startswith("/api/reconciliation")
+                )
                 and method in {"POST", "PUT", "PATCH", "DELETE"}
                 and not self.api_token
                 and not self.tokens

@@ -6153,6 +6153,18 @@ every skill used.
   Targeted contract/prompt/api/site tests pass; ruff/mypy clean.
 - **Follow-through:** interactive landing CTAs now point to live console/tamper lab;
   Pages walkthrough badge fixed; PROGRESS sync.
+- **Self-serve control totals added (`/api/reconciliation/totals`, console "Set control
+  total"):** persisted runtime totals (`<data_dir>/reconciliation.json`) merged ahead of
+  the env file; matches mutations gate; mismatch blocks with labelled reason; verify
+  adds `reconciliation.external` (detail now says "labelled control total", not
+  "externally certified"). Validates dataset sha, known filter keys and finite number;
+  replaces same slice atomically.
+  - Live proof on uploaded `live-deals-demo`: wrong total `3.00` → run
+    `run_ecd3567c4981` ESCALATED (reason names labelled control total 3.00 + synthetic
+    fixture, no receipt); corrected `2.00` → run `run_9f49b9caea3d` COMPLETED at
+    **2 deals**, stored verify **21/21**, portable verify **18/18**, both including
+    `reconciliation.external`.
+  - New `tests/test_control_totals_api.py` (3 tests) + UI assertions → **938 tests**.
 - **Next:** full verify.sh + CI/Pages, update bundle, fresh judge panel round 126 to
   measure utility score after self-serve workflow.
 

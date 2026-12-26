@@ -1284,6 +1284,18 @@ label.inline {
   font-size: 13px;
   max-width: 180px;
 }
+.upload-body input.wide {
+  flex: 1 1 280px;
+  max-width: 460px;
+}
+.upload-body input[type="number"] {
+  padding: 6px 8px;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  font: inherit;
+  font-size: 13px;
+  max-width: 140px;
+}
 .error {
   font-size: 13px;
   color: var(--dispute);

@@ -76,6 +76,25 @@ CSVs** controls (or the API):
    derivation checks as the built-ins. The durable deployment should use
    `CROSSCHECK_API_TOKEN` instead of allowing anonymous local dataset changes.
 
+### Self-serve control totals (live)
+
+`POST /api/reconciliation/totals` (or the console's **Set control total** control) binds
+a dataset sha256 + metric + filter slice to an operator-supplied total, persisted in
+`<data_dir>/reconciliation.json` and merged ahead of the env file. On the uploaded
+`live-deals-demo` slice (`live_deals`, enterprise Q3 2026):
+
+- setting a wrong control total `3.00` → live run `run_ecd3567c4981` **ESCALATED** with
+  `the answer disagrees with the labelled reconciliation control total (3.00); the demo
+  fixture is synthetic, not a real GL` and published no receipt;
+- replacing it with `2.00` → live run `run_9f49b9caea3d` **COMPLETED** at **2 deals**,
+  stored verify **21/21**, portable verify **18/18**, both including
+  `reconciliation.external` (`labelled control total 2.00 vs receipt 2.00`).
+
+Runtime totals override env-file entries for the same slice; a mismatch vetoes
+publication and fails `reconciliation.external` during receipt verification. The gate
+matches metric/dataset mutations (API token on production; local flag on the disposable
+review sandbox). This remains an operator-supplied check, not an ERP/GL connector.
+
 ## Scripted loopback simulation (not a real LLM)
 
 `scripts/online_demo.py` exercises the HTTP gateway without any provider account or API

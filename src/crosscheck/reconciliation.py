@@ -1,7 +1,8 @@
 """Owner-certified reconciliation totals from an external system of record.
 
 Both derivation methods can share a wrong business definition. Setting
-`CROSSCHECK_RECONCILIATION` to a JSON file of externally certified totals lets a
+`CROSSCHECK_RECONCILIATION` (or the runtime console/API control-total control) to a
+JSON file of operator-supplied totals lets a
 finance team bind acceptance to numbers their ledger/GL produced, independently
 of Crosscheck's own metric implementations.
 
@@ -35,6 +36,35 @@ def load_reconciliation(path: str | None = None) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError("reconciliation file must contain a JSON object")
     return data
+
+
+def merge_totals(*layers: dict[str, Any] | None) -> dict[str, Any]:
+    """Merge totals maps in precedence order, keeping the first match per slice."""
+    merged: dict[str, Any] = {}
+    seen: dict[str, set[tuple[str, str]]] = {}
+    for layer in layers:
+        if not isinstance(layer, dict):
+            continue
+        for digest, entries in layer.items():
+            if not isinstance(entries, list):
+                continue
+            out = merged.setdefault(digest, [])
+            keys = seen.setdefault(digest, set())
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                try:
+                    key = (
+                        str(entry["metric"]),
+                        json.dumps(entry.get("filters", {}), sort_keys=True),
+                    )
+                except KeyError:
+                    continue
+                if key in keys:
+                    continue
+                keys.add(key)
+                out.append(entry)
+    return {digest: entries for digest, entries in merged.items() if entries}
 
 
 def expected_total(

@@ -106,7 +106,7 @@ connectors, tenant isolation, and a trained adjudicator adapter from exported di
 
 ## 10b. Both methods could share the same wrong definition. What then?
 
-Set `CROSSCHECK_RECONCILIATION` to your own reconciliation/GL totals (the shipped demo fixture is synthetic and labelled) and even unanimous agreement
+Set `CROSSCHECK_RECONCILIATION` to your own reconciliation/GL totals, or add one at runtime from the console's **Set control total** control / `POST /api/reconciliation/totals` (the shipped demo fixture is synthetic and labelled), and even unanimous agreement
 is blocked when the control disagrees. Scene two in `docs/SCENARIOS.md` shows it: SQL and
 recompute both get $93,097.63 for Q3 completed midmarket revenue, the labelled synthetic control
 total is $91,500.00, and the run escalates with no receipt. The control total in the demo

@@ -351,7 +351,7 @@ def verify_receipt(
             Check(
                 "reconciliation.external",
                 within_tolerance(receipt.answer.value, certified),
-                f"externally certified total {certified:,.2f} vs receipt "
+                f"labelled control total {certified:,.2f} vs receipt "
                 f"{receipt.answer.value:,.2f}",
             )
         )

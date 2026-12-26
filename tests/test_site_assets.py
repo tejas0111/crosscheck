@@ -313,6 +313,10 @@ def test_console_self_serve_metric_contract_controls():
         assert needle in html
     assert "/api/metrics/contracts" in js
     assert "registerContract" in js and "loadDatasets()" in js
+    for needle in ('id="control-upload"', 'id="ct-metric"', 'id="ct-expected"',
+                   'id="ct-filters"', 'id="ct-save"', 'id="ct-status"'):
+        assert needle in html
+    assert "/api/reconciliation/totals" in js and "saveControlTotal" in js
     example = ROOT / "web/assets/metrics.example.json"
     assert example.is_file()
     assert json.loads(example.read_text())["metrics"]
