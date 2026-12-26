@@ -1,8 +1,9 @@
 # Devpost submission draft
 
 > **Do not submit yet.** This is the package for review; the repository and GitHub Pages
-> site are published. The final publish click is the reviewer's; remaining `[TO CONFIRM]`
-> placeholders are the YouTube/Vimeo upload if Devpost requires that host.
+> site are published and the film is self-hosted at
+> https://tejas0111.github.io/crosscheck/assets/demo.mp4. The final publish click is the
+> reviewer's; a YouTube/Vimeo mirror is optional only if Devpost requires that host.
 
 ## Title
 

@@ -21,6 +21,7 @@ import sys
 from crosscheck.config import Settings
 from crosscheck.dataset import demo_dataset
 from crosscheck.events import EventStore
+from crosscheck.llm.base import ModelError
 from crosscheck.models import RunStatus
 from crosscheck.orchestrator import Orchestrator
 from crosscheck.receipts import verify_receipt
@@ -66,9 +67,13 @@ def main() -> int:
         model_fallback="none",
     )
     events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
-    outcome = Orchestrator(settings, events, runs).start(
-        args.question, demo_dataset(), pace_ms=0
-    )
+    try:
+        outcome = Orchestrator(settings, events, runs).start(
+            args.question, demo_dataset(), pace_ms=0
+        )
+    except ModelError as exc:
+        print(f"Live model call failed: {exc}", file=sys.stderr)
+        return 1
     receipt = runs.get_receipt(outcome.run_id)
     if outcome.status is not RunStatus.COMPLETED or receipt is None:
         reason = next(
