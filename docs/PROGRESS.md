@@ -5669,6 +5669,51 @@ every skill used.
   checkpoint 9 at cycle 400; user-only steps remain public repo, hosted video,
   model API key, durable hosting, Devpost submit.
 
+## Loops 381-383 - panel round 119; fix dropped dates, thresholds and ids; relative receipts verify
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 119** (HEAD `af70031`):
+  - iceman sponsor **7 / 7 / 5 / 8 = 6.65**; selected core suites 126
+    passed/1 skipped, 856 collected, live health and CLI verify confirmed;
+    no crashing defect reproduced; rank ~150-220.
+  - beam veteran **8 / 8 / 7 / 8 = 7.75**; targeted suites and live
+    `/api/verify` pass; started verify.sh (lint/types passed) but stopped at
+    ~8 min while pytest ran under load; rank ~10-25.
+  - astra skeptic **9 / 7 / 5 / 7 = 7.20**; verify.sh **6/6** in 11m5s;
+    independently reproduced three defects; rank ~60-125.
+  - Weighted mean **7.20**.
+- **P0 date bug:** "How many orders were there on 2026-03-12?" parsed as the
+  whole year 2026 (620 orders, receipt verified) instead of the day's 3
+  orders. A single ISO date now resolves to `start=end`; ranges validate real
+  calendar dates; multiple dates, dates mixed with another period and invalid
+  dates are refused.
+- **P0 dropped-constraint bug:** "How many orders in Q3 2026 > $500?" silently
+  dropped the threshold and verified 169 quarter orders; "customer 42",
+  "2 items", "total 500", "order 12345" also accepted totals. Comparator,
+  currency and threshold expressions are refused (`_NUMERIC_CONSTRAINT`), and
+  leftover numeric tokens not part of a recognized period or declared
+  vocabulary are refused with a clear message.
+- **P1 receipt verification bug:** relative-period receipts ("last quarter")
+  accepted but failed `question.binds-metric` on verify because the check
+  re-parsed the question without the dataset reference date.
+  `verify_receipt` now passes `dataset_reference_date`; the e2e test asserts
+  every check passes.
+- **Tests added (20):** ISO date/day, invalid/multi/mixed dates, thresholds
+  and currency, numeric ids/amounts, relative-period receipt verify, single-day
+  end-to-end (3 orders) and threshold escalation without receipts. **876 tests
+  collected**.
+- **Docs:** README Known limitations #2 corrected (Python row walk on SQLite
+  and custom metrics vs canonical aggregation in DuckDB, same author);
+  README/SUBMISSION/JUDGE_PACK/REPRODUCE/checkpoint-8 counts updated to
+  876 tests / 93% coverage (5,799 statements, 378 missed, measured
+  2026-12-26); mutation catalogue guard updated (133/133 apply and compile).
+- **Evidence:** 876 tests pass; verify.sh 6/6; mutate check 133/133; audit
+  33/33 refs + PENDING 5.
+- **Next cycle target:** restart live server and verify fixed repros via API
+  + receipt verify; fresh 3-judge round 120; checkpoint 9 at cycle 400;
+  user-only steps remain public repo, hosted video, model API key, durable
+  hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

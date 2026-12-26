@@ -123,3 +123,20 @@ def test_cli_ranking_summary_comes_after_all_parts(tmp_path, capsys, monkeypatch
     assert "Verified answer (part 3/3):" in out
     assert out.index("ranking:") > out.index("Verified answer (part 3/3):")
     assert "ranking: 1. midmarket: $107,655.67" in out
+
+
+def test_single_day_question_answers_only_that_day_and_verifies(tmp_path):
+    from crosscheck.receipts import verify_receipt
+
+    outcomes, events = _run("How many orders were there on 2026-03-12?", tmp_path)
+    assert outcomes[0].answer is not None and outcomes[0].answer.value == 3.0
+    assert outcomes[0].receipt is not None
+    assert outcomes[0].receipt.filters == {"start": "2026-03-12", "end": "2026-03-12"}
+    checks = verify_receipt(outcomes[0].receipt, demo_dataset(), events=events)
+    assert all(check.ok for check in checks)
+
+
+def test_numeric_threshold_question_escalates_without_a_receipt(tmp_path):
+    outcomes, events = _run("How many orders were there in Q3 2026 > $500?", tmp_path)
+    assert all(o.answer is None and o.receipt is None for o in outcomes)
+    assert all(o.status.value == "ESCALATED" for o in outcomes)

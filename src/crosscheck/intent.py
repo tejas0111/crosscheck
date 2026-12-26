@@ -5,6 +5,7 @@ from __future__ import annotations
 import calendar
 import re
 from dataclasses import dataclass
+from datetime import date
 
 from .dataset import REGIONS, SEGMENTS, Dataset
 from .metrics import WAREHOUSE_PACK, MetricDefinition, custom_metrics
@@ -377,20 +378,39 @@ def _relative_period(phrase: str, reference_date: str) -> tuple[str, str]:
     return f"{year:04d}-{month:02d}-01", f"{year:04d}-{month:02d}-{last_day:02d}"
 
 
+# Comparison symbols, currency amounts and threshold phrases are constraints the
+# protocol cannot represent; dropping them would certify a different question.
+_NUMERIC_CONSTRAINT = re.compile(
+    r"(?:[<>]=?|[≥≤])\s*(?:[$£€]\s*)?\d"
+    r"|[$£€]\s*\d"
+    r"|\b(?:over|under|above|below|more\s+than|less\s+than|greater\s+than|"
+    r"fewer\s+than|at\s+least|at\s+most)\b\s*(?:[$£€]\s*)?\d"
+    r"|\b\d+\s*\+",
+    re.IGNORECASE,
+)
+
+
 def _check_unconsumed(question: str) -> None:
     """Refuse a content word the parser cannot account for (it would be dropped)."""
-    # 'Over Q3' names a period, but 'over $100' would drop an amount constraint.
-    if re.search(r"\bover\s+(?:[$£€]|(?!20\d\d\b)\d+\b)", question):
-        raise UnsupportedQuestion("I cannot verify a numeric threshold.")
+    if _NUMERIC_CONSTRAINT.search(question):
+        raise UnsupportedQuestion("I cannot verify a numeric threshold or amount filter.")
     allowed = set(_CONSUMED)
     words, _ = _declared_vocab()
     allowed.update(words)
     for definition in custom_metrics():
         for phrase in (definition.name, *definition.keywords):
             allowed.update(re.findall(r"[a-z0-9]+", phrase.lower()))
-    for token in re.findall(r"[a-z0-9]+", question.lower()):
-        if token.isdigit() or token in allowed:
+    # A complete ISO date is a period, not an identifier. Everything else with
+    # digits (ids, amounts, quantities) is a constraint the filters cannot carry.
+    probe = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", question.lower())
+    for token in re.findall(r"[a-z0-9]+", probe):
+        if token in allowed or re.fullmatch(r"20\d\d", token):
             continue
+        if re.search(r"\d", token):
+            raise UnsupportedQuestion(
+                f"I cannot verify the numeric value {token!r}; I answer one metric "
+                "without thresholds, ids or amounts."
+            )
         raise UnsupportedQuestion(
             f"I do not understand {token!r} in this question; I can verify a metric for "
             "a segment, region, order status and period."
@@ -457,6 +477,30 @@ def parse_filters(
     q_no_range = _ISO_RANGE.sub(" ", q)
     if len(ranges) > 1:
         raise UnsupportedQuestion("This question names more than one date range.")
+    for range_start, range_end in ranges:
+        try:
+            if date.fromisoformat(range_start) > date.fromisoformat(range_end):
+                raise UnsupportedQuestion("The date range ends before it starts.")
+        except ValueError as exc:
+            raise UnsupportedQuestion(
+                "That date range is not a valid calendar date."
+            ) from exc
+    iso_dates = re.findall(r"\b(\d{4}-\d{2}-\d{2})\b", q_no_range)
+    q_no_range = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", q_no_range)
+    if len(iso_dates) > 1:
+        raise UnsupportedQuestion(
+            "This question names more than one date; I verify one claim at a time."
+        )
+    if iso_dates and ranges:
+        raise UnsupportedQuestion(
+            "This question mixes an explicit date with a date range; I verify one claim at a time."
+        )
+    single_date = iso_dates[0] if iso_dates else None
+    if single_date:
+        try:
+            date.fromisoformat(single_date)
+        except ValueError as exc:
+            raise UnsupportedQuestion("That date is not a valid calendar date.") from exc
     quarters = {f"q{value}" for value in re.findall(r"\bq([1-4])\b", q_no_range)}
     quarters |= {
         SPELLED_QUARTERS[value]
@@ -484,13 +528,18 @@ def parse_filters(
         )
     if ranges:
         start, end = ranges[0]
-        if start > end:
-            raise UnsupportedQuestion("The date range ends before it starts.")
         if quarter_key or named_months or year_match or len(re.findall(r"\b20\d\d\b", q)) > 2:
             raise UnsupportedQuestion(
                 "This question mixes an explicit date range with another period; "
                 "I verify one claim at a time."
             )
+    elif single_date:
+        if quarter_key or named_months or year_match:
+            raise UnsupportedQuestion(
+                "This question mixes an explicit date with another period; "
+                "I verify one claim at a time."
+            )
+        start, end = single_date, single_date
     elif named_months:
         month_word, year = named_months[0]
         month = MONTHS[month_word.lower()]

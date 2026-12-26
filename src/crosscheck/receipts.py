@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .dataset import Dataset
-from .intent import dataset_years, parse_intent
+from .intent import dataset_reference_date, dataset_years, parse_intent
 from .metrics import BUILTIN_LABELS, custom_metric
 from .models import Receipt, canonical_json, sha256_text
 from .protocol import within_tolerance
@@ -240,7 +240,10 @@ def verify_receipt(
         years = dataset_years(dataset)
         default_year = next(iter(years)) if len(years) == 1 else None
         try:
-            parsed = parse_intent(receipt.question, (receipt.metric,), default_year)
+            reference_date = dataset_reference_date(dataset)
+            parsed = parse_intent(
+                receipt.question, (receipt.metric,), default_year, reference_date
+            )
             question_ok = parsed.metric == receipt.metric and parsed.filters() == want_filters
             question_detail = (
                 f"question maps to {parsed.metric} with {parsed.filters() or 'no filters'}"

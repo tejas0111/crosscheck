@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 856](https://img.shields.io/badge/tests-856%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 876](https://img.shields.io/badge/tests-876%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -325,8 +325,8 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **856 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
-  5,773 statements, 377 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
+- **876 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
+  5,799 statements, 378 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -457,8 +457,11 @@ Stated plainly, because an honest demo beats a polished claim:
 1. **The recorded demo runs the offline policy**, not a hosted LLM. The model path is
    implemented and covered end to end (`tests/test_llm_path.py`), but the video's reasoning
    is the deterministic policy. Set `CROSSCHECK_MODEL_BASE_URL` to use a real model.
-2. **Both methods were written by the same author.** They are structurally independent
-   (SQL engine vs a Python row walk with no joins), but not independently sourced.
+2. **Both methods were written by the same author.** They are structurally independent -
+   the agent's SQL is checked against a canonical recompute (a Python row walk with no
+   joins on SQLite and for custom metrics; a separate aggregation query in DuckDB for
+   built-ins) - but they share one author and one definition, so they are not
+   independently sourced.
 3. **Two built-in packs ship** (warehouse: revenue, order count, AOV, refund rate; SaaS:
    MRR from a subscription history), with user-declared JSON metric contracts for new
    schemas (including `ratio` and `difference` derived metrics). The SQL method,

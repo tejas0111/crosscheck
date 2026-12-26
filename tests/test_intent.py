@@ -368,3 +368,65 @@ def test_a_content_word_it_cannot_place_is_refused(question: str):
     """Every content word must be consumed by the parser, or the question is refused."""
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue", "order_count", "aov"))
+
+
+@pytest.mark.parametrize(
+    ("question", "start"),
+    [
+        ("How many orders were there on 2026-03-12?", "2026-03-12"),
+        ("What was net revenue for 2026-03-12?", "2026-03-12"),
+        ("How many orders were there from 2026-03-12 to 2026-03-14?", "2026-03-12"),
+    ],
+)
+def test_an_explicit_iso_date_is_a_one_day_period(question, start):
+    intent = parse_intent(question, ("revenue", "order_count"))
+    assert intent.start == start
+    if "from" in question:
+        assert intent.end == "2026-03-14"
+    else:
+        assert intent.end == start
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many orders were there on 2026-03-12 and 2026-03-13?",
+        "How many orders were there on 2026-02-30?",
+        "How many orders were there on 2026-03-12 in Q3 2026?",
+        "How many orders were there from 2026-03-14 to 2026-03-12?",
+    ],
+)
+def test_ambiguous_or_invalid_dates_are_refused(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count"))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many orders were there in Q3 2026 > $500?",
+        "How many orders were there in Q3 2026 >= $500?",
+        "How many orders were there in Q3 2026 < $500?",
+        "How many orders were there in Q3 2026 with $500?",
+        "How many orders were there in Q3 2026 above 500?",
+        "How many orders were there in Q3 2026 with 500+ items?",
+    ],
+)
+def test_numeric_thresholds_are_refused_not_dropped(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count"))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many orders were there for customer 42?",
+        "How many orders were there with 2 items?",
+        "How many orders were there with total 500?",
+        "How many orders were there in Q3 2026 for order 12345?",
+        "What was net revenue in Q3 2026 at 15 percent?",
+    ],
+)
+def test_numeric_values_and_identifiers_are_refused_not_dropped(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count"))

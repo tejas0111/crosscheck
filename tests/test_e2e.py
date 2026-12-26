@@ -84,6 +84,11 @@ def test_relative_periods_resolve_against_dataset_dates_and_bind_in_receipt():
     receipt = runs.get_receipt(outcome.run_id)
     assert receipt is not None
     assert receipt.filters == {"start": "2026-07-01", "end": "2026-09-30"}
+    from crosscheck.receipts import verify_receipt
+
+    checks = verify_receipt(receipt, dataset, events=events)
+    failed = [f"{check.name}: {check.detail}" for check in checks if not check.ok]
+    assert not failed, failed
 
 
 def test_the_receipt_proves_the_correction(finished):
