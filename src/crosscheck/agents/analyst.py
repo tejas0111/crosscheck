@@ -253,7 +253,7 @@ class Analyst(Agent):
             try:
                 proposal = self._ask(
                     Proposal,
-                    analyst_system(self._schema()),
+                    analyst_system(self._schema(), sub_question.metric),
                     analyst_user(sub_question.question, sub_question.filters, critique),
                 )
                 result = self.toolbox.run_sql(proposal.sql)
@@ -263,7 +263,7 @@ class Analyst(Agent):
                 try:
                     proposal = self._ask(
                         Proposal,
-                        analyst_system(self._schema()),
+                        analyst_system(self._schema(), sub_question.metric),
                         analyst_user(
                             sub_question.question,
                             sub_question.filters,

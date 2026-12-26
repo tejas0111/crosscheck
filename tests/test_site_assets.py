@@ -24,6 +24,7 @@ def test_replay_is_a_completed_verified_run():
     payload = load()
     assert payload["run"]["status"] == "COMPLETED"
     assert payload["receipt"]["answer"]["confidence"] == "verified"
+    assert payload["receipt"]["model_mode"] == "online"
     assert payload["events"], "no events exported"
 
 
@@ -49,23 +50,18 @@ def test_replay_values_match_the_recorded_events():
         for e in events
         if e["type"] == "verdict.rendered" and e["payload"]["kind"] == "ACCEPTED"
     ][-1]
-    disputed = next(
-        e
-        for e in events
-        if e["type"] == "verdict.rendered" and e["payload"]["kind"] == "DISPUTED"
-    )
-    ruling = next(e for e in events if e["type"] == "adjudication.ruled")
+    calls = [e for e in events if e["type"] == "model.called"]
 
-    # The story the page tells is the run's actual story.
+    assert payload["receipt"]["model_mode"] == "online"
+    assert calls and all(call["payload"]["model"] for call in calls)
     assert abs(challenge["payload"]["value"] - accepted["payload"]["challenge_value"]) <= 0.01
     receipt_value = payload["receipt"]["answer"]["value"]
     assert abs(receipt_value - accepted["payload"]["challenge_value"]) <= 0.01
-    assert abs(claim["payload"]["value"] - disputed["payload"]["proposal_value"]) <= 0.01
-    assert abs(claim["payload"]["value"] - challenge["payload"]["value"]) > 1
+    assert challenge["payload"]["agrees"] is True
+    assert accepted["payload"]["delta"] == 0.0
+    assert abs(claim["payload"]["value"] - challenge["payload"]["value"]) <= 0.01
     detail = challenge["payload"]["detail"]
     assert detail["naive_join_rows"] > detail["item_rows"]
-    assert ruling["payload"]["culprit"] == "analyst"
-    assert ruling["payload"]["actionable"] is True
 
 
 def test_landing_wires_the_replay_with_a_static_fallback():
@@ -74,7 +70,9 @@ def test_landing_wires_the_replay_with_a_static_fallback():
     assert "/assets/replay.js" in html
     assert (ROOT / "web/assets/replay.js").exists()
     # The fallback values are present in the markup, not injected by JS only.
-    assert "$115,722.63" in html and "$97,653.58" in html
+    assert "$97,653.58" in html
+    assert "beam-contributor" in html
+    assert "offline policy (no model calls)" not in html
 
 
 def test_product_ui_has_no_environment_urls():

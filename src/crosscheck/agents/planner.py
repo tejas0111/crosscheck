@@ -367,16 +367,16 @@ class Planner(Agent):
             try:
                 if pack is None:
                     raise UnsupportedDataset("no metric pack supports this dataset")
+                default_year = _default_year(dataset)
+                reference_date = dataset_reference_date(dataset)
                 plan = self._ask(
                     Plan,
-                    planner_system(schema, pack.metrics),
+                    planner_system(schema, pack.metrics, default_year, reference_date),
                     planner_user(question),
                 )
                 # A model's plan gets no more authority than the offline parser:
                 # the question must be supported, and every filter/metric must be
                 # derived from the question text, not invented by the model.
-                default_year = _default_year(dataset)
-                reference_date = dataset_reference_date(dataset)
                 check_supported(question, pack.metrics, allow_relative=reference_date is not None)
                 expected = parse_intent(question, pack.metrics, default_year, reference_date)
                 want_filters = expected.filters()

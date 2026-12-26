@@ -25,7 +25,11 @@ function apply(payload) {
   const disputed = events.find(
     (event) => event.type === "verdict.rendered" && event.payload.kind === "DISPUTED",
   );
+  const accepted = events.find(
+    (event) => event.type === "verdict.rendered" && event.payload.kind === "ACCEPTED",
+  );
   const ruling = find("adjudication.ruled");
+  const modelCall = find("model.called");
   const receipt = payload.receipt;
 
   if (payload.run) set("question", payload.run.question);
@@ -34,17 +38,34 @@ function apply(payload) {
     const detail = challenge.payload.detail || {};
     set("verifier", money.format(challenge.payload.value));
     if (detail.item_rows !== undefined && detail.naive_join_rows !== undefined) {
-      set("fanout", `${detail.item_rows} → ${detail.naive_join_rows} rows`);
+      set("fanout", `${detail.item_rows} item rows · ${detail.naive_join_rows} naive join rows`);
     }
   }
-  if (disputed) set("delta", money.format(Math.abs(disputed.payload.delta)));
+  const verdict = disputed || accepted;
+  if (verdict) set("delta", money.format(Math.abs(verdict.payload.delta || 0)));
+  if (receipt) {
+    set("final", receipt.answer.display);
+    const mode = receipt.model_mode || "offline-policy";
+    set("model", modelCall ? `${mode} · ${modelCall.payload.model}` : mode);
+    set(
+      "status",
+      mode === "online"
+        ? disputed
+          ? "live model · disputed → verified"
+          : "live model · verified"
+        : disputed
+          ? "disputed → verified"
+          : "verified",
+    );
+  }
   if (ruling) {
     set(
       "ruling",
       `${ruling.payload.culprit} · ${ruling.payload.actionable ? "actionable" : "not actionable"}`,
     );
+  } else if (accepted && !disputed) {
+    set("ruling", "accepted · methods agree");
   }
-  if (receipt) set("final", receipt.answer.display);
 }
 
 function steps() {

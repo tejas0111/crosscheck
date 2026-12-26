@@ -39,17 +39,17 @@
       <div class="split" style="margin-bottom: 36px">
         <div class="mini" data-replay="/assets/demo-run.json" aria-label="A real recorded run, replayed">
           <div class="mini-head">
-            <span class="tag">Run &middot; real output</span>
-            <span class="tag dispute">disputed &rarr; verified</span>
+            <span class="tag">Run &middot; live free model</span>
+            <span class="tag verdict" data-field="status">live model &middot; verified</span>
           </div>
           <div class="mini-q" data-field="question">What was net revenue in Q3 for enterprise customers?</div>
-          <div class="mini-row bad" data-step="1"><span>analyst &middot; sql</span><span class="val" data-field="analyst">$115,722.63</span></div>
+          <div class="mini-row good" data-step="1"><span>model &middot; sql</span><span class="val" data-field="analyst">$97,653.58</span></div>
           <div class="mini-row good" data-step="2"><span>verifier &middot; recompute</span><span class="val" data-field="verifier">$97,653.58</span></div>
-          <div class="mini-row" data-step="3"><span>delta</span><span class="val" data-field="delta">$18,069.05</span></div>
-          <div class="mini-row" data-step="4"><span>join fan-out</span><span class="val" data-field="fanout">131 &rarr; 150 rows</span></div>
-          <div class="mini-row" data-step="5"><span>ruling</span><span class="val" data-field="ruling">analyst &middot; actionable</span></div>
+          <div class="mini-row" data-step="3"><span>delta</span><span class="val" data-field="delta">$0.00</span></div>
+          <div class="mini-row" data-step="4"><span>rows checked</span><span class="val" data-field="fanout">131 item rows &middot; 150 naive join rows</span></div>
+          <div class="mini-row" data-step="5"><span>model</span><span class="val" data-field="model">online &middot; beam-contributor</span></div>
           <div class="mini-verdict" data-step="6">
-            <span class="mono small muted">retry &rarr; accepted</span>
+            <span class="mono small muted">accepted &middot; methods agree</span>
             <span class="num" data-field="final">$97,653.58</span>
           </div>
           <div style="margin-top: 10px; text-align: right" data-step="6">
@@ -80,8 +80,9 @@
             <h2>Eighty-two seconds. One dispute, one ledger, one forgery.</h2>
           </div>
           <p>
-            Recorded against the running product. The offline policy is labelled on screen;
-            no hosted model key was present when this cut was recorded.
+            The replay is a real live-model run (free model via the OpenAI-compatible
+            gateway, <code>model_mode: online</code>); the film below is labelled honestly
+            wherever an offline policy is shown.
           </p>
         </div>
         <div class="video-frame">

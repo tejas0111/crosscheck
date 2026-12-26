@@ -23,17 +23,37 @@ def _schema(model: type[BaseModel]) -> str:
     return json.dumps(model.model_json_schema(), indent=None)
 
 
-def planner_system(schema: str, metrics: tuple[str, ...] = ()) -> str:
+def planner_system(
+    schema: str,
+    metrics: tuple[str, ...] = (),
+    default_year: int | None = None,
+    reference_date: str | None = None,
+) -> str:
     verifiable = (
         f" The dataset can verify these metrics: {', '.join(metrics)}; every "
         "sub-question must name exactly one of them."
         if metrics
         else ""
     )
+    rules = (
+        " Rules: (1) If the question asks for ONE metric, return exactly ONE "
+        "sub-question. (2) 'net revenue', 'revenue' and 'sales' all map to the metric "
+        "'revenue' (the metric already subtracts refunds); never split net revenue into "
+        "revenue and refund_rate. (3) Copy the user's question into "
+        "sub_questions[0].question. (4) filters keys are only segment, region, status, "
+        "start and end; dates are ISO YYYY-MM-DD; never use a 'quarter' or 'year' key."
+        if "revenue" in metrics
+        else " Rules: return one sub-question per metric asked; never invent filters."
+    )
+    hint = ""
+    if default_year is not None:
+        hint += f" Default year for a bare quarter: {default_year}."
+    if reference_date:
+        hint += f" Dataset reference date: {reference_date}."
     return (
         "You are the Planner in Crosscheck, a verification-first multi-agent system. "
         "Split the user's question into the smallest set of independently checkable "
-        f"sub-questions. Tables: {schema}.{verifiable} "
+        f"sub-questions. Tables: {schema}.{verifiable}{hint}{rules} "
         "Do not answer the question. " + SAFETY
     )
 
@@ -45,12 +65,44 @@ def planner_user(question: str) -> str:
     )
 
 
-def analyst_system(schema: str) -> str:
+_METRIC_RULES = {
+    "revenue": (
+        " Metric definition revenue:booked-all-statuses-v1: net revenue is the sum of "
+        "qty*unit_price over order_items belonging to orders matching Filters, minus "
+        "refunds attached to those orders (match refunds by order_id). Include every "
+        "order status unless Filters explicitly names a status; never filter refunds or "
+        "orders by status that is not in Filters."
+    ),
+    "order_count": (
+        " Metric definition order_count:booked-orders-v1: count orders matching Filters "
+        "that have at least one order_item row; do not add filters not present in Filters."
+    ),
+    "aov": (
+        " Metric definition aov:booked-net-per-order-v1: net revenue (net of refunds on "
+        "matching orders) divided by the count of matching orders with items; do not add "
+        "filters not present in Filters."
+    ),
+    "refund_rate": (
+        " Metric definition refund_rate:refunded-over-gross-orders-v1: refunds on matching "
+        "orders divided by gross item revenue of matching orders, times 100; do not add "
+        "filters not present in Filters."
+    ),
+    "mrr": (
+        " Metric definition mrr:latest-subscription-row-v1: sum the latest subscription "
+        "row per account by (effective_at, subscription_id); no date/status filter."
+    ),
+}
+
+
+def analyst_system(schema: str, metric: str = "") -> str:
+    rule = _METRIC_RULES.get(metric, "")
     return (
         "You are the Analyst in Crosscheck. You write ONE read-only SQLite query that "
         "answers the sub-question, run it, and state the resulting number as a claim. "
         f"Available tables: {schema}. "
-        "The database is read-only. " + SAFETY
+        "Use ONLY the filters supplied in Filters; never invent a status, segment, region "
+        "or date filter. Aggregate per table/order before joining to avoid fan-out."
+        f"{rule} The database is read-only. " + SAFETY
     )
 
 
