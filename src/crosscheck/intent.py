@@ -279,7 +279,7 @@ _CONSUMED = frozenset(
     what which who whom whose how many much is are was were be been being do does did
     we our you your me please there here where it its their they them this that these those
     tell tells explain show shows list listed display displayed report reported say says said
-    during over across through within
+    during over across within
     has have had get got give gives
     total value values number count average mean sum
     revenue sales net mrr aov monthly recurring subscription subscriptions
@@ -515,7 +515,7 @@ def parse_filters(
         )
     quarter_key = next(iter(quarters), None)
     years = set(re.findall(r"\b(20\d\d)\b", q_no_range))
-    if quarter_key and len(years) > 1:
+    if len(years) > 1:
         raise UnsupportedQuestion(
             f"This question names more than one year ({', '.join(sorted(years))}); "
             "I verify one claim at a time."

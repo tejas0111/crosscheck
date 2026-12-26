@@ -9,17 +9,17 @@ from fastapi.testclient import TestClient
 
 from crosscheck.api import create_app
 from crosscheck.config import Settings
-from crosscheck.dataset import demo_dataset
+from crosscheck.dataset import demo_dataset, demo_saas_dataset
 from crosscheck.events import EventStore
 from crosscheck.orchestrator import Orchestrator
 from crosscheck.store import RunStore
 
 
-def _run(question, tmp_path):
+def _run(question, tmp_path, dataset=None):
     settings = Settings(db_path=str(tmp_path / "r.db"), data_dir=str(tmp_path / "var"))
     events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
     outcomes = Orchestrator(settings, events, runs).start_all(
-        question, demo_dataset(), pace_ms=0
+        question, dataset or demo_dataset(), pace_ms=0
     )
     return outcomes, events
 
@@ -140,3 +140,32 @@ def test_numeric_threshold_question_escalates_without_a_receipt(tmp_path):
     outcomes, events = _run("How many orders were there in Q3 2026 > $500?", tmp_path)
     assert all(o.answer is None and o.receipt is None for o in outcomes)
     assert all(o.status.value == "ESCALATED" for o in outcomes)
+
+
+def test_grouped_question_cannot_both_filter_and_group_same_dimension(tmp_path):
+    outcomes, _ = _run(
+        "Which segment had the highest net revenue for enterprise customers in Q3?",
+        tmp_path,
+    )
+    assert all(o.answer is None and o.receipt is None for o in outcomes)
+    assert all(o.status.value == "ESCALATED" for o in outcomes)
+
+
+def test_grouping_saas_mrr_by_status_is_refused_not_invented(tmp_path):
+    outcomes, _ = _run(
+        "Which status had the highest MRR?", tmp_path, dataset=demo_saas_dataset()
+    )
+    assert all(o.answer is None and o.receipt is None for o in outcomes)
+    assert all(o.status.value == "ESCALATED" for o in outcomes)
+
+
+def test_grouping_by_region_with_a_segment_filter_still_verifies(tmp_path):
+    outcomes, _ = _run(
+        "Which region had the highest net revenue for enterprise customers in Q3?",
+        tmp_path,
+    )
+    assert len(outcomes) == 3 and all(o.answer is not None for o in outcomes)
+    assert all(o.receipt is not None for o in outcomes)
+    for outcome in outcomes:
+        assert outcome.receipt is not None
+        assert outcome.receipt.filters.get("segment") == "enterprise"

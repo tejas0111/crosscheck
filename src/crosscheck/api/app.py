@@ -7,6 +7,7 @@ import uuid
 from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -165,10 +166,9 @@ def create_app(
     events = events or EventStore(settings.db_path)
     runs = runs or RunStore(settings.db_path)
     warehouse = warehouse or default_warehouse(settings)
-    # Materialize the default dataset into DuckDB once when the optional
-    # dependency is available; all SQL, table-read checks and randomized
-    # challenge copies then execute inside the columnar engine.
-    settings = settings.ensure_duckdb(warehouse.default())
+    # Auto DuckDB is resolved per dataset at run/verify time; pinning the
+    # default dataset's file here made every other dataset query demo tables.
+    settings = replace(settings, auto_duckdb=True)
     orchestrator = Orchestrator(settings, events, runs, warehouse=warehouse)
     manager = RunManager(orchestrator, warehouse, settings.run_workers)
 
@@ -343,6 +343,19 @@ def create_app(
             "role": getattr(request.state, "role", ""),
         }
 
+    def _warehouse_backend() -> str:
+        if settings.postgres_dsn:
+            return "postgres"
+        if settings.duckdb_path:
+            return "duckdb"
+        if not settings.auto_duckdb_enabled():
+            return "in-memory-sqlite"
+        try:
+            import duckdb  # noqa: F401 - probe the automatic engine
+        except ImportError:
+            return "in-memory-sqlite"
+        return "duckdb"
+
     @app.get("/api/health", response_model=HealthOut)
     def health() -> dict[str, Any]:
         default = warehouse.default()
@@ -353,11 +366,7 @@ def create_app(
             "datasets": len(warehouse.list()),
             "model": "online" if settings.online_model else "offline-policy",
             "model_name": settings.model_name if settings.online_model else "offline-policy",
-            "warehouse_backend": (
-                "postgres" if settings.postgres_dsn
-                else "duckdb" if settings.duckdb_path
-                else "in-memory-sqlite"
-            ),
+            "warehouse_backend": _warehouse_backend(),
             "oracle_configured": bool(
                 settings.oracle_dataset or settings.oracle_pg_dsn
             ),
@@ -572,15 +581,18 @@ def create_app(
         receipt: Receipt, dataset: Dataset, log: EventStore | None = None
     ) -> list[Check]:
         sql_sandbox = None
-        if settings.postgres_dsn:
-            sql_sandbox = settings.postgres_backend()
-        elif settings.duckdb_path:
+        run_settings = settings
+        if not settings.postgres_dsn and not settings.duckdb_path:
+            run_settings = settings.ensure_duckdb(dataset)
+        if run_settings.postgres_dsn:
+            sql_sandbox = run_settings.postgres_backend()
+        elif run_settings.duckdb_path:
             from ..duckdb_backend import DuckDBBackend
 
             sql_sandbox = DuckDBBackend(
-                settings.duckdb_path,
-                row_limit=settings.sql_row_limit,
-                time_limit_s=settings.sql_time_limit_s,
+                run_settings.duckdb_path,
+                row_limit=run_settings.sql_row_limit,
+                time_limit_s=run_settings.sql_time_limit_s,
             )
         try:
             return verify_receipt(

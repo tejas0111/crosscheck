@@ -28,6 +28,9 @@ class Settings:
     dataset_path: str = os.environ.get("CROSSCHECK_DATASET", "data/demo")
     metric_contracts: str = os.environ.get("CROSSCHECK_METRIC_CONTRACTS", "")
     duckdb_path: str = os.environ.get("CROSSCHECK_DUCKDB", "")
+    # The API resolves the automatic DuckDB cache per dataset; direct callers
+    # keep the SQLite default unless they ensured a DuckDB path themselves.
+    auto_duckdb: bool = False
     postgres_dsn: str = os.environ.get("CROSSCHECK_POSTGRES_DSN", "")
     data_dir: str = os.environ.get("CROSSCHECK_DATA_DIR", "var")
     # Model gateway: empty base URL means the deterministic offline policy.

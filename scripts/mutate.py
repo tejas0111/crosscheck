@@ -647,7 +647,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "duckdb-pushdown-not-used",
         "src/crosscheck/orchestrator.py",
-        "        elif self.settings.duckdb_path:\n            from .duckdb_backend import DuckDBBackend",
+        "        elif run_settings.duckdb_path:\n            from .duckdb_backend import DuckDBBackend",
         "        elif False:\n            from .duckdb_backend import DuckDBBackend",
     ),
     (

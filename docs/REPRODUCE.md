@@ -20,8 +20,9 @@ No API key, GPU, database or network access is needed after installation.
 bash scripts/verify.sh
 ```
 
-It runs, in order: `ruff`, `mypy`, the 876-test suite, a real protocol run whose receipt
-is re-verified, and an MCP server smoke test. Success looks like:
+It runs, in order: `ruff`, `mypy`, the 884-test suite, a real protocol run whose receipt
+is re-verified, the independent-oracle demo fixture, and an MCP server smoke test.
+Success looks like:
 
 ```
 Crosscheck verification (/path/to/crosscheck)
@@ -30,9 +31,10 @@ Crosscheck verification (/path/to/crosscheck)
   PASS  types (mypy)
   PASS  tests (pytest)
   PASS  protocol run
+  PASS  independent oracle (demo fixture)
   PASS  MCP server
 
-ALL CHECKS PASSED (5)
+ALL CHECKS PASSED (6)
 ```
 
 The same script is the CI test step, so "it works on my machine" and "CI is green" mean

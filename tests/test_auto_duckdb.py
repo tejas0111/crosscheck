@@ -82,3 +82,35 @@ def test_api_health_reports_automatic_duckdb(tmp_path, monkeypatch):
     with TestClient(create_app(settings)) as client:
         body = client.get("/api/health").json()
     assert body["warehouse_backend"] == "duckdb"
+
+
+def test_api_auto_duckdb_uses_each_datasets_own_warehouse(tmp_path, monkeypatch):
+    import time
+
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("CROSSCHECK_AUTO_DUCKDB", "1")
+    monkeypatch.setenv("CROSSCHECK_DATA_DIR", str(tmp_path / "var"))
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    with TestClient(create_app(settings)) as client:
+        response = client.post(
+            "/api/runs",
+            json={
+                "question": "What is the current MRR for enterprise accounts?",
+                "dataset": "demo-saas",
+                "pace_ms": 0,
+            },
+        )
+        assert response.status_code == 200
+        run_id = response.json()["run_id"]
+        deadline = time.monotonic() + 30
+        detail = {}
+        while time.monotonic() < deadline:
+            detail = client.get(f"/api/runs/{run_id}").json()
+            if detail["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
+                break
+            time.sleep(0.05)
+        assert detail["run"]["status"] == "COMPLETED", detail.get("failure")
+        assert detail["answer"]["value"] == pytest.approx(44004.82, abs=0.01)
+        verified = client.post(f"/api/runs/{run_id}/verify").json()
+        assert verified["ok"] is True

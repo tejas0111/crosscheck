@@ -5714,6 +5714,52 @@ every skill used.
   user-only steps remain public repo, hosted video, model API key, durable
   hosting, Devpost submit.
 
+## Loops 384-386 - panel round 120; fix invented SaaS statuses, per-dataset DuckDB, parser drops
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 120** (HEAD `b316702`):
+  - iceman sponsor **7 / 6 / 6 / 8 = 6.65**; targeted 876 collected, live
+    health, CLI/verify-all confirmed; flagged tickets-demo live metrics empty;
+    rank ~85-90th percentile.
+  - beam veteran **8 / 7 / 7 / 8 = 7.50**; ruff/mypy + 197 targeted tests +
+    comparison/ranking/series + oracle path confirmed; noted doc drift;
+    rank top 8-12%.
+  - astra skeptic **8 / 7 / 4 / 6 = 6.45**; reproduced critical defects:
+    (a) "Which status had the highest MRR?" on demo-saas invented three
+    warehouse statuses ($154,417.84 each, all receipts verified) though
+    subscriptions only contain `active`; "Which segment had the highest net
+    revenue for enterprise customers in Q3?" silently overrode the segment
+    filter; (b) live SaaS example failed
+    `Catalog Error: Table with name subscriptions does not exist!`;
+    (c) docs drift: REPRODUCE said 5 checks vs script 6, landing walkthrough
+    1:41 vs 2:07.
+  - Weighted mean **6.87**.
+- **P0 grouping fix:** `_grouped_plan` now refuses a question that both filters
+  and groups the same dimension, refuses grouping SaaS MRR by status, requires
+  the chosen table to have the grouping column, refuses empty domains, and
+  includes every present value instead of falling back to invented defaults.
+  Added tests: enterprise-filtered segment ranking escalates; SaaS status MRR
+  ranking escalates; region ranking filtered to enterprise still verifies.
+- **P0 live API DuckDB fix:** `create_app` pinned `settings.duckdb_path` to the
+  default dataset's DuckDB file, so API runs/verification on demo-saas or
+  tickets-demo queried demo tables. Auto DuckDB is now resolved per dataset
+  (`Settings.auto_duckdb` flag set by the API, `Orchestrator._settings_for`,
+  per-dataset `_verify_checks`); direct library callers keep the SQLite default.
+  Test: API demo-saas enterprise MRR reaches $44,004.82 and verifies.
+- **Parser hardening (found in follow-up audit):** multiple years
+  ("revenue in 2026 and 2025") and "through <date>" are refused instead of
+  silently keeping one year/day; numeric tokens/identifiers (customer 42,
+  2 items, total 500) refused. 9 new tests.
+- **Docs:** REPRODUCE lists six verify checks with oracle fixture; landing docs
+  walkthrough label corrected to 2:07; counts updated to 884 tests / 93%
+  coverage (5,830 statements, 383 missed, measured 2026-12-26).
+- **Evidence:** 884 tests pass; verify.sh 6/6; mutate check 133/133; audit
+  33/33 refs + PENDING 5; 8 new tests this batch (884 total).
+- **Next cycle target:** restart live server with tickets contracts enabled and
+  verify SaaS/tickets/ranking repros via API; fresh 3-judge round 121;
+  checkpoint 9 at cycle 400; user-only steps remain public repo, hosted video,
+  model API key, durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

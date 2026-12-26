@@ -143,24 +143,35 @@ class Orchestrator:
             timeout_s=self.settings.model_timeout_s,
         )
 
+    def _settings_for(self, dataset: Dataset) -> Settings:
+        """Bind the automatic DuckDB cache to this dataset, never another one."""
+        if (
+            self.settings.duckdb_path
+            or self.settings.postgres_dsn
+            or not self.settings.auto_duckdb
+        ):
+            return self.settings
+        return self.settings.ensure_duckdb(dataset)
+
     def _deps(self, ctx: _Ctx, budget: Budget) -> _Deps:
         gateway = self._gateway()
+        run_settings = self._settings_for(ctx.dataset)
         sql_backend: Any
-        if self.settings.postgres_dsn:
-            sql_backend = self.settings.postgres_backend()
-        elif self.settings.duckdb_path:
+        if run_settings.postgres_dsn:
+            sql_backend = run_settings.postgres_backend()
+        elif run_settings.duckdb_path:
             from .duckdb_backend import DuckDBBackend
 
             sql_backend = DuckDBBackend(
-                self.settings.duckdb_path,
-                row_limit=self.settings.sql_row_limit,
-                time_limit_s=self.settings.sql_time_limit_s,
+                run_settings.duckdb_path,
+                row_limit=run_settings.sql_row_limit,
+                time_limit_s=run_settings.sql_time_limit_s,
             )
         else:
             sql_backend = SQLSandbox(
                 ctx.dataset,
-                row_limit=self.settings.sql_row_limit,
-                time_limit_s=self.settings.sql_time_limit_s,
+                row_limit=run_settings.sql_row_limit,
+                time_limit_s=run_settings.sql_time_limit_s,
             )
         toolbox = Toolbox(dataset=ctx.dataset, sql=sql_backend, budget=budget)
 

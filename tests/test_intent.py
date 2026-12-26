@@ -430,3 +430,17 @@ def test_numeric_thresholds_are_refused_not_dropped(question):
 def test_numeric_values_and_identifiers_are_refused_not_dropped(question):
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue", "order_count"))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was revenue in 2026 and 2025?",
+        "What was revenue from 2025 to 2026?",
+        "What was revenue in 2026 or 2025?",
+        "How many orders were there through 2026-03-12?",
+    ],
+)
+def test_multiple_years_and_through_dates_are_refused(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count"))

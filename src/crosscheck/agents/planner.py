@@ -213,6 +213,15 @@ class Planner(Agent):
                 f"{', '.join(pack.metrics)}."
             )
         filters = parse_filters(stripped, default_year, reference_date)
+        if dimension in filters:
+            raise UnsupportedQuestion(
+                f"This question both filters and groups by {dimension}; "
+                "I verify one claim at a time."
+            )
+        if pack.name == "saas" and dimension == "status":
+            raise UnsupportedQuestion(
+                "MRR is point in time: I cannot group it by order status."
+            )
         _check_point_in_time(filters, pack.name)
         dataset = self.toolbox.dataset
         if pack.name == "warehouse":
@@ -223,20 +232,34 @@ class Planner(Agent):
             tables = dataset.table_names
             preferred = sorted(tables, key=lambda name: name not in pack.requires)
             table = next(
-                (name for name in preferred if dimension in dataset.columns_for(name)),
+                (
+                    name
+                    for name in preferred
+                    if dimension in dataset.columns_for(name)
+                ),
                 tables[0],
+            )
+        if dimension not in dataset.columns_for(table):
+            raise UnsupportedQuestion(
+                f"I cannot group this dataset by {dimension}: the {table} table has "
+                f"no {dimension} column."
             )
         present = {
             str(row.get(dimension))
             for row in dataset.table(table)
             if row.get(dimension)
         }
-        default_domain = (
+        if not present:
+            raise UnsupportedQuestion(
+                f"No {dimension} values exist in this dataset to group by."
+            )
+        known_domain = (
             SEGMENTS if dimension == "segment"
             else REGIONS if dimension == "region"
             else ("completed", "cancelled", "refunded")
         )
-        values = [value for value in default_domain if value in present] or list(default_domain)
+        values = [value for value in known_domain if value in present]
+        values += sorted(present - set(values))
         base = stripped.strip().rstrip("?")
         lead = (
             "for"
