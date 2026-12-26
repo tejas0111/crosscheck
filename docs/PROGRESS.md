@@ -5050,6 +5050,27 @@ every skill used.
 - **Next cycle target:** checkpoint 8 at cycle 350; next 3-judge panel; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loops 331-332 - panel round 108; coverage re-measured at 93%
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 108** (free router, `6bb1e9d`):
+  - sponsor **8 / 8 / 7 / 8 = 7.75**, rank ~85th percentile (top ~15%);
+    verified verify.sh 6/6, refund-rate receipt, tickets demo, stateless
+    `/api/verify`, online demo.
+  - veteran **8 / 8 / 6 / 8 = 7.50**, top ~25–30%.
+  - skeptic **8 / 9 / 7 / 8 = 8.00**, top ~third of ~1,250.
+  - Panel mean **7.75**. No new reproducible bug; recurring structural
+    objections remain same-author semantics, offline demo/no real model key,
+    narrow scope/single workspace, user-gated public artifacts. One transient
+    snapshot test failure was traced to concurrent suites sharing repo-root
+    `crosscheck.db`; clean serial runs pass.
+- **Coverage re-measured after additions:** `pytest --cov=crosscheck` ->
+  **93%** (5,500 statements, 358 missed), 763 tests passed in 204 s. Badge and
+  docs remain accurate at 93%/763.
+- **Next cycle target:** per-dataset token scoping and/or verify-all audit
+  command; checkpoint 8 at cycle 350; user-only steps remain public repo,
+  hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
