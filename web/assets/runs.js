@@ -31,9 +31,13 @@ function timeAgo(iso) {
 async function load() {
   let runs = [];
   try {
-    const response = await fetch("/api/runs");
+    const response = await fetch("/api/runs?limit=200");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     runs = await response.json();
+    const total = Number(response.headers.get("X-Total-Count")) || runs.length;
+    if (total > runs.length) {
+      count.textContent = `${total} runs (showing newest ${runs.length})`;
+    }
   } catch (error) {
     count.textContent = "unavailable";
     const tr = document.createElement("tr");
@@ -44,7 +48,9 @@ async function load() {
     return;
   }
 
-  count.textContent = `${runs.length} run${runs.length === 1 ? "" : "s"}`;
+  if (!count.textContent.includes("showing newest")) {
+    count.textContent = `${runs.length} run${runs.length === 1 ? "" : "s"}`;
+  }
   if (!runs.length) {
     const tr = document.createElement("tr");
     const td = cell("No runs yet. Open the console and ask a question.", "muted");

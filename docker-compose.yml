@@ -6,6 +6,7 @@ services:
       - "8000:8000"
     environment:
       CROSSCHECK_DB: /data/crosscheck.db
+      CROSSCHECK_DATA_DIR: /data
       CROSSCHECK_DATASET: /app/data/demo
       # Demo packs + the labelled synthetic ledger control total for scene two.
       CROSSCHECK_METRIC_CONTRACTS: config/metrics.example.json

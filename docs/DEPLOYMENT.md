@@ -42,7 +42,7 @@ All settings are environment variables (see `.env.example`).
 | --- | --- | --- |
 | `CROSSCHECK_DB` | `crosscheck.db` | SQLite file for runs, events, artifacts, receipts |
 | `CROSSCHECK_DATASET` | `data/demo` | Seed dataset directory (CSV) |
-| `CROSSCHECK_DATA_DIR` | `var` | Uploaded datasets live in `var/datasets` |
+| `CROSSCHECK_DATA_DIR` | `var` | Runtime state root: uploaded datasets (`datasets/`), snapshots (`snapshots/`), DuckDB cache (`duckdb/`), saved contracts (`metric_contracts.json`), runtime control totals (`reconciliation.json`). Docker Compose sets `/data` on the persistent volume |
 | `CROSSCHECK_AUTO_DUCKDB` | `1` | Set to `0` to disable automatic DuckDB materialization |
 | `CROSSCHECK_METRIC_CONTRACTS` | empty | JSON metric contracts to register (demo sets `config/metrics.example.json` for tickets-demo) |
 | `CROSSCHECK_RECONCILIATION` | empty | JSON operator-supplied reconciliation/GL control totals; a mismatch vetoes publication, accepted receipts seal the applied `reconciliation_expected` total and verification re-checks it (the demo fixture in `config/reconciliation.example.json` is synthetic and labelled); runtime totals via `POST /api/reconciliation/totals` override per slice |

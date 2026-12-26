@@ -107,6 +107,9 @@
               <div class="upload-body">
                 <input id="ds-name" type="text" placeholder="dataset-name" aria-label="Dataset name" />
                 <input id="ds-files" type="file" accept=".csv" multiple aria-label="CSV files" />
+                <label class="small muted" style="display: inline-flex; gap: 4px; align-items: center">
+                  <input id="ds-overwrite" type="checkbox" aria-label="Overwrite existing dataset" /> overwrite
+                </label>
                 <button type="button" class="btn small ghost" id="ds-upload">Upload</button>
               </div>
             </details>

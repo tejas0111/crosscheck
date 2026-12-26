@@ -225,9 +225,11 @@ def check_supported(
                 "segment, region, order status and period, but I cannot exclude values."
             )
         raise UnsupportedQuestion(
-            "This question asks for an analysis or qualifier I cannot verify (grouping, "
-            "ranking, a trend, a rate, a relative date or a temporal granularity). "
-            f"I can check a single metric: {', '.join(metrics)}."
+            "This question asks for an analysis or qualifier outside what this run can "
+            "verify (for example a forecast, a numeric threshold, or an unsupported "
+            "aggregation/period). I can verify a single metric or a supported "
+            "decomposition (group by segment/region/status, ranking, monthly series, "
+            f"period/entity comparison): {', '.join(metrics)}."
         )
 
 

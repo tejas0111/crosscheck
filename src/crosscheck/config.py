@@ -13,13 +13,16 @@ from pathlib import Path
 TokenEntry = tuple[str, str, str, frozenset[str] | None]
 
 
+# Packaged copy of config/receipt-public-key.pem: verification must work from any
+# working directory and from an installed wheel that does not ship ``config/``.
+_BUNDLED_RECEIPT_PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAW5N2CKRml2rKF3mIch4z8Vmi2BncbGJTdEwnwT5zf9s=
+-----END PUBLIC KEY-----"""
+
+
 def bundled_receipt_public_key() -> str:
     """Public key shipped with the project for verifying hosted-service receipts."""
-    path = Path("config/receipt-public-key.pem")
-    try:
-        return path.read_text(encoding="utf-8")
-    except OSError:
-        return ""
+    return _BUNDLED_RECEIPT_PUBLIC_KEY + "\n"
 
 
 def _int(name: str, default: int) -> int:

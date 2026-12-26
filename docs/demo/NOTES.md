@@ -46,7 +46,7 @@ new beats was generated with neural TTS (`edge-tts`, `en-US-AndrewNeural`).
 
 ## Technical walkthrough (126.9 s): offline policy, labelled
 
-`docs/demo/crosscheck-walkthrough.mp4` (3-minute technical walkthrough) was recorded
+`docs/demo/crosscheck-walkthrough.mp4` (2:07 technical walkthrough) was recorded
 earlier in an environment with **no model API key**, under the documented deterministic
 **offline policy**. It keeps its burned-in `OFFLINE POLICY - NO MODEL KEY` badge in every
 frame, and its narration describes the protocol, not a hosted model. It is still accurate

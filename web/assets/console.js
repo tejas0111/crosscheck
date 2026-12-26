@@ -654,6 +654,7 @@ async function uploadDataset() {
   }
   const form = new FormData();
   form.append("name", name);
+  form.append("overwrite", $("#ds-overwrite").checked ? "true" : "false");
   for (const file of files) form.append("files", file);
   $("#ds-upload").disabled = true;
   try {

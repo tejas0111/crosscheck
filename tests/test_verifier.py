@@ -243,3 +243,23 @@ def test_stripping_definition_or_signature_fails_strict_verification():
     )
     failed = {check.name for check in checks if not check.ok}
     assert {"definition.bound", "definition.approved", "signature"} <= failed
+
+
+def test_bundled_key_verifies_signed_receipt_from_any_working_directory(
+    tmp_path, monkeypatch, capsys
+):
+    from crosscheck import cli
+    from crosscheck.config import bundled_receipt_public_key
+
+    monkeypatch.chdir(tmp_path)
+    assert bundled_receipt_public_key().strip() == PUBLIC_KEY.strip()
+    receipt = Receipt.model_validate(_sample())
+    checks = verify_receipt(
+        receipt, demo_dataset(), key=bundled_receipt_public_key()
+    )
+    assert all(check.ok for check in checks), [c.line() for c in checks if not c.ok]
+    # The CLI uses the bundled key (not a cwd-relative config file).
+    assert (
+        cli.main(["verify", str(SAMPLE), "--dataset", str(ROOT / "data" / "demo")]) == 0
+    )
+    assert "RECEIPT VERIFIED" in capsys.readouterr().out

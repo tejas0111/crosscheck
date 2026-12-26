@@ -94,6 +94,11 @@ def test_contract_then_upload_then_run_and_verify(app_client):
     assert detail["answer"]["confidence"] == "verified"
     verified = client.post(f"/api/runs/{run_id}/verify").json()
     assert verified["ok"] is True, verified
+    # Deleting the uploaded dataset must not break verification of its stored run:
+    # re-execution falls back to the immutable snapshot saved at run start.
+    assert client.delete("/api/datasets/support-live").status_code == 200
+    after_delete = client.post(f"/api/runs/{run_id}/verify").json()
+    assert after_delete["ok"] is True, after_delete
 
 
 def test_saved_contract_reloads_on_restart(app_client):
@@ -230,3 +235,27 @@ def test_runtime_contracts_load_in_cli_helper_and_mcp_server(app_client):
     MCPServer(settings)
     assert custom_metric("open_tickets_api") is not None
     unregister_metric("open_tickets_api")
+
+
+def test_duplicate_upload_requires_explicit_overwrite(app_client):
+    client, _ = app_client
+    assert client.post("/api/metrics/contracts", json=CONTRACT).status_code == 201
+    first = client.post(
+        "/api/datasets",
+        data={"name": "dup-live"},
+        files=[("files", ("tickets.csv", TICKETS_CSV, "text/csv"))],
+    )
+    assert first.status_code == 201
+    duplicate = client.post(
+        "/api/datasets",
+        data={"name": "dup-live"},
+        files=[("files", ("tickets.csv", TICKETS_CSV, "text/csv"))],
+    )
+    assert duplicate.status_code == 409
+    assert "overwrite=true" in duplicate.json()["detail"]
+    replaced = client.post(
+        "/api/datasets",
+        data={"name": "dup-live", "overwrite": "true"},
+        files=[("files", ("tickets.csv", TICKETS_CSV, "text/csv"))],
+    )
+    assert replaced.status_code == 201

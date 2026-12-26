@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 950](https://img.shields.io/badge/tests-950%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 953](https://img.shields.io/badge/tests-953%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 [![CI](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml)
@@ -29,7 +29,7 @@ the adjudicator rules on rows before anything is published.
 ```bash
 docker compose up --build        # console at http://localhost:8000
 # or, in a Python environment with `uv pip install -e ".[dev,signing]"`:
-bash scripts/verify.sh           # lint, types, 950 tests, a protocol run, oracle, MCP
+bash scripts/verify.sh           # lint, types, 953 tests, a protocol run, oracle, MCP
 ```
 
 ## How this differs from adjacent tools
@@ -78,7 +78,7 @@ tamper lab and adding `$1` (re-sealed) is rejected: 2 of 17 checks fail (`signat
   [`/console`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console).
 - **In the film:** the 80.0-second hero cut (`docs/demo/crosscheck-demo.mp4`) opens on
   this live run and carries the badge `LIVE FREE MODEL - BEAM-CONTRIBUTOR - MODEL_MODE ONLINE`.
-  The 3-minute technical walkthrough was recorded earlier under the offline policy and
+  The 2:07 technical walkthrough was recorded earlier under the offline policy and
   keeps its `OFFLINE POLICY - NO MODEL KEY` badge.
 
 ## Try to forge a receipt (20 seconds)
@@ -92,9 +92,9 @@ By default it loads the sample offline-policy receipt and verifies it statelessl
 loads the live free-model receipt (**17/17**, Ed25519-signed). Press **Edit
 the answer (+$1)**: the page recomputes the seal (a checksum everyone can compute), then
 re-executes the SQL and the independent recompute against the dataset hash. The seal
-passes and **one check fails** on `answer`: `97,654.58 vs evidence 97,653.58`
-(23/25 on the sample; 15/17 on the live receipt - both `signature` and `answer` fail). **Restore the real receipt** returns
-to verified.
+passes and **two checks fail**: `signature` (the body changed after issuance) and
+`answer` (`97,654.58 vs evidence 97,653.58`) - 23/25 on the sample and 15/17 on the
+live receipt. **Restore the real receipt** returns to verified.
 
 ## Who pays
 
@@ -311,8 +311,9 @@ flowchart LR
   Upload validation checks the contract's filter columns, join columns, numeric fields
   and ISO `created_at` dates. `GET /api/metrics/contracts` lists active declarations;
   registration is gated like dataset mutations (token or
-  `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`) and is denied to dataset-scoped tokens. Pick a
-  dataset in the console or via the API.
+  `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`) and is denied to dataset-scoped tokens. A
+  duplicate dataset name returns `409` unless `overwrite=true` is passed explicitly
+  (console shows an **overwrite** checkbox). Pick a dataset in the console or via the API.
 - **Self-serve control totals**: `POST /api/reconciliation/totals` / console **Set
   control total** binds a dataset/metric/filter slice to an operator-supplied number
   (persisted runtime, overriding the env file; gated the same way). A mismatch blocks
@@ -423,7 +424,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **950 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
+- **953 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
   model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the

@@ -364,3 +364,10 @@ def test_console_replay_loads_the_runs_own_dataset():
     assert "detailResponse.ok" in replay and "eventsResponse.ok" in replay
     assert "Array.isArray(events)" in replay
     assert "replayDone = \"1\"" in replay
+
+
+def test_runs_page_fetches_more_than_the_default_twenty_and_reports_total():
+    js = (ROOT / "web/assets/runs.js").read_text()
+    assert '/api/runs?limit=200' in js
+    assert 'X-Total-Count' in js
+    assert "showing newest" in js

@@ -540,7 +540,16 @@ def create_app(
     async def upload_dataset(
         name: str = Form(..., min_length=2, max_length=41),
         files: list[UploadFile] = File(...),  # noqa: B008 - FastAPI dependency pattern
+        overwrite: bool = Form(False),
     ) -> dict[str, Any]:
+        if not overwrite and any(info.name == name for info in warehouse.list()):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"dataset {name!r} already exists; choose another name or pass "
+                    "overwrite=true to replace it"
+                ),
+            )
         contents: dict[str, bytes] = {}
         for upload in files:
             filename = Path(upload.filename or "upload.csv").name
@@ -906,15 +915,18 @@ def create_app(
         receipt = runs.get_receipt(run_id)
         if receipt is None:
             raise HTTPException(status_code=404, detail="no receipt for this run")
+        from ..snapshots import load_snapshot
+
         try:
             dataset = warehouse.get(record["dataset"])
         except DatasetError as exc:
-            raise HTTPException(
-                status_code=409, detail=f"dataset for this run is unavailable: {exc}"
-            ) from exc
+            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
+            if snapshot is None:
+                raise HTTPException(
+                    status_code=409, detail=f"dataset for this run is unavailable: {exc}"
+                ) from exc
+            dataset = snapshot
         if dataset.sha256() != receipt.dataset_sha256:
-            from ..snapshots import load_snapshot
-
             snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
             if snapshot is not None:
                 dataset = snapshot

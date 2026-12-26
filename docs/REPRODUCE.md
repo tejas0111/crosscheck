@@ -20,7 +20,7 @@ No API key, GPU, database or network access is needed after installation.
 bash scripts/verify.sh
 ```
 
-It runs, in order: `ruff`, `mypy`, the 950-test suite, a real protocol run whose receipt
+It runs, in order: `ruff`, `mypy`, the 953-test suite, a real protocol run whose receipt
 is re-verified, the independent-oracle demo fixture, and an MCP server smoke test.
 Success looks like:
 

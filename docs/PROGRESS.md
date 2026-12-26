@@ -6356,10 +6356,59 @@ every skill used.
     strings still show banner); replay checks `response.ok`/`Array.isArray(events)`,
     renders "run not available" and sets `replayDone`; tests cover both.
   - Tests now **950**; docs wording for sealed control totals and counts synced.
-- **Next:** re-run full local verify + CI (10 mutation shards) on final commit; push
-  documentation updates (round-128 research memo, README, SUBMISSION/RELEASE_CHECKLIST
-  video-host + eligibility correction); add GitHub topics + v1.0.0 release; refresh
-  bundle.
+- **Round 129 sponsor report (6.9: 7.5/7/6/7) confirmed/residual fixes:**
+  - **Docker Compose durable state (`docker-compose.yml`, `Dockerfile`, DEPLOYMENT):**
+    `/data` volume now holds `CROSSCHECK_DATA_DIR=/data` too, so uploaded datasets,
+    snapshots, runtime contracts/control totals and DuckDB cache survive container
+    rebuilds instead of vanishing under ephemeral `/app/var`.
+  - **Bundled public key embedded (`config.py`):** `bundled_receipt_public_key()`
+    returns an in-package copy of `config/receipt-public-key.pem`, so signed-receipt
+    verification works from any working directory and from an installed wheel without
+    a `config/` folder. Test runs CLI verification after `chdir(tmp_path)` on the
+    signed sample.
+  - **Deleted-dataset verify falls back to snapshot (`api/app.py`):**
+    `POST /api/runs/{id}/verify` catches `DatasetError`, loads the immutable snapshot
+    saved at run start, and verifies instead of returning 409. Extended contract/CSV
+    workflow test deletes the uploaded dataset then re-verifies the stored run.
+  - Counts updated to **951 tests**; repo topics set; competing Dependabot workflow
+    cancelled/closed.
+- **Next:** finish round 129 judge reports, apply any critical fixes, push once,
+  wait for 10-shard mutation CI green (do not push over it), create v1.0.0 release,
+  refresh bundle, clean live probes, final handoff.
+
+## Loops 441-445 - round 129 judges; docker/key/snapshot/runs fixes; overwrite gate
+
+- **STOP check:** no STOP file; deadline Dec 31 2026 15:15 UTC.
+- **Round 129 judges on `bd578c0` (after adversary fixes):** sponsor **6.9**
+  (7.5/7/6/7), veteran **7.3** (8/8/7/5), skeptic **7.45** (8/8/7/6); mean ~**7.22**;
+  conditional ranks ~85th-96th percentile when submission blockers are fixed. All
+  verified HMAC downgrade rejected, definition stripping failed, signed tamper matrix
+  rejected, self-serve custom contract/CSV/control-total workflow worked, all stored
+  receipts verified (19-22 depending on live probes). Remaining top flaws: user-only
+  video/eligibility, plus code findings below.
+- **Fixes after round 129:**
+  - **Docker durable state:** Compose and Dockerfile set `CROSSCHECK_DATA_DIR=/data`
+    (persistent volume now holds uploaded datasets, snapshots, runtime contracts,
+    control totals, DuckDB cache, not just crosscheck.db).
+  - **Bundled key packaged:** `bundled_receipt_public_key()` embeds the Ed25519 public
+    key from `config/receipt-public-key.pem`; signed receipts verify from any cwd and
+    installed wheels. Test runs CLI verification after `chdir(tmp_path)`.
+  - **Deleted-dataset verify falls back to snapshot:** `/api/runs/{id}/verify` loads the
+    immutable run snapshot on `DatasetError`; contract/CSV e2e test deletes the uploaded
+    dataset then re-verifies stored receipt successfully.
+  - **`/runs` no longer truncates at 20:** `runs.js` fetches `?limit=200`, uses
+    `X-Total-Count`, shows total + newest count; test added.
+  - **Duplicate dataset overwrite gated:** `POST /api/datasets` returns **409** unless
+    `overwrite=true` (console checkbox added); explicit, no silent replacement. Test
+    added. Refusal message corrected: it no longer claims grouping/ranking/trend/rate
+    are unverifiable; now names supported decompositions.
+  - **Docs/metrics sync:** README tamper wording fixed (two failures: `signature` and
+    `answer`), walkthrough called 2:07 not 3-minute, BUSINESS_CASE no longer says "no
+    hosted-model demo" (live free model exists; no customer/pilot/SLA still true);
+    counts **953 tests**. Docker topics/release pending final CI.
+- **Next:** commit/push fixes (cancels current CI once), confirm 10-shard mutation CI
+  green without further pushes, create v1.0.0 release, clean live judge artifacts and
+  re-run final QA, refresh bundle, handoff with user-only blockers.
 
 ## Next
 
