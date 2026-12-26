@@ -5188,6 +5188,23 @@ every skill used.
   deadline/STOP; user-only steps remain public repo, hosted video, model API
   key, Devpost submit.
 
+## Loops 345-346 - clean live demo database; submission QA evidence
+
+- **STOP check:** no STOP file; the loop continues.
+- **Live demo polish:** backed up the 657-run development DB to
+  `/data/tmp/opencode/crosscheck-dev-backup.db` (not committed), reset the live
+  DB, and repopulated it with curated verified runs: net revenue, refund rate
+  3.72%, Q2->Q3 comparison, enterprise-vs-smb comparison, monthly trend (12
+  parts), ranking, and one refused future question. `crosscheck verify-all
+  --db crosscheck.db` -> **verified 21/21 stored receipts** (1 run without
+  receipt skipped). Live server restarted healthy on `warehouse_backend=duckdb`;
+  console/runs/health return 200.
+- **Submission:** added measured fresh-clone release QA evidence (quickstart,
+  verify.sh 6/6, live routes/assets and mobile viewport checks, videos) and the
+  curated live DB verification.
+- **Next cycle target:** checkpoint 8 at cycle 350 (next); final verify/audit;
+  continue until deadline/STOP.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
