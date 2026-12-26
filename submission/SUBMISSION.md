@@ -157,10 +157,11 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   across two dataset packs.
 - **Fresh-clone release QA (2026-12-26):** a clean clone with its own venv followed
   the README quickstart (install, CLI run/verify text + --json, `verify-all`, oracle
-  example, local server, online demo) and `scripts/verify.sh` 6/6 PASS; live `/`,
-  `/console`, `/runs`, `/guide` and all 15 same-origin assets returned 200 with no
-  console errors at 390x844 and 1280x800 (the `/runs` mobile overflow was found
-  and fixed); all three MP4s play (73.5 s / 64.5 s / 126.9 s, H.264/AAC, captions).
+  example, local server, online demo) and `scripts/verify.sh` 6/6 PASS; the live
+  landing page, console, runs history and guide pages plus all 15 same-origin
+  assets returned 200 with no console errors at 390x844 and 1280x800 (the runs
+  history mobile overflow was found and fixed); all three MP4s play
+  (73.5 s / 64.5 s / 126.9 s, H.264/AAC, captions).
   The live demo database was reset to a curated set whose stored receipts verify
   21/21 with `crosscheck verify-all`.
 - Offline-policy measurements distinguish the in-process benchmark (docs/BENCHMARK.md,

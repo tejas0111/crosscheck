@@ -5205,6 +5205,29 @@ every skill used.
 - **Next cycle target:** checkpoint 8 at cycle 350 (next); final verify/audit;
   continue until deadline/STOP.
 
+## Loops 347-350 - submission reference fix; checkpoint 8 written
+
+- **STOP check:** no STOP file; the loop continues.
+- **Audit fix:** the new QA bullet in `submission/SUBMISSION.md` used inline-code
+  route paths (`/console`, `/runs`, `/guide`) that the static reference auditor
+  interpreted as files and reported missing; rewrote the statement in prose.
+  `scripts/audit_submission.py` -> **33/33 references resolve, 0 missing**, 5
+  publication placeholders PENDING. Live routes rechecked 200.
+- **Checkpoint 8 written:** `docs/checkpoint-8.md` covers cycles 301-350:
+  DuckDB core/auto pushdown + benchmark + join-consistent challenge copies,
+  SQLite temp-store hardening, Parquet load/upload, refund_rate, period/entity
+  comparisons, monthly trend series, natural phrasing, declarative ratio/
+  difference contracts + coalesced packs + tickets demo, MCP multi-part,
+  verify arrays/--json/verify-all, stateless POST /api/verify, RBAC +
+  per-dataset scopes + actor + whoami, escalation/series/comparison surfaces,
+  scripted online demo + sealed model derivation, docs/QA/mobile fixes; evidence:
+  785 tests, 94% measured coverage, verify 6/6, mutation check 133/133,
+  audit 33/33, curated live DB 21/21 receipts verified; panel means ~7.3-8.5
+  with persistent user-gated/structural gaps documented honestly.
+- **Next cycle target:** continue until deadline (Dec 31 2026) or STOP; fresh
+  panels and any remaining local polish; user-only steps remain public repo,
+  hosted video, real model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
