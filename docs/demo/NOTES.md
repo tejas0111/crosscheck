@@ -13,7 +13,7 @@ every frame (`scripts/badge_videos.py`), and `/api/health` reports
   implemented (any OpenAI-compatible endpoint) and covered by
   `tests/test_llm_path.py` against a scripted gateway, but it has not been recorded
   against a real model.
-- **Tamper check:** the 82.7 s hero cut now includes the `/verify` tamper lab: a real
+- **Tamper check:** the 81.9 s hero cut now includes the `/verify` tamper lab: a real
   sealed receipt is edited (`+$1`) and re-sealed, and re-execution rejects it while naming
   the failing `answer` check (the seal passes). The ledger beat shows both methods agreeing
   on Q3 midmarket revenue while the labelled synthetic control total in

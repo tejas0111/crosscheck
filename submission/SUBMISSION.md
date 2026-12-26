@@ -61,8 +61,8 @@ open-source core free.
 - A live **tamper lab** ([open it](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify)): load a real sealed receipt, edit the answer or a
   re-executed step, recompute the seal, and watch re-execution reject the forgery with
   the failing check names (stateless `POST /api/verify`; no stored run consulted).
-- A **second scene** where both methods agree on Q3 midmarket revenue ($107,655.67) and a
-  labelled synthetic ledger control total ($106,200.00) still blocks publication - no
+- A **second scene** where both methods agree on Q3 completed midmarket revenue ($93,097.63) and a
+  labelled synthetic ledger control total ($91,500.00) still blocks publication - no
   receipt, escalation reason shown. Scene commands/expected outputs: `docs/SCENARIOS.md`.
 - Live datasets: the warehouse demo, a SaaS MRR pack, and a custom-schema `tickets-demo`
   (`open_tickets`, `support_hours` from JSON contracts) all verify on the deployment.
@@ -181,7 +181,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
   landing page, console, runs history and guide pages plus all 15 same-origin
   assets returned 200 with no console errors at 390x844 and 1280x800 (the runs
   history mobile overflow was found and fixed); all three MP4s play
-  (82.7 s / 61.9 s / 126.9 s, H.264/AAC, captions).
+  (81.9 s / 61.9 s / 126.9 s, H.264/AAC, captions).
   The live demo database was reset to a curated set whose stored receipts verify
   21/21 with `crosscheck verify-all`.
 - Offline-policy measurements distinguish the in-process benchmark (docs/BENCHMARK.md,
@@ -241,7 +241,7 @@ the project itself. No third-party source code was copied into the application.
   `/data/workspace/crosscheck.bundle`
 - **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (runs while the review sandbox is up; `docker compose up --build` is the durable path)
-- **Video (main cut, 82.7s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
+- **Video (main cut, 81.9s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
 - **Video (short cut, 61.9s):** `docs/demo/crosscheck-demo-60s.mp4`
 - **Technical walkthrough (2:07):** `docs/demo/crosscheck-walkthrough.mp4`
 - **What the videos show:** the deterministic offline policy, not a hosted LLM -

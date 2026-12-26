@@ -4,7 +4,7 @@ The rendered source of truth is `scripts/make_video.py` (beats and narration). T
 records the shipped cuts. Every number in them comes from a real run of the seed data;
 no customer or metric is claimed.
 
-## Hero cut - 82.7 s (`docs/demo/crosscheck-demo.mp4`)
+## Hero cut - 81.9 s (`docs/demo/crosscheck-demo.mp4`)
 
 | Beat | Visual | Voiceover |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ no customer or metric is claimed.
 | The ruling | console: adjudication | "The adjudicator reads both artifacts and explains the gap: every refund duplicated every item row. It names the culprit and asks for a targeted fix." |
 | The fix | console: accepted | "The analyst retries with a pre-aggregated query. Both methods now agree - and only now is the number shown." |
 | The receipt | console: receipt | "The answer ships with a receipt: both methods, both hashes, the rejected attempt and the ruling." |
-| The ledger | console: escalated | "Then the harder case. Both methods agree on one hundred seven thousand, six hundred fifty-five dollars for Q3 midmarket revenue. A certified ledger total disagrees, so Crosscheck blocks publication anyway." |
+| The ledger | console: escalated | "Then the harder case. Both methods agree on ninety-three thousand and ninety-seven dollars for Q3 completed midmarket revenue. A certified ledger total disagrees, so Crosscheck blocks publication anyway." |
 | The tamper lab | `/verify`: rejected | "Or try to forge the receipt: edit the answer, recompute the seal, and re-seal it. Re-execution catches the forgery and names the failing check." |
 | Close | card | "Crosscheck. Don't trust the agents. Trust the protocol." |
 

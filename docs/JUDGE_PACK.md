@@ -34,8 +34,8 @@ The adjudicator's ruling is generated from those artifacts, names the join as th
 and the retry lands exactly on $97,653.58. The same rule catches an order count
 (150 joined rows vs 55 orders) and an average order value ($771.48 vs $1,775.52).
 
-**Scene two - unanimous agents can still be wrong:** Q3 midmarket revenue is computed as
-$107,655.67 by both methods. A labelled synthetic ledger control total of $106,200.00
+**Scene two - unanimous agents can still be wrong:** Q3 completed midmarket revenue is computed as
+$93,097.63 by both methods. A labelled synthetic ledger control total of $91,500.00
 disagrees, so the run escalates with **no receipt**. Scene three is the `/verify` tamper
 lab. Expected outputs and commands: [`docs/SCENARIOS.md`](SCENARIOS.md).
 
@@ -62,7 +62,7 @@ narrated demo, the 2:07 technical walkthrough, and captions/transcripts for both
 | **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 910 tests, ruff + mypy clean |
 | **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). Differentiated from all 12 surveyed products (`docs/research/competitors.md`). |
 | **Real-World Utility & Scalability (25%)** | A named user in `docs/PRODUCT_SPEC.md`; five built-in metrics across two packs; dataset uploads with validation; the audit-receipt framing (`docs/research/ai-act-record-keeping.md`, explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in `docs/BENCHMARK.md`. |
-| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, an 82.7-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
+| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, an 81.9-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
 
 ## What is genuinely different
 

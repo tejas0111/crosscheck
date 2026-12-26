@@ -26,13 +26,13 @@ The attack is real; the wrong query and the corrected one are both re-executed b
 
 ```bash
 CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
-  crosscheck run "What was net revenue in Q3 for midmarket customers?" --dataset data/demo
+  crosscheck run "What was net revenue in Q3 for completed midmarket customers?" --dataset data/demo
 ```
 
-- SQL and recompute both agree on **$107,655.67**.
-- The operator-supplied certified control total is **$106,200.00** (synthetic fixture).
+- SQL and recompute both agree on **$93,097.63**.
+- The operator-supplied certified control total is **$91,500.00** (synthetic fixture).
 - The run **escalates with no receipt**:
-  `the answer disagrees with an external certified reconciliation total (106,200.00)`.
+  `the answer disagrees with an external certified reconciliation total (91,500.00)`.
 - The enterprise Q3 question above is unaffected and still verifies.
 
 This is the answer to the "same-author methods share a blind spot" objection: when a

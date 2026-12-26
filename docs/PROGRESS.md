@@ -5806,9 +5806,9 @@ every skill used.
     Nav/hero/runs link to it; `docs/screenshots/verifier-verified.png`.
   - **Scene two - both methods agree, ledger says no**:
     `config/reconciliation.example.json` (clearly labelled synthetic control
-    total 106,200.00 for Q3 midmarket revenue; both methods 107,655.67) blocks
+    total 91,500.00 for Q3 completed midmarket revenue; both methods 93,097.63) blocks
     publication with reason `...external certified reconciliation total
-    (106,200.00)` and no receipt, while enterprise Q3 still verifies. Console
+    (91,500.00)` and no receipt, while enterprise Q3 still verifies. Console
     chip + landing "Three ten-second proofs" section added; Dockerfile copies
     config; compose sets contracts + reconciliation env.
   - **Positioning rewrite:** title/hero "This number was wrong by $18,069.05."
@@ -5816,11 +5816,11 @@ every skill used.
     README/JUDGE_PACK/SUBMISSION/BUSINESS_CASE/FAQ/DIFFERENTIATION/
     `docs/SCENARIOS.md` updated; internal tests/implementation claims remain
     honest (offline policy, same-author, synthetic control, temporary URL).
-  - **Film re-cut:** hero cut **82.7 s** adds ledger-blocked console beat and
+  - **Film re-cut:** hero cut **81.9 s** adds ledger-blocked console beat and
     `/verify` tamper-lab reject beat, new hook card ("wrong by $18,069.05");
     short cut **61.9 s**; captions/subtitles/transcripts regenerated and
     remuxed; `web/assets/demo.mp4`/`demo.vtt` refreshed. ffprobe: 1920x1080,
-    h264/aac/mov_text; durations 82.73/61.93/126.93 s.
+    h264/aac/mov_text; durations 81.93/61.93/126.93 s.
 - **Evidence:** **910 tests** pass; **93% coverage** (5,888 statements, 388
   missed, measured 2026-12-26); mutation catalogue 133/133 apply/compile;
   audit 34/34 refs + PENDING 5.

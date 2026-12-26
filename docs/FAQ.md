@@ -104,8 +104,8 @@ connectors, tenant isolation, and a trained adjudicator adapter from exported di
 
 Set `CROSSCHECK_RECONCILIATION` to certified ledger/GL totals and even unanimous agreement
 is blocked when the control disagrees. Scene two in `docs/SCENARIOS.md` shows it: SQL and
-recompute both get $107,655.67 for Q3 midmarket revenue, the labelled synthetic control
-total is $106,200.00, and the run escalates with no receipt. The control total in the demo
+recompute both get $93,097.63 for Q3 completed midmarket revenue, the labelled synthetic control
+total is $91,500.00, and the run escalates with no receipt. The control total in the demo
 is a fixture, clearly labelled - not a real ledger. Without an operator-supplied control,
 the same-author limitation remains and is stated in README.
 

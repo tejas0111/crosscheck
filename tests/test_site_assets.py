@@ -298,7 +298,7 @@ def test_landing_scenes_and_console_ledger_chip_are_wired():
     assert "/verify" in index
     console = (ROOT / "web/console.html").read_text()
     assert "ledger control" in console
-    assert "What was net revenue in Q3 for midmarket customers?" in console
+    assert "What was net revenue in Q3 for completed midmarket customers?" in console
     compose = (ROOT / "docker-compose.yml").read_text()
     assert "CROSSCHECK_RECONCILIATION: config/reconciliation.example.json" in compose
     assert "CROSSCHECK_METRIC_CONTRACTS: config/metrics.example.json" in compose

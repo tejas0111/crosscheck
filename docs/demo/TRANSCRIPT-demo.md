@@ -23,12 +23,12 @@ track and exported as `.srt` / `.vtt` next to it.
 | 00:48 | The answer ships with a receipt: both methods, both hashes, the |
 | 00:52 | rejected attempt and the ruling. |
 | 00:55 | Then the harder case. |
-| 00:56 | Both methods agree on one hundred seven thousand, six hundred fifty-five |
-| 01:01 | dollars for Q3 midmarket revenue. |
-| 01:03 | A certified ledger total disagrees, so Crosscheck blocks publication anyway. |
+| 00:56 | Both methods agree on ninety-three thousand and ninety-seven dollars for Q3 |
+| 01:01 | completed midmarket revenue. |
+| 01:02 | A certified ledger total disagrees, so Crosscheck blocks publication anyway. |
 | 01:08 | Or try to forge the receipt: edit the answer, recompute the |
-| 01:12 | seal, and re-seal it. |
+| 01:11 | seal, and re-seal it. |
 | 01:13 | Re-execution catches the forgery and names the failing check. |
-| 01:18 | Crosscheck. |
-| 01:19 | Don't trust the agents. |
+| 01:17 | Crosscheck. |
+| 01:18 | Don't trust the agents. |
 | 01:20 | Trust the protocol. |

@@ -83,7 +83,7 @@ def test_shipped_ledger_scenario_blocks_midmarket_but_not_enterprise():
     settings = Settings(reconciliation_path=str(path))
     mid_events, mid_runs = EventStore(), RunStore()
     mid = Orchestrator(settings, mid_events, mid_runs).start(
-        "What was net revenue in Q3 for midmarket customers?",
+        "What was net revenue in Q3 for completed midmarket customers?",
         demo_dataset(),
         pace_ms=0,
     )
@@ -101,3 +101,10 @@ def test_shipped_ledger_scenario_blocks_midmarket_but_not_enterprise():
         ent.receipt, demo_dataset(), reconciliation=load_reconciliation(str(path))
     )
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
+    # The control targets a unique slice; generic segment rankings still verify.
+    ranked = Orchestrator(settings, EventStore(), RunStore()).start_all(
+        "Which customer segment had the highest net revenue in Q3?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    assert len(ranked) == 3 and all(o.status is RunStatus.COMPLETED for o in ranked)
