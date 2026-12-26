@@ -441,6 +441,7 @@ def create_app(
             "parts": runs.parts_for(run_id),
             "ranking": latest("ranking.computed"),
             "comparison": latest("comparison.computed"),
+            "series": latest("series.computed"),
             "escalation": latest("run.escalated"),
             "failure": latest("run.failed"),
         }

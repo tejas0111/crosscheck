@@ -12,7 +12,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const state = {
   runId: null,
-  expectsComparison: false,
+  partsRetries: 0,
   receipt: null,
   lastSeq: 0,
   models: 0,
@@ -142,7 +142,8 @@ function renderArtifact(ev) {
 
 function renderPlan(ev) {
   const plan = ev.payload.plan;
-  state.expectsComparison = plan.success_criteria?.includes("[compare periods=");
+  state.partsRetries = plan.success_criteria?.includes("[series months=") ? 120
+    : plan.success_criteria?.includes("[compare periods=") ? 40 : 0;
   const list = el("ul", { class: "small" });
   for (const sub of plan.sub_questions) {
     const filters = Object.entries(sub.filters || {})
@@ -312,6 +313,25 @@ function renderComparison({ labels, values, delta, pct_change, parts }) {
   );
 }
 
+function renderSeries({ year, frequency, first, last, change, pct_change, direction, points }) {
+  const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+  const amount = (value, format = money) => Number.isFinite(value) ? format.format(value) : "—";
+  const percent = Number.isFinite(pct_change)
+    ? `${pct_change > 0 ? "+" : ""}${pct_change.toFixed(2)}%` : "—";
+  const period = frequency === "month" ? "monthly" : frequency ?? "—";
+  return el("div", { class: "small" },
+    `Verified ${period} trend · ${year ?? "—"}: ${amount(first)} → ${amount(last)} ` +
+    `(change ${change > 0 ? "+" : ""}${amount(change)}, ${percent} · ${direction ?? "—"})`,
+    el("div", { class: "chips" }, (Array.isArray(points) ? points : []).map((point) =>
+      el(point?.run_id ? "a" : "span", {
+        class: "part-link",
+        href: point?.run_id ? `?run=${encodeURIComponent(point.run_id)}` : null,
+        text: `${point?.label ?? point?.month ?? "—"} · ${amount(point?.value, compact)}`,
+      }),
+    )),
+  );
+}
+
 function showOutcome(detail) {
   const reason = detail.escalation?.reason;
   const error = detail.failure?.error || detail.failure?.message || detail.failure?.reason;
@@ -334,7 +354,12 @@ async function loadParts(runId, retries = 0) {
     showOutcome(detail);
     const parts = detail.parts || [];
     const node = $("#parts");
-    // The first quarter's stream can close before the second receipt is sealed.
+    if (detail.series) {
+      node.hidden = false;
+      node.replaceChildren(renderSeries(detail.series));
+      return;
+    }
+    // The first part's stream can close before the remaining receipts are sealed.
     if (retries && detail.run?.status === "COMPLETED" && !detail.comparison &&
         !parts.some((p) => ["FAILED", "ESCALATED"].includes(p.status))) {
       setTimeout(() => loadParts(runId, retries - 1), 500 + PACE);
@@ -479,7 +504,7 @@ function subscribe(runId) {
       if (type === "stream.end") {
         state.ended = true;
         source.close();
-        loadParts(runId, state.expectsComparison ? 40 : 0);
+        loadParts(runId, state.partsRetries);
         $("#run").disabled = false;
         return;
       }
@@ -576,7 +601,7 @@ async function uploadDataset() {
 
 async function startRun(question) {
   $("#run").disabled = true;
-  state.expectsComparison = false;
+  state.partsRetries = 0;
   $("#parts").hidden = true;
   state.lastSeq = 0;
   state.models = 0;

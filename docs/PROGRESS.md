@@ -4941,6 +4941,26 @@ every skill used.
 - **Next cycle target:** fresh 3-judge free-router panel; checkpoint 8 at cycle
   350; user-only steps remain public repo, hosted video, model API key, submit.
 
+## Loops 320-321 - series event in API/console; panel round 106
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 106** (free router, `f1b9caa`): sponsor **9 / 8 / 7 / 8 = 8.10**
+  (top ~14–16%); veteran **~7.8** (top 10%, flaws: same-author, offline demo,
+  narrow scope/single workspace); skeptic **6 / 6 / 5 / 7 = 5.90** (top
+  20–30%; claimed high refusal rate on arbitrary phrasings, outdated claim that
+  no declarative contracts/LLM config exists). Panel mean **7.27** (range
+  5.9–8.1; harsh skeptic).
+- **Upgrade (astra):** `GET /api/runs/{id}` exposes sealed `series.computed`
+  (frequency, year, metric, 12 ordered points with receipt hashes, first, last,
+  change, pct_change, direction) with schema field; console renders the signed
+  monthly change and 12 compact points, plus a monthly-trend example chip.
+  Measured API excerpt: change -6694.86, pct_change -22.05%, direction down.
+- **Evidence:** 719 tests (3 new API/console series tests + static checks);
+  verify.sh 6/6; mutate check 133/133; docs/counts updated.
+- **Next cycle target:** checkpoint 8 at cycle 350 (drafting); consider a
+  focused judge panel or targeted UX/docs pass; user-only steps remain public
+  repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

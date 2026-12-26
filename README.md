@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 716](https://img.shields.io/badge/tests-716%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 719](https://img.shields.io/badge/tests-719%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -71,9 +71,10 @@ before anything reaches the user.
    work the same way. A monthly trend (`"What was the monthly trend of net revenue in 2026
    for enterprise customers?"`, `"by month"`) runs 12 verified monthly receipts and, only
    when all are accepted, emits a sealed `series.computed` with points, first/last, change
-   and direction; the CLI prints a `series:` summary. API run detail exposes
-   `escalation.reason` and the console shows it, so a refusal reads as "I can't verify
-   that" rather than a silent failure. `POST /api/datasets` accepts Parquet tables or a
+   and direction; the CLI prints a `series:` summary, `/api/runs/{id}` exposes
+   `series`, and the console renders the 12 monthly points with their receipts. API
+   run detail exposes `escalation.reason` and the console shows it, so a refusal reads
+   as "I can't verify that" rather than a silent failure. `POST /api/datasets` accepts Parquet tables or a
    mixed CSV/Parquet upload (with `duckdb` installed); the uploaded demo Parquet export
    keeps the exact canonical dataset SHA-256.
 
@@ -308,7 +309,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **716 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
+- **719 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
   functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.

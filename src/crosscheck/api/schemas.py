@@ -92,6 +92,7 @@ class RunDetailOut(BaseModel):
     parts: list[RunRecordOut] = Field(default_factory=list)
     ranking: dict[str, Any] | None = None
     comparison: dict[str, Any] | None = None
+    series: dict[str, Any] | None = None
     assurance: str = ""
     model_mode: str = ""
 
