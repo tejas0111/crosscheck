@@ -104,6 +104,7 @@ class MetricDefinition:
     statuses: tuple[str, ...] = ()
     filter_table: str = ""
     join_key: str = ""
+    numeric_fields: tuple[tuple[str, str], ...] = ()
 
 
 _CUSTOM: dict[str, MetricDefinition] = {}

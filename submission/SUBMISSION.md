@@ -1,10 +1,16 @@
 # Devpost submission draft
 
-> **Ready for the human reviewer; never auto-submitted.** The repository, GitHub Pages
-> site and self-hosted film (https://tejas0111.github.io/crosscheck/assets/demo.mp4) are
-> published. Two user-only actions remain before the final Devpost click: upload the
-> 80.0 s film to YouTube/Vimeo as Public or Unlisted (the compiled rules require that
-> host; see `docs/challenge-brief.md`) and paste that URL into the Video URL field.
+> **Ready for the human reviewer; never auto-submitted.** The repository and GitHub Pages
+> site are published. User-only actions remain before the final Devpost click:
+> (1) upload the **2:07 technical walkthrough** (`docs/demo/crosscheck-walkthrough.mp4`,
+> 126.9 s, inside the event's 2-4 minute target) to YouTube or Vimeo as Public/Unlisted
+> and paste that URL into the Video URL field; the 80.0 s live hero cut can be uploaded
+> as a supplemental video. The hub's resources page requires YouTube/Vimeo, not a
+> self-hosted MP4.
+> (2) **Eligibility check:** the live overview currently states "Students only" and
+> "Companies/professional organizations excluded from participation"; the rules page
+> is silent and forum questions have no reply. Confirm the submitter/team's eligibility
+> with the organizer (`zyrelyx@gmail.com`) before submitting.
 
 ## Title
 
@@ -181,7 +187,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 942 tests collected and 93% line coverage with optional Postgres/signing extras and the test database present (plain installs skip optional tests and report ~90%; measured 2026-12-26), including tamper detection,
+- A working protocol with 950 tests collected and 93% line coverage with optional Postgres/signing extras and the test database present (plain installs skip optional tests and report ~90%; measured 2026-12-26), including tamper detection,
   sandbox escapes, the model path with a scripted gateway, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on five built-in metrics
   across two dataset packs.
@@ -254,10 +260,13 @@ the project itself. No third-party source code was copied into the application.
 - **Static site / replay / docs (GitHub Pages):** https://tejas0111.github.io/crosscheck/
 - **Live console (temporary review sandbox):** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
   (`docker compose up --build` is the durable path)
-- **Video (main cut, 80.0s):** https://tejas0111.github.io/crosscheck/assets/demo.mp4
-  (self-hosted on GitHub Pages; YouTube/Vimeo upload still pending if Devpost requires that host)
-- **Video (short cut, 66.7s):** `docs/demo/crosscheck-demo-60s.mp4`
-- **Technical walkthrough (2:07):** https://tejas0111.github.io/crosscheck/assets/walkthrough.mp4
+- **Required video host (PENDING USER):** upload the **technical walkthrough (2:07,
+  126.9 s)** to YouTube/Vimeo as Public or Unlisted (fits the event resources page's 2-4 minute
+  target) and use that URL in the Devpost Video URL field.
+  - Walkthrough mirror pending upload: https://tejas0111.github.io/crosscheck/assets/walkthrough.mp4
+  - Supplemental live hero cut (80.0 s, optional second upload):
+    https://tejas0111.github.io/crosscheck/assets/demo.mp4
+  - Short cut 66.7 s: `docs/demo/crosscheck-demo-60s.mp4`
 - **Receipts:** hosted receipts are Ed25519-signed; the public key is
   `config/receipt-public-key.pem`. Editing/re-sealing fails `signature` + the changed
   check; portable sample 25/25, live receipt 17/17, stored-run verify 20/20.
@@ -282,7 +291,8 @@ the project itself. No third-party source code was copied into the application.
 | Built with | python, fastapi, pydantic, duckdb, sqlite, javascript, css, docker, github-actions, mcp |
 | "Try it out" link | https://tejas0111.github.io/crosscheck/ |
 | GitHub repo | https://github.com/tejas0111/crosscheck |
-| Video URL | https://tejas0111.github.io/crosscheck/assets/demo.mp4 |
+| Video URL | **PENDING:** YouTube/Vimeo Public/Unlisted URL of the 2:07 walkthrough (2-4 min target); optional supplemental 80 s live cut |
+| Eligibility check | **PENDING:** confirm student-only eligibility (overview says students only, companies excluded; rules page silent) |
 | Interactive console (temporary) | https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console |
 | Gallery images | `docs/screenshots/landing.png`, `docs/screenshots/console-dispute.png`, `docs/screenshots/console-accepted.png`, `docs/screenshots/receipt.png` |
 

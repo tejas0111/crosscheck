@@ -15,7 +15,7 @@ import re
 import shutil
 import tempfile
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -173,6 +173,7 @@ def validate_custom_dataset(dataset: Dataset) -> None:
                     f"(e.g. {duplicates[0]!r}); every row must be identifiable"
                 )
     table_set = set(dataset.tables)
+    problems: list[str] = []
     for definition in custom_metrics():
         if not set(definition.requires) <= table_set:
             continue
@@ -182,14 +183,59 @@ def validate_custom_dataset(dataset: Dataset) -> None:
         parent_cols = set(dataset.columns_for(parent))
         missing = [c for c in _FILTER_COLUMNS if c not in parent_cols]
         if missing:
+            problems.append(
+                f"{definition.name}: {parent}.csv requires columns {', '.join(missing)}"
+            )
             continue
-        if definition.join_key and not any(
-            definition.join_key in dataset.columns_for(t)
-            for t in table_set
-            if t != parent
-        ):
+        if definition.join_key:
+            missing_join = [
+                table
+                for table in sorted(definition.requires)
+                if definition.join_key not in dataset.columns_for(table)
+            ]
+            if missing_join:
+                problems.append(
+                    f"{definition.name}: table(s) {', '.join(missing_join)} require "
+                    f"join column {definition.join_key!r}"
+                )
+                continue
+        invalid = None
+        for table, field in definition.numeric_fields:
+            if field not in dataset.columns_for(table):
+                invalid = f"{table}.csv is missing numeric column {field!r}"
+                break
+            for row in dataset.table(table):
+                val = row.get(field)
+                if not isinstance(val, (int, float, str)) or isinstance(val, bool):
+                    invalid = f"{table}.{field} must be numeric (got {val!r})"
+                    break
+                try:
+                    float(val)
+                except ValueError:
+                    invalid = f"{table}.{field} must be numeric (got {val!r})"
+                    break
+            if invalid:
+                break
+        if invalid:
+            problems.append(f"{definition.name}: {invalid}")
+            continue
+        bad_date = None
+        for row in dataset.table(parent):
+            raw = row.get("created_at")
+            try:
+                date.fromisoformat(str(raw)[:10])
+            except ValueError:
+                bad_date = raw
+                break
+        if bad_date is not None:
+            problems.append(
+                f"{definition.name}: {parent}.created_at must use ISO dates "
+                f"(got {bad_date!r})"
+            )
             continue
         return
+    if problems:
+        raise DatasetError("; ".join(problems))
     raise DatasetError(
         "no metric contract supports these tables; declare one with "
         "CROSSCHECK_METRIC_CONTRACTS (see docs/METRIC_CONTRACTS.md)"

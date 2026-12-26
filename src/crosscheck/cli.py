@@ -225,14 +225,13 @@ def _verification_json(receipt: Receipt, checks: list[Check], ok: bool) -> dict[
 
 def _verification_settings(args: argparse.Namespace) -> Settings | None:
     base = _settings_with_flags(args)
-    if base.metric_contracts:
-        from .metric_contracts import ContractError, load_contracts
+    from .metric_contracts import ContractError, load_configured_contracts
 
-        try:
-            load_contracts(base.metric_contracts)
-        except ContractError as exc:
-            print(f"Cannot load metric contracts: {exc}", file=sys.stderr)
-            return None
+    try:
+        load_configured_contracts(base)
+    except ContractError as exc:
+        print(f"Cannot load metric contracts: {exc}", file=sys.stderr)
+        return None
     return base
 
 
@@ -345,6 +344,7 @@ def _verify_one(
             oracle=settings.load_oracle(),
             oracle_db=settings.load_oracle_db(),
             require_oracle=settings.require_oracle,
+            require_signature=bool(settings.receipt_key),
         )
     finally:
         if sql_sandbox is not None:

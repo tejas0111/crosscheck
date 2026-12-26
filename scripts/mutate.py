@@ -292,8 +292,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "ed25519-signature-check-skipped",
         "src/crosscheck/models.py",
-        '        if self.signature_algorithm == "ed25519":',
-        "        if False:",
+        "        if public is not None:",
+        "        if public is None:",
     ),
     (
         "monthly-grouping-not-expanded",
@@ -707,8 +707,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "metric-contracts-not-loaded",
         "src/crosscheck/orchestrator.py",
-        "            load_contracts(settings.metric_contracts)",
-        "            pass",
+        "        load_configured_contracts(settings)",
+        "        pass",
     ),
     (
         "online-plan-intent-unchecked",

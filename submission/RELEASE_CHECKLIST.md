@@ -31,13 +31,20 @@ commit to `master` or dispatch the Deploy GitHub Pages workflow to redeploy.
 
 ## 2. Host the demo video
 
-Upload `docs/demo/crosscheck-demo.mp4` (**80.0 s main cut**, live free-model run) and
-optionally `docs/demo/crosscheck-demo-60s.mp4` (66.7 s short cut) or
-`docs/demo/crosscheck-walkthrough.mp4` (126.9 s offline-policy technical walkthrough) to
-YouTube or Vimeo as Public or Unlisted, then paste the main URL into
-`submission/SUBMISSION.md` and the Devpost Video URL field. The compiled event rules
-require YouTube/Vimeo as the host (`docs/challenge-brief.md`). Captions
-(`docs/demo/crosscheck-demo.srt`, `.vtt`) and transcripts are included.
+Upload `docs/demo/crosscheck-walkthrough.mp4` (**2:07 technical walkthrough**, 126.9 s,
+inside the event's 2-4 minute target per the live `/resources` page) to YouTube or Vimeo
+as **Public or Unlisted**, then paste that URL into `submission/SUBMISSION.md` and the
+Devpost **Video URL** field. Optionally upload `docs/demo/crosscheck-demo.mp4` (80.0 s
+live free-model hero cut) as a supplemental video; the 66.7 s short cut is in
+`docs/demo/crosscheck-demo-60s.mp4`. YouTube/Vimeo is required by the event resources
+page (self-hosted MP4s on Pages are mirrors only). Captions
+(`docs/demo/crosscheck-walkthrough.srt`, `docs/demo/crosscheck-demo.srt`, `.vtt`) and
+transcripts are included.
+
+Before submitting, also confirm **eligibility**: the live hackathon overview says
+"Students only" and "Companies/professional organizations excluded from participation"
+(the `/rules` page is silent and forum questions are unanswered); email
+`zyrelyx@gmail.com` if there is any doubt.
 
 ## 3. Live model status (done via a free provider; OpenRouter optional)
 

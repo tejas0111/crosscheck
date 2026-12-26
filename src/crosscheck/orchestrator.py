@@ -127,10 +127,9 @@ class Orchestrator:
         self.warehouse = warehouse
         self.oracle_dataset = settings.load_oracle()
         self.oracle_db = settings.load_oracle_db()
-        if settings.metric_contracts:
-            from .metric_contracts import load_contracts
+        from .metric_contracts import load_configured_contracts
 
-            load_contracts(settings.metric_contracts)
+        load_configured_contracts(settings)
 
     # -- setup -----------------------------------------------------------------
     def _gateway(self) -> ModelGateway | None:

@@ -32,10 +32,16 @@ def approved_definition_check(
     receipt: Receipt, approved: set[str] | None
 ) -> Check | None:
     """Return a failing check when the receipt's definition is not approved."""
-    if not approved or not receipt.definition:
+    if not approved:
         return None
     from .receipts import Check
 
+    if not receipt.definition:
+        return Check(
+            "definition.approved",
+            False,
+            f"receipt carries no definition; owner requires one of {sorted(approved)}",
+        )
     ok = receipt.definition in approved
     return Check(
         "definition.approved",

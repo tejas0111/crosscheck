@@ -193,3 +193,64 @@ def test_an_append_retries_after_a_sequence_collision(tmp_path, monkeypatch):
     event = store.append("run_1", "step", "system", {"i": 0})
     assert event.seq == 1
     assert [e.seq for e in store.read("run_1")] == [1]
+
+
+def test_permanent_operational_error_is_not_retried(tmp_path, monkeypatch):
+    import sqlite3
+    import time
+
+    class BrokenConnection:
+        def __init__(self, conn) -> None:
+            self._conn = conn
+
+        def execute(self, sql, *args):
+            if sql.strip().startswith("INSERT INTO events"):
+                raise sqlite3.OperationalError("attempt to write a readonly database")
+            return self._conn.execute(sql, *args)
+
+        def __enter__(self):
+            return self._conn.__enter__()
+
+        def __exit__(self, *exc):
+            return self._conn.__exit__(*exc)
+
+        def __getattr__(self, name):
+            return getattr(self._conn, name)
+
+    store = EventStore(str(tmp_path / "permanent.db"))
+    monkeypatch.setattr(store, "_conn", BrokenConnection(store._conn))
+    started = time.monotonic()
+    with pytest.raises(sqlite3.OperationalError, match="readonly"):
+        store.append("run_1", "step", "system", {})
+    assert time.monotonic() - started < 2.0
+    store.close()
+
+
+def test_transient_locked_error_is_retried(tmp_path, monkeypatch):
+    import sqlite3
+
+    class LockedOnce:
+        def __init__(self, conn) -> None:
+            self._conn = conn
+            self.locked = False
+
+        def execute(self, sql, *args):
+            if sql.strip().startswith("INSERT INTO events") and not self.locked:
+                self.locked = True
+                raise sqlite3.OperationalError("database is locked")
+            return self._conn.execute(sql, *args)
+
+        def __enter__(self):
+            return self._conn.__enter__()
+
+        def __exit__(self, *exc):
+            return self._conn.__exit__(*exc)
+
+        def __getattr__(self, name):
+            return getattr(self._conn, name)
+
+    store = EventStore(str(tmp_path / "locked.db"))
+    monkeypatch.setattr(store, "_conn", LockedOnce(store._conn))
+    event = store.append("run_1", "step", "system", {"ok": True})
+    assert event.seq == 1
+    store.close()

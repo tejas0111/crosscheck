@@ -26,7 +26,12 @@ from pydantic import BaseModel, Field
 from ..config import Settings
 from ..dataset import Dataset
 from ..events import EventStore
-from ..metric_contracts import ContractError, load_contracts, register_contracts
+from ..metric_contracts import (
+    ContractError,
+    commit_contracts,
+    load_contracts,
+    prepare_contracts,
+)
 from ..metrics import UnsupportedDataset, custom_metrics, pack_for
 from ..models import Event, Receipt, RunStatus, sha256_text
 from ..orchestrator import Orchestrator, RunOutcome
@@ -248,7 +253,7 @@ def create_app(
         # Anonymous dataset/contract/control mutations are only allowed on a trusted
         # local/review deployment; say so on the work surface when that mode is on.
         sandbox_mode = (
-            settings.allow_local_datasets and not settings.api_token and not settings.tokens
+            settings.allow_local_datasets and not settings.api_token and not tokens
         )
         if sandbox_mode:
             html = html.replace(
@@ -321,14 +326,27 @@ def create_app(
 
     # -- reconciliation control totals -----------------------------------------
     @app.get("/api/reconciliation/totals", response_model=ControlTotalListOut)
-    def list_control_totals() -> dict[str, Any]:
+    def list_control_totals(request: Request) -> dict[str, Any]:
         totals: list[dict[str, Any]] = []
+        scopes = getattr(request.state, "scopes", None)
+        names_by_sha = {info.sha256: info.name for info in warehouse.list()}
         for digest, entries in settings.reconciliation_totals().items():
             if not isinstance(entries, list):
                 continue
+            if scopes is not None:
+                dataset_name = names_by_sha.get(str(digest))
+                if dataset_name is None or dataset_name not in scopes:
+                    continue
             for entry in entries:
                 if not isinstance(entry, dict):
                     continue
+                raw_expected = entry.get("expected")
+                if raw_expected is None:
+                    continue  # malformed operator entry: skip rather than 500
+                try:
+                    expected = float(raw_expected)
+                except (TypeError, ValueError):
+                    continue  # malformed operator entry: skip rather than 500
                 totals.append(
                     {
                         "dataset_sha256": str(digest),
@@ -337,7 +355,7 @@ def create_app(
                             str(k): str(v)
                             for k, v in (entry.get("filters") or {}).items()
                         },
-                        "expected": float(entry.get("expected", 0.0)),
+                        "expected": expected,
                         "label": str(entry.get("label") or entry.get("note") or ""),
                     }
                 )
@@ -349,17 +367,22 @@ def create_app(
         response_model=ControlTotalOut,
         responses=MUTATION_ERRORS,
     )
-    def set_control_total(payload: ControlTotalIn) -> dict[str, Any]:
+    def set_control_total(payload: ControlTotalIn, request: Request) -> dict[str, Any]:
         """Bind a dataset/metric/filter slice to an operator-supplied control total.
 
         A disagreement blocks publication (escalation, no receipt); a match is checked
         again by receipt verification (`reconciliation.external`).
         """
-        if not any(info.sha256 == payload.dataset_sha256 for info in warehouse.list()):
+        info = next(
+            (item for item in warehouse.list() if item.sha256 == payload.dataset_sha256),
+            None,
+        )
+        if info is None:
             raise HTTPException(
                 status_code=404,
                 detail=f"unknown dataset sha256 {payload.dataset_sha256[:16]}...",
             )
+        _require_dataset(request, info.name)
         bad = set(payload.filters) - {"segment", "start", "end", "status", "region"}
         if bad:
             raise HTTPException(
@@ -435,12 +458,18 @@ def create_app(
         responses=MUTATION_ERRORS,
     )
     def add_metric_contract(
+        request: Request,
         payload: dict[str, Any] = Body(...),  # noqa: B008 - FastAPI dependency pattern
     ) -> dict[str, Any]:
         """Declare a metric pair (SQL template + independent row walk) at runtime."""
+        if getattr(request.state, "scopes", None) is not None:
+            raise HTTPException(
+                status_code=403,
+                detail="scoped token cannot register global metric contracts",
+            )
         try:
             with contract_lock:
-                names = register_contracts(payload)
+                raw_metrics, definitions, pending = prepare_contracts(payload)
                 merged: dict[str, dict[str, Any]] = {}
                 if contracts_path.is_file():
                     try:
@@ -455,9 +484,12 @@ def create_app(
                             status_code=500,
                             detail=f"saved metric contract file is unreadable: {exc}",
                         ) from exc
-                for item in payload["metrics"]:
+                for item in raw_metrics:
                     merged[item["name"]] = item
                 contracts_path.parent.mkdir(parents=True, exist_ok=True)
+                previous_bytes = (
+                    contracts_path.read_bytes() if contracts_path.is_file() else None
+                )
                 temp = contracts_path.with_name(f".{contracts_path.name}.{uuid.uuid4().hex}.tmp")
                 try:
                     temp.write_text(
@@ -471,6 +503,15 @@ def create_app(
                     temp.replace(contracts_path)
                 finally:
                     temp.unlink(missing_ok=True)
+                try:
+                    names = commit_contracts(definitions, pending)
+                except ContractError:
+                    # Keep memory and disk consistent if registration unexpectedly fails.
+                    if previous_bytes is None:
+                        contracts_path.unlink(missing_ok=True)
+                    else:
+                        contracts_path.write_bytes(previous_bytes)
+                    raise
         except ContractError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"registered": names, "metrics": _contract_catalog()}

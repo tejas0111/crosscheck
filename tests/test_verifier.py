@@ -202,3 +202,44 @@ def test_hosted_verifier_requires_a_signature_when_signing_key_is_set(tmp_path):
         failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
         assert "signature" in failed
     app.state.manager.shutdown()
+
+
+def test_public_key_cannot_be_used_as_an_hmac_secret_to_forge_a_receipt():
+    """The receipt must not choose a weaker algorithm than the trusted key supports."""
+    import hashlib
+    import hmac
+
+    forged = json.loads(json.dumps(_sample()))
+    forged["model_mode"] = "online"
+    forged["run_id"] = "run_forged0000"
+    forged["events_hash"] = "0" * 64
+    sealed = Receipt.model_validate(forged).sealed()
+    digest = hmac.new(
+        PUBLIC_KEY.encode(), sealed.receipt_hash.encode(), hashlib.sha256
+    ).hexdigest()
+    downgraded = sealed.model_copy(
+        update={"signature_algorithm": "hmac-sha256", "signature": digest}
+    )
+    checks = verify_receipt(downgraded, demo_dataset(), key=PUBLIC_KEY)
+    signature = next(check for check in checks if check.name == "signature")
+    assert signature.ok is False
+    with pytest.raises(ValueError, match="private key"):
+        Receipt.model_validate(_sample()).signed(PUBLIC_KEY)
+
+
+def test_stripping_definition_or_signature_fails_strict_verification():
+    receipt = Receipt.model_validate(_sample())
+    forged = receipt.model_copy(deep=True)
+    forged.definition = ""
+    forged.signature = ""
+    forged.signature_algorithm = ""
+    sealed = forged.sealed()
+    checks = verify_receipt(
+        sealed,
+        demo_dataset(),
+        key=PUBLIC_KEY,
+        approved_definitions={"revenue:booked-all-statuses-v1"},
+        require_signature=True,
+    )
+    failed = {check.name for check in checks if not check.ok}
+    assert {"definition.bound", "definition.approved", "signature"} <= failed

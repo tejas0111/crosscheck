@@ -188,3 +188,45 @@ def test_prompts_carry_declared_metric_catalog_and_filter_rules():
         from crosscheck.metrics import unregister_metric
 
         unregister_metric("prompt_widgets")
+
+
+def test_conflicting_contract_post_is_atomic(app_client):
+    client, _ = app_client
+    assert client.post("/api/metrics/contracts", json=CONTRACT).status_code == 201
+    alpha = CONTRACT["metrics"][0]
+    beta = {**alpha, "name": "atomic_beta", "keywords": ["atomic beta"]}
+    conflict = {**alpha, "label": "Changed definition"}
+    rejected = client.post("/api/metrics/contracts", json={"metrics": [beta, conflict]})
+    assert rejected.status_code == 422
+    assert custom_metric("atomic_beta") is None
+    names = [m["name"] for m in client.get("/api/metrics/contracts").json()["metrics"]]
+    assert "atomic_beta" not in names
+    # Duplicate metric names inside one payload are also rejected without registration.
+    gamma = {**alpha, "name": "atomic_gamma", "keywords": ["atomic gamma"]}
+    duplicate = client.post(
+        "/api/metrics/contracts",
+        json={"metrics": [gamma, {**gamma, "label": "Other"}]},
+    )
+    assert duplicate.status_code == 422
+    assert custom_metric("atomic_gamma") is None
+    unregister_metric("open_tickets_api")
+
+
+def test_runtime_contracts_load_in_cli_helper_and_mcp_server(app_client):
+    client, tmp_path = app_client
+    assert client.post("/api/metrics/contracts", json=CONTRACT).status_code == 201
+    unregister_metric("open_tickets_api")
+    assert custom_metric("open_tickets_api") is None
+    settings = Settings(
+        db_path=str(tmp_path / "mcp.db"),
+        data_dir=str(tmp_path / "state"),
+    )
+    from crosscheck.mcp import MCPServer
+    from crosscheck.metric_contracts import load_configured_contracts
+
+    assert "open_tickets_api" in load_configured_contracts(settings)
+    assert custom_metric("open_tickets_api") is not None
+    unregister_metric("open_tickets_api")
+    MCPServer(settings)
+    assert custom_metric("open_tickets_api") is not None
+    unregister_metric("open_tickets_api")

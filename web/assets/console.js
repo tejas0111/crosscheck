@@ -816,12 +816,26 @@ async function replay(runId, upto, still) {
   if (params.get("bare") === "1") document.body.classList.add("bare");
   // Show the dataset this run actually used, not the default seed selection.
   try {
-    const detail = await (await fetch(`/api/runs/${encodeURIComponent(runId)}`)).json();
-    if (detail?.run?.dataset) await loadDatasets(detail.run.dataset);
+    const detailResponse = await fetch(`/api/runs/${encodeURIComponent(runId)}`);
+    if (detailResponse.ok) {
+      const detail = await detailResponse.json();
+      if (detail?.run?.dataset) await loadDatasets(detail.run.dataset);
+    }
   } catch {
     // The docket still replays even if dataset metadata is unavailable.
   }
-  const events = await (await fetch(`/api/runs/${runId}/events.json`)).json();
+  let events = null;
+  try {
+    const eventsResponse = await fetch(`/api/runs/${encodeURIComponent(runId)}/events.json`);
+    if (eventsResponse.ok) events = await eventsResponse.json();
+  } catch {
+    events = null;
+  }
+  if (!Array.isArray(events)) {
+    showError("That run is not available in this workspace.");
+    document.body.dataset.replayDone = "1";
+    return;
+  }
   const slice = events.slice(0, upto > 0 ? upto : events.length);
   document.querySelector("#empty")?.remove();
   for (const ev of slice) handle(ev.type, ev);

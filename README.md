@@ -9,18 +9,40 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 942](https://img.shields.io/badge/tests-942%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 950](https://img.shields.io/badge/tests-950%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
+[![CI](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml)
 
-[![Watch the demo](docs/screenshots/console-live.png)](docs/demo/crosscheck-demo.mp4)
+[![Watch the demo](docs/screenshots/console-live.png)](https://tejas0111.github.io/crosscheck/demo/)
 
 **[Website & replay](https://tejas0111.github.io/crosscheck/)** ·
 **[GitHub](https://github.com/tejas0111/crosscheck)** ·
-**[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (temporary sandbox) ·
+**[Live review console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (temporary sandbox; `docker compose up --build` is the durable path) ·
 **[Try to forge a receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify)** ·
-**[Docs](web/docs/index.html)** · **[demo](docs/demo/crosscheck-demo.mp4)** ·
-**[Architecture](docs/ARCHITECTURE.md)** · **[Technical walkthrough](docs/demo/crosscheck-walkthrough.mp4)** ([captions](docs/demo/crosscheck-walkthrough.srt)) · **[Judge pack](docs/JUDGE_PACK.md)**
+**[Docs](https://tejas0111.github.io/crosscheck/guide/)** ·
+**[Replay & film](https://tejas0111.github.io/crosscheck/demo/)** ·
+**[Architecture](docs/ARCHITECTURE.md)** · **[Technical walkthrough (2:07)](https://tejas0111.github.io/crosscheck/assets/walkthrough.mp4)** ([captions](docs/demo/crosscheck-walkthrough.srt)) · **[Judge pack](docs/JUDGE_PACK.md)**
+
+## Run it in 60 seconds
+
+```bash
+docker compose up --build        # console at http://localhost:8000
+# or, in a Python environment with `uv pip install -e ".[dev,signing]"`:
+bash scripts/verify.sh           # lint, types, 950 tests, a protocol run, oracle, MCP
+```
+
+## How this differs from adjacent tools
+
+| Adjacent tool | What it establishes | What Crosscheck adds |
+| --- | --- | --- |
+| [veriSQL](https://github.com/Sneha21032004/veriSQL) | Pre-execution SQL/AST checks and an audit log | Re-derives the **number** by a second method; checks happen before *and* after execution |
+| [DataCharter](https://datacharter.dev/provenance.html) receipts | What the agent read/was returned (signed provenance) | Re-executes the derivation and makes the answer fail if the data changed; provenance alone does not prove the number |
+| [AuditWeave](https://arxiv.org/html/2607.09682) | Tamper-evident evidence trail (explicitly not correctness) | The missing correctness gate: publication requires a second, different derivation |
+| [Datafold Data Diff](https://www.datafold.com/data-diff) | Table-to-table value reconciliation across databases | Reconciles two derivations of one answer, with a retry ruling and receipt |
+| [Nominal](https://nominal.so/agents/bank-reconciliation-agents) | Agentic accounting reconciliation in closed ERP/bank workflows | A callable verification layer for analytics agents with a re-runnable answer receipt (control totals included) |
+
+See [round-128 research](docs/research/round128-rules-competitors.md) for sources and limits.
 
 ---
 
@@ -283,10 +305,13 @@ flowchart LR
   uploads and returns the dataset's supported metrics. Validation includes a name allowlist,
   size and row caps, required columns, numeric/date checks and actionable 422s. With
   `CROSSCHECK_METRIC_CONTRACTS` configured, or a contract registered at runtime from the
-  console / `POST /api/metrics/contracts` (persisted and reloaded at startup), schemas
-  matching a declared contract can be uploaded, queried and verified without editing
-  package code. `GET /api/metrics/contracts` lists active declarations; registration is
-  gated like dataset mutations (token or `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`). Pick a
+  console / `POST /api/metrics/contracts` (validated all-or-nothing, persisted, and
+  reloaded by the API, CLI and MCP in new processes), schemas matching a declared
+  contract can be uploaded, queried and verified without editing package code.
+  Upload validation checks the contract's filter columns, join columns, numeric fields
+  and ISO `created_at` dates. `GET /api/metrics/contracts` lists active declarations;
+  registration is gated like dataset mutations (token or
+  `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`) and is denied to dataset-scoped tokens. Pick a
   dataset in the console or via the API.
 - **Self-serve control totals**: `POST /api/reconciliation/totals` / console **Set
   control total** binds a dataset/metric/filter slice to an operator-supplied number
@@ -398,7 +423,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **942 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
+- **950 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
   model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the
@@ -549,9 +574,11 @@ Stated plainly, because an honest demo beats a polished claim:
    served by the live workspace are **Ed25519-signed** (public key:
    `config/receipt-public-key.pem`): editing the body, stripping the rejected attempt,
    lowering `attempts`, changing `run_id`/`events_hash` or faking `model_mode` and
-   re-sealing breaks the `signature` check. Unsigned receipts (local offline runs) verify
-   only the data + methods; `model_mode`/`assurance` are sealed claims flagged
-   `provenance_checked: false` in `/api/verify`. Verifying against the stored run
+   re-sealing breaks the `signature` check. Verification derives the algorithm from the
+   trusted key (an Ed25519 public key never accepts an HMAC claim), and a stripped
+   `definition` fails `definition.bound`/`definition.approved`. Unsigned receipts (local
+   offline runs) verify only the data + methods; `model_mode`/`assurance` are sealed
+   claims flagged `provenance_checked: false` in `/api/verify`. Verifying against the stored run
    (`/api/runs/{id}/verify` or `crosscheck verify --db`) also checks the event hash chain
    and model provenance. For unsigned receipts the seal is only a checksum, so the real
    defence is re-execution; CLI verification prints a provenance advisory when a receipt
@@ -612,11 +639,14 @@ Stated because the protocol's value depends on knowing its edges:
   with a clearly labelled reformatted demo fixture, not an external GL), and
   `CROSSCHECK_RECONCILIATION` to a JSON file of operator-supplied GL/ledger control totals keyed
   by dataset hash, metric and filters: a matching total that disagrees with the
-  answer makes the run escalate without a receipt, and `verify_receipt` (CLI,
-  API, MCP) fails the `reconciliation.external` check. No such external oracle is
-  shipped here, so without operator-supplied totals the shared-definition blind
-  spot remains; the construction-known oracle, the second SQL engine in tests and
-  mutation testing mitigate it but do not cure it.
+  answer makes the run escalate without a receipt, and an accepted receipt seals the
+  applied `reconciliation_expected` total which `verify_receipt` (CLI, API, MCP)
+  re-checks as `reconciliation.external`. Runtime control totals can also be set via
+  `POST /api/reconciliation/totals` / the console; later edits affect new runs, not
+  already-issued receipts. No such external oracle is shipped here, so without
+  operator-supplied totals the shared-definition blind spot remains; the
+  construction-known oracle, the second SQL engine in tests and mutation testing
+  mitigate it but do not cure it.
 - **A misparse no rule covers.** The parser refuses what it does not understand, but a
   phrasing it silently maps to the wrong metric or period is agreed on by both methods.
 - **A wrong model interpretation.** The model writes the SQL; the protocol checks that

@@ -135,8 +135,15 @@ curl -sS -X POST http://localhost:8000/api/metrics/contracts \
 - Contracts are validated by the same code as file loading (safe SQL template, closed
   filter vocabulary, bounded row-walk). Invalid input returns `422` with the reason and
   is not saved.
+- Registration is all-or-nothing: every metric is validated and checked for conflicts
+  before the merged file is written atomically and registered, so a rejected request
+  leaves neither memory-only nor disk-only metrics.
 - Registered contracts persist to `<CROSSCHECK_DATA_DIR or var>/metric_contracts.json`
-  and are reloaded at startup, so `verify`/receipt re-checks still know the metric.
+  and are reloaded by the API, CLI (`run`, `verify`, `verify-all`) and MCP server in new
+  processes, so receipt re-checks still know the metric.
+- Upload validation for a declared schema checks the contract's `filter_table` columns
+  (`segment`, `created_at`), required join columns on parent and child tables, that
+  numeric `sum`/`avg` fields parse as numbers, and that `created_at` uses ISO dates.
 - Mutation gating matches dataset uploads: on a public deployment require
   `CROSSCHECK_API_TOKEN`/scoped admin token; on a trusted local/review sandbox set
   `CROSSCHECK_ALLOW_LOCAL_DATASETS=1`. Without either, the endpoint is `403` and nothing

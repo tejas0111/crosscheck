@@ -58,7 +58,7 @@ https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/ (own isolated DB/data und
 ## Verification evidence
 
 - Local `bash scripts/verify.sh`: **ALL CHECKS PASSED (6/6)** on `78fd27f` (lint, mypy,
-  pytest **942 tests**, protocol run, independent oracle fixture, MCP server).
+  pytest **950 tests**, protocol run, independent oracle fixture, MCP server).
 - `python scripts/mutate.py --check`: **133/133** apply and compile.
 - `python scripts/audit_submission.py`: **34/34** refs resolve, 0 placeholders.
 - GitHub Actions `78fd27f`: test (3.11) success, test (3.12) success, Docker success;

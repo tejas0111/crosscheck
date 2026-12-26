@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -61,6 +62,24 @@ def connect_store(path: str) -> sqlite3.Connection:
     return sqlite3.connect(path, check_same_thread=False, uri=uri)
 
 
+def _transient_append_error(exc: sqlite3.Error) -> bool:
+    """Whether an append exception is a retryable collision or SQLite lock."""
+    if isinstance(exc, sqlite3.IntegrityError):
+        message = str(exc).lower()
+        return (
+            "unique constraint failed" in message
+            and "events.run_id" in message
+            and "events.seq" in message
+        )
+    if isinstance(exc, sqlite3.OperationalError):
+        code = getattr(exc, "sqlite_errorcode", None)
+        if isinstance(code, int) and (code & 0xFF) in {5, 6}:  # SQLITE_BUSY / SQLITE_LOCKED
+            return True
+        message = str(exc).lower()
+        return "locked" in message or "busy" in message
+    return False
+
+
 class EventStore:
     def __init__(self, path: str = ":memory:") -> None:
         self.path = path
@@ -88,8 +107,9 @@ class EventStore:
         # The process-local lock does not stop a second process from allocating the
         # same seq; the primary key does, and the loser retries with a fresh read.
         seq, prev_hash, ts, digest = 0, GENESIS, "", ""
-        # Contention can last longer than a few collisions under CI load, so retry
-        # generously with a short capped backoff before surfacing a database error.
+        # Retry only known transient errors (seq collision / SQLite BUSY-LOCKED),
+        # bounded by both attempts and wall-clock time so permanent DB errors fail fast.
+        deadline = time.monotonic() + 30.0
         for attempt in range(300):
             try:
                 with self._lock, self._conn:
@@ -118,14 +138,15 @@ class EventStore:
                         ),
                     )
                 break
-            except (sqlite3.IntegrityError, sqlite3.OperationalError):
+            except (sqlite3.IntegrityError, sqlite3.OperationalError) as exc:
                 # Cross-process seq collisions raise IntegrityError; a busy WAL
-                # can raise OperationalError even with busy_timeout set. Both are
-                # transient - back off briefly and re-read the chain head.
-                if attempt == 299:
+                # can raise OperationalError even with busy_timeout set. Retry
+                # only those transient forms; disk-full/read-only/schema errors fail fast.
+                if attempt == 299 or time.monotonic() >= deadline:
+                    raise
+                if not _transient_append_error(exc):
                     raise
                 import random
-                import time
 
                 time.sleep(min(0.002 * (attempt + 1), 0.05) + random.uniform(0, 0.01))
         with self._condition:

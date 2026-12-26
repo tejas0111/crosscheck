@@ -340,6 +340,19 @@ def test_console_sandbox_banner_only_when_anonymous_mutations_are_enabled(tmp_pa
             assert "CROSSCHECK_API_TOKEN" in html or not expected
         finally:
             app.state.manager.shutdown()
+    # Blank token strings parse to no auth in middleware, so the banner must show.
+    app = create_app(
+        Settings(
+            data_dir=str(tmp_path / "state-blank-tokens"),
+            allow_local_datasets=True,
+            tokens=" , ",
+        )
+    )
+    try:
+        with TestClient(app) as client:
+            assert "Disposable review sandbox." in client.get("/console").text
+    finally:
+        app.state.manager.shutdown()
 
 
 def test_console_replay_loads_the_runs_own_dataset():
@@ -348,3 +361,6 @@ def test_console_replay_loads_the_runs_own_dataset():
     assert "/api/runs/${encodeURIComponent(runId)}" in replay
     assert "detail?.run?.dataset" in replay
     assert "loadDatasets(detail.run.dataset)" in replay
+    assert "detailResponse.ok" in replay and "eventsResponse.ok" in replay
+    assert "Array.isArray(events)" in replay
+    assert "replayDone = \"1\"" in replay

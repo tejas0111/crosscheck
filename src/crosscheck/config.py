@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 import re
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -30,10 +32,32 @@ def _float(name: str, default: float) -> float:
     return float(raw) if raw else default
 
 
-# Two API workers can ask for the same dataset's DuckDB cache at the same moment
-# (for example the first two runs on a fresh checkout). Serialise the build so
-# they share one file instead of racing to replace it.
+# API worker threads can ask for the same dataset's DuckDB cache at the same moment
+# (for example the first two runs on a fresh checkout). Serialise those builds with a
+# thread lock plus a per-target OS file lock so separate processes sharing data_dir
+# also build once, then publish atomically via os.replace.
 _DUCKDB_BUILD_LOCK = threading.Lock()
+
+
+@contextmanager
+def _duckdb_cache_lock(target: Path) -> Iterator[None]:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = target.with_name(f".{target.name}.lock")
+    with _DUCKDB_BUILD_LOCK, open(lock_path, "a+", encoding="utf-8") as handle:
+        flock = None
+        try:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            flock = fcntl
+        except ImportError:  # non-POSIX: the thread lock still serialises this process
+            pass
+        try:
+            yield
+        finally:
+            if flock is not None:
+                with suppress(OSError):
+                    flock.flock(handle.fileno(), flock.LOCK_UN)
 
 
 @dataclass(frozen=True)
@@ -202,7 +226,7 @@ class Settings:
 
         target = Path(self.data_dir) / "duckdb" / f"{dataset.sha256()}.duckdb"
         if not target.is_file():
-            with _DUCKDB_BUILD_LOCK:
+            with _duckdb_cache_lock(target):
                 if not target.is_file():
                     tmp = target.with_name(
                         f".{target.stem}.{os.getpid()}.{threading.get_ident()}.tmp"
@@ -211,6 +235,6 @@ class Settings:
                         write_duckdb(dataset, tmp)
                         os.replace(tmp, target)
                     finally:
-                        if tmp.exists():
-                            tmp.unlink()
+                        for suffix in ("", "-wal", "-shm"):
+                            Path(f"{tmp}{suffix}").unlink(missing_ok=True)
         return replace(self, duckdb_path=str(target))

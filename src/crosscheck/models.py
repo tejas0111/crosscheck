@@ -254,23 +254,28 @@ class Receipt(BaseModel):
             return self.model_copy(
                 update={"signature": signature, "signature_algorithm": "ed25519"}
             )
+        if _ed25519_public(key) is not None:
+            raise ValueError("signing requires an Ed25519 private key, not a public key")
         digest = hmac.new(key.encode("utf-8"), self.receipt_hash.encode("utf-8"), hashlib.sha256)
         return self.model_copy(
             update={"signature": digest.hexdigest(), "signature_algorithm": "hmac-sha256"}
         )
 
     def verify_signature(self, key: str) -> bool:
+        """Verify only the algorithm the *trusted key* supports, never one the receipt names."""
         if not self.signature or not key:
             return False
-        if self.signature_algorithm == "ed25519":
-            public = _ed25519_public(key)
-            if public is None:
+        public = _ed25519_public(key)
+        if public is not None:
+            if self.signature_algorithm != "ed25519":
                 return False
             try:
                 public.verify(base64.b64decode(self.signature), self.receipt_hash.encode())
             except Exception:  # noqa: BLE001 - an invalid signature is a False, not a crash
                 return False
             return True
+        if self.signature_algorithm != "hmac-sha256":
+            return False
         expected = hmac.new(
             key.encode("utf-8"), self.receipt_hash.encode("utf-8"), hashlib.sha256
         ).hexdigest()

@@ -324,10 +324,10 @@ def verify_receipt(
                 f"receipt claims {receipt.model_mode}, log shows {expected_mode}",
             )
         )
-    if receipt.definition:
-        from .metrics import definition_for
+    from .metrics import definition_for
 
-        want_definition = definition_for(receipt.metric)
+    want_definition = definition_for(receipt.metric)
+    if want_definition or receipt.definition:
         checks.append(
             Check(
                 "definition.bound",

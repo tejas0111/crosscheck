@@ -464,3 +464,87 @@ def test_exists_never_reports_a_dataset_outside_the_runtime_directory(tmp_path):
     assert warehouse.exists("..") is False
     assert warehouse.exists("../..") is False
     assert warehouse.exists("demo") is True  # the seed still resolves
+
+
+def test_declared_contract_upload_validates_join_numeric_and_date_fields(warehouse, tmp_path):
+    import json
+
+    from crosscheck.metric_contracts import load_contracts
+    from crosscheck.metrics import unregister_metric
+
+    join_contract = {
+        "metrics": [
+            {
+                "name": "events_logged_checked",
+                "requires": ["tickets", "ticket_events"],
+                "filter_table": "tickets",
+                "first_pass_sql": "SELECT COUNT(*) AS value FROM ticket_events",
+                "verified_sql": (
+                    "SELECT COUNT(*) AS value FROM ticket_events e "
+                    "JOIN tickets ON tickets.ticket_id = e.ticket_id WHERE {filters}"
+                ),
+                "independent": {
+                    "table": "ticket_events",
+                    "join_key": "ticket_id",
+                    "op": "count",
+                },
+                "keywords": ["events checked"],
+            }
+        ]
+    }
+    path = tmp_path / "events_checked.json"
+    path.write_text(json.dumps(join_contract))
+    load_contracts(path)
+    try:
+        broken = _custom_files()
+        broken["tickets.csv"] = (
+            b"segment,created_at\nenterprise,2026-07-05\nsmb,2026-08-05\n"
+        )
+        with pytest.raises(DatasetError, match="join column 'ticket_id'"):
+            warehouse.save_upload("bad-join", broken)
+    finally:
+        unregister_metric("events_logged_checked")
+
+    numeric_contract = {
+        "metrics": [
+            {
+                "name": "ticket_hours_checked",
+                "requires": ["tickets"],
+                "filter_table": "tickets",
+                "first_pass_sql": "SELECT SUM(hours) AS value FROM tickets WHERE {filters}",
+                "independent": {"table": "tickets", "op": "sum", "field": "hours"},
+                "keywords": ["ticket hours checked"],
+            }
+        ]
+    }
+    path.write_text(json.dumps(numeric_contract))
+    load_contracts(path)
+    try:
+        missing = {"tickets.csv": b"ticket_id,segment,created_at\nT-1,enterprise,2026-07-05\n"}
+        with pytest.raises(DatasetError, match="missing numeric column 'hours'"):
+            warehouse.save_upload("missing-hours", missing)
+        non_numeric = {
+            "tickets.csv": (
+                b"ticket_id,segment,created_at,hours\n"
+                b"T-1,enterprise,2026-07-05,not-a-number\n"
+            )
+        }
+        with pytest.raises(DatasetError, match="hours must be numeric"):
+            warehouse.save_upload("bad-hours", non_numeric)
+        bad_date = {
+            "tickets.csv": (
+                b"ticket_id,segment,created_at,hours\n"
+                b"T-1,enterprise,July 5th,3.5\n"
+            )
+        }
+        with pytest.raises(DatasetError, match="created_at must use ISO dates"):
+            warehouse.save_upload("bad-date", bad_date)
+        good = {
+            "tickets.csv": (
+                b"ticket_id,segment,created_at,hours\n"
+                b"T-1,enterprise,2026-07-05,3.5\n"
+            )
+        }
+        assert warehouse.save_upload("good-hours", good).tables == {"tickets": 1}
+    finally:
+        unregister_metric("ticket_hours_checked")

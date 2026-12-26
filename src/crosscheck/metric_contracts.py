@@ -14,7 +14,14 @@ import re
 from pathlib import Path
 from typing import Any
 
-from .metrics import MetricDefinition, custom_metric, register_metric
+from .metrics import (
+    BUILTIN_LABELS,
+    PACKS,
+    MetricDefinition,
+    custom_metric,
+    register_metric,
+    unregister_metric,
+)
 from .tools.sql import _FORBIDDEN  # noqa: SLF001 - share the SQL guardrail
 
 _OPERANDS = {"ratio": ("numerator", "denominator"), "difference": ("left", "right")}
@@ -171,6 +178,23 @@ def _row_walk(name: str, spec: dict[str, Any], filter_table: str):
     return independent
 
 
+def _numeric_fields(spec: Any) -> set[tuple[str, str]]:
+    """(table, field) pairs read as numeric values by an independent expression."""
+    found: set[tuple[str, str]] = set()
+    if not isinstance(spec, dict):
+        return found
+    op = spec.get("op")
+    if op in _OPERANDS:
+        for key in _OPERANDS[op]:
+            found.update(_numeric_fields(spec.get(key)))
+    else:
+        field = spec.get("field")
+        table = spec.get("table")
+        if isinstance(table, str) and isinstance(field, str):
+            found.add((table, field))
+    return found
+
+
 def _validate(contract: dict[str, Any]) -> MetricDefinition:
     if not isinstance(contract, dict):
         raise ContractError("each metric must be an object")
@@ -221,10 +245,68 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
         statuses=tuple(contract.get("statuses", ())),
         filter_table=filter_table,
         join_key=next(iter(join_keys)) if len(join_keys) == 1 else "",
+        numeric_fields=tuple(sorted(_numeric_fields(contract["independent"]))),
     )
 
 
 _LOADED_SIGNATURES: dict[str, str] = {}
+
+
+def prepare_contracts(
+    body: Any,
+) -> tuple[list[dict[str, Any]], list[MetricDefinition], list[tuple[str, MetricDefinition, str]]]:
+    """Validate and pre-check a contract object without mutating global state.
+
+    Returns (raw metrics, all definitions, new definitions to register). Callers that
+    persist an operator's contract can write the file first and then call
+    ``commit_contracts`` so a rejected or failed write never leaves memory-only
+    metrics behind. Nothing is registered until commit.
+    """
+    if not isinstance(body, dict) or not isinstance(body.get("metrics"), list):
+        raise ContractError("contract file must contain a 'metrics' list")
+    raw_metrics = body["metrics"]
+    if not raw_metrics:
+        raise ContractError("contract must declare at least one metric")
+    definitions = [_validate(contract) for contract in raw_metrics]
+    seen: dict[str, str] = {}
+    pending: list[tuple[str, MetricDefinition, str]] = []
+    for raw, definition in zip(raw_metrics, definitions, strict=True):
+        signature = json.dumps(raw, sort_keys=True, default=str)
+        name = definition.name
+        if name in seen:
+            raise ContractError(f"metric {name!r} is declared more than once in this contract")
+        seen[name] = signature
+        existing = custom_metric(name)
+        if existing is not None:
+            previous = _LOADED_SIGNATURES.get(name)
+            if previous is not None and previous != signature:
+                raise ContractError(
+                    f"metric {name!r} is already registered with a different contract"
+                )
+            continue
+        if name in BUILTIN_LABELS or any(name in pack.metrics for pack in PACKS):
+            raise ContractError(f"metric {name!r} already exists")
+        pending.append((name, definition, signature))
+    return raw_metrics, definitions, pending
+
+
+def commit_contracts(
+    definitions: list[MetricDefinition],
+    pending: list[tuple[str, MetricDefinition, str]],
+) -> list[str]:
+    """Register prepared definitions all-or-nothing; roll back on unexpected failure."""
+    registered: list[str] = []
+    try:
+        for name, definition, signature in pending:
+            register_metric(definition)
+            _LOADED_SIGNATURES[name] = signature
+            registered.append(name)
+    except ValueError as exc:
+        for name in registered:
+            unregister_metric(name)
+            _LOADED_SIGNATURES.pop(name, None)
+        raise ContractError(str(exc)) from exc
+    return [definition.name for definition in definitions]
 
 
 def register_contracts(body: Any) -> list[str]:
@@ -235,28 +317,8 @@ def register_contracts(body: Any) -> list[str]:
     can re-post the saved file), while a different definition under an already
     registered name is rejected. No file IO: callers may persist the object.
     """
-    if not isinstance(body, dict) or not isinstance(body.get("metrics"), list):
-        raise ContractError("contract file must contain a 'metrics' list")
-    raw_metrics = body["metrics"]
-    if not raw_metrics:
-        raise ContractError("contract must declare at least one metric")
-    definitions = [_validate(contract) for contract in raw_metrics]
-    for raw, definition in zip(raw_metrics, definitions, strict=True):
-        signature = json.dumps(raw, sort_keys=True, default=str)
-        existing = custom_metric(definition.name)
-        if existing is not None:
-            previous = _LOADED_SIGNATURES.get(definition.name)
-            if previous is not None and previous != signature:
-                raise ContractError(
-                    f"metric {definition.name!r} is already registered with a different contract"
-                )
-            continue
-        try:
-            register_metric(definition)
-        except ValueError as exc:
-            raise ContractError(str(exc)) from exc
-        _LOADED_SIGNATURES[definition.name] = signature
-    return [definition.name for definition in definitions]
+    _raw, definitions, pending = prepare_contracts(body)
+    return commit_contracts(definitions, pending)
 
 
 def load_contracts(path: str | Path) -> list[str]:
@@ -267,3 +329,30 @@ def load_contracts(path: str | Path) -> list[str]:
     except (OSError, json.JSONDecodeError) as exc:
         raise ContractError(f"cannot read metric contracts: {exc}") from exc
     return register_contracts(body)
+
+
+def load_configured_contracts(settings: Any) -> list[str]:
+    """Load env-configured contracts and the runtime-persisted contract file.
+
+    Shared by the API, CLI and MCP so a metric registered from the console is
+    known to `run`, `verify`, `verify-all` and MCP tool calls in new processes.
+    """
+    names: list[str] = []
+    seen: set[str] = set()
+    sources: list[Path] = []
+    configured = str(getattr(settings, "metric_contracts", "") or "")
+    if configured:
+        sources.append(Path(configured))
+    runtime = Path(str(getattr(settings, "data_dir", "var"))) / "metric_contracts.json"
+    if runtime.is_file() and all(runtime.resolve() != source.resolve() for source in sources):
+        sources.append(runtime)
+    for source in sources:
+        if not source.is_file():
+            if configured and source == Path(configured):
+                raise ContractError(f"cannot read metric contracts: {source} does not exist")
+            continue
+        for name in load_contracts(source):
+            if name not in seen:
+                seen.add(name)
+                names.append(name)
+    return names

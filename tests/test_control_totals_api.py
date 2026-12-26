@@ -130,3 +130,61 @@ def test_control_total_registration_is_gated_without_token_or_local_flag(tmp_pat
             assert "dataset and metric-contract" in response.json()["detail"]
     finally:
         app.state.manager.shutdown()
+
+
+def test_scoped_admin_cannot_touch_out_of_scope_controls_or_contracts(tmp_path):
+    from crosscheck.dataset import demo_saas_dataset
+
+    app = create_app(
+        Settings(
+            db_path=str(tmp_path / "runs.db"),
+            data_dir=str(tmp_path / "state"),
+            allow_local_datasets=True,
+            tokens="root:admin:tokA,scoped:admin:tokS@demo",
+            reconciliation_path="config/reconciliation.example.json",
+        )
+    )
+    admin = {"Authorization": "Bearer tokA"}
+    scoped = {"Authorization": "Bearer tokS"}
+    demo_sha = demo_dataset().sha256()
+    saas_sha = demo_saas_dataset().sha256()
+    try:
+        with TestClient(app) as client:
+            # A scoped admin cannot set a control total for another dataset's hash.
+            denied = client.post(
+                "/api/reconciliation/totals",
+                json=_control(saas_sha, 1.0),
+                headers=scoped,
+            )
+            assert denied.status_code == 403
+            assert client.get("/api/datasets", headers=scoped).json()
+            allowed = client.post(
+                "/api/reconciliation/totals",
+                json=_control(demo_sha, 97653.58),
+                headers=scoped,
+            )
+            assert allowed.status_code == 201
+            # Out-of-scope entries are neither listed nor set by a scoped token.
+            assert client.post(
+                "/api/reconciliation/totals", json=_control(saas_sha, 2.0), headers=admin
+            ).status_code == 201
+            listed = client.get("/api/reconciliation/totals", headers=scoped).json()["totals"]
+            shas = {item["dataset_sha256"] for item in listed}
+            assert demo_sha in shas and saas_sha not in shas
+            # Global metric contracts are not writable by a dataset-scoped token.
+            contract = {
+                "metrics": [
+                    {
+                        "name": "scoped_denied_metric",
+                        "requires": ["orders"],
+                        "filter_table": "orders",
+                        "first_pass_sql": "SELECT COUNT(*) AS value FROM orders WHERE {filters}",
+                        "independent": {"table": "orders", "op": "count"},
+                        "keywords": ["scoped denied"],
+                    }
+                ]
+            }
+            blocked = client.post("/api/metrics/contracts", json=contract, headers=scoped)
+            assert blocked.status_code == 403
+    finally:
+        app.state.manager.shutdown()

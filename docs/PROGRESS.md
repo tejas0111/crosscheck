@@ -6297,6 +6297,70 @@ every skill used.
 - **Next:** full verify + CI/Pages + bundle on final commit, live final QA, remaining
   user-only YouTube/Vimeo + durable host + submit click.
 
+## Loop 128 - research memos, video/eligibility correction, README presentation
+
+- **Research (see `docs/research/round128-rules-competitors.md`):** live Devpost
+  overview/rules/dates/resources rechecked on 2026-12-26. Dates unchanged
+  (submission deadline Dec 31 **15:15 UTC**; judging Jan 1-8; winners Jan 9); criteria
+  35/25/25/15 unchanged; 1,501 participants; new judge Amit Kala; no rule updates.
+  **Eligibility resolved on overview:** "Students only / Companies excluded"
+  (rules page silent, forum questions unanswered) → now flagged as a user-only
+  eligibility check before submission. **Video resources requirement:** YouTube/Vimeo
+  Public/Unlisted, **2-4 minute target**; the 2:07 walkthrough fits (80 s hero does
+  not) → SUBMISSION/RELEASE_CHECKLIST now direct the user to upload the walkthrough
+  as the primary Video URL and the 80 s live cut as supplemental. Competitor survey:
+  veriSQL (pre-execution SQL/AST checks), DataCharter (signed provenance, no second
+  method), AuditWeave (evidence ledger explicitly not correctness), Datafold Data
+  Diff (table-to-table), Nominal (agentic accounting reconciliation); none combine
+  second-method re-derivation + adjudication + re-runnable rejected-attempt receipt.
+  Added a compact "How this differs" table to README with sources.
+- **README first-screen updates:** CI badge; hero image links to Pages replay instead
+  of raw MP4; Docs link points to rendered Pages guide; sandbox labelled temporary with
+  durable Docker path; 60-second run block added.
+- **Repo metadata cleanup:** all 8 Dependabot PRs closed (they were triggering extra CI
+  and PR noise); topics/release to be refreshed after final CI.
+- **Adversarial code review (round 128) found and fixed:**
+  - **HIGH — signature algorithm downgrade fixed (`models.py`):** a forger could set
+    `signature_algorithm="hmac-sha256"` and HMAC with the bundled public PEM; verification
+    now derives the allowed algorithm from the trusted key (Ed25519 keys accept only
+    `ed25519`; non-PEM keys only `hmac-sha256`), and signing with a public PEM raises.
+    Regression test forges provenance with HMAC(public key) and fails `signature`.
+  - **Definition stripping / missing strict signatures fixed:** `definition.bound` now
+    runs whenever the metric has a definition or the receipt names one (empty definition
+    fails), `definition.approved` fails an empty definition under pinned
+    `CROSSCHECK_APPROVED_DEFINITIONS`, and CLI/MCP pass
+    `require_signature=bool(settings.receipt_key)`. Test covers stripped definition +
+    stripped signature under strict policy.
+  - **Atomic contract registration:** `prepare_contracts`/`commit_contracts` validate
+    and pre-check all metrics, reject duplicates inside one payload, and the API writes
+    the merged file before registering with rollback on commit failure; tests cover
+    conflicting multi-metric and duplicate-name payloads leaving no memory-only metric.
+  - **Runtime contracts now loaded everywhere:** `load_configured_contracts` shared by
+    API, CLI (`run`/`verify`/`verify-all`) and MCP (`Orchestrator.__init__`); test shows
+    helper + MCPServer reload persisted contracts after unregistering.
+  - **Scope isolation:** `POST /api/reconciliation/totals` resolves the sha to a dataset
+    and enforces token scopes; `GET /api/reconciliation/totals` filters entries to
+    in-scope datasets and skips malformed entries; scoped tokens are denied global
+    metric-contract registration. Test with `tokS@demo` proves admin cross-tenant
+    mutation is 403 and listing hides out-of-scope sha.
+  - **Event retry hardened:** only transient SQLite seq collisions / BUSY-LOCKED errors
+    retry, bounded by attempts and a 30 s wall deadline; permanent errors fail fast.
+    Tests cover permanent readonly failure (<2 s) and transient locked retry.
+  - **DuckDB cross-process lock:** thread lock + per-target `fcntl.flock` lock file,
+    unique tmp, atomic replace, and `-wal`/`-shm` cleanup; comment now matches behavior.
+  - **Custom-contract upload validation:** join column required on parent and every
+    child table, declared numeric sum/avg fields must exist and parse, `created_at`
+    must be ISO dates; actionable 422s. Tests cover bad join, missing/non-numeric field,
+    bad date, and success.
+  - **Banner + replay robustness:** sandbox banner uses parsed token list (blank token
+    strings still show banner); replay checks `response.ok`/`Array.isArray(events)`,
+    renders "run not available" and sets `replayDone`; tests cover both.
+  - Tests now **950**; docs wording for sealed control totals and counts synced.
+- **Next:** re-run full local verify + CI (10 mutation shards) on final commit; push
+  documentation updates (round-128 research memo, README, SUBMISSION/RELEASE_CHECKLIST
+  video-host + eligibility correction); add GitHub topics + v1.0.0 release; refresh
+  bundle.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
