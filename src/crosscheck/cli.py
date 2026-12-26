@@ -129,7 +129,9 @@ def _run(args: argparse.Namespace) -> int:
         return 0
 
     series = None
-    for outcome in outcomes:
+    ranking_payload = None
+    multi = len(outcomes) > 1
+    for index, outcome in enumerate(outcomes, 1):
         run_events = events.read(outcome.run_id)
         filters = outcome.receipt.filters if outcome.receipt else {}
         for event in run_events:
@@ -143,7 +145,12 @@ def _run(args: argparse.Namespace) -> int:
                 )
                 print(f"  {event.seq:>2} {event.type:<20} {summary}", file=sys.stderr)
         if outcome.answer is not None:
-            print(f"\nVerified answer: {outcome.answer.display}")
+            label = (
+                f"Verified answer (part {index}/{len(outcomes)})"
+                if multi
+                else "Verified answer"
+            )
+            print(f"\n{label}: {outcome.answer.display}")
             print(f"Attempts: {outcome.answer.attempts}")
             if outcome.receipt is not None:
                 print(f"Receipt: {outcome.receipt.receipt_hash}")
@@ -166,16 +173,16 @@ def _run(args: argparse.Namespace) -> int:
             if event.type == "series.computed":
                 series = event.payload
             if event.type == "ranking.computed":
-                rows = event.payload["ranking"]
-                ranking_unit = event.payload.get("unit") or (
-                    outcomes[0].answer.unit if outcomes[0].answer else ""
-                )
-                print("ranking: " + " · ".join(
-                    f"{index}. {row['label']}: "
-                    f"{_fmt_amount(row['value'], ranking_unit)} ({row['run_id']})"
-                    for index, row in enumerate(rows, 1)
-                ))
+                ranking_payload = event.payload
     fallback_unit = outcomes[0].answer.unit if outcomes[0].answer else ""
+    if ranking_payload is not None:
+        rows = ranking_payload["ranking"]
+        ranking_unit = ranking_payload.get("unit") or fallback_unit
+        print("ranking: " + " · ".join(
+            f"{index}. {row['label']}: "
+            f"{_fmt_amount(row['value'], ranking_unit)} ({row['run_id']})"
+            for index, row in enumerate(rows, 1)
+        ))
     if series:
         year, change, pct = series["year"], series["change"], series["pct_change"]
         unit = series.get("unit") or fallback_unit

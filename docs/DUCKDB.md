@@ -54,7 +54,10 @@ Reproduce with `scripts/duckdb_bench.py --mode prepare|duckdb|sqlite`:
 
 These are the measured results stored in `docs/benchmark-latest.json`, produced by
 `crosscheck benchmark --orders 50000` (each backend in its own subprocess, identical
-answer `7,012,448.57`, both receipts verified). Run time varies with machine load;
+answer `7,012,448.57`, both receipts verified). Building the 50k warehouse with
+`write_duckdb` measured **1.21 s** on 2026-12-26 after switching from per-row
+inserts to temporary CSV loading with explicit column types (previously
+minutes at 50k orders). Run time varies with machine load;
 an earlier quiet-machine run of `scripts/duckdb_bench.py` measured 13,972 ms vs
 2,175 ms. In both runs DuckDB is several times faster and uses less peak RSS. For the five built-in metrics,
 `src/crosscheck/duckdb_recompute.py` computes the independent row-level value

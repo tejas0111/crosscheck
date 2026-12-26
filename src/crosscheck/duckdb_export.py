@@ -25,7 +25,14 @@ def _column_type(rows: list[dict[str, Any]], column: str) -> str:
 
 
 def write_duckdb(dataset: Dataset, path: str | Path, batch_size: int = 5000) -> Path:
-    """Write all Dataset tables to a DuckDB file, returning its path."""
+    """Write all Dataset tables to a DuckDB file, returning its path.
+
+    Uses temporary CSVs and DuckDB's own CSV reader with explicit column types:
+    row-by-row parameter inserts take minutes at 50k orders, while CSV loading
+    is seconds. The resulting tables preserve the dataset's canonical identity.
+    """
+    import tempfile
+
     try:
         import duckdb
     except ImportError as exc:
@@ -34,20 +41,23 @@ def write_duckdb(dataset: Dataset, path: str | Path, batch_size: int = 5000) -> 
     file.parent.mkdir(parents=True, exist_ok=True)
     if file.exists():
         file.unlink()
-    conn = duckdb.connect(str(file))
-    try:
-        for table, rows in dataset.tables.items():
-            columns = dataset.columns_for(table)
-            types = {c: _column_type(rows, c) for c in columns}
-            cols = ", ".join(f'"{c}" {types[c]}' for c in columns)
-            conn.execute(f'CREATE TABLE "{table}" ({cols})')
-            placeholders = ", ".join("?" for _ in columns)
-            data = [tuple(r.get(c) for c in columns) for r in rows]
-            for start in range(0, len(data), batch_size):
-                conn.executemany(
-                    f'INSERT INTO "{table}" VALUES ({placeholders})',
-                    data[start : start + batch_size],
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        dataset.write_csvs(directory)
+        conn = duckdb.connect(str(file))
+        try:
+            for table, rows in dataset.tables.items():
+                columns = dataset.columns_for(table)
+                types = {c: _column_type(rows, c) for c in columns}
+                spec = "{" + ", ".join(
+                    f"'{c}': '{types[c]}'" for c in columns
+                ) + "}"
+                source = str(directory / f"{table}.csv")
+                conn.execute(
+                    f'CREATE TABLE "{table}" AS '
+                    f"SELECT * FROM read_csv(?, header=true, columns={spec})",
+                    [source],
                 )
-    finally:
-        conn.close()
+        finally:
+            conn.close()
     return file

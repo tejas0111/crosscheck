@@ -86,3 +86,40 @@ def test_natural_revenue_phrasings(question, expected, tmp_path, capsys, monkeyp
     monkeypatch.setattr(cli, "Settings", lambda: settings)
     assert cli.main(["run", question]) == 0
     assert expected in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Which segment had the highest net revenue in Q3 in NA and APAC?",
+        "Which region had the highest net revenue in Q3, NA or APAC?",
+        "What was net revenue in Q3 for completed and refunded enterprise customers?",
+    ],
+)
+def test_multi_value_constraints_are_refused_not_dropped(question, tmp_path):
+    outcomes, events = _run(question, tmp_path)
+    assert all(o.answer is None and o.receipt is None for o in outcomes)
+    assert all(o.status.value == "ESCALATED" for o in outcomes)
+
+
+def test_single_region_ranking_still_works(tmp_path):
+    outcomes, events = _run(
+        "Which segment had the highest net revenue in Q3 in NA?", tmp_path
+    )
+    assert len(outcomes) == 3 and all(o.answer is not None for o in outcomes)
+    ranking = next(
+        e.payload for e in events.read(outcomes[0].run_id) if e.type == "ranking.computed"
+    )
+    assert ranking["ranking"][0]["value"] >= ranking["ranking"][1]["value"]
+
+
+def test_cli_ranking_summary_comes_after_all_parts(tmp_path, capsys, monkeypatch):
+    from crosscheck import cli
+
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    monkeypatch.setattr(cli, "Settings", lambda: settings)
+    assert cli.main(["run", "Which segment had the highest net revenue in Q3?"]) == 0
+    out = capsys.readouterr().out
+    assert "Verified answer (part 3/3):" in out
+    assert out.index("ranking:") > out.index("Verified answer (part 3/3):")
+    assert "ranking: 1. midmarket: $107,655.67" in out

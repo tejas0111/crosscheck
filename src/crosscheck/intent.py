@@ -519,17 +519,26 @@ def parse_filters(
     status_aliases = dict(STATUS_ALIASES)
     for word in declared_statuses:
         status_aliases.setdefault(word, (word,))
-    status = next(
-        (
-            canonical
-            for canonical, words in status_aliases.items()
-            if any(re.search(rf"\b{word}\b", q) for word in words)
-        ),
-        None,
-    )
+    statuses_present = [
+        canonical
+        for canonical, words in status_aliases.items()
+        if any(re.search(rf"\b{word}\b", q) for word in words)
+    ]
+    if len(statuses_present) > 1:
+        raise UnsupportedQuestion(
+            f"This question names more than one order status "
+            f"({', '.join(statuses_present)}); I verify one claim at a time."
+        )
+    status = statuses_present[0] if statuses_present else None
     if status:
         out["status"] = status
-    region = next((r for r in REGIONS if re.search(rf"\b{r.lower()}\b", q)), None)
+    regions_present = [r for r in REGIONS if re.search(rf"\b{r.lower()}\b", q)]
+    if len(regions_present) > 1:
+        raise UnsupportedQuestion(
+            f"This question names more than one region ({', '.join(regions_present)}); "
+            "I can filter one region at a time and will not silently drop a constraint."
+        )
+    region = regions_present[0] if regions_present else None
     if region:
         out["region"] = region
     if relative_start and relative_end and start is None:

@@ -353,6 +353,46 @@ function renderSeries({ year, frequency, first, last, change, pct_change, direct
   );
 }
 
+function showDerivedSummary(detail) {
+  const node = $("#r-answer");
+  if (!node) return;
+  if (detail.ranking?.ranking?.length) {
+    const top = detail.ranking.ranking[0];
+    const text = formatValue(top.value, detail.ranking.unit);
+    node.textContent = text;
+    node.dataset.value = String(top.value);
+    node.dataset.unit = detail.ranking.unit || "";
+    node.dataset.display = text;
+    $("#r-confidence").textContent =
+      `verified ranking · top: ${top.label} (${detail.ranking.direction} ${detail.ranking.dimension})`;
+    return;
+  }
+  if (detail.comparison) {
+    const { values, delta, pct_change, unit } = detail.comparison;
+    const text = `${formatValue(values?.[0], unit)} → ${formatValue(values?.[1], unit)}`;
+    const sign = delta > 0 ? "+" : delta < 0 ? "-" : "";
+    const change = unit === "%"
+      ? `${sign}${plain.format(Math.abs(delta))} pp`
+      : `${sign}${formatValue(Math.abs(delta), unit)}`;
+    node.textContent = text;
+    node.dataset.value = "";
+    node.dataset.unit = unit || "";
+    node.dataset.display = text;
+    $("#r-confidence").textContent =
+      `verified comparison · change ${change}${Number.isFinite(pct_change) ? `, ${pct_change.toFixed(2)}%` : ""}`;
+    return;
+  }
+  if (detail.series) {
+    const { first, last, change, unit } = detail.series;
+    const text = `${formatValue(first, unit)} → ${formatValue(last, unit)}`;
+    node.textContent = text;
+    node.dataset.value = "";
+    node.dataset.unit = unit || "";
+    node.dataset.display = text;
+    $("#r-confidence").textContent = `verified monthly trend · change ${formatValue(change, unit)}`;
+  }
+}
+
 function showOutcome(detail) {
   const reason = detail.escalation?.reason;
   const error = detail.failure?.error || detail.failure?.message || detail.failure?.reason;
@@ -373,6 +413,7 @@ async function loadParts(runId, retries = 0) {
     const detail = await (await fetch(`/api/runs/${encodeURIComponent(runId)}`)).json();
     if (state.runId && state.runId !== runId) return;
     showOutcome(detail);
+    showDerivedSummary(detail);
     const parts = detail.parts || [];
     const node = $("#parts");
     if (detail.series) {

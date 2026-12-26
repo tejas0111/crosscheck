@@ -160,3 +160,11 @@ def test_console_retries_entity_comparisons_and_labels_points():
     assert 'pp`' in JS or "} pp" in JS
     duckdb_doc = Path("docs/DUCKDB.md").read_text()
     assert "verify --receipt" not in duckdb_doc
+
+
+def test_console_summary_uses_ranking_winner_not_first_part():
+    assert "function showDerivedSummary(detail)" in JS
+    assert "verified ranking · top:" in JS
+    assert "showDerivedSummary(detail);" in JS
+    load_parts = JS.split("async function loadParts", 1)[1]
+    assert load_parts.index("showDerivedSummary(detail);") < load_parts.index("if (detail.series)")

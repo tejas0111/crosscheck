@@ -5599,6 +5599,40 @@ every skill used.
   next panel/fixes; user-only steps remain public repo, hosted video, model API
   key, durable hosting, Devpost submit.
 
+## Loops 378-379 - panel round 118; fix silently dropped multi-region/status constraints
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 118** (free fallback models, clone `3ca67b6`):
+  - beam veteran **8 / 7 / 6 / 7 = 7.30**; verify.sh 6/6, refund/compare/05/online
+    paths confirmed.
+  - astra skeptic **8.5 / 8 / 6 / 7.5 = 7.60** (revised after docs defect);
+    confirmed phrasings/percent pp/precise pct; found critical **P0** bug:
+    "Which segment had the highest net revenue in Q3 in NA and APAC?" computed
+    NA only and published a verified receipt; "Which region ... NA or APAC?"
+    ranked all regions and returned EMEA.
+  - iceman sponsor addendum noted historical copied DB `verify-all` oracle
+    failures (expected fail-closed; repo ships no DB).
+- **P0 fix:** `parse_filters` now counts every explicit region and status; more
+  than one raises UnsupportedQuestion ("will not silently drop a constraint")
+  before execution/verification, so multi-region/multi-status questions escalate
+  with no answer/receipt. Single-region ranking still verifies. Tests cover both
+  reported repros plus multi-status refusal.
+- **P1 performance fix:** `write_duckdb` rewritten from row-by-row inserts to
+  temp CSVs + DuckDB `read_csv(..., columns={explicit types})`: 50,000-order
+  warehouse build measured **1.21 s** (was minutes), canonical SHA identity
+  preserved; docs note added.
+- **P1 presentation fix:** CLI suppresses ranking summary until all part answers
+  print, labels multi-part answers `Verified answer (part i/n)`; console
+  `showDerivedSummary` updates the primary `#r-answer` to the ranking winner /
+  comparison range / series range with a summary confidence line instead of
+  leaving the first part as the headline. Tests added.
+- **Evidence:** 854 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  33/33 refs + PENDING 5.
+- **Next cycle target:** browser re-verify ranking headline/multi-region refusal;
+  coverage at 854; continue to deadline/STOP; checkpoint 9 at cycle 400;
+  user-only steps remain public repo, hosted video, model API key, durable
+  hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
