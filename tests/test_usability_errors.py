@@ -79,3 +79,4 @@ def test_verify_missing_events(tmp_path, monkeypatch, capsys, all_runs):
         args = ["verify", str(path)]
     assert cli.main([*args, "--db", db]) == 1
     assert f"no events for run {run_id} in {db}" in capsys.readouterr().out
+

@@ -324,7 +324,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 ## Engineering quality
 
 - **793 tests collected** and **94% line coverage** (`make coverage`, measured 2026-12-26:
-  5,611 statements, 363 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
+  5,634 statements, 366 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

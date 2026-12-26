@@ -364,6 +364,11 @@ def create_app(
             "assurance_policy": "required" if settings.require_oracle else "optional",
         }
 
+    @app.get("/health", include_in_schema=False)
+    def health_alias() -> dict[str, Any]:
+        """Liveness alias used by container/load-balancer probes."""
+        return health()
+
     @app.get("/api/stats")
     def stats() -> dict[str, Any]:
         return {

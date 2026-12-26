@@ -5256,6 +5256,23 @@ every skill used.
 - **Next cycle target:** re-measure coverage; continue loop to deadline/STOP;
   user-only steps remain public repo, hosted video, model API key, submit.
 
+## Loops 353-355 - health alias, coverage re-measured 94%, live restored
+
+- **STOP check:** no STOP file; the loop continues.
+- **Live server recovery + liveness alias:** the live uvicorn process had shut
+  down (log shows graceful shutdown; public health returned 502). Restarted,
+  public `/api/health` 200, audit 33/33. Sandbox monitor was polling `/health`
+  every 30 s and getting 404; added a public `/health` alias returning the same
+  payload as `/api/health` (test in test_api.py).
+- **Coverage re-measured after usability fixes:** 793 tests passed; **94%**
+  (5,634 statements, 366 missed; 13 files 100%) in 227 s. README, submission
+  and checkpoint 8 updated to exact counts/date.
+- **Evidence:** verify.sh 6/6 PASS; mutate check 133/133; audit 33/33 refs
+  resolve + PENDING 5; live `/api/health` and `/health` 200.
+- **Next cycle target:** continue loop toward deadline/STOP; next checkpoint 9
+  at cycle 400; user-only steps remain public repo, hosted video, model API
+  key, durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

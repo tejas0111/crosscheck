@@ -47,6 +47,9 @@ def test_health(client):
     body = client.get("/api/health").json()
     assert body["ok"] is True
     assert body["dataset"] == "demo"
+    alias = client.get("/health")
+    assert alias.status_code == 200
+    assert alias.json() == body
 
 
 def test_dataset_info(client):
