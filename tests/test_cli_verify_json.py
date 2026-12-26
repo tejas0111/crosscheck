@@ -91,3 +91,12 @@ def test_verify_json_bad_input(tmp_path, capsys, text):
     output = capsys.readouterr()
     assert not output.out
     assert output.err and "Traceback" not in output.err
+
+
+def test_unsigned_receipt_prints_provenance_advisory(run, capsys):
+    path = run(SINGLE)
+    assert cli.main(["verify", str(path)]) == 0
+    output = capsys.readouterr().out
+    assert "NOTE unsigned receipt:" in output
+    assert "--db for the event chain" in output
+    assert output.splitlines()[-1] == "RECEIPT VERIFIED"

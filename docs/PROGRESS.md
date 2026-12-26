@@ -6279,6 +6279,11 @@ every skill used.
     `live_deals` + env example 2; control total only live_deals=2.0. Live browser
     replay check on `run_eb0cbd327631` now shows dataset `live-deals-demo` and
     `verifies live_deals` (not demo seed) — fixes round-127 replay bug.
+- **CLI provenance advisory:** `crosscheck verify` prints a NOTE for unsigned receipts
+  without `--db` (data/methods verified; issuer/correction provenance not authenticated;
+  pass --db or use a signed hosted receipt). New test → **941 tests**.
+- **Checkpoint 10 written:** `docs/checkpoint-10.md` (cycle ~441) summarises state,
+  evidence, rounds 124-127 scores, risks, user-only blockers.
 - **Next:** full verify + CI/Pages + bundle on final commit, live final QA, remaining
   user-only YouTube/Vimeo + durable host + submit click.
 

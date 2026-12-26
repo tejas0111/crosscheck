@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 940](https://img.shields.io/badge/tests-940%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 941](https://img.shields.io/badge/tests-941%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -398,7 +398,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **940 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
+- **941 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26;
   model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the
@@ -554,7 +554,8 @@ Stated plainly, because an honest demo beats a polished claim:
    `provenance_checked: false` in `/api/verify`. Verifying against the stored run
    (`/api/runs/{id}/verify` or `crosscheck verify --db`) also checks the event hash chain
    and model provenance. For unsigned receipts the seal is only a checksum, so the real
-   defence is re-execution.
+   defence is re-execution; CLI verification prints a provenance advisory when a receipt
+   is unsigned and no event database was supplied.
 3. **Both methods were written by the same author.** They are structurally independent -
    the agent's SQL is checked against a canonical recompute (a Python row walk with no
    joins on SQLite and for custom metrics; a separate aggregation query in DuckDB for

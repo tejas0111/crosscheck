@@ -290,6 +290,12 @@ def _verify(args: argparse.Namespace) -> int:
         for check in checks:
             print(check.line())
         _print_assurance(receipt)
+        if events is None and not receipt.signature:
+            print(
+                "NOTE unsigned receipt: data and methods verified; issuer/correction "
+                "provenance is not authenticated. Pass --db for the event chain or use "
+                "a signed hosted receipt."
+            )
 
     if args.json:
         summary = {
