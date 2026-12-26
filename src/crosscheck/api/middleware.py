@@ -19,6 +19,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
+from ..config import TokenEntry
 from ..logging import request_id_var
 
 SECURITY_HEADERS = {
@@ -167,7 +168,7 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
         read_token: str = "",
         allow_local_datasets: bool = False,
         trust_proxy: bool = False,
-        tokens: list[tuple[str, str, str]] | None = None,
+        tokens: list[TokenEntry] | None = None,
     ) -> None:
         super().__init__(app)
         self.metrics = metrics
@@ -200,17 +201,24 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                     supplied = request.query_params.get("token", "")
                 candidate = supplied.encode()
                 identity = None
-                for label, role, secret in self.tokens:
+                for label, role, secret, scopes in self.tokens:
                     if hmac.compare_digest(candidate, secret.encode()):
-                        identity = (label, role)
+                        identity = (label, role, scopes)
                 if identity is None:
                     return self._finish(
                         JSONResponse({"detail": "unauthorized"}, status_code=401),
                         request_id, started, method, path,
                     )
-                request.state.actor, request.state.role = identity
-                if not _permitted(request.state.role, method, path):
+                request.state.actor, request.state.role, request.state.scopes = identity
+                detail = ""
+                if request.state.scopes is not None and path.startswith("/api/datasets") and (
+                    method in {"POST", "DELETE"}
+                ):
+                    action = "create" if method == "POST" else "delete"
+                    detail = f"scoped token cannot {action} datasets"
+                elif not _permitted(request.state.role, method, path):
                     detail = f"role '{request.state.role}' may not {method} {path}"
+                if detail:
                     return self._finish(
                         JSONResponse({"detail": detail}, status_code=403),
                         request_id, started, method, path,

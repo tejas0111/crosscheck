@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+TokenEntry = tuple[str, str, str, frozenset[str] | None]
+
 
 def _int(name: str, default: int) -> int:
     raw = os.environ.get(name)
@@ -66,26 +68,37 @@ class Settings:
     web_dir: Path = field(default_factory=lambda: Path(os.environ.get("CROSSCHECK_WEB", "web")))
     tokens: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_TOKENS", ""), repr=False)
 
-    def parsed_tokens(self) -> list[tuple[str, str, str]]:
-        entries: list[tuple[str, str, str]] = []
+    def parsed_tokens(self) -> list[TokenEntry]:
+        from .warehouse import NAME_RE
+
+        entries: list[TokenEntry] = []
         seen: set[str] = set()
         for index, raw in enumerate(re.split(r"[,;]", self.tokens), 1):
             if not raw.strip():
                 continue
+            identity, separator, scope = raw.strip().partition("@")
             match = re.fullmatch(
-                r"([A-Za-z0-9_.-]{1,40}):(admin|analyst|reader):([^:\s]+)", raw.strip()
+                r"([A-Za-z0-9_.-]{1,40}):(admin|analyst|reader):([^:\s@|]+)", identity
             )
             if not match:
                 raise ValueError(
                     f"CROSSCHECK_TOKENS entry {index}: expected label:role:token "
                     "(label [A-Za-z0-9_.-]{1,40}, role admin/analyst/reader, "
-                    "nonempty token without whitespace or colons)"
+                    "nonempty token without whitespace, colon, @ or |; optional @scope)"
                 )
             label, role, token = match.groups()
             if token in seen:
                 raise ValueError(f"CROSSCHECK_TOKENS entry {index}: use a unique token")
             seen.add(token)
-            entries.append((label, role, token))
+            scopes = None
+            if separator and scope != "*":
+                names = scope.split("|")
+                scopes = frozenset(names)
+                if len(scopes) != len(names) or not all(NAME_RE.fullmatch(n) for n in names):
+                    raise ValueError(
+                        f"CROSSCHECK_TOKENS entry {index}: expected @* or unique dataset names"
+                    )
+            entries.append((label, role, token, scopes))
         return entries
 
     def approved_definition_set(self) -> set[str]:

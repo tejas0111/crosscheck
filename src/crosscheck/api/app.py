@@ -62,6 +62,16 @@ TERMINAL = {
 }
 
 
+def _allowed(request: Request, dataset: str) -> bool:
+    scopes = getattr(request.state, "scopes", None)
+    return scopes is None or dataset in scopes
+
+
+def _require_dataset(request: Request, dataset: str) -> None:
+    if not _allowed(request, dataset):
+        raise HTTPException(status_code=403, detail="dataset is outside this token's scope")
+
+
 class RunRequest(BaseModel):
     question: str = Field(min_length=8, max_length=500)
     dataset: str = Field(default="demo", max_length=41)
@@ -283,11 +293,12 @@ def create_app(
         return {**info.to_dict(), "metrics": metrics}
 
     @app.get("/api/datasets", response_model=list[DatasetOut])
-    def list_datasets() -> list[dict[str, Any]]:
-        return [_with_metrics(info) for info in warehouse.list()]
+    def list_datasets(request: Request) -> list[dict[str, Any]]:
+        return [_with_metrics(info) for info in warehouse.list() if _allowed(request, info.name)]
 
     @app.get("/api/datasets/{name}", response_model=DatasetOut, responses=NOT_FOUND)
-    def get_dataset(name: str) -> dict[str, Any]:
+    def get_dataset(name: str, request: Request) -> dict[str, Any]:
+        _require_dataset(request, name)
         for info in warehouse.list():
             if info.name == name:
                 return _with_metrics(info)
@@ -324,8 +335,10 @@ def create_app(
 
     # -- api -------------------------------------------------------------------
     @app.get("/api/whoami")
-    def whoami(request: Request) -> dict[str, str]:
+    def whoami(request: Request) -> dict[str, str | list[str]]:
+        scopes = getattr(request.state, "scopes", None)
         return {
+            "scopes": sorted(scopes) if scopes is not None else "all",
             "actor": getattr(request.state, "actor", ""),
             "role": getattr(request.state, "role", ""),
         }
@@ -382,8 +395,9 @@ def create_app(
         return "\n".join(lines) + "\n"
 
     @app.get("/api/demo/dataset", response_model=DemoDatasetOut)
-    def demo_dataset_info() -> dict[str, Any]:
+    def demo_dataset_info(request: Request) -> dict[str, Any]:
         dataset = warehouse.default()
+        _require_dataset(request, dataset.name)
         return {
             "name": dataset.name,
             "sha256": dataset.sha256(),
@@ -391,12 +405,20 @@ def create_app(
             "sample_question": "What was net revenue in Q3 for enterprise customers?",
         }
 
+    def _require_run(request: Request, run_id: str) -> dict[str, Any]:
+        record = runs.get_run(run_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="run not found")
+        _require_dataset(request, record["dataset"])
+        return record
+
     @app.post("/api/runs", response_model=RunCreatedOut, responses=MUTATION_ERRORS)
     def create_run(
         request: RunRequest,
         http_request: Request,
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> dict[str, Any]:
+        _require_dataset(http_request, request.dataset)
         if not warehouse.exists(request.dataset):
             raise HTTPException(
                 status_code=404, detail=f"unknown dataset {request.dataset!r}"
@@ -407,6 +429,8 @@ def create_app(
         if idempotency_key:
             run_id = runs.claim_idempotency(idempotency_key, candidate)
             if run_id != candidate:
+                if getattr(http_request.state, "scopes", None) is not None:
+                    _require_run(http_request, run_id)
                 return {"run_id": run_id, "status": "replayed", "replayed": True}
         else:
             run_id = candidate
@@ -415,18 +439,30 @@ def create_app(
 
     @app.get("/api/runs", response_model=list[RunRecordOut])
     def list_runs(
+        request: Request,
         response: Response,
         limit: int = Query(default=20, ge=1, le=200),
         offset: int = Query(default=0, ge=0),
     ) -> list[dict[str, Any]]:
-        response.headers["X-Total-Count"] = str(runs.count_runs())
-        return runs.list_runs(limit=limit, offset=offset)
+        if getattr(request.state, "scopes", None) is None:
+            response.headers["X-Total-Count"] = str(runs.count_runs())
+            return runs.list_runs(limit=limit, offset=offset)
+
+        # Apply pagination to visible runs only, including the count header.
+        page = []
+        visible = 0
+        for start in range(0, runs.count_runs(), 200):
+            for record in runs.list_runs(limit=200, offset=start):
+                if _allowed(request, record["dataset"]):
+                    if offset <= visible < offset + limit:
+                        page.append(record)
+                    visible += 1
+        response.headers["X-Total-Count"] = str(visible)
+        return page
 
     @app.get("/api/runs/{run_id}", response_model=RunDetailOut, responses=NOT_FOUND)
-    def get_run(run_id: str) -> dict[str, Any]:
-        record = runs.get_run(run_id)
-        if record is None:
-            raise HTTPException(status_code=404, detail="run not found")
+    def get_run(run_id: str, request: Request) -> dict[str, Any]:
+        record = _require_run(request, run_id)
         receipt = runs.get_receipt(run_id)
         history = events.read(run_id)
 
@@ -459,9 +495,7 @@ def create_app(
         },
     )
     def resume_run(run_id: str, request: Request) -> dict[str, Any]:
-        record = runs.get_run(run_id)
-        if record is None:
-            raise HTTPException(status_code=404, detail="run not found")
+        record = _require_run(request, run_id)
         if record["status"] in TERMINAL:
             raise HTTPException(status_code=409, detail="run already finished")
         actor = getattr(request.state, "actor", "")
@@ -474,8 +508,7 @@ def create_app(
 
     @app.get("/api/runs/{run_id}/events")
     def stream_events(run_id: str, request: Request) -> StreamingResponse:
-        if runs.get_run(run_id) is None:
-            raise HTTPException(status_code=404, detail="run not found")
+        _require_run(request, run_id)
         if not stream_slots.acquire(blocking=False):
             raise HTTPException(status_code=429, detail="too many open event streams")
 
@@ -508,25 +541,23 @@ def create_app(
         )
 
     @app.get("/api/runs/{run_id}/events.json", response_model=list[Event], responses=NOT_FOUND)
-    def events_json(run_id: str) -> list[dict[str, Any]]:
-        if runs.get_run(run_id) is None:
-            raise HTTPException(status_code=404, detail="run not found")
+    def events_json(run_id: str, request: Request) -> list[dict[str, Any]]:
+        _require_run(request, run_id)
         return [event.model_dump() for event in events.read(run_id)]
 
     @app.get("/api/runs/{run_id}/receipt", response_model=Receipt, responses=NOT_FOUND)
-    def get_receipt(run_id: str) -> dict[str, Any]:
+    def get_receipt(run_id: str, request: Request) -> dict[str, Any]:
+        _require_run(request, run_id)
         receipt = runs.get_receipt(run_id)
         if receipt is None:
             raise HTTPException(status_code=404, detail="no receipt for this run")
         return receipt.model_dump()
 
     @app.get("/api/runs/{run_id}/training-example", responses=NOT_FOUND)
-    def training_example(run_id: str) -> dict[str, Any]:
+    def training_example(run_id: str, request: Request) -> dict[str, Any]:
         from ..training import dispute_example
 
-        record = runs.get_run(run_id)
-        if record is None:
-            raise HTTPException(status_code=404, detail="run not found")
+        record = _require_run(request, run_id)
         row = dispute_example(run_id, record["question"], events.read(run_id))
         if row is None:
             raise HTTPException(status_code=404, detail="no adjudicated dispute in this run")
@@ -567,18 +598,26 @@ def create_app(
         }
 
     @app.post("/api/verify", response_model=VerifyBatchOut)
-    def verify_portable(request: VerifyReceiptIn | VerifyBatchIn) -> dict[str, Any]:
+    def verify_portable(
+        request: VerifyReceiptIn | VerifyBatchIn, http_request: Request
+    ) -> dict[str, Any]:
         """Replay submitted receipts without consulting a stored run or event log."""
         receipts = [request.receipt] if isinstance(request, VerifyReceiptIn) else request.receipts
-        datasets = {info.sha256: info.name for info in warehouse.list()}
+        datasets = {
+            info.sha256: info.name for info in warehouse.list() if _allowed(http_request, info.name)
+        }
         results = []
         for receipt in receipts:
-            try:
-                dataset = warehouse.get(datasets.get(receipt.dataset_sha256, receipt.dataset))
-            except DatasetError as exc:
-                checks = [Check("dataset", False, str(exc))]
+            if not _allowed(http_request, receipt.dataset):
+                detail = f"dataset {receipt.dataset!r} is outside this token's scope"
+                checks = [Check("dataset.scope", False, detail)]
             else:
-                checks = _verify_checks(receipt, dataset)
+                try:
+                    dataset = warehouse.get(datasets.get(receipt.dataset_sha256, receipt.dataset))
+                except DatasetError as exc:
+                    checks = [Check("dataset", False, str(exc))]
+                else:
+                    checks = _verify_checks(receipt, dataset)
             results.append({
                 "receipt_hash": receipt.receipt_hash,
                 "run_id": receipt.run_id,
@@ -593,13 +632,13 @@ def create_app(
         }
 
     @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut, responses=NOT_FOUND)
-    def verify(run_id: str) -> dict[str, Any]:
+    def verify(run_id: str, request: Request) -> dict[str, Any]:
+        record = _require_run(request, run_id)
         receipt = runs.get_receipt(run_id)
         if receipt is None:
             raise HTTPException(status_code=404, detail="no receipt for this run")
-        record = runs.get_run(run_id)
         try:
-            dataset = warehouse.get(record["dataset"] if record else "demo")
+            dataset = warehouse.get(record["dataset"])
         except DatasetError as exc:
             raise HTTPException(
                 status_code=409, detail=f"dataset for this run is unavailable: {exc}"

@@ -20,7 +20,7 @@ No API key, GPU, database or network access is needed after installation.
 bash scripts/verify.sh
 ```
 
-It runs, in order: `ruff`, `mypy`, the 763-test suite, a real protocol run whose receipt
+It runs, in order: `ruff`, `mypy`, the 783-test suite, a real protocol run whose receipt
 is re-verified, and an MCP server smoke test. Success looks like:
 
 ```
@@ -47,6 +47,7 @@ crosscheck run "How many orders were there in Q3 for enterprise customers?"
 # verified answer: 55 orders
 crosscheck run "What was the average order value in Q3 for enterprise customers?"
 # verified answer: $1,775.52
+crosscheck verify-all --db crosscheck.db  # Audit the latest 1000 runs; no stored receipts exits 0.
 ```
 
 The dataset is generated with a fixed seed (`demo_dataset(seed=54)` in

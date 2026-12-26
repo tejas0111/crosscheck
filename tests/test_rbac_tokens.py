@@ -22,7 +22,8 @@ QUESTION = "What was net revenue in Q3 for enterprise customers?"
 def test_parse_tokens(monkeypatch):
     monkeypatch.setenv("CROSSCHECK_TOKENS", " a.b-1_:admin:one; ;bob:analyst:two,,c:reader:three")
     assert Settings().parsed_tokens() == [
-        ("a.b-1_", "admin", "one"), ("bob", "analyst", "two"), ("c", "reader", "three")
+        ("a.b-1_", "admin", "one", None), ("bob", "analyst", "two", None),
+        ("c", "reader", "three", None),
     ]
     assert Settings(tokens=" ,; ").parsed_tokens() == []
 
@@ -52,7 +53,9 @@ def test_identity_and_public_probe(client):
     assert client.get("/api/runs").status_code == 401
     assert client.get("/api/runs?token=tokC").status_code == 401
     assert client.get("/api/whoami", headers={"Authorization": "Bearer wrong"}).status_code == 401
-    assert client.get("/api/whoami", headers=ANALYST).json() == {"actor": "bob", "role": "analyst"}
+    assert client.get("/api/whoami", headers=ANALYST).json() == {
+        "actor": "bob", "role": "analyst", "scopes": "all",
+    }
     assert "/api/whoami" in client.get("/api/openapi.json", headers=READER).json()["paths"]
 
 

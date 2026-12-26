@@ -67,10 +67,11 @@ automatic execution falls back to SQLite transparently.
 
 ## Team access
 
-Set `CROSSCHECK_TOKENS` to comma- or semicolon-separated `label:role:token` entries:
+Set `CROSSCHECK_TOKENS` to comma- or semicolon-separated `label:role:token` or
+`label:role:token@dataset1|dataset2` entries. Send only the token in the bearer header.
 
 ```sh
-export CROSSCHECK_TOKENS="alice:admin:${ADMIN_TOKEN},bob:analyst:${ANALYST_TOKEN},carol:reader:${READER_TOKEN}"
+export CROSSCHECK_TOKENS="alice:admin:${ADMIN_TOKEN},bob:analyst:${ANALYST_TOKEN}@demo,carol:reader:${READER_TOKEN}@demo|demo-saas"
 ```
 
 | Role | Permissions in the shared workspace |
@@ -79,9 +80,20 @@ export CROSSCHECK_TOKENS="alice:admin:${ADMIN_TOKEN},bob:analyst:${ANALYST_TOKEN
 | `analyst` | Reader permissions plus start and resume runs |
 | `admin` | All operations, including dataset uploads and deletions |
 
-Use unique bearer tokens and labels matching `[A-Za-z0-9_.-]{1,40}`. A nonempty list
+Omit the suffix or use `@*` for all datasets. Otherwise, list distinct dataset names
+matching `[a-z0-9][a-z0-9_-]{1,40}`. The scope narrows the role: lists show only
+allowed datasets and runs, and direct access to other datasets or runs returns 403.
+Only unrestricted admins can create or delete datasets. `POST /api/verify` reports
+a failed `dataset.scope` check for each out-of-scope receipt and continues the batch.
+
+This is API access control within a shared workspace. Storage and the run database
+are shared; health, stats and metrics still report workspace-wide information.
+
+Use labels matching `[A-Za-z0-9_.-]{1,40}` and unique, nonempty bearer tokens
+without whitespace or any of `:`, `@`, `|`, `,`, `;`. A nonempty list
 overrides `CROSSCHECK_API_TOKEN` and `CROSSCHECK_READ_TOKEN`. `GET /api/whoami`
-returns the authenticated label and role. `run.created` records the label as `actor`;
+returns `actor`, `role` and `scopes` (a sorted list or `"all"`).
+`run.created` records the label as `actor`;
 direct runs use `CROSSCHECK_ACTOR` when set.
 
 | Receipt verification API | Request and behavior |

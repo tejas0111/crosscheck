@@ -12,14 +12,16 @@ import json
 import os
 import re
 import sys
+from contextlib import suppress
 from dataclasses import asdict, replace
+from functools import lru_cache
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from .agents.planner import is_comparison_question
 from .config import Settings
-from .dataset import Dataset, load_dataset_or_demo
+from .dataset import Dataset, load_dataset, load_dataset_or_demo
 from .events import EventStore
 from .models import Receipt
 from .orchestrator import Orchestrator
@@ -170,6 +172,19 @@ def _verification_json(receipt: Receipt, checks: list[Check], ok: bool) -> dict[
     }
 
 
+def _verification_settings(args: argparse.Namespace) -> Settings | None:
+    base = _settings_with_flags(args)
+    if base.metric_contracts:
+        from .metric_contracts import ContractError, load_contracts
+
+        try:
+            load_contracts(base.metric_contracts)
+        except ContractError as exc:
+            print(f"Cannot load metric contracts: {exc}", file=sys.stderr)
+            return None
+    return base
+
+
 def _verify(args: argparse.Namespace) -> int:
     try:
         payload = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
@@ -195,23 +210,28 @@ def _verify(args: argparse.Namespace) -> int:
             print(f"Invalid receipt {index} ({field}): {error['msg']}", file=sys.stderr)
             return 1
 
-    base = _settings_with_flags(args)
-    if base.metric_contracts:
-        from .metric_contracts import ContractError, load_contracts
-
-        try:
-            load_contracts(base.metric_contracts)
-        except ContractError as exc:
-            print(f"Cannot load metric contracts: {exc}", file=sys.stderr)
-            return 1
+    base = _verification_settings(args)
+    if base is None:
+        return 1
     dataset = _dataset(args.dataset, base)
     total = len(receipts)
+    events = EventStore(args.db) if args.db else None
+    runs = RunStore(args.db) if args.db else None
     verified = 0
     results = []
     for index, receipt in enumerate(receipts, 1):
         if batch and not args.json:
             print(f"receipt {index}/{total} {receipt.run_id}")
-        checks, ok = _verify_one(receipt, args, base, dataset)
+        checks = _verify_one(receipt, base, dataset, events)
+        if runs is not None:
+            stored = runs.get_receipt(receipt.run_id)
+            checks.append(Check(
+                "stored",
+                stored is not None and stored.receipt_hash == receipt.receipt_hash,
+                f"the run's stored receipt is "
+                f"{stored.receipt_hash[:16] + '...' if stored else 'missing'}",
+            ))
+        ok = all(c.ok for c in checks)
         verified += ok
         if args.json:
             results.append(_verification_json(receipt, checks, ok))
@@ -234,8 +254,8 @@ def _verify(args: argparse.Namespace) -> int:
 
 
 def _verify_one(
-    receipt: Receipt, args: argparse.Namespace, base: Settings, dataset: Dataset,
-) -> tuple[list[Check], bool]:
+    receipt: Receipt, base: Settings, dataset: Dataset, events: EventStore | None,
+) -> list[Check]:
     from .snapshots import load_snapshot
 
     if dataset.sha256() != receipt.dataset_sha256:
@@ -258,7 +278,7 @@ def _verify_one(
         checks = verify_receipt(
             receipt, dataset, key=settings.receipt_key,
             sql_sandbox=sql_sandbox,
-            events=EventStore(args.db) if args.db else None,
+            events=events,
             approved_definitions=settings.approved_definition_set() or None,
             reconciliation=settings.reconciliation_totals() or None,
             oracle=settings.load_oracle(),
@@ -268,12 +288,11 @@ def _verify_one(
     finally:
         if sql_sandbox is not None:
             sql_sandbox.close()
-    if args.db:
+    if events is not None:
         # Optional: tie the receipt to the run log it came from, not just to the data.
         from .models import sha256_text
         from .store import substantive_events
 
-        events = EventStore(args.db)
         expected = sha256_text(
             "".join(e.hash for e in substantive_events(events.read(receipt.run_id)))
         )
@@ -284,16 +303,71 @@ def _verify_one(
                 f"expected {receipt.events_hash[:16]}..., got {expected[:16]}...",
             )
         )
-        stored = RunStore(args.db).get_receipt(receipt.run_id)
-        checks.append(
-            Check(
-                "stored",
-                stored is not None and stored.receipt_hash == receipt.receipt_hash,
-                f"the run's stored receipt is "
-                f"{stored.receipt_hash[:16] + '...' if stored else 'missing'}",
-            )
-        )
-    return checks, all(c.ok for c in checks)
+    return checks
+
+
+def _verify_all(args: argparse.Namespace) -> int:
+    from .snapshots import load_snapshot
+
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    base = replace(base, data_dir=args.data_dir or base.data_dir, db_path=args.db or base.db_path)
+    runs, events = RunStore(base.db_path), EventStore(base.db_path)
+    total = verified = skipped = offset = 0
+    results = []
+
+    @lru_cache(maxsize=1)
+    def resolve_dataset(sha: str) -> Dataset | None:
+        snapshot = load_snapshot(base.data_dir, sha)
+        if snapshot is not None:
+            return snapshot
+        if args.dataset:
+            with suppress(OSError, ValueError):
+                fallback = load_dataset(Path(args.dataset))
+                if fallback.sha256() == sha:
+                    return fallback
+        return None
+
+    while offset < args.limit:
+        size = min(100, args.limit - offset)
+        page = runs.list_runs(limit=size, offset=offset)
+        for run in page:
+            run_id = run["id"]
+            receipt = runs.get_receipt(run_id)
+            if receipt is None:
+                skipped += 1
+                continue
+            total += 1
+            sha = receipt.dataset_sha256
+            dataset = resolve_dataset(sha)
+            if receipt.run_id != run_id:
+                checks = [Check("run_id", False, "receipt belongs to another run")]
+            elif dataset is None:
+                checks = [Check("dataset", False, f"dataset snapshot missing for {sha}")]
+            else:
+                checks = _verify_one(receipt, base, dataset, events)
+            failure = next((c for c in checks if not c.ok), None)
+            verified += failure is None
+            if args.json:
+                results.append({"run_id": run_id, "receipt_hash": receipt.receipt_hash,
+                                "ok": failure is None, "checks": [asdict(c) for c in checks]})
+            elif failure:
+                print(f"FAIL {run_id} {failure.name}: {failure.detail}")
+            else:
+                print(f"PASS {run_id} {receipt.receipt_hash[:12]} {len(checks)} checks")
+        offset += len(page)
+        if len(page) < size:
+            break
+    if args.json:
+        print(json.dumps({"ok": verified == total, "total": total, "verified": verified,
+                          "skipped": skipped, "receipts": results}))
+    else:
+        if not total:
+            print("no stored receipts")
+        print(f"verified {verified}/{total} stored receipts "
+              f"({skipped} runs without receipt skipped)")
+    return 0 if verified == total else 1
 
 
 def _verify_chain(args: argparse.Namespace) -> int:
@@ -518,6 +592,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     _add_backend_flags(verify)
     verify.set_defaults(func=_verify)
+
+    audit = sub.add_parser("verify-all", help="re-verify stored receipts against their snapshots")
+    audit.add_argument("--db", help="run database (default: CROSSCHECK_DB or crosscheck.db)")
+    audit.add_argument("--data-dir", help="snapshot root (default: CROSSCHECK_DATA_DIR or var)")
+    audit.add_argument("--dataset", help="fallback dataset if its hash matches a missing snapshot")
+    audit.add_argument("--limit", type=int, default=1000, help="max recent runs (default: 1000)")
+    audit.add_argument("--json", action="store_true", help="print verification results as JSON")
+    _add_backend_flags(audit)
+    audit.set_defaults(func=_verify_all)
 
     export = sub.add_parser("export-training", help="export adjudicated disputes as JSONL")
     export.add_argument("--db", default="crosscheck.db")
