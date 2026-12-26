@@ -38,6 +38,9 @@ CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json crosscheck run "Which se
 
 Grouped and ranking decompositions pick a table that actually carries the
 dimension column, so they work on declared schemas too (`tests/test_declared_packs.py`).
+`crosscheck verify` loads `CROSSCHECK_METRIC_CONTRACTS` the same way `run` does, so a
+receipt for a declared metric re-verifies in a fresh process
+(`tests/test_tickets_demo.py::test_cli_verify_loads_declared_contracts`).
 
 ## Contract fields
 

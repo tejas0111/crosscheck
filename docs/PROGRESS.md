@@ -4988,6 +4988,27 @@ every skill used.
   panel after next commit; user-only steps remain public repo, hosted video,
   model API key, Devpost submit.
 
+## Loops 325-326 - panel round 107; declared-contract verify bug fixed
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 107** (free router, `5417453`): sponsor **10 / 9 / 8 / 10 =
+  9.25** (top ~1–5%); veteran **9 / 9 / 8 / 8 = 8.60** (top 10%, rank ~50–125);
+  skeptic **8 / 7.5 / 7 / 7.5 = 7.50** (~70th percentile). Panel mean **8.45**.
+  Common flaws: shared-author definition risk, offline-policy demo / no real
+  LLM key, no public repo/video/durable URL, no tenant isolation.
+- **Real bug fixed (skeptic finding):** `crosscheck verify` never loaded
+  `CROSSCHECK_METRIC_CONTRACTS`, so a receipt for a declared metric (e.g. the
+  tickets demo's `open_tickets`) failed with "unknown metric" in a fresh CLI
+  process. `_verify` now loads configured contracts before verifying, and
+  `load_contracts` is idempotent for identical definitions while rejecting a
+  conflicting definition for an already-registered name. Reproduced: verify with
+  `CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json` now prints
+  `RECEIPT VERIFIED`, exit 0; new subprocess test
+  `test_cli_verify_loads_declared_contracts`.
+- **Evidence:** 733 tests; verify.sh 6/6 PASS; mutate check 133/133; audit 32/32.
+- **Next cycle target:** checkpoint 8 at cycle 350; minor doc/UX polish; user-only
+  steps remain public repo, hosted video, real model key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -97,3 +97,31 @@ def test_ranking_declared_metric(tickets, orchestrator):
     ranking = next(e.payload for e in events if e.type == "ranking.computed")
     assert ranking["ranking"][0]["label"] == "enterprise"
     assert ranking["ranking"][0]["value"] == 4.0
+
+
+def test_cli_verify_loads_declared_contracts(tmp_path):
+    """A receipt for a declared metric re-verifies in a process that loads contracts."""
+    db = str(tmp_path / "verify-runs.db")
+    env = {
+        **__import__("os").environ,
+        "CROSSCHECK_DB": db,
+        "CROSSCHECK_DATA_DIR": str(tmp_path / "var"),
+        "CROSSCHECK_METRIC_CONTRACTS": CONTRACTS,
+    }
+    run = subprocess.run(
+        [sys.executable, "-m", "crosscheck.cli", "run",
+         "How many open tickets in Q3 for enterprise customers?",
+         "--dataset", DATASET, "--json"],
+        capture_output=True, text=True, check=True, env=env,
+    )
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_text(run.stdout)
+    verify = subprocess.run(
+        [sys.executable, "-m", "crosscheck.cli", "verify", str(receipt_path),
+         "--dataset", DATASET, "--db", db, "--json"],
+        capture_output=True, text=True, check=False, env=env,
+    )
+    assert verify.returncode == 0, verify.stdout + verify.stderr
+    body = __import__("json").loads(verify.stdout)
+    assert body["ok"] is True and body["checks"]
+    assert all(c["ok"] for c in body["checks"])

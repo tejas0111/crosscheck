@@ -196,6 +196,14 @@ def _verify(args: argparse.Namespace) -> int:
             return 1
 
     base = _settings_with_flags(args)
+    if base.metric_contracts:
+        from .metric_contracts import ContractError, load_contracts
+
+        try:
+            load_contracts(base.metric_contracts)
+        except ContractError as exc:
+            print(f"Cannot load metric contracts: {exc}", file=sys.stderr)
+            return 1
     dataset = _dataset(args.dataset, base)
     total = len(receipts)
     verified = 0

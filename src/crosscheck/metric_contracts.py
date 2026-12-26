@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from .metrics import MetricDefinition, register_metric
+from .metrics import MetricDefinition, custom_metric, register_metric
 from .tools.sql import _FORBIDDEN  # noqa: SLF001 - share the SQL guardrail
 
 _OPERANDS = {"ratio": ("numerator", "denominator"), "difference": ("left", "right")}
@@ -224,8 +224,16 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
     )
 
 
+_LOADED_SIGNATURES: dict[str, str] = {}
+
+
 def load_contracts(path: str | Path) -> list[str]:
-    """Load and register every metric in a contract JSON file."""
+    """Load and register every metric in a contract JSON file.
+
+    Idempotent for the same file/definitions: re-loading identical contracts is a
+    no-op (so a CLI process can load contracts for both run and verify), while a
+    different definition under an already-registered name is rejected.
+    """
     file = Path(path)
     try:
         body = json.loads(file.read_text(encoding="utf-8"))
@@ -234,9 +242,19 @@ def load_contracts(path: str | Path) -> list[str]:
     if not isinstance(body, dict) or not isinstance(body.get("metrics"), list):
         raise ContractError("contract file must contain a 'metrics' list")
     definitions = [_validate(contract) for contract in body["metrics"]]
-    for definition in definitions:
+    for raw, definition in zip(body["metrics"], definitions, strict=True):
+        signature = json.dumps(raw, sort_keys=True, default=str)
+        existing = custom_metric(definition.name)
+        if existing is not None:
+            previous = _LOADED_SIGNATURES.get(definition.name)
+            if previous is not None and previous != signature:
+                raise ContractError(
+                    f"metric {definition.name!r} is already registered with a different contract"
+                )
+            continue
         try:
             register_metric(definition)
         except ValueError as exc:
             raise ContractError(str(exc)) from exc
+        _LOADED_SIGNATURES[definition.name] = signature
     return [definition.name for definition in definitions]
