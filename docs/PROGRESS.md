@@ -5872,6 +5872,34 @@ every skill used.
   + judge clone + live restart; then user-only publication steps (public repo,
   hosted video, model key, durable host, manual Devpost submit) remain.
 
+## Loops 401-405 - panel round 123; refuse semantic unions and mixed periods; unscoped disclosure
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 123** (HEAD `20bf851`):
+  - iceman sponsor **7 / 7 / 5 / 8 = 6.65**; confirmed live receipt path and
+    refusal of forecasts; flagged `How much revenue did we make?` accepted
+    all-time total without period disclosure.
+  - astra skeptic **9 / 7 / 5 / 7.33 = 7.25**; confirmed fanout, ledger no
+    receipt, tamper lab; found two verified-wrong semantic bugs:
+    "How many orders in Q3 for enterprise customers or customers in EMEA?"
+    certified the intersection (20 vs 91 actual), and "How many orders in
+    July 2026 or Q4?" discarded Q4 (48 vs 212). Also confirmed full 921-style
+    targeted tests and videos.
+  - beam pending at entry commit; panel mean recomputed when received.
+- **Critical fixes (tests first):**
+  - `parse_filters` refuses any standalone `or` alternative with a clear
+    "will not turn a union into an intersection" reason, before execution.
+  - month+quarter mixes (named month with quarter, month token with quarter,
+    ranges/single-date with month words) are refused as mixed periods.
+  - CLI human output now prints `period: all dates in dataset (unscoped)` when
+    a completed non-MRR answer has no start/end filters; JSON output unchanged.
+  - Tests: positive July-only, Q4-only and cross-dimension AND still parse;
+    both astra repros escalate with no answer/receipt; unscoped disclosure test.
+- **Evidence:** **921 tests** pass; **93% coverage** (5,897 statements, 387
+  missed, measured 2026-12-26); mutate 133/133; audit 35/35 + PENDING 5.
+- **Next cycle target:** verify.sh 6/6, commit/bundle/live restart; fold in
+  beam round-123 report if it arrives; continue toward deadline/STOP.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

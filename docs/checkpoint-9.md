@@ -65,8 +65,8 @@
 
 ## Evidence
 
-- **Tests:** **913 collected**, all passing; **93% line coverage** (5,891 statements,
-  388 missed) measured 2026-12-26 after the verifier + ledger work (source unchanged
+- **Tests:** **921 collected**, all passing; **93% line coverage** (5,897 statements,
+  387 missed) measured 2026-12-26 after the verifier + ledger work (source unchanged
   by the final fixture adjustment; only fixtures/docs/tests changed).
 - **Gates:** `scripts/verify.sh` 6/6 (lint, mypy, pytest, protocol run, independent
   oracle fixture, MCP); `scripts/mutate.py --check` 133/133 apply and compile;
@@ -123,6 +123,6 @@
 - **Port after round 122:** fixed console docket run ID, verifier clears stale
   evidence while rechecking, corrected scenario wording, specific exclusion
   refusal, and moved the synthetic ledger control to the completed-midmarket
-  slice so generic rankings still verify. 913 tests after those fixes; 93% coverage (5,891 statements, 388 missed).
+  slice so generic rankings still verify. 921 tests after those fixes; 93% coverage (5,897 statements, 387 missed).
 - **Next after checkpoint 9:** final coverage/verify, freeze code; user publishes
   repo + video + submits.

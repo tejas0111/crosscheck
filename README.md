@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 913](https://img.shields.io/badge/tests-913%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 921](https://img.shields.io/badge/tests-921%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -70,8 +70,9 @@ before anything reaches the user.
    run ends `ESCALATED` and **publishes nothing**.
 6. **Refuse what it cannot check.** A question that names no verifiable metric - or asks for
    an analysis the protocol does not do (a forecast, an arbitrary rate, an unsupported
-   grouping) - is refused with an explanation instead of being answered as some other
-   number. Supported decompositions: by segment, region or status; by month or monthly
+   grouping, a union with "or", more than one value per dimension, or a mixed/ambiguous
+   period such as a month plus a quarter) - is refused with an explanation instead of being
+   answered as some other number. Supported decompositions: by segment, region or status; by month or monthly
    trend in a named year; highest/lowest segment/region rankings; quarter-over-quarter and
    entity comparisons.
    Relative periods
@@ -354,8 +355,8 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **913 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
-  5,891 statements, 388 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
+- **921 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
+  5,897 statements, 387 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

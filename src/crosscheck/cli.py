@@ -168,6 +168,12 @@ def _run(args: argparse.Namespace) -> int:
                 print(f"Why: {reason}")
         if filters.get("start") and filters.get("end"):
             print(f"period: {filters['start']}..{filters['end']}")
+        elif (
+            outcome.answer is not None
+            and outcome.receipt is not None
+            and outcome.receipt.metric != "mrr"
+        ):
+            print("period: all dates in dataset (unscoped)")
         _print_assurance(outcome.receipt)
         for event in run_events:
             if event.type == "series.computed":

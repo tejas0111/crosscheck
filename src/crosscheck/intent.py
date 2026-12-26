@@ -462,6 +462,11 @@ def parse_filters(
         relative_year = None
     cleaned_question = _RELATIVE.sub(" ", _normalize_phrasing(question))
     q = _RELATIVE.sub(" ", q)
+    if re.search(r"\bor\b", q):
+        raise UnsupportedQuestion(
+            "This question joins alternatives with 'or'; I verify one filter combination "
+            "at a time and will not turn a union into an intersection."
+        )
     if OTHER_REGIONS.search(q):
         raise UnsupportedQuestion(
             "I can filter region only by NA, EMEA or APAC; that place is not one of them."
@@ -555,6 +560,10 @@ def parse_filters(
         raise UnsupportedQuestion(
             "This question names more than one month; I verify one claim at a time."
         )
+    if quarter_key and (named_months or month_tokens):
+        raise UnsupportedQuestion(
+            "This question mixes a month with a quarter; I verify one period at a time."
+        )
     if relative_phrase:
         if ranges or single_date:
             raise UnsupportedQuestion(
@@ -574,13 +583,19 @@ def parse_filters(
             )
     if ranges:
         start, end = ranges[0]
-        if quarter_key or named_months or year_match or len(re.findall(r"\b20\d\d\b", q)) > 2:
+        if (
+            quarter_key
+            or named_months
+            or month_tokens
+            or year_match
+            or len(re.findall(r"\b20\d\d\b", q)) > 2
+        ):
             raise UnsupportedQuestion(
                 "This question mixes an explicit date range with another period; "
                 "I verify one claim at a time."
             )
     elif single_date:
-        if quarter_key or named_months or year_match:
+        if quarter_key or named_months or month_tokens or year_match:
             raise UnsupportedQuestion(
                 "This question mixes an explicit date with another period; "
                 "I verify one claim at a time."

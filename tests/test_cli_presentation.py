@@ -43,3 +43,9 @@ def test_run_json_stdout_is_only_the_receipt(db, capsys):
     receipt = RunStore(db).get_receipt(json.loads(stdout)["run_id"])
     assert receipt is not None
     assert stdout == json.dumps(receipt.model_dump(), indent=2) + "\n"
+
+
+def test_unscoped_total_discloses_the_all_dates_scope(db, capsys):
+    assert cli.main(["run", "How much revenue did we make?"]) == 0
+    output = capsys.readouterr()
+    assert "period: all dates in dataset (unscoped)" in output.out

@@ -205,3 +205,16 @@ def test_exclusion_question_escalates_with_an_exclusion_reason(tmp_path):
         str(e.payload.get("reason", "")) for e in events.read(outcomes[0].run_id)
     )
     assert "exclusion" in reason
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many orders were there in Q3 for enterprise customers or customers in EMEA?",
+        "How many orders were there in July 2026 or Q4?",
+    ],
+)
+def test_union_and_mixed_period_questions_escalate_without_a_receipt(question, tmp_path):
+    outcomes, _ = _run(question, tmp_path)
+    assert all(outcome.status.value == "ESCALATED" for outcome in outcomes)
+    assert all(outcome.answer is None and outcome.receipt is None for outcome in outcomes)

@@ -480,3 +480,34 @@ def test_relative_periods_mixed_with_explicit_periods_are_refused(question):
         parse_intent(
             question, ("revenue",), default_year=2026, reference_date="2026-12-31"
         )
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many orders were there in Q3 for enterprise customers or customers in EMEA?",
+        "How many orders were there in July 2026 or Q4?",
+        "How many orders were there in July 2026 and Q4?",
+        "What was net revenue in Q3 for enterprise customers or in EMEA?",
+    ],
+)
+def test_disjunctions_and_mixed_month_quarter_periods_are_refused(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(question, ("revenue", "order_count"))
+
+
+def test_positive_single_month_and_single_quarter_still_parse():
+    month = parse_intent("How many orders were there in July 2026?", ("order_count",))
+    assert (month.start, month.end) == ("2026-07-01", "2026-07-31")
+    quarter = parse_intent("How many orders were there in Q4 2026?", ("order_count",))
+    assert (quarter.start, quarter.end) == ("2026-10-01", "2026-12-31")
+    both = parse_intent(
+        "How many orders were there in Q3 for enterprise customers in EMEA?",
+        ("order_count",),
+    )
+    assert both.filters() == {
+        "segment": "enterprise",
+        "region": "EMEA",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+    }
