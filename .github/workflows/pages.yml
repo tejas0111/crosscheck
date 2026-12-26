@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python scripts/build_pages.py --out _site --base-path /crosscheck --site-url https://tejas0111.github.io/crosscheck
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   deploy:
