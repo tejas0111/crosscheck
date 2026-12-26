@@ -1,7 +1,8 @@
 # Devpost submission draft
 
-> **Do not submit yet.** This is the package for review. The final publish click is the
-> reviewer's. Fill in the `[TO CONFIRM]` placeholders once the repo and video are published.
+> **Do not submit yet.** This is the package for review; the repository and GitHub Pages
+> site are published. The final publish click is the reviewer's; remaining `[TO CONFIRM]`
+> placeholders are the YouTube/Vimeo upload if Devpost requires that host.
 
 ## Title
 
@@ -237,13 +238,14 @@ the project itself. No third-party source code was copied into the application.
 
 ## Links
 
-- **Repository:** [TO CONFIRM - push first] `git bundle` is ready at
-  `/data/workspace/crosscheck.bundle`
-- **Live demo:** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
-  (runs while the review sandbox is up; `docker compose up --build` is the durable path)
-- **Video (main cut, 81.9s):** [TO CONFIRM - upload `docs/demo/crosscheck-demo.mp4` to YouTube/Vimeo]
-- **Video (short cut, 61.9s):** `docs/demo/crosscheck-demo-60s.mp4`
-- **Technical walkthrough (2:07):** `docs/demo/crosscheck-walkthrough.mp4`
+- **Repository:** https://github.com/tejas0111/crosscheck
+- **Static site / replay / docs (GitHub Pages):** https://tejas0111.github.io/crosscheck/
+- **Live console (temporary review sandbox):** https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console
+  (`docker compose up --build` is the durable path)
+- **Video (main cut, 81.9s):** https://tejas0111.github.io/crosscheck/assets/demo.mp4
+  (self-hosted on GitHub Pages; YouTube/Vimeo upload still pending if Devpost requires that host)
+- **Video (short cut, 61.9s):** local `docs/demo/crosscheck-demo-60s.mp4`
+- **Technical walkthrough (2:07):** https://tejas0111.github.io/crosscheck/assets/walkthrough.mp4
 - **What the videos show:** the deterministic offline policy, not a hosted LLM -
   there is no model key in the recording environment, and the videos never pretend
   otherwise (see `docs/demo/NOTES.md`).
@@ -257,22 +259,17 @@ the project itself. No third-party source code was copied into the application.
 | Field | Value |
 | --- | --- |
 | Project name | Crosscheck |
-| Tagline | Proof-carrying answers from a multi-agent protocol |
+| Tagline | The verification layer your analytics agent calls |
 | Built with | python, fastapi, pydantic, duckdb, sqlite, javascript, css, docker, github-actions, mcp |
-| "Try it out" link | https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console |
-| GitHub repo | [TO CONFIRM] |
-| Video URL | [TO CONFIRM] |
+| "Try it out" link | https://tejas0111.github.io/crosscheck/ |
+| GitHub repo | https://github.com/tejas0111/crosscheck |
+| Video URL | https://tejas0111.github.io/crosscheck/assets/demo.mp4 |
+| Interactive console (temporary) | https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console |
 | Gallery images | `docs/screenshots/landing.png`, `docs/screenshots/console-dispute.png`, `docs/screenshots/console-accepted.png`, `docs/screenshots/receipt.png` |
 
-## Pushing the repo (when a GitHub token is available)
+## Published
 
-```bash
-# from the project root
-git bundle create /data/workspace/crosscheck.bundle --all
-gh repo create crosscheck --public --source=. --remote=origin --push
-# or, without gh:
-#   git remote add origin https://github.com/<owner>/crosscheck.git
-#   git push -u origin master
-```
-
-Never commit the token. The repository has no secrets (`.env` is gitignored).
+The repository is public at https://github.com/tejas0111/crosscheck. Push `master`
+(or dispatch the Deploy GitHub Pages workflow) to update the static site at
+https://tejas0111.github.io/crosscheck/ via `scripts/build_pages.py`. Never commit the
+token; the repository has no secrets (`.env` is gitignored).

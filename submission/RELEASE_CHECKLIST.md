@@ -4,11 +4,14 @@ The assistant never pushes, uploads credentials, or clicks final submit. These a
 the exact steps to turn the verified local build into a filed Devpost submission.
 Every command below avoids printing secrets.
 
-## 1. Publish the repository
+## 1. Publish the repository (done)
 
-The local git bundle at `/data/workspace/crosscheck.bundle` contains the full
-history (current HEAD is in `git log --oneline -1`; the bundle is refreshed after
-every verified commit). From the project root:
+The repository is public at https://github.com/tejas0111/crosscheck and the static
+GitHub Pages site is https://tejas0111.github.io/crosscheck/ (workflow
+`.github/workflows/pages.yml`, built by `scripts/build_pages.py`). The local git bundle
+remains at `/data/workspace/crosscheck.bundle` for offline handoff.
+
+Original commands (for a fresh mirror):
 
 ```bash
 export GITHUB_TOKEN=...        # set in your shell, never printed or committed
@@ -23,8 +26,8 @@ git remote add origin https://github.com/<owner>/crosscheck.git
 git push -u origin master
 ```
 
-Then replace `[TO CONFIRM - push first]` in `submission/SUBMISSION.md` (and the
-GitHub repo field in the Devpost form) with the public URL.
+The repository and Pages fields are filled in `submission/SUBMISSION.md`; push a
+commit to `master` or dispatch the Deploy GitHub Pages workflow to redeploy.
 
 ## 2. Host the demo video
 
@@ -36,17 +39,15 @@ YouTube or Vimeo as Public or Unlisted, then paste the main URL into
 
 ## 3. Optional: run a real model-backed evaluation
 
-No real LLM was used in the shipped videos or evaluations (`docs/demo/NOTES.md`).
-With an OpenAI-compatible endpoint:
+OpenRouter's free tier is supported (`scripts/live_model_demo.py`, `docs/ONLINE_DEMO.md`);
+use only a zero-cost free model and never commit the key. Quota resets at 00:00 UTC.
 
 ```bash
-export CROSSCHECK_MODEL_BASE_URL=https://your-endpoint/v1
-export CROSSCHECK_MODEL_API_KEY=...     # never printed or committed
-export CROSSCHECK_MODEL=subq-savant-1.4-free
+export CROSSCHECK_MODEL_BASE_URL=https://openrouter.ai/api/v1
+export CROSSCHECK_MODEL_API_KEY=...     # or OPENROUTER_API_KEY; never printed or committed
+export CROSSCHECK_MODEL=google/gemma-4-31b-it:free
 export CROSSCHECK_MODEL_FALLBACK=none   # refuse instead of silently using the offline policy
-
-crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
-crosscheck verify receipt.json --dataset data/demo --json
+python scripts/live_model_demo.py
 ```
 
 `Receipt.model_mode` seals `online`, `online-fallback`, or `offline-policy`, and

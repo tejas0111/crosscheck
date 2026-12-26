@@ -15,8 +15,10 @@ the adjudicator rules on rows before anything is published.
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
 
-**[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** ·
-**[Try to forge a receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify)** (runs while the review sandbox is up) ·
+**[Website & replay](https://tejas0111.github.io/crosscheck/)** ·
+**[GitHub](https://github.com/tejas0111/crosscheck)** ·
+**[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (temporary sandbox) ·
+**[Try to forge a receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify)** ·
 **[Docs](web/docs/index.html)** · **[demo](docs/demo/crosscheck-demo.mp4)** ·
 **[Architecture](docs/ARCHITECTURE.md)** · **[Technical walkthrough](docs/demo/crosscheck-walkthrough.mp4)** ([captions](docs/demo/crosscheck-walkthrough.srt)) · **[Judge pack](docs/JUDGE_PACK.md)**
 
@@ -37,8 +39,9 @@ cannot defend is a liability, not a deliverable.
 
 ![Tamper lab](docs/screenshots/verifier-verified.png)
 
-Open [`/verify`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify). It loads a
-real sealed receipt and verifies it statelessly (**22/22 checks passed**). Press **Edit
+Open [`/verify`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify) on the
+running service (or read the [Pages verifier notes](https://tejas0111.github.io/crosscheck/verify/)).
+It loads a real sealed receipt and verifies it statelessly (**22/22 checks passed**). Press **Edit
 the answer (+$1)**: the page recomputes the seal (a checksum everyone can compute), then
 re-executes the SQL and the independent recompute against the dataset hash. The seal
 passes and **21/22 checks pass - one fails** on `answer`: `97,654.58 vs evidence
