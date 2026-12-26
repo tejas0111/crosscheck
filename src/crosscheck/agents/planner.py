@@ -58,16 +58,23 @@ class Planner(Agent):
     def _comparison_plan(self, question: str) -> Plan:
         text = " ".join(question.strip().rstrip("?.").split())
         quarter = r"(Q[1-4])(?: (20\d\d))?"
-        pattern = (
-            rf"Compare (.+?) (?:in|between) {quarter} and {quarter}"
-            if text.lower().startswith("compare ")
-            else rf"How much did (.+?) change from {quarter} to {quarter}"
+        suffix = r"( (?:for|in|with) .+)?"
+        patterns = [
+            rf"Compare (.+?) (?:in|between) {quarter} and {quarter}{suffix}",
+            rf"How (?:much )?did (.+?) change from {quarter} to {quarter}{suffix}",
+            rf"What (?:was|is) the change in (.+?) from {quarter} to {quarter}{suffix}",
+        ]
+        if text.lower().startswith("compare "):
+            patterns = patterns[:1]
+        match = next(
+            (match for pattern in patterns
+             if (match := re.fullmatch(pattern, text, re.IGNORECASE)) is not None),
+            None,
         )
-        match = re.fullmatch(pattern + r"( (?:for|in|with) .+)?", text, re.IGNORECASE)
         if not match:
             return self._entity_comparison_plan(text)
-        phrase, qa, ya, qb, yb, suffix = match.groups()
-        suffix = suffix or ""
+        phrase, qa, ya, qb, yb, suffix_text = match.groups()
+        suffix = suffix_text or ""
         dataset = self.toolbox.dataset
         pack = pack_for(dataset.table_names)
         named = named_metrics(text, pack.metrics)

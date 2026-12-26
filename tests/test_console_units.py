@@ -95,3 +95,51 @@ def test_series_payload_carries_unit(tmp_path):
         e.payload for e in events.read(outcomes[0].run_id) if e.type == "series.computed"
     )
     assert series["unit"] == "USD"
+
+
+def test_how_did_and_what_was_change_phrasings(tmp_path, capsys, monkeypatch):
+    from crosscheck import cli
+
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    monkeypatch.setattr(cli, "Settings", lambda: settings)
+    for question in (
+        "How did net revenue change from Q2 to Q3 for enterprise customers?",
+        "What was the change in net revenue from Q2 to Q3 for enterprise customers?",
+    ):
+        assert cli.main(["run", question]) == 0
+        out = capsys.readouterr().out
+        assert "comparison: Q2 2026 $51,367.48 -> Q3 2026 $97,653.58" in out
+
+
+def test_percent_comparison_reports_percentage_points(tmp_path, capsys, monkeypatch):
+    from crosscheck import cli
+
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    monkeypatch.setattr(cli, "Settings", lambda: settings)
+    assert cli.main(["run", "Compare refund rate for enterprise and smb in Q3"]) == 0
+    out = capsys.readouterr().out
+    assert (
+        "comparison: enterprise 3.72% -> smb 4.59% (change +0.87 pp, 23.39%)" in out
+    )
+
+
+def test_percent_ranking_and_series_keep_units(tmp_path, capsys, monkeypatch):
+    from crosscheck import cli
+
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    monkeypatch.setattr(cli, "Settings", lambda: settings)
+    assert cli.main(["run", "Which segment had the highest refund rate in Q3?"]) == 0
+    out = capsys.readouterr().out
+    assert "ranking: 1. smb: 4.59%" in out
+    assert "2. enterprise: 3.72%" in out
+    assert cli.main([
+        "run", "What was the monthly trend of refund rate in 2026 for enterprise customers?"
+    ]) == 0
+    out = capsys.readouterr().out
+    assert "series: Jan 2026 4.42% -> Dec 2026 0.96%" in out
+    assert "change -3.46 pp" in out
+
+
+def test_console_marks_percent_deltas_as_percentage_points():
+    assert 'unit === "%"' in JS
+    assert " pp" in JS

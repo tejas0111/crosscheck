@@ -82,3 +82,15 @@ def test_incomplete_comparison_json_includes_escalation(settings, capsys, monkey
     assert payload["status"] == "ESCALATED"
     assert payload["answer"] is None
     assert payload["escalation"]["reason"]
+
+
+def test_json_mode_stdout_is_pure_json(settings, capsys):
+    question = (
+        "What was the monthly trend of net revenue in 2026 for enterprise customers?"
+    )
+    assert cli.main(["run", question, "--json"]) == 0
+    captured = capsys.readouterr()
+    receipts = json.loads(captured.out)
+    assert len(receipts) == 12
+    assert "backend:" not in captured.out
+    assert "backend:" not in captured.err

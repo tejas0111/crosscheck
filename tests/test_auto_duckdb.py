@@ -51,7 +51,7 @@ def test_cli_auto_duckdb_and_sqlite_produce_identical_verified_receipts(
         db = str(tmp_path / f"{label}.db")
         assert cli.main(["run", QUESTION, "--db", db, "--json", *extra]) == 0
         captured = capsys.readouterr()
-        assert ("backend: duckdb" in captured.err) == (label == "auto")
+        assert "backend:" not in captured.err  # --json keeps stderr clean too
         receipt = Receipt.model_validate(json.loads(captured.out))
         assert all(c.ok for c in verify_receipt(receipt, dataset))
         receipts[label] = receipt

@@ -60,6 +60,25 @@ def _print_assurance(receipt: Receipt | None) -> None:
     print(f"assurance: {assurance or 'same-snapshot'} · model_mode: {mode or 'offline-policy'}")
 
 
+def _fmt_amount(value: float, unit: str) -> str:
+    sign = "-" if value < 0 else ""
+    amount = abs(float(value))
+    if unit == "USD":
+        return f"{sign}${amount:,.2f}"
+    if unit == "%":
+        return f"{sign}{amount:,.2f}%"
+    if unit:
+        return f"{sign}{amount:,.2f} {unit}"
+    return f"{sign}{amount:,.2f}"
+
+
+def _fmt_delta(value: float, unit: str) -> str:
+    if unit == "%":
+        sign = "+" if value > 0 else "-" if value < 0 else ""
+        return f"{sign}{abs(float(value)):,.2f} pp"
+    return _fmt_amount(value, unit)
+
+
 def _run(args: argparse.Namespace) -> int:
     base = _settings_with_flags(args)
     dataset = _dataset(args.dataset, base)
@@ -68,7 +87,8 @@ def _run(args: argparse.Namespace) -> int:
         settings = replace(settings, db_path=args.db)
     events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
     orchestrator = Orchestrator(settings, events, runs)
-    print(f"backend: {_backend_label(settings)}", file=sys.stderr)
+    if not args.json:
+        print(f"backend: {_backend_label(settings)}", file=sys.stderr)
     question = args.question
     if not args.json:
         # The grouped planner names the customer dimension simply "segment".
@@ -154,30 +174,35 @@ def _run(args: argparse.Namespace) -> int:
                 series = event.payload
             if event.type == "ranking.computed":
                 rows = event.payload["ranking"]
+                ranking_unit = event.payload.get("unit") or (
+                    outcomes[0].answer.unit if outcomes[0].answer else ""
+                )
                 print("ranking: " + " · ".join(
-                    f"{index}. {row['label']}: {row['value']:,.2f} ({row['run_id']})"
+                    f"{index}. {row['label']}: "
+                    f"{_fmt_amount(row['value'], ranking_unit)} ({row['run_id']})"
                     for index, row in enumerate(rows, 1)
                 ))
-    if comparison or series:
-        answer = outcomes[0].answer
-        symbol = "$" if answer and answer.unit == "USD" else ""
-
-        def amount(value: float) -> str:
-            return f"{'-' if value < 0 else ''}{symbol}{abs(value):,.2f}"
-
+    fallback_unit = outcomes[0].answer.unit if outcomes[0].answer else ""
     if series:
         year, change, pct = series["year"], series["change"], series["pct_change"]
+        unit = series.get("unit") or fallback_unit
         sign = "+" if change > 0 else ""
+        change_txt = (
+            _fmt_delta(change, unit) if unit == "%" else f"{sign}{_fmt_amount(change, unit)}"
+        )
         percent = f", {pct:+.2f}%" if pct is not None else ""
-        print(f"series: Jan {year} {amount(series['first'])} -> "
-              f"Dec {year} {amount(series['last'])} (change {sign}{amount(change)}{percent})")
+        print(f"series: Jan {year} {_fmt_amount(series['first'], unit)} -> "
+              f"Dec {year} {_fmt_amount(series['last'], unit)} "
+              f"(change {change_txt}{percent})")
     if comparison:
         first, second = comparison["labels"]
         a, b = comparison["values"]
         pct = comparison["pct_change"]
+        unit = comparison.get("unit") or fallback_unit
         percent = f", {pct:.2f}%" if pct is not None else ""
-        print(f"comparison: {first} {amount(a)} -> {second} {amount(b)} "
-              f"(change {amount(comparison['delta'])}{percent})")
+        print(f"comparison: {first} {_fmt_amount(a, unit)} -> "
+              f"{second} {_fmt_amount(b, unit)} "
+              f"(change {_fmt_delta(comparison['delta'], unit)}{percent})")
     return 0 if all(o.answer is not None for o in outcomes) else 2
 
 

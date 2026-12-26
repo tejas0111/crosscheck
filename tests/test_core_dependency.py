@@ -30,5 +30,5 @@ def test_cli_uses_duckdb_by_default(tmp_path, monkeypatch, capfd):
     monkeypatch.delenv("CROSSCHECK_AUTO_DUCKDB", raising=False)
     monkeypatch.chdir(tmp_path)
     question = "What was net revenue in Q3 for enterprise customers?"
-    assert cli.main(["run", question, "--db", str(tmp_path / "runs.db"), "--json"]) == 0
+    assert cli.main(["run", question, "--db", str(tmp_path / "runs.db")]) == 0
     assert "backend: duckdb" in capfd.readouterr().err

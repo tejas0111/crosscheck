@@ -314,7 +314,10 @@ function updateReceipt(answer) {
 function renderComparison({ labels, values, delta, pct_change, parts, unit }) {
   const amount = (value) => Number.isFinite(value) ? formatValue(value, unit) : "—";
   const periods = [0, 1].map((i) => `${labels?.[i] ?? "—"} ${amount(values?.[i])}`);
-  const change = `${delta > 0 ? "+" : ""}${amount(delta)}`;
+  const deltaSign = delta > 0 ? "+" : delta < 0 ? "-" : "";
+  const change = unit === "%"
+    ? `${deltaSign}${plain.format(Math.abs(delta))} pp`
+    : `${deltaSign}${amount(Math.abs(delta))}`;
   const percent = Number.isFinite(pct_change)
     ? `, ${pct_change > 0 ? "+" : ""}${pct_change.toFixed(2)}%`
     : "";
@@ -334,7 +337,7 @@ function renderSeries({ year, frequency, first, last, change, pct_change, direct
   const period = frequency === "month" ? "monthly" : frequency ?? "—";
   return el("div", { class: "small" },
     `Verified ${period} trend · ${year ?? "—"}: ${amount(first)} → ${amount(last)} ` +
-    `(change ${change > 0 ? "+" : ""}${amount(change)}, ${percent} · ${direction ?? "—"})`,
+    `(change ${unit === "%" ? `${change > 0 ? "+" : change < 0 ? "-" : ""}${plain.format(Math.abs(change))} pp` : `${change > 0 ? "+" : ""}${amount(change)}`}, ${percent} · ${direction ?? "—"})`,
     el("div", { class: "chips" }, (Array.isArray(points) ? points : []).map((point) =>
       el(point?.run_id ? "a" : "span", {
         class: "part-link",

@@ -5417,6 +5417,36 @@ every skill used.
 - **Next cycle target:** panel round 114 with approved free models; continue to
   deadline/STOP; checkpoint 9 at cycle 400; user-only publish steps remain.
 
+## Loops 365-366 - panel round 114; unit/pp and JSON-mode fixes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 114** (approved free models: iceman/beam/astra, clone at
+  `2561c4d`):
+  - sponsor iceman **8 / 7 / 6 / 8 = 7.25** (~88–94th percentile); verified
+    verify.sh 6/6, refund receipt, zero-month trend 12/12, tickets demo,
+    stateless verify, online demo, node console formatting.
+  - veteran beam **8 / 7 / 6 / 8 = 7.25** (top 5–10%).
+  - skeptic astra **8.5 / 8 / 6 / 8 = 7.68** (~94–98th percentile); confirmed
+    zero-month handling works; found phrasing/unit defects.
+  - Panel mean **7.39**.
+- **Fixes from reviewer findings:**
+  1. Comparison phrasing now accepts "How did <metric> change from Q2 to Q3"
+     and "What was/is the change in <metric> from Q2 to Q3" (previously only
+     "How much did ..." matched).
+  2. Percentage metrics report absolute changes as **percentage points**:
+     CLI `comparison: enterprise 3.72% -> smb 4.59% (change +0.87 pp, 23.39%)`;
+     console renders `+0.87 pp`; CLI ranking and series now keep units
+     (`4.59%`, `$107,655.67`, `change -3.46 pp`).
+  3. `run --json` is now pure JSON on stdout and also suppresses the
+     `backend:` banner on stderr (machine consumers no longer see preface);
+     comparison/series derived numeric noise rounded (delta/change 2 dp,
+     pct_change 4 dp).
+- **Evidence:** 838 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  33/33 refs + PENDING 5; node formatter tests included.
+- **Next cycle target:** continue to deadline/STOP; checkpoint 9 at cycle 400;
+  user-only steps remain public repo, hosted video, model API key, durable
+  hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

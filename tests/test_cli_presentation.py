@@ -31,7 +31,7 @@ def test_run_shows_resolved_period_and_assurance(db, capsys):
 def test_run_shows_verified_ranking_on_stdout(db, capsys):
     assert cli.main(["run", RANKING]) == 0
     output = capsys.readouterr()
-    assert "ranking: 1. midmarket: 107,655.67" in output.out
+    assert "ranking: 1. midmarket: $107,655.67" in output.out
     assert "Verified ranking:" not in output.err
     assert output.out.count(PERIOD) == 3
     assert output.out.count(ASSURANCE) == 3

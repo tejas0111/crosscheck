@@ -468,13 +468,13 @@ class Orchestrator:
                 "receipt_hash": outcome.receipt.receipt_hash,
             })
         first, last = points[0]["value"], points[-1]["value"]
-        change = last - first
+        change = round(last - first, 2)
         ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
         self._emit(ctx, "series.computed", "protocol", {
             "frequency": "month", "year": year, "metric": plan.sub_questions[0].metric,
             "unit": outcomes[0].answer.unit if outcomes[0].answer else "",
             "points": points, "first": first, "last": last, "change": change,
-            "pct_change": change / first * 100 if first else None,
+            "pct_change": round(change / first * 100, 4) if first else None,
             "direction": "up" if change > 0 else "down" if change < 0 else "flat",
         })
 
@@ -503,12 +503,12 @@ class Orchestrator:
                 "receipt_hash": outcome.receipt.receipt_hash,
             })
         a, b = values
-        delta = b - a
+        delta = round(b - a, 2)
         ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
         self._emit(ctx, "comparison.computed", "protocol", {
             "labels": labels, "values": values, "delta": delta,
             "unit": outcomes[0].answer.unit if outcomes[0].answer else "",
-            "pct_change": delta / a * 100 if a else None, "parts": parts,
+            "pct_change": round(delta / a * 100, 4) if a else None, "parts": parts,
         })
 
     def _emit_ranking(
