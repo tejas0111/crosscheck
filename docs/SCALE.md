@@ -18,9 +18,12 @@ retry, accept).
   by about 2.3 KB per row, on one core.
 - 50,000 orders (188,656 rows) complete in about 13.7 seconds with a 438 MB peak.
   The 620-order demo is 184 ms and 43 MB.
-- These numbers include the **challenge copies**: two value-moves probes at
-  proposal and one independently bound challenge copy at acceptance plus one at
-  receipt verification. Each draws a fresh 64-bit seed, a random 2-3x row
+- These numbers are the timed `Orchestrator.start()` call, which includes the
+  **challenge copies** for two value-moves probes at proposal and one
+  independently bound challenge copy at acceptance. A separate
+  `verify_receipt()` replay (another challenge copy) is **not** included in
+  these timings; `crosscheck benchmark` likewise stops its timer before
+  verifying the returned receipts. Each draws a fresh 64-bit seed, a random 2-3x row
   multiplication, a random numeric scale, and collision-free unmarked entity
   keys so no legitimate aggregate is falsely rejected and no canned query can
   fingerprint the challenge by a marker substring or a fixed row count. Before

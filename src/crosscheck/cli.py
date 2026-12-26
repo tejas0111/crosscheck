@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sqlite3
 import sys
 from contextlib import suppress
@@ -90,13 +89,6 @@ def _run(args: argparse.Namespace) -> int:
     if not args.json:
         print(f"backend: {_backend_label(settings)}", file=sys.stderr)
     question = args.question
-    # The grouped planner names the customer dimension simply "segment"; this
-    # normalization applies in JSON and human modes alike so output format never
-    # changes which questions are accepted.
-    question = re.sub(
-        r"^(\s*(?:which|what)\s+)customer\s+(?=segment\s+had\s+the\b)",
-        r"\1", question, flags=re.IGNORECASE,
-    )
     outcomes = orchestrator.start_all(question, dataset, pace_ms=args.pace_ms)
     comparison = None
     if is_comparison_question(question):

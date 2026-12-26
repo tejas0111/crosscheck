@@ -13,6 +13,7 @@ from ..intent import (
     dataset_reference_date,
     dataset_years,
     named_metrics,
+    normalize_question,
     parse_filters,
     parse_intent,
 )
@@ -24,7 +25,9 @@ from .base import Agent, AgentError
 
 
 def is_comparison_question(question: str) -> bool:
-    return bool(re.search(r"\b(?:compare|change)\b", question, re.IGNORECASE))
+    return bool(
+        re.search(r"\b(?:compare|change|grow|increase|rise)\b", question, re.IGNORECASE)
+    )
 
 
 def _check_point_in_time(filters: dict[str, str], pack_name: str) -> None:
@@ -56,25 +59,36 @@ class Planner(Agent):
     role = "planner"
 
     def _comparison_plan(self, question: str) -> Plan:
-        text = " ".join(question.strip().rstrip("?.").split())
-        quarter = r"(Q[1-4])(?: (20\d\d))?"
-        suffix = r"( (?:for|in|with) .+)?"
+        text = " ".join(normalize_question(question).strip().rstrip("?.").split())
+        q = r"(?P<qa>Q[1-4])(?: (?P<ya>20\d\d))?"
+        q2 = r"(?P<qb>Q[1-4])(?: (?P<yb>20\d\d))?"
+        suffix = r"(?P<suffix> (?:for|in|with) .+)?"
         patterns = [
-            rf"Compare (.+?) (?:in|between) {quarter} and {quarter}{suffix}",
-            rf"How (?:much )?did (.+?) change from {quarter} to {quarter}{suffix}",
-            rf"What (?:was|is) the change in (.+?) from {quarter} to {quarter}{suffix}",
+            rf"Compare (?P<phrase>.+?) (?:in|between) {q} and {q2}{suffix}",
+            (
+                r"Compare (?P<qa>Q[1-4])(?: (?P<ya>20\d\d))? and "
+                r"(?P<qb>Q[1-4])(?: (?P<yb>20\d\d))? (?P<phrase>.+)"
+            ),
+            (
+                rf"How (?:much )?did (?P<phrase>.+?) "
+                rf"(?:change|grow|increase|rise) from {q} to {q2}{suffix}"
+            ),
+            rf"What (?:was|is) the change in (?P<phrase>.+?) from {q} to {q2}{suffix}",
         ]
         if text.lower().startswith("compare "):
-            patterns = patterns[:1]
-        match = next(
-            (match for pattern in patterns
-             if (match := re.fullmatch(pattern, text, re.IGNORECASE)) is not None),
-            None,
-        )
-        if not match:
+            patterns = patterns[:2]
+        matched = None
+        for pattern in patterns:
+            matched = re.fullmatch(pattern, text, re.IGNORECASE)
+            if matched is not None:
+                break
+        if matched is None:
             return self._entity_comparison_plan(text)
-        phrase, qa, ya, qb, yb, suffix_text = match.groups()
-        suffix = suffix_text or ""
+        groups = matched.groupdict()
+        phrase = groups["phrase"]
+        qa, ya = groups["qa"], groups.get("ya")
+        qb, yb = groups["qb"], groups.get("yb")
+        suffix = groups.get("suffix") or ""
         dataset = self.toolbox.dataset
         pack = pack_for(dataset.table_names)
         named = named_metrics(text, pack.metrics)
@@ -306,6 +320,7 @@ class Planner(Agent):
         )
 
     def plan(self, question: str) -> Plan:
+        question = normalize_question(question)
         if is_comparison_question(question):
             return self._comparison_plan(question)
         # Grouped decomposition is a protocol property, not an offline-only feature:

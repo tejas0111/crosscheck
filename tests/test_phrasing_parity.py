@@ -1,0 +1,88 @@
+"""One phrasing model across CLI, API, MCP and direct orchestrator calls."""
+
+from __future__ import annotations
+
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from crosscheck.api import create_app
+from crosscheck.config import Settings
+from crosscheck.dataset import demo_dataset
+from crosscheck.events import EventStore
+from crosscheck.orchestrator import Orchestrator
+from crosscheck.store import RunStore
+
+
+def _run(question, tmp_path):
+    settings = Settings(db_path=str(tmp_path / "r.db"), data_dir=str(tmp_path / "var"))
+    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
+    outcomes = Orchestrator(settings, events, runs).start_all(
+        question, demo_dataset(), pace_ms=0
+    )
+    return outcomes, events
+
+
+def test_customer_segment_ranking_in_orchestrator(tmp_path):
+    outcomes, events = _run(
+        "Which customer segment had the highest net revenue in Q3?", tmp_path
+    )
+    assert len(outcomes) == 3 and all(o.answer is not None for o in outcomes)
+    ranking = next(
+        e.payload for e in events.read(outcomes[0].run_id) if e.type == "ranking.computed"
+    )
+    assert [row["label"] for row in ranking["ranking"]] == ["midmarket", "enterprise", "smb"]
+
+
+def test_customer_segment_ranking_through_api(tmp_path):
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    app = create_app(settings, EventStore(settings.db_path), RunStore(settings.db_path))
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/runs",
+            json={"question": "Which customer segment had the highest net revenue in Q3?"},
+        )
+        assert response.status_code == 200
+        run_id = response.json()["run_id"]
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            detail = client.get(f"/api/runs/{run_id}").json()
+            if detail.get("ranking") and detail["run"]["status"] in {
+                "COMPLETED", "ESCALATED", "FAILED"
+            }:
+                break
+            time.sleep(0.05)
+    assert detail["run"]["status"] == "COMPLETED"
+    assert detail["ranking"]["ranking"][0]["label"] == "midmarket"
+    assert detail.get("comparison") is None
+
+
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        (
+            "Compare Q2 and Q3 net revenue for enterprise customers",
+            "comparison:",
+        ),
+        (
+            "How much did net revenue grow from Q2 to Q3 for enterprise customers?",
+            "comparison: Q2 2026 $51,367.48 -> Q3 2026 $97,653.58",
+        ),
+        (
+            "How much did we make from enterprise customers in Q3?",
+            "Verified answer: $97,653.58",
+        ),
+        (
+            "How much did enterprise customers bring in during Q3?",
+            "Verified answer: $97,653.58",
+        ),
+    ],
+)
+def test_natural_revenue_phrasings(question, expected, tmp_path, capsys, monkeypatch):
+    from crosscheck import cli
+
+    settings = Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var"))
+    monkeypatch.setattr(cli, "Settings", lambda: settings)
+    assert cli.main(["run", question]) == 0
+    assert expected in capsys.readouterr().out

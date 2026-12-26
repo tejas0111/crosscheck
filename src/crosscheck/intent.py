@@ -37,7 +37,11 @@ METRIC_PATTERNS = {
     "aov": r"average order value|\baov\b",
     "refund_rate": r"\brefund\s+rate\b",
     "order_count": r"how many orders|order count|number of orders|count of orders|orders were",
-    "revenue": r"\brevenue\b|\bsales\b|\bnet\b|\bsell\b|\bsold\b",
+    "revenue": (
+        r"\brevenue\b|\bsales\b|\bnet\b|\bsell\b|\bsold\b"
+        r"|how much .*?\b(?:make|made)\b"
+        r"|how much .*?\bbring(?:s)? in\b|how much .*?\bbrought in\b"
+    ),
 }
 
 
@@ -162,6 +166,16 @@ def _normalize_phrasing(question: str) -> str:
     )
     # In 'bring in during Q3', 'in' belongs to the verb, not the filter.
     return re.sub(r"\b(bring|brings|brought)\s+in\s+(?=during\b)", r"\1 ", text)
+
+
+_CUSTOMER_SEGMENT = re.compile(
+    r"^(\s*(?:which|what)\s+)customer\s+(?=segment\s+had\s+the\b)", re.IGNORECASE
+)
+
+
+def normalize_question(question: str) -> str:
+    """Shared phrasing normalization for CLI, API, MCP and direct orchestrator runs."""
+    return _CUSTOMER_SEGMENT.sub(r"\1", question)
 
 
 def check_supported(

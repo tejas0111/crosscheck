@@ -5551,6 +5551,42 @@ every skill used.
   9 at cycle 400; user-only steps remain public repo, hosted video, model API
   key, durable hosting, Devpost submit.
 
+## Loops 375-376 - panel round 117; API phrasing parity and DuckDB docs fix
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 117** (free fallback models, clone `8a51250`):
+  - iceman sponsor **7 / 7 / 6 / 8 = 6.90** (~72–82nd percentile); confirmed
+    verify.sh 6/6, refund receipt, comparison/ranking/series human+JSON,
+    percent pp, tickets contract, verify-all, bare-receipt API, online demo.
+  - beam veteran **8 / 7 / 6 / 7 = 7.10** (top 5–10%).
+  - astra skeptic **8.5 / 8 / 6 / 7.5 = 7.60** (~92–97th percentile); found:
+    1. API/console rejected "Which customer segment had the highest ..." while
+       CLI normalized it privately (surface inconsistency);
+    2. docs/DUCKDB warehouse example declared every column VARCHAR so failed
+       at run time (`*(VARCHAR, VARCHAR)`);
+    3. docs/DUCKDB lacked `mkdir -p var` for a clean checkout;
+    4. docs/SCALE wording implied timed runs included separate receipt verify.
+  - Panel mean **7.20**.
+- **Fixes:**
+  - shared `normalize_question` in `intent.py` applied in planner/orchestrator
+    (CLI-local normalization removed): human/JSON/API/MCP all accept
+    "Which customer segment had the highest ..."; API test covers ranking.
+  - comparison regexes rewritten with named groups and extended to
+    "Compare Q2 and Q3 net revenue ..." and grow/increase/rise phrasing.
+  - revenue phrase patterns accept "How much did we make ..." and "How much did
+    ... bring in ..."; tests cover all new phrasings.
+  - docs/DUCKDB example now uses `mkdir -p var` + `write_duckdb(demo_dataset(
+    n_orders=50_000), "var/warehouse.duckdb")` (type-aware) then `--json >
+    var/receipt.json` + positional verify; verified with real receipt.
+  - docs/SCALE clarifies timed `Orchestrator.start()` includes challenge probes
+    but not the separate `verify_receipt()` replay; benchmark stops timer before
+    verify. video card kicker corrected from three to four metrics in source.
+- **Evidence:** 848 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  33/33 refs + PENDING 5.
+- **Next cycle target:** re-measure coverage at 848 tests; continue to
+  deadline/STOP; checkpoint 9 at cycle 400; user-only steps remain public repo,
+  hosted video, model API key, durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

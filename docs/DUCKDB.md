@@ -11,19 +11,13 @@ automatic execution falls back to SQLite transparently. Set
 instead of materializing one.
 
 ```bash
-# Build a DuckDB warehouse from any dataset the CLI can read (CSV/SQLite/DuckDB)
+# Build a typed DuckDB warehouse from any dataset the CLI can read
+mkdir -p var
 python - <<'PY'
-import duckdb
 from crosscheck.dataset import demo_dataset
-ds = demo_dataset(n_orders=50_000)
-con = duckdb.connect("var/warehouse.duckdb")
-for table, rows in ds.tables.items():
-    cols = ds.columns_for(table)
-    definitions = ", ".join(f'"{c}" VARCHAR' for c in cols)
-    con.execute(f'CREATE TABLE "{table}" ({definitions})')
-    con.executemany(f'INSERT INTO "{table}" VALUES ({", ".join("?" for _ in cols)})',
-                    [tuple(r.get(c) for c in cols) for r in rows])
-con.close()
+from crosscheck.duckdb_export import write_duckdb
+
+write_duckdb(demo_dataset(n_orders=50_000), "var/warehouse.duckdb")
 PY
 
 CROSSCHECK_DUCKDB=var/warehouse.duckdb crosscheck run \

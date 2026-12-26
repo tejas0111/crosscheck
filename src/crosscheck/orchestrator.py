@@ -22,7 +22,7 @@ from .budget import Budget, BudgetExceeded
 from .config import Settings
 from .dataset import Dataset, load_dataset_or_demo
 from .events import EventStore
-from .intent import UnsupportedQuestion
+from .intent import UnsupportedQuestion, normalize_question
 from .llm.base import ModelGateway
 from .llm.openai_compat import OpenAICompatGateway
 from .metrics import UnsupportedDataset, definition_for, pack_for
@@ -240,6 +240,7 @@ class Orchestrator:
         part: str = "",
         actor: str | None = None,
     ) -> _Ctx:
+        question = normalize_question(question)
         if self.settings.postgres_dsn:
             # Identity and artifact hashes bind to the live PostgreSQL contents;
             # probes and the SQL method still execute pushdown in the database.
