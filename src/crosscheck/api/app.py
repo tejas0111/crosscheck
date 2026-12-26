@@ -542,7 +542,13 @@ def create_app(
         files: list[UploadFile] = File(...),  # noqa: B008 - FastAPI dependency pattern
         overwrite: bool = Form(False),
     ) -> dict[str, Any]:
-        if not overwrite and any(info.name == name for info in warehouse.list()):
+        # Reserved seed name "demo" gets the warehouse's 422; only an existing
+        # user-uploaded dataset triggers the explicit 409 overwrite guard.
+        if (
+            name != "demo"
+            and not overwrite
+            and any(info.name == name for info in warehouse.list())
+        ):
             raise HTTPException(
                 status_code=409,
                 detail=(
