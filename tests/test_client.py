@@ -49,7 +49,11 @@ def test_health_and_datasets(live_url):
     with Client(live_url) as cc:
         health = cc.health()
         assert health["ok"] is True
-        assert any(d["name"] == "demo" for d in cc.datasets())
+        datasets = cc.datasets()
+        assert isinstance(datasets, list)
+        assert any(d["name"] == "demo" for d in datasets)
+        identity = cc.whoami()
+        assert identity["actor"] == identity["role"] == ""
 
 
 def test_ask_and_verify(live_url):
@@ -65,6 +69,42 @@ def test_ask_and_verify(live_url):
         receipt = cc.receipt(result.run_id)
         assert receipt["receipt_hash"] == result.receipt_hash
         assert receipt["rejected_steps"]
+        assert cc.verify_receipt(receipt)["ok"] is True
+        assert result.assurance == receipt["assurance"]
+        assert result.model_mode == receipt["model_mode"]
+
+
+def test_comparison_and_batch_verification(live_url):
+    with Client(live_url) as cc:
+        result = cc.ask("How much did net revenue change from Q2 to Q3 for enterprise customers?")
+        assert result.status == "COMPLETED"
+        comparison = result.comparison
+        assert comparison is not None
+        assert comparison["labels"] == ["Q2 2026", "Q3 2026"]
+        assert comparison["values"] == pytest.approx([51367.48, 97653.58], abs=0.01)
+        assert comparison["delta"] == pytest.approx(46286.10, abs=0.01)
+        assert cc.detail(result.run_id)["comparison"] == comparison
+        ids = [part["run_id"] for part in comparison["parts"]]
+        assert ids == [result.run_id, result.run_id + "-p1"]
+        assert [part["id"] for part in result.parts] == ids[1:]
+        checks = cc.verify_many([cc.receipt(run_id) for run_id in ids])
+        assert checks["ok"] is True
+        assert checks["count"] == checks["verified"] == 2
+        assert [item["run_id"] for item in checks["receipts"]] == ids
+
+
+def test_empty_receipt_batch(live_url):
+    with Client(live_url) as cc, pytest.raises(ValueError, match="at least one receipt"):
+        cc.verify_many([])
+
+
+def test_refusal_explains_escalation(live_url):
+    with Client(live_url) as cc:
+        result = cc.ask("What is the CEO's favorite color?")
+        assert result.status == "ESCALATED"
+        assert result.answer is None
+        assert result.escalation and result.escalation["reason"]
+        assert result.failure is None
 
 
 def test_upload_run_and_error_surface(live_url, tmp_path):

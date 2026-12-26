@@ -4,14 +4,14 @@
     crosscheck serve --port 8000        # in another terminal
     python examples/sdk_quickstart.py
 
-It asks a question, prints only the verified answer, and re-checks the receipt.
+Compare two quarters and replay both receipts before printing the change.
 """
 
 from __future__ import annotations
 
 from crosscheck.client import Client
 
-QUESTION = "What was net revenue in Q3 for enterprise customers?"
+QUESTION = "How much did net revenue change from Q2 to Q3 for enterprise customers?"
 
 
 def main() -> int:
@@ -20,13 +20,18 @@ def main() -> int:
         result = cc.ask(QUESTION)
         print("run:    ", result.run_id)
         print("status: ", result.status)
-        if result.answer is None:
-            print("escalated - no answer is published")
+        comparison = result.comparison
+        if comparison is None:
+            print(result.escalation or result.failure or "No comparison published")
             return 2
-        print("answer: ", result.answer["display"], f"({result.answer['attempts']} attempts)")
-        checks = cc.verify(result.run_id)
-        print("receipt:", result.receipt_hash[:16], "verified" if checks["ok"] else "INVALID")
-        return 0 if checks["ok"] else 1
+        receipts = [cc.receipt(part["run_id"]) for part in comparison["parts"]]
+        checks = cc.verify_many(receipts)
+        print(f"receipts: {checks['verified']}/{checks['count']} verified")
+        if not checks["ok"]:
+            return 1
+        start, end = comparison["labels"]
+        print(f"{start} to {end}: ${comparison['delta']:,.2f}")
+        return 0
 
 
 if __name__ == "__main__":

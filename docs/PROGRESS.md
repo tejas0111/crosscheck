@@ -5308,6 +5308,25 @@ every skill used.
   400; user-only steps remain public repo, hosted video, model API key,
   durable hosting, Devpost submit.
 
+## Loop 359 - SDK parity; panel round 112 sponsor result
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 112 complete:** sponsor **9 / 8 / 8 / 8 = 8.35** (~82nd
+  percentile); veteran **8.84** (top 4–8%); skeptic **8.45**. Panel mean
+  **8.55**. Common flaws unchanged (same-author semantics, offline demo/no
+  model key, shared workspace/no tenant storage, no cloud DW connectors).
+- **SDK upgrade (astra):** `RunResult` now carries `comparison`, `ranking`,
+  `series`, `escalation`, `failure`, `assurance`, `model_mode`, `parts`;
+  added `Client.whoami()`, `detail(run_id)`, stateless
+  `verify_receipt(dict | list)` and `verify_many(list)`; polling handles
+  multi-part terminal status; upload content type corrected for Parquet;
+  docs/sdk.md and examples/sdk_quickstart.py updated; SDK tests 7 passed.
+- **Evidence:** 802 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  33/33 refs resolve + PENDING 5.
+- **Next cycle target:** continue to deadline/STOP; next checkpoint 9 at cycle
+  400; user-only steps remain public repo, hosted video, model API key,
+  durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
