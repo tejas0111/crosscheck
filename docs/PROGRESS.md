@@ -5034,6 +5034,22 @@ every skill used.
   panel; user-only steps remain public repo, hosted video, model API key,
   Devpost submit.
 
+## Loops 329-330 - stateless POST /api/verify
+
+- **STOP check:** no STOP file; the loop continues.
+- **Upgrade (astra):** `POST /api/verify` verifies one receipt or an array
+  (`{"receipt": ...}` / `{"receipts": [...]}`) without an existing run or run
+  database: looks up the dataset by sealed `dataset_sha256`, re-executes both
+  methods and the rejected attempt with key/definitions/reconciliation/oracle
+  settings, uses isolated DuckDB/Postgres sandbox when configured, and returns
+  `{ok, count, verified, receipts:[{receipt_hash, run_id, ok, checks, assurance,
+  model_mode}]}`. Unknown dataset yields a failed `dataset` check (HTTP 200),
+  invalid shapes 422. Reader/analyst tokens may call it.
+- **Evidence:** 763 tests (9 new endpoint tests + RBAC matrix); verify.sh 6/6
+  PASS; mutate check 133/133; docs/DEPLOYMENT.md + README updated.
+- **Next cycle target:** checkpoint 8 at cycle 350; next 3-judge panel; user-only
+  steps remain public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

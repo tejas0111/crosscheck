@@ -41,7 +41,10 @@ from .schemas import (
     RunCreatedOut,
     RunDetailOut,
     RunRecordOut,
+    VerifyBatchIn,
+    VerifyBatchOut,
     VerifyOut,
+    VerifyReceiptIn,
 )
 
 # Declared on routes so the OpenAPI contract covers failures, not just successes.
@@ -529,6 +532,66 @@ def create_app(
             raise HTTPException(status_code=404, detail="no adjudicated dispute in this run")
         return row
 
+    def _verify_checks(
+        receipt: Receipt, dataset: Dataset, log: EventStore | None = None
+    ) -> list[Check]:
+        sql_sandbox = None
+        if settings.postgres_dsn:
+            sql_sandbox = settings.postgres_backend()
+        elif settings.duckdb_path:
+            from ..duckdb_backend import DuckDBBackend
+
+            sql_sandbox = DuckDBBackend(
+                settings.duckdb_path,
+                row_limit=settings.sql_row_limit,
+                time_limit_s=settings.sql_time_limit_s,
+            )
+        try:
+            return verify_receipt(
+                receipt, dataset, key=settings.receipt_key,
+                sql_sandbox=sql_sandbox, events=log,
+                approved_definitions=settings.approved_definition_set() or None,
+                reconciliation=settings.reconciliation_totals() or None,
+                oracle=settings.load_oracle(),
+                oracle_db=settings.load_oracle_db(),
+                require_oracle=settings.require_oracle,
+            )
+        finally:
+            if sql_sandbox is not None:
+                sql_sandbox.close()
+
+    def _verification_result(checks: list[Check]) -> dict[str, Any]:
+        return {
+            "ok": all(c.ok for c in checks),
+            "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks],
+        }
+
+    @app.post("/api/verify", response_model=VerifyBatchOut)
+    def verify_portable(request: VerifyReceiptIn | VerifyBatchIn) -> dict[str, Any]:
+        """Replay submitted receipts without consulting a stored run or event log."""
+        receipts = [request.receipt] if isinstance(request, VerifyReceiptIn) else request.receipts
+        datasets = {info.sha256: info.name for info in warehouse.list()}
+        results = []
+        for receipt in receipts:
+            try:
+                dataset = warehouse.get(datasets.get(receipt.dataset_sha256, receipt.dataset))
+            except DatasetError as exc:
+                checks = [Check("dataset", False, str(exc))]
+            else:
+                checks = _verify_checks(receipt, dataset)
+            results.append({
+                "receipt_hash": receipt.receipt_hash,
+                "run_id": receipt.run_id,
+                "assurance": receipt.assurance,
+                "model_mode": receipt.model_mode,
+                **_verification_result(checks),
+            })
+        verified = sum(result["ok"] for result in results)
+        return {
+            "ok": verified == len(results), "count": len(results),
+            "verified": verified, "receipts": results,
+        }
+
     @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut, responses=NOT_FOUND)
     def verify(run_id: str) -> dict[str, Any]:
         receipt = runs.get_receipt(run_id)
@@ -547,30 +610,7 @@ def create_app(
             snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
             if snapshot is not None:
                 dataset = snapshot
-        sql_sandbox = None
-        if settings.postgres_dsn:
-            sql_sandbox = settings.postgres_backend()
-        elif settings.duckdb_path:
-            from ..duckdb_backend import DuckDBBackend
-
-            sql_sandbox = DuckDBBackend(
-                settings.duckdb_path,
-                row_limit=settings.sql_row_limit,
-                time_limit_s=settings.sql_time_limit_s,
-            )
-        try:
-            checks = verify_receipt(
-                receipt, dataset, key=settings.receipt_key,
-                sql_sandbox=sql_sandbox, events=events,
-                approved_definitions=settings.approved_definition_set() or None,
-                reconciliation=settings.reconciliation_totals() or None,
-                oracle=settings.load_oracle(),
-                oracle_db=settings.load_oracle_db(),
-                require_oracle=settings.require_oracle,
-            )
-        finally:
-            if sql_sandbox is not None:
-                sql_sandbox.close()
+        checks = _verify_checks(receipt, dataset, events)
         # The receipt's event digest ties it to this run's log, not just to the data.
         expected = sha256_text(
             "".join(e.hash for e in substantive_events(events.read(run_id)))
@@ -582,10 +622,7 @@ def create_app(
                 f"expected {receipt.events_hash[:16]}..., got {expected[:16]}...",
             )
         )
-        return {
-            "ok": all(c.ok for c in checks),
-            "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks],
-        }
+        return _verification_result(checks)
 
     if (web / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=web / "assets"), name="assets")

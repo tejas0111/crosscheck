@@ -108,6 +108,28 @@ class VerifyOut(BaseModel):
     checks: list[CheckOut]
 
 
+class VerifyReceiptIn(BaseModel, extra="forbid"):
+    receipt: Receipt
+
+
+class VerifyBatchIn(BaseModel, extra="forbid"):
+    receipts: list[Receipt] = Field(min_length=1)
+
+
+class VerifyReceiptOut(VerifyOut):
+    receipt_hash: str
+    run_id: str
+    assurance: str
+    model_mode: str
+
+
+class VerifyBatchOut(BaseModel):
+    ok: bool
+    count: int
+    verified: int
+    receipts: list[VerifyReceiptOut]
+
+
 class ResumeOut(BaseModel):
     run_id: str
     status: str
@@ -129,5 +151,9 @@ __all__ = [
     "RunCreatedOut",
     "RunDetailOut",
     "RunRecordOut",
+    "VerifyBatchIn",
+    "VerifyBatchOut",
     "VerifyOut",
+    "VerifyReceiptIn",
+    "VerifyReceiptOut",
 ]

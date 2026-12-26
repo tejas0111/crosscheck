@@ -139,7 +139,7 @@ def _permitted(role: str, method: str, path: str) -> bool:
         return True
     if method != "POST":
         return False
-    if re.fullmatch(r"/api/runs/[^/]+/verify", path):
+    if path == "/api/verify" or re.fullmatch(r"/api/runs/[^/]+/verify", path):
         return True
     return role == "analyst" and (
         path == "/api/runs" or re.fullmatch(r"/api/runs/[^/]+/resume", path) is not None
@@ -225,11 +225,7 @@ class GovernanceMiddleware(BaseHTTPMiddleware):
                 elif self.read_token and hmac.compare_digest(supplied, self.read_token):
                     # A read-only role may read runs/receipts and verify receipts,
                     # but cannot start runs, resume, or mutate datasets.
-                    read_only_ok = method == "GET" or (
-                        method == "POST"
-                        and path.startswith("/api/runs/")
-                        and path.endswith("/verify")
-                    )
+                    read_only_ok = _permitted("reader", method, path)
                     if not read_only_ok:
                         return self._finish(
                             JSONResponse({"detail": "read-only token"}, status_code=403),

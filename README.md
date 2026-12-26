@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 754](https://img.shields.io/badge/tests-754%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 763](https://img.shields.io/badge/tests-763%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -219,6 +219,12 @@ flowchart LR
   failed model aborts the run with no answer. Setting `CROSSCHECK_MODEL_FALLBACK=policy`
   opts into an explicit offline-policy fallback, recorded as `model_mode=online-fallback`
   in the sealed receipt so it never pretends a model answered.
+- **Stateless verification**: `POST /api/verify` accepts one receipt or an array and
+  returns per-receipt checks without needing the run database (parity with
+  `crosscheck verify --json` and MCP `verify_receipt`).
+- **Roles and identity**: `CROSSCHECK_TOKENS="label:role:token,..."` adds named
+  `admin` / `analyst` / `reader` principals; each API run records its `actor` in
+  `run.created`, and `GET /api/whoami` reports the caller.
 - **Operability**: request ids and timing headers on every response, security headers and
   a strict CSP, per-client rate limiting on mutations, optional bearer auth, and
   Prometheus/JSON metrics at `/api/metrics` and `/api/stats`.
@@ -305,7 +311,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **754 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-25;
+- **763 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-25;
   model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.

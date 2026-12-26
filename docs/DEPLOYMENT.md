@@ -84,6 +84,10 @@ overrides `CROSSCHECK_API_TOKEN` and `CROSSCHECK_READ_TOKEN`. `GET /api/whoami`
 returns the authenticated label and role. `run.created` records the label as `actor`;
 direct runs use `CROSSCHECK_ACTOR` when set.
 
+| Receipt verification API | Request and behavior |
+| --- | --- |
+| `POST /api/verify` | Send `{"receipt": ...}` or a nonempty `{"receipts": [...]}`. Readers and higher roles receive per-receipt checks and totals without a stored run or event log. |
+
 ## Persistence and backup
 
 `POST /api/datasets` accepts CSV and Parquet (`.parquet` or `.pq`) together, one
