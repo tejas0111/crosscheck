@@ -5475,6 +5475,28 @@ every skill used.
   user-only steps remain public repo, hosted video, model API key, durable
   hosting, Devpost submit.
 
+## Loops 369-370 - panel round 115 complete; live browser acceptance; bare-receipt API
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 115 complete:** iceman sponsor **8 / 7 / 6 / 8 = 7.25**
+  (~80–88th percentile); panel mean **7.25** (7.25 / 7.10 / 7.40). Sponsor
+  independently reproduced ticket/trend/comparison/ranking/verify-all/POST
+  verify/online-demo flows with no product-output defect.
+- **Live browser acceptance (astra, headless Chromium against public URL,
+  HEAD `ac67457`):** all PASS — entity comparison displayed
+  `Verified comparison: enterprise 3.72% → smb 4.59% (change +0.87 pp,
+  +23.30%)`; single refund rate `#r-answer` exactly `3.72%` (no `$`); replay
+  matches; mobile `/`, `/console`, `/runs`, `/guide` all scrollWidth 390 with
+  zero console/page errors; screenshots in `/tmp/opencode/browser-qa/`.
+- **API ergonomics:** `POST /api/verify` now accepts a bare receipt JSON body
+  in addition to `{"receipt": ...}` and `{"receipts": [...]}` (model validator
+  before validation); regression test added.
+- **Evidence:** 841 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  33/33 refs + PENDING 5.
+- **Next cycle target:** continue to deadline/STOP; checkpoint 9 at cycle 400;
+  user-only steps remain public repo, hosted video, model API key, durable
+  hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

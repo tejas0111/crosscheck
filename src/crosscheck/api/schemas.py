@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from ..models import Event, FinalAnswer, Receipt
 
@@ -110,6 +110,19 @@ class VerifyOut(BaseModel):
 
 class VerifyReceiptIn(BaseModel, extra="forbid"):
     receipt: Receipt
+
+    @model_validator(mode="before")
+    @classmethod
+    def _wrap_raw_receipt(cls, value: Any) -> Any:
+        """Accept a bare receipt body as well as {"receipt": ...}."""
+        if (
+            isinstance(value, dict)
+            and "receipt" not in value
+            and "receipts" not in value
+            and "run_id" in value
+        ):
+            return {"receipt": value}
+        return value
 
 
 class VerifyBatchIn(BaseModel, extra="forbid"):

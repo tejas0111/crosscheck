@@ -94,3 +94,10 @@ def test_read_only_verification(client, receipts):
     assert client.post("/api/verify", json=payload).status_code == 401
     response = client.post("/api/verify", json=payload, headers={"Authorization": "Bearer test"})
     assert response.status_code == 200 and response.json()["ok"] is True
+
+
+def test_post_api_verify_accepts_bare_receipt_body(client, receipts):
+    response = client.post("/api/verify", json=receipts[0])
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["ok"] is True and body["count"] == 1 and body["verified"] == 1
