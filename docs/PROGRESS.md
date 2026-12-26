@@ -5273,6 +5273,27 @@ every skill used.
   at cycle 400; user-only steps remain public repo, hosted video, model API
   key, durable hosting, Devpost submit.
 
+## Loops 356-357 - panel round 112; JSON receipts carry derived summaries
+
+- **STOP check:** no STOP file; the loop continues past checkpoint 8.
+- **Panel round 112** (free router, `e711f48`):
+  - veteran **8.8 / 8.8 / 8.7 / 9.2 = 8.84** (top 4–8%, rank ~50–100); verify.sh
+    6/6, receipt checks, online demo 31/31 checks.
+  - skeptic **9 / 8 / 9 / 7 = 8.45**; verified all question shapes, verify-all
+    11/11, fail-closed empty-DB verify; found D1/D3 claims did not reproduce
+    (Jan period correctly 2026-01-01..01-31; region ranking works). Real finding:
+    `run --json` arrays omitted comparison/series/ranking metadata.
+  - sponsor report pending at time of logging.
+- **Fix:** `crosscheck run --json` keeps its receipts array shape but attaches a
+  `derived` object (`ranking` / `comparison` / `series` payloads from the sealed
+  `*.computed` events) to each receipt when present; single receipts unchanged;
+  verification ignores this non-sealed metadata and still validates every receipt.
+  Tests: `tests/test_cli_json_derived.py` (4 tests incl. verify round-trip).
+- **Evidence:** 797 tests; verify.sh 6/6 PASS; mutate check 133/133; audit 33/33.
+- **Next cycle target:** continue to deadline/STOP; next checkpoint 9 at cycle
+  400; user-only steps remain public repo, hosted video, model API key,
+  durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

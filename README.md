@@ -110,6 +110,8 @@ crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > r
 crosscheck verify receipt.json --dataset data/demo
 crosscheck run "Compare net revenue for enterprise and smb in Q3" --json > multi-receipts.json
 crosscheck verify multi-receipts.json --json   # scriptable result for a receipt or an array
+# multi-part run --json keeps the receipts array and attaches sealed summaries as
+# each receipt's "derived" (ranking / comparison / series), outside the receipt hash
 crosscheck verify-chain            # re-check every stored run's event hash chain
 crosscheck verify-all              # re-execute every stored receipt against its snapshot
 crosscheck benchmark --orders 5000 # measured SQLite vs DuckDB (add --postgres-dsn to include live Postgres)

@@ -93,6 +93,15 @@ def _run(args: argparse.Namespace) -> int:
         if not receipts:
             print(json.dumps({"status": outcomes[-1].status.value, "answer": None}, indent=2))
             return 1
+        # Sealed multi-part summary events are derived metadata (covered by the
+        # run's event chain, not by each receipt hash); attach them for JSON users.
+        derived: dict[str, object] = {}
+        for event in events.read(outcomes[0].run_id):
+            if event.type in {"ranking.computed", "comparison.computed", "series.computed"}:
+                derived[event.type.split(".", 1)[0]] = event.payload
+        if derived:
+            for receipt_dict in receipts:
+                receipt_dict["derived"] = derived
         print(json.dumps(receipts[0] if len(receipts) == 1 else receipts, indent=2))
         return 0
 
