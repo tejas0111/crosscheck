@@ -5885,7 +5885,12 @@ every skill used.
     certified the intersection (20 vs 91 actual), and "How many orders in
     July 2026 or Q4?" discarded Q4 (48 vs 212). Also confirmed full 921-style
     targeted tests and videos.
-  - beam pending at entry commit; panel mean recomputed when received.
+  - beam veteran **8 / 7 / 7 / 8.5 = 7.65**; confirmed live tamper lab, fanout,
+    ledger scene, video and code; found no crash; measured coverage **90%**
+    (564/5,891 missed) in a clone where optional Postgres/crypto tests skipped
+    (913 collected at that snapshot); rank top ~8-12%.
+  - Weighted mean **7.18** (6.65 / 7.25 / 7.65). README/submission now qualify
+    the 93% figure: optional extras + test DB present; plain installs ~90%.
 - **Critical fixes (tests first):**
   - `parse_filters` refuses any standalone `or` alternative with a clear
     "will not turn a union into an intersection" reason, before execution.

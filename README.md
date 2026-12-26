@@ -356,7 +356,9 @@ Point it at a different dataset and the `dataset` check fails before any number 
 ## Engineering quality
 
 - **921 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
-  5,897 statements, 387 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
+  5,897 statements, 387 missed; model gateway: 98%). This figure requires the optional
+  Postgres + signing extras and the local PostgreSQL test database; without optional
+  extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.

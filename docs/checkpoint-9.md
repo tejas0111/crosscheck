@@ -66,8 +66,8 @@
 ## Evidence
 
 - **Tests:** **921 collected**, all passing; **93% line coverage** (5,897 statements,
-  387 missed) measured 2026-12-26 after the verifier + ledger work (source unchanged
-  by the final fixture adjustment; only fixtures/docs/tests changed).
+  387 missed) measured 2026-12-26 with the optional Postgres + signing extras and local
+  PostgreSQL test DB present (a clone skipping optional tests measures ~90%).
 - **Gates:** `scripts/verify.sh` 6/6 (lint, mypy, pytest, protocol run, independent
   oracle fixture, MCP); `scripts/mutate.py --check` 133/133 apply and compile;
   `scripts/audit_submission.py` 35/35 references resolve + 5 publication placeholders
@@ -87,7 +87,9 @@
 
 - Round 111 8.19; 112 8.55; 113 7.32; 114 7.39; 115 7.25; 116 7.57; 117 7.20;
   118 7.10; 119 7.20; 120 6.87; 121 6.71; **122 7.48** after repositioning
-  (iceman 7.25, beam 7.25, astra 7.95).
+  (iceman 7.25, beam 7.25, astra 7.95); **123 7.18** (iceman 6.65, beam 7.65,
+  astra 7.25) after finding union/mixed-period semantic false accepts and the
+  unscoped-total disclosure, all fixed.
 - The post-112 dip reflects tougher adversarial judges finding real verified-wrong
   answers (multi-region drop, single-day year drop, thresholds/ids, SaaS invented
   statuses, empty-period zeros, relative-year wrong period, API cross-dataset DuckDB).
