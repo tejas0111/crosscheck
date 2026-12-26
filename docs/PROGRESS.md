@@ -6026,8 +6026,23 @@ every skill used.
     screenshot and film rebuilt (1 of 16 failed). Submission/checklist corrected to 79.8 s main cut, 66.7 s
     short cut, 22/22 sample vs 14/14 live receipt; banner says ready for human
     reviewer (never auto-submitted), YouTube/Vimeo upload is the remaining user step.
-- **Next:** full `scripts/verify.sh` + CI green on the new commit, verify Pages
-  live links/browser, refresh bundle, rerun panel if time; continue until deadline.
+- **Verified after fixes:** `bash scripts/verify.sh` → **ALL CHECKS PASSED (6)**
+  (ruff, mypy, full pytest, protocol run, independent oracle, MCP) on `d167ac7`
+  tree; GitHub Actions CI run for `d167ac7`: test (3.12) **success**, test (3.11)
+  **success**, docker **success** (mutation shards still running); Pages
+  deployment for `d167ac7` success and browser-checked at 390/1280 on `/`,
+  `/demo/`, `/verify/`, `/guide/` (0 overflow, 0 JS errors, replay populates
+  `$97,653.58`/`online · beam-contributor`, video readyState 4, new 79.8 s film
+  4,230,129 bytes live). Live service restarted on new code: `/api/health`
+  online beam-contributor; `run_31960e12fefa` verify 19/19 with
+  `provenance_checked: true`; stripped sample now fails `attempts`, faked
+  assurance fails `provenance.fields`. Console now labels receipts
+  `same-snapshot · no independent oracle`; web docs index fixed to 80-second
+  live-model demo. Bundle `/data/workspace/crosscheck.bundle` refreshed.
+- **Remaining user-only:** YouTube/Vimeo upload of the 79.8 s film (rules require
+  that host) and final Devpost submit click/reviewer sign-off. Continue improving
+  until deadline if time permits; next target: rerun 3-judge panel on the fixed
+  public build and close any remaining top flaw.
 
 ## Next
 
