@@ -42,6 +42,7 @@ from .schemas import (
     RunCreatedOut,
     RunDetailOut,
     RunRecordOut,
+    SealReceiptOut,
     VerifyBatchIn,
     VerifyBatchOut,
     VerifyOut,
@@ -235,6 +236,10 @@ def create_app(
     def runs_page() -> FileResponse:
         return FileResponse(web / "runs.html")
 
+    @app.get("/verify", include_in_schema=False)
+    def verify_page() -> FileResponse:
+        return FileResponse(web / "verify.html")
+
     @app.get("/robots.txt", include_in_schema=False)
     def robots(request: Request) -> PlainTextResponse:
         base = str(request.base_url).rstrip("/")
@@ -247,6 +252,7 @@ def create_app(
             "/",
             "/console",
             "/runs",
+            "/verify",
             "/guide",
             "/guide/getting-started",
             "/guide/concepts",
@@ -647,6 +653,15 @@ def create_app(
             "ok": verified == len(results), "count": len(results),
             "verified": verified, "receipts": results,
         }
+
+    @app.post("/api/receipts/seal", response_model=SealReceiptOut)
+    def seal_receipt(request: VerifyReceiptIn) -> dict[str, Any]:
+        """Recompute a receipt's checksum (for tamper demos, not a signature).
+
+        The seal is public checksum, not a secret; re-sealing lets the tamper lab
+        show that even a valid seal fails when evidence no longer re-executes.
+        """
+        return {"receipt": request.receipt.sealed().model_dump(mode="json")}
 
     @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut, responses=NOT_FOUND)
     def verify(run_id: str, request: Request) -> dict[str, Any]:

@@ -30,6 +30,14 @@ Three things, together:
 - **A receipt that proves the correction** - verification re-executes rejected and
   accepted steps and checks that a dispute has a ruling with a critique.
 
+## 3a. How do I try to break it in 20 seconds?
+
+Open `/verify`. It loads a real sealed receipt and verifies it statelessly (22 checks).
+Edit the answer, step value or question; the tamper lab recomputes the seal (a public
+checksum, not a secret) and re-verifies. The seal passes, then re-execution fails the
+forged step or answer and names the failing check. Restore returns to verified. The same
+page accepts `/verify?run=<id>` from the runs table.
+
 ## 3b. What if I ask something it cannot verify?
 
 It refuses. A question that names no metric the dataset supports, or asks for an analysis
@@ -92,10 +100,21 @@ More tool pairs beyond SQL + recompute (HTTP vs fixtures, code vs differential t
 connectors, tenant isolation, and a trained adjudicator adapter from exported dispute data.
 `README.md` has the roadmap.
 
+## 10b. Both methods could share the same wrong definition. What then?
+
+Set `CROSSCHECK_RECONCILIATION` to certified ledger/GL totals and even unanimous agreement
+is blocked when the control disagrees. Scene two in `docs/SCENARIOS.md` shows it: SQL and
+recompute both get $107,655.67 for Q3 midmarket revenue, the labelled synthetic control
+total is $106,200.00, and the run escalates with no receipt. The control total in the demo
+is a fixture, clearly labelled - not a real ledger. Without an operator-supplied control,
+the same-author limitation remains and is stated in README.
+
 ## 11. Why should I believe the "independent" method is independent?
 
 For the revenue demo, the analyst runs SQL and the verifier groups raw rows per
 order in Python. On randomized challenge copies, DuckDB (the default) or optional
 PostgreSQL can compute both the query and a separately implemented reference value
 for built-in metrics. Independence is about the method: the same author wrote both,
-and both can agree on a wrong business definition.
+and both can agree on a wrong business definition. That is why an operator-supplied
+oracle / reconciliation control can veto unanimous agreement (scene two), and why the
+limitation stays stated in the README.

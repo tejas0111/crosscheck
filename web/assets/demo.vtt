@@ -1,101 +1,109 @@
 WEBVTT
 
 1
-00:00:00.150 --> 00:00:03.991
-One analyst, one wrong number, and a receipt that says whether
+00:00:00.150 --> 00:00:02.635
+This number is going into a board deck.
 
 2
-00:00:04.071 --> 00:00:04.750
-to trust it.
+00:00:02.715 --> 00:00:06.319
+It is wrong by eighteen thousand and sixty-nine dollars.
 
 3
-00:00:05.180 --> 00:00:08.000
-An analyst asks for Q3 enterprise revenue.
+00:00:06.399 --> 00:00:07.700
+Crosscheck caught it.
 
 4
-00:00:08.080 --> 00:00:12.558
-The query joins orders, items and refunds, and reports one hundred
+00:00:08.130 --> 00:00:10.876
+An analyst asks for Q3 enterprise revenue.
 
 5
-00:00:12.638 --> 00:00:16.080
-fifteen thousand, seven hundred twenty-two dollars.
+00:00:10.956 --> 00:00:15.249
+The query joins orders, items and refunds and reports one hundred
 
 6
-00:00:16.510 --> 00:00:20.930
-A verifier re-derives the same number a different way: raw rows,
+00:00:15.329 --> 00:00:18.680
+fifteen thousand, seven hundred twenty-two dollars.
 
 7
-00:00:21.010 --> 00:00:22.899
-grouped per order, no joins.
+00:00:19.110 --> 00:00:23.522
+A verifier re-derives the same number a different way: raw rows,
 
 8
-00:00:22.979 --> 00:00:26.766
-It gets ninety-seven thousand, six hundred fifty-three.
+00:00:23.602 --> 00:00:25.487
+grouped per order, no joins.
 
 9
-00:00:26.846 --> 00:00:27.610
-Not close.
+00:00:25.567 --> 00:00:29.348
+It gets ninety-seven thousand, six hundred fifty-three.
 
 10
-00:00:28.040 --> 00:00:32.750
-The adjudicator reads both artifacts and explains the gap: every refund
+00:00:29.428 --> 00:00:30.190
+Not close.
 
 11
-00:00:32.830 --> 00:00:34.504
-duplicated every item row.
+00:00:30.620 --> 00:00:35.325
+The adjudicator reads both artifacts and explains the gap: every refund
 
 12
-00:00:34.584 --> 00:00:37.810
-It names the culprit and asks for a targeted fix.
+00:00:35.405 --> 00:00:37.078
+duplicated every item row.
 
 13
-00:00:38.240 --> 00:00:41.369
-The analyst retries with a pre-aggregated query.
+00:00:37.158 --> 00:00:40.380
+It names the culprit and asks for a targeted fix.
 
 14
-00:00:41.449 --> 00:00:45.180
-Both methods now agree, and only now is the number shown.
+00:00:40.810 --> 00:00:43.930
+The analyst retries with a pre-aggregated query.
 
 15
-00:00:45.610 --> 00:00:49.456
-The answer ships with a receipt: both methods, both hashes, the
+00:00:44.010 --> 00:00:47.730
+Both methods now agree, and only now is the number shown.
 
 16
-00:00:49.536 --> 00:00:51.450
-rejected attempt and the ruling.
+00:00:48.160 --> 00:00:52.404
+The answer ships with a receipt: both methods, both hashes, the
 
 17
-00:00:51.880 --> 00:00:55.891
-Run verify and the receipt re-executes the math, including the wrong
+00:00:52.484 --> 00:00:54.600
+rejected attempt and the ruling.
 
 18
-00:00:55.971 --> 00:00:56.613
-attempt.
+00:00:55.030 --> 00:00:56.360
+Then the harder case.
 
 19
-00:00:56.693 --> 00:00:59.380
-The correction is checkable, not just claimed.
+00:00:56.440 --> 00:01:01.193
+Both methods agree on one hundred seven thousand, six hundred fifty-five
 
 20
-00:00:59.810 --> 00:01:03.996
-The same rule covers inflated sums, double-counted rows, an average that
+00:01:01.273 --> 00:01:03.408
+dollars for Q3 midmarket revenue.
 
 21
-00:01:04.076 --> 00:01:07.669
-inherits both, and a subscription history summed as if it were
+00:01:03.488 --> 00:01:08.510
+A certified ledger total disagrees, so Crosscheck blocks publication anyway.
 
 22
-00:01:07.749 --> 00:01:08.380
-current.
+00:01:08.940 --> 00:01:12.513
+Or try to forge the receipt: edit the answer, recompute the
 
 23
-00:01:08.810 --> 00:01:09.726
-Crosscheck.
+00:01:12.593 --> 00:01:13.813
+seal, and re-seal it.
 
 24
-00:01:09.806 --> 00:01:11.634
-Don't trust the agents.
+00:01:13.893 --> 00:01:17.590
+Re-execution catches the forgery and names the failing check.
 
 25
-00:01:11.714 --> 00:01:13.210
+00:01:18.020 --> 00:01:18.942
+Crosscheck.
+
+26
+00:01:19.022 --> 00:01:20.863
+Don't trust the agents.
+
+27
+00:01:20.943 --> 00:01:22.450
 Trust the protocol.

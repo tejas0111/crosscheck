@@ -61,3 +61,24 @@ chat interface or the agent names.
 Strong at levels 1 and 2, partially at level 3. The panels' remaining objections -
 a real model in the demo, semantic independence of the second method, and the
 unpublished links - are exactly the gaps between level 2 and level 3.
+
+
+## Update 2026-12-26 - the real Zyrelyx field
+
+A fresh search of the Zyrelyx field found a crowded set of multi-agent orchestration
+entries (RelayForge, AegisSwarm, VeriFlow, SARATHI, QuotaMesh, Sentinel) and direct
+verification rivals (MintLens, a citation-verified compliance agent, Mailtrail). One
+project, **AegisMesh**, even demonstrates the same SQL join fan-out on orders, items and
+refunds. The edge is therefore not "we have a verify button":
+
+- **Re-execution, not a badge:** the receipt re-executes both methods (including the
+  rejected attempt) against the dataset hash; anyone can try to forge it at `/verify`.
+- **Agreement is not truth:** scene two blocks publication even when both methods agree,
+  because an operator-supplied ledger control disagrees. This answers the same-author
+  blind-spot objection with a runnable demonstration.
+- **The judge can touch all three in ten seconds each** (`docs/SCENARIOS.md`).
+
+See [`docs/research/zyrelyx-rivals-2026.md`](research/zyrelyx-rivals-2026.md) and
+[`docs/research/zyrelyx-rivals-deep.md`](research/zyrelyx-rivals-deep.md) for evidence
+and access limits (Devpost gallery was Cloudflare-blocked; entries came from indexed
+snippets and public repositories).

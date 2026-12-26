@@ -1,0 +1,14 @@
+{
+  "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a": [
+    {
+      "metric": "revenue",
+      "filters": {
+        "segment": "midmarket",
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      },
+      "expected": 106200.0,
+      "note": "Synthetic control total for the second live scene; not a real ledger."
+    }
+  ]
+}

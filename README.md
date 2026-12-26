@@ -1,19 +1,22 @@
 # Crosscheck
 
-**Proof-carrying answers from a multi-agent protocol.**
+**The verification layer your analytics agent calls.**
 
-Ask your data a question. Get an answer with a receipt. If the agents disagree, the
-disagreement is adjudicated before you ever see a number.
+A number is published only after a second agent re-derives it by a different method -
+and every answer ships with a receipt anyone can re-run, including the wrong attempt it
+caught. Ask your data a question, or let another agent ask it; if the methods disagree,
+the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 884](https://img.shields.io/badge/tests-884%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 910](https://img.shields.io/badge/tests-910%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)
 
-**[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (runs while the review sandbox is up) ·
+**[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** ·
+**[Try to forge a receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify)** (runs while the review sandbox is up) ·
 **[Docs](web/docs/index.html)** · **[demo](docs/demo/crosscheck-demo.mp4)** ·
 **[Architecture](docs/ARCHITECTURE.md)** · **[Technical walkthrough](docs/demo/crosscheck-walkthrough.mp4)** ([captions](docs/demo/crosscheck-walkthrough.srt)) · **[Judge pack](docs/JUDGE_PACK.md)**
 
@@ -29,6 +32,24 @@ This is not a niche worry. In Devpost's 2026 developer data, the top blockers fo
 building with AI are API cost (43%), **reasoning errors (40%)** and **unpredictable
 outputs (32%)** - two of the top three are trust in what the model produced. A number you
 cannot defend is a liability, not a deliverable.
+
+## Try to forge a receipt (20 seconds)
+
+![Tamper lab](docs/screenshots/verifier-verified.png)
+
+Open [`/verify`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify). It loads a
+real sealed receipt and verifies it statelessly. Press **Edit the answer (+$1)**: the page
+recomputes the seal (a checksum everyone can compute), then re-executes the SQL and the
+independent recompute against the dataset hash. The seal passes; `answer` fails:
+`97,654.58 vs evidence 97,653.58`. **Restore the real receipt** returns to 22/22 checks.
+
+## Who pays
+
+An analytics or finance team preparing a board-level or audited report that must defend a
+number. The user is the analyst on the hook for the number; the buyer is the data or
+analytics lead. Crosscheck is sold as a per-verified-answer verification layer behind the
+analytics agent they already use (API, SDK, MCP), not as a replacement BI suite - see
+[`submission/BUSINESS_CASE.md`](submission/BUSINESS_CASE.md).
 
 ## What Crosscheck does
 
@@ -98,8 +119,15 @@ Or without Docker:
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python -e ".[dev]"
-.venv/bin/crosscheck serve --port 8000
+CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
+CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
+  .venv/bin/crosscheck serve --port 8000
 ```
+
+The two demo configs turn on the custom `tickets-demo` metrics and the synthetic ledger
+control total used by scene two; without them the API still serves the base packs. See
+[`docs/SCENARIOS.md`](docs/SCENARIOS.md) for the commands and expected outputs of all
+three scenes.
 
 Try it from the terminal too:
 
@@ -325,8 +353,8 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **884 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
-  5,830 statements, 383 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
+- **910 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
+  5,888 statements, 388 missed; model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -441,6 +469,7 @@ submission/         the Devpost write-up draft
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the demo script, beat by beat
 - [`docs/challenge-brief.md`](docs/challenge-brief.md) - the hackathon rules, quoted
 - [`docs/adr/`](docs/adr) - architecture decision records
+- [`docs/SCENARIOS.md`](docs/SCENARIOS.md) - three ten-second proofs: fan-out caught, agreement blocked by a ledger, tamper lab
 - [`docs/FAQ.md`](docs/FAQ.md) - the questions a judge would ask, answered
 - [`docs/REPRODUCE.md`](docs/REPRODUCE.md) - how to reproduce every number
 - [`docs/BENCHMARK.md`](docs/BENCHMARK.md) - measured latency and throughput

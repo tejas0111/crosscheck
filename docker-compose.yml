@@ -7,6 +7,9 @@ services:
     environment:
       CROSSCHECK_DB: /data/crosscheck.db
       CROSSCHECK_DATASET: /app/data/demo
+      # Demo packs + the labelled synthetic ledger control total for scene two.
+      CROSSCHECK_METRIC_CONTRACTS: config/metrics.example.json
+      CROSSCHECK_RECONCILIATION: config/reconciliation.example.json
       # Optional: run verification pushdown against a live PostgreSQL warehouse.
       # Start with `docker compose --profile postgres up` and load tables with
       # `python scripts/postgres_load.py --dsn postgresql://crosscheck:...`.

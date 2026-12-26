@@ -1,0 +1,67 @@
+# Three ten-second scenes
+
+Every figure below is computed at run time from the seed warehouse. The ledger control
+total in scene two is a **labelled synthetic fixture** in
+`config/reconciliation.example.json`; it is not a real customer's GL. The live review
+deployment and `docker compose up --build` load:
+`CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json` and
+`CROSSCHECK_RECONCILIATION=config/reconciliation.example.json`.
+
+## 1. Catch the fan-out (methods disagree -> verified retry)
+
+```bash
+crosscheck run "What was net revenue in Q3 for enterprise customers?" --dataset data/demo
+```
+
+- Analyst SQL joins `refunds` before aggregating and reports **$115,722.63** (150 joined
+  rows vs 131 item rows).
+- Independent per-order recompute gets **$97,653.58**.
+- Verdict: `DISPUTED`. The adjudicator names the join, the analyst retries, both methods
+  agree, and only then is the answer published with a receipt.
+
+The attack is real; the wrong query and the corrected one are both re-executed by
+`crosscheck verify`.
+
+## 2. Both methods agree, the ledger says no (unanimous agents are not truth)
+
+```bash
+CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
+  crosscheck run "What was net revenue in Q3 for midmarket customers?" --dataset data/demo
+```
+
+- SQL and recompute both agree on **$107,655.67**.
+- The operator-supplied certified control total is **$106,200.00** (synthetic fixture).
+- The run **escalates with no receipt**:
+  `the answer disagrees with an external certified reconciliation total (106,200.00)`.
+- The enterprise Q3 question above is unaffected and still verifies.
+
+This is the answer to the "same-author methods share a blind spot" objection: when a
+finance team supplies an independent GL/ledger control, even unanimous agreement cannot
+override it. Without an operator-supplied control the limit remains, and is stated in
+`README.md`.
+
+## 3. Forge the receipt (re-seal it; re-execution still rejects it)
+
+Open `/verify` on the live deployment (or `serve` locally). It loads
+`web/assets/sample-receipt.json`, a real sealed run, and verifies it statelessly:
+**22/22 checks passed**. Then:
+
+1. Press **Edit the answer (+$1)**. With **Re-seal after tampering** checked, the page
+   calls `POST /api/receipts/seal` to recompute the checksum (a checksum is public; it is
+   not a signature), then `POST /api/verify`.
+2. The verdict becomes **REJECTED** with `21/22 checks failed`: the `seal` check passes,
+   and `answer` fails with `answer 97,654.58 vs evidence 97,653.58`. Editing a step or the
+   question fails the re-executed step or `question.binds-metric` the same way.
+3. **Restore the real receipt** returns to verified. The same page accepts
+   `/verify?run=<run_id>` from the Runs table and can load the latest completed run.
+
+The verifier takes JSON and the dataset hash; it does not consult a stored run. The seal
+endpoint exists only so the lab can demonstrate the distinction between a checksum
+(something anyone can recompute) and re-execution against the dataset.
+
+## What is intentionally not here
+
+- No real customer ledger, pilot or payment is claimed. The GL control is synthetic and
+  labelled.
+- No hosted model key exists in this environment. The model path is implemented and
+  tested; the recorded demo and default runs use the labelled offline policy.

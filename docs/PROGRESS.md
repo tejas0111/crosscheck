@@ -5760,6 +5760,76 @@ every skill used.
   checkpoint 9 at cycle 400; user-only steps remain public repo, hosted video,
   model API key, durable hosting, Devpost submit.
 
+## Loops 387-394 - panel round 121 fixes; real-rival research; tamper lab, ledger scene, new positioning + film
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 121** (HEAD `7afcca1`):
+  - iceman sponsor **7 / 7 / 5.5 / 8 = 6.78**; targeted suites and live
+    endpoints confirmed; no functional defect in scoped checks; rank ~120-220.
+  - beam veteran **7 / 6 / 5 / 7 = 6.25**; found **empty period certified as
+    zero** (`What was order count in Q4 2025?` -> COMPLETED 0 orders; refund
+    rate 0.00%; empty-period ranking of `last year` gave all-zero ranking).
+  - astra skeptic **8 / 8 / 5 / 7 = 7.1**; verify.sh 6/6; found **relative
+    dates wrong**: `previous year` resolved to 2026 (not 2025), `Q3 of last
+    year` resolved to Q3 2026; also flagged "0 unverified numbers ever
+    rendered" claim and brief claiming verification re-executes the ruling.
+  - Weighted mean **6.71**.
+- **Fixes (commit `2e0552d`):** `_zero_population_exists` guard uses recompute
+  population evidence for builtins/MRR/custom metrics so empty periods and
+  rankings escalate with no receipt (legitimate Feb zero refund rate still
+  verifies). `_relative_period` handles previous year; relative years combine
+  with Q3/March; mixed relative + explicit periods are refused. Claim copy
+  corrected (`0 unverified answers ever published`; brief says the ruling's
+  presence + critique are checked, not re-executed). Tests: 902 -> later 910.
+- **Competitor research (user request; 2026-12-26):**
+  - Devpost gallery blocked by Cloudflare; GitHub search for the exact event
+    phrase found **207 repositories** (not a submission count; limits noted).
+  - Real rivals include **AegisMesh** (same orders/items/refunds fan-out demo),
+    **Counterfoil** (month-end reconciliation with recorded local 4B model
+    evaluation), **Ledgerline/LedgerGuard**, **Breakwater** (failed-before /
+    recovered-once), ProofRelay, ProofGrid, TraceForge, VeriFlow, RelayMesh,
+    and simple vertical entries (Fine Print, QC Lab Copilot, TwinOps).
+  - Why simple/rough wins: Agentware 2026 #1 Copyhold (narrow, simulated, won
+    on constrained authority/read-back) vs CI Coroner #15 (polished dashboard,
+    usefulness 3/5, judge could not see what AI added); OpenAI Build Week
+    winners constrained models at edges; DataHub Blackbox/Hindsight evidence
+    gates; Attest Fleet cautionary post-mortem (person, concrete result,
+    finished links, live task). Notes saved in `docs/research/zyrelyx-rivals-2026.md`
+    and `docs/research/zyrelyx-rivals-deep.md`.
+- **Judge-facing differentiators shipped:**
+  - **Tamper lab `/verify`**: stateless verifier page with raw-text receipt
+    preservation (float `.0` spellings), sample + latest/run loading, tamper
+    buttons (answer +$1, step, question, dataset, reset), re-seal via
+    `POST /api/receipts/seal`, and `POST /api/verify`. Live: 22/22 verified;
+    tamper answer + re-seal -> 21/22, seal passes, `answer` fails
+    (`97,654.58 vs evidence 97,653.58`); reset restores 22/22; 390px clean.
+    Nav/hero/runs link to it; `docs/screenshots/verifier-verified.png`.
+  - **Scene two - both methods agree, ledger says no**:
+    `config/reconciliation.example.json` (clearly labelled synthetic control
+    total 106,200.00 for Q3 midmarket revenue; both methods 107,655.67) blocks
+    publication with reason `...external certified reconciliation total
+    (106,200.00)` and no receipt, while enterprise Q3 still verifies. Console
+    chip + landing "Three ten-second proofs" section added; Dockerfile copies
+    config; compose sets contracts + reconciliation env.
+  - **Positioning rewrite:** title/hero "This number was wrong by $18,069.05."
+    and "verification layer your analytics agent calls"; "Who pays" section;
+    README/JUDGE_PACK/SUBMISSION/BUSINESS_CASE/FAQ/DIFFERENTIATION/
+    `docs/SCENARIOS.md` updated; internal tests/implementation claims remain
+    honest (offline policy, same-author, synthetic control, temporary URL).
+  - **Film re-cut:** hero cut **82.7 s** adds ledger-blocked console beat and
+    `/verify` tamper-lab reject beat, new hook card ("wrong by $18,069.05");
+    short cut **61.9 s**; captions/subtitles/transcripts regenerated and
+    remuxed; `web/assets/demo.mp4`/`demo.vtt` refreshed. ffprobe: 1920x1080,
+    h264/aac/mov_text; durations 82.73/61.93/126.93 s.
+- **Evidence:** **910 tests** pass; **93% coverage** (5,888 statements, 388
+  missed, measured 2026-12-26); mutation catalogue 133/133 apply/compile;
+  audit 34/34 refs + PENDING 5.
+- **Next cycle target:** full verify.sh 6/6, commit, refresh bundle/clone,
+  restart live and rebuild a curated live DB; write `docs/checkpoint-9.md`
+  (cycles 351-400); run a fresh round 122 on the new positioning; user-only
+  steps remain public repo, hosted video URL, model API key, durable hosting,
+  Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

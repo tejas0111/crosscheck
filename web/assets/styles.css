@@ -1372,3 +1372,101 @@ label.inline {
 .part-link:hover {
   text-decoration: underline;
 }
+
+/* ---------- receipt verifier / tamper lab ---------- */
+.verify-page {
+  padding: clamp(28px, 4vw, 48px) 0 96px;
+}
+.verify-head {
+  margin-bottom: 24px;
+}
+.verify-grid {
+  align-items: start;
+}
+#v-json {
+  width: 100%;
+  min-height: 430px;
+  box-sizing: border-box;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  border-radius: 1px;
+  padding: 12px;
+  resize: vertical;
+  tab-size: 2;
+}
+#v-json:focus {
+  outline: 2px solid var(--stamp);
+  outline-offset: 1px;
+}
+.verify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.verify-reseal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.verify-reseal input {
+  accent-color: var(--ink);
+}
+.v-verdict {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.v-check {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--rule);
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.v-check:last-child {
+  border-bottom: 0;
+}
+.v-check.ok strong {
+  color: var(--verdict);
+}
+.v-check.bad {
+  color: var(--dispute);
+}
+.v-check code {
+  background: transparent;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+.v-check span {
+  color: var(--ink-2);
+}
+.v-check.bad span {
+  color: var(--dispute);
+}
+.v-explainer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.v-explainer .problem-list {
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  #v-json {
+    min-height: 320px;
+  }
+}

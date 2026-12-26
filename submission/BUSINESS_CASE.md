@@ -23,6 +23,14 @@ and, for disputes, the ruling and rejected attempt. Anyone with the matching dat
 and metric definition can re-run it. It is useful on its own
 (one disputed number), and it is the shape an audit trail needs.
 
+## Who pays
+
+An analytics or finance team - the data/analytics lead owns the budget - preparing a
+board-level or audited report that must defend a number. The analyst is the daily user.
+The commercial unit is a **verified answer**, priced like the consumption meters the
+market already accepts (ThoughtSpot credits, Snowflake credits), with the open-source
+core free.
+
 ## How it is sold
 
 1. **Open-source core** (Apache-2.0) - judged, embedded, extended with
@@ -50,7 +58,7 @@ reporting cycle, and at least one dispute it would have missed is caught.
 
 ## Evidence we have, and do not
 
-- **Have:** a working protocol, 884 tests collected, a temporary review deployment,
+- **Have:** a working protocol, 910 tests collected, a temporary review deployment,
   zero false accepts on 400 plan-built runs, MCP and Python SDK integrations,
   DuckDB by default and an optional live PostgreSQL connector.
 - **Do not have:** a customer, a pilot, a price anyone paid, a hosted-model demo,

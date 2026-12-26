@@ -74,3 +74,30 @@ def test_matching_reconciliation_seals_a_verifiable_receipt(tmp_path):
     assert any(
         c.name == "reconciliation.external" and not c.ok for c in checks
     )
+
+
+def test_shipped_ledger_scenario_blocks_midmarket_but_not_enterprise():
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "config" / "reconciliation.example.json"
+    settings = Settings(reconciliation_path=str(path))
+    mid_events, mid_runs = EventStore(), RunStore()
+    mid = Orchestrator(settings, mid_events, mid_runs).start(
+        "What was net revenue in Q3 for midmarket customers?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    assert mid.status is RunStatus.ESCALATED
+    assert mid.answer is None and mid_runs.get_receipt(mid.run_id) is None
+    assert any(
+        e.type == "run.escalated" and "reconciliation" in str(e.payload)
+        for e in mid_events.read(mid.run_id)
+    )
+    ent = Orchestrator(settings, EventStore(), RunStore()).start(
+        QUESTION, demo_dataset(), pace_ms=0
+    )
+    assert ent.status is RunStatus.COMPLETED and ent.receipt is not None
+    checks = verify_receipt(
+        ent.receipt, demo_dataset(), reconciliation=load_reconciliation(str(path))
+    )
+    assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]

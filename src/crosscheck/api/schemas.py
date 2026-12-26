@@ -143,6 +143,10 @@ class VerifyBatchOut(BaseModel):
     receipts: list[VerifyReceiptOut]
 
 
+class SealReceiptOut(BaseModel):
+    receipt: Receipt
+
+
 class ResumeOut(BaseModel):
     run_id: str
     status: str
@@ -164,6 +168,7 @@ __all__ = [
     "RunCreatedOut",
     "RunDetailOut",
     "RunRecordOut",
+    "SealReceiptOut",
     "VerifyBatchIn",
     "VerifyBatchOut",
     "VerifyOut",

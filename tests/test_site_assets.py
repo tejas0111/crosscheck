@@ -98,6 +98,7 @@ PAGES = [
     "web/index.html",
     "web/console.html",
     "web/runs.html",
+    "web/verify.html",
     "web/404.html",
     "web/docs/index.html",
     "web/docs/getting-started.html",
@@ -288,3 +289,18 @@ def test_readme_relative_links_resolve():
         ):
             missing.append(target)
     assert missing == []
+
+
+def test_landing_scenes_and_console_ledger_chip_are_wired():
+    index = (ROOT / "web/index.html").read_text()
+    assert 'id="scenes"' in index
+    assert "Both methods agree. The ledger says no." in index
+    assert "/verify" in index
+    console = (ROOT / "web/console.html").read_text()
+    assert "ledger control" in console
+    assert "What was net revenue in Q3 for midmarket customers?" in console
+    compose = (ROOT / "docker-compose.yml").read_text()
+    assert "CROSSCHECK_RECONCILIATION: config/reconciliation.example.json" in compose
+    assert "CROSSCHECK_METRIC_CONTRACTS: config/metrics.example.json" in compose
+    dockerfile = (ROOT / "Dockerfile").read_text()
+    assert "COPY config ./config" in dockerfile

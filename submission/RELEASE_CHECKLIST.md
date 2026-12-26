@@ -28,7 +28,7 @@ GitHub repo field in the Devpost form) with the public URL.
 
 ## 2. Host the demo video
 
-Upload `docs/demo/crosscheck-demo.mp4` (73.5 s main cut) and optionally
+Upload `docs/demo/crosscheck-demo.mp4` (82.7 s main cut) and optionally
 `docs/demo/crosscheck-walkthrough.mp4` (126.9 s technical walkthrough) to
 YouTube or Vimeo as Public or Unlisted, then paste the main URL into
 `submission/SUBMISSION.md` and the Devpost Video URL field. Captions

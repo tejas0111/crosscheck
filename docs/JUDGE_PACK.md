@@ -4,13 +4,21 @@
 
 ## What it is
 
-**Crosscheck** is a multi-agent protocol for answers that can be checked. An analyst agent
+**Crosscheck** is the verification layer your analytics agent calls. An analyst agent
 proposes a number with the SQL that produced it; a verifier agent must re-derive the same
 number by a **different method**; if they disagree, an adjudicator rules on the artifacts
 and the analyst retries - or the run escalates and publishes nothing. Accepted answers ship
 with a sealed, re-runnable receipt.
 
-One sentence to remember: **the model can be wrong, the protocol is what's right.**
+One sentence to remember: **a number is published only when a second method re-derives
+it - and anyone can try to forge the receipt.** The demo caught a board-deck revenue
+number that was wrong by $18,069.05.
+
+**The 20-second proof:** open `/verify` in the live deployment. It loads a real sealed
+receipt (22/22 checks). Click **Edit the answer (+$1)** with re-seal on: the checksum
+recomputes, then re-execution fails `answer` (21/22). Restore returns to verified. The
+verifier is stateless: `POST /api/verify` takes JSON and the dataset hash, not a stored
+run.
 
 ## The one thing to watch
 
@@ -26,27 +34,35 @@ The adjudicator's ruling is generated from those artifacts, names the join as th
 and the retry lands exactly on $97,653.58. The same rule catches an order count
 (150 joined rows vs 55 orders) and an average order value ($771.48 vs $1,775.52).
 
+**Scene two - unanimous agents can still be wrong:** Q3 midmarket revenue is computed as
+$107,655.67 by both methods. A labelled synthetic ledger control total of $106,200.00
+disagrees, so the run escalates with **no receipt**. Scene three is the `/verify` tamper
+lab. Expected outputs and commands: [`docs/SCENARIOS.md`](SCENARIOS.md).
+
 ## Run it (60 seconds)
 
 ```bash
-docker compose up --build      # http://localhost:8000
+docker compose up --build      # http://localhost:8000 (demo packs + ledger scene loaded)
 # or
 uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-bash scripts/verify.sh         # lint, types, 884 tests, a real run + receipt, MCP
-.venv/bin/crosscheck serve --port 8000
+bash scripts/verify.sh         # lint, types, 910 tests, a real run + receipt, MCP
+CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
+CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
+  .venv/bin/crosscheck serve --port 8000
 ```
 
-No API key is needed. The live console is at `/console`; `docs/demo/` has the 73.5-second demo,
-the 2:07 technical walkthrough, and captions/transcripts for both.
+No API key is needed. The live console is at `/console`, the tamper lab is at `/verify`;
+`docs/SCENARIOS.md` gives the three scenes and expected outputs. `docs/demo/` has the
+narrated demo, the 2:07 technical walkthrough, and captions/transcripts for both.
 
 ## Rubric map
 
 | Criterion (weight) | Where the evidence is |
 | --- | --- |
-| **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 884 tests, ruff + mypy clean |
+| **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 910 tests, ruff + mypy clean |
 | **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). Differentiated from all 12 surveyed products (`docs/research/competitors.md`). |
 | **Real-World Utility & Scalability (25%)** | A named user in `docs/PRODUCT_SPEC.md`; five built-in metrics across two packs; dataset uploads with validation; the audit-receipt framing (`docs/research/ai-act-record-keeping.md`, explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in `docs/BENCHMARK.md`. |
-| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, a 73.5-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
+| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, an 82.7-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
 
 ## What is genuinely different
 
@@ -69,7 +85,9 @@ the 2:07 technical walkthrough, and captions/transcripts for both.
   rate) and SaaS MRR. Other schemas require declared metrics, as in `data/tickets-demo`.
   DuckDB is the default; live PostgreSQL requires the `postgres` extra and
   `CROSSCHECK_POSTGRES_DSN`. Neither Snowflake nor BigQuery is supported.
-- The review URL runs while the review sandbox runs; `docker compose` is the durable path.
+- The review URL runs while the review sandbox runs; `docker compose` is the durable
+  path. The ledger control total in scene two is a labelled synthetic fixture, not a real
+  customer GL.
 
 ## Questions
 

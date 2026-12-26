@@ -1,0 +1,103 @@
+"""The receipt verifier + tamper lab: stateless replay, forgery detection."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from crosscheck.api import create_app
+from crosscheck.config import Settings
+from crosscheck.dataset import demo_dataset
+from crosscheck.events import EventStore
+from crosscheck.models import Receipt
+from crosscheck.receipts import verify_receipt
+from crosscheck.store import RunStore
+from crosscheck.warehouse import Warehouse
+
+ROOT = Path(__file__).resolve().parent.parent
+SAMPLE = ROOT / "web" / "assets" / "sample-receipt.json"
+
+
+def _sample() -> dict:
+    return json.loads(SAMPLE.read_text())
+
+
+def test_sample_receipt_verifies_statelessly():
+    receipt = Receipt.model_validate(_sample())
+    checks = verify_receipt(receipt, demo_dataset())
+    assert checks and all(check.ok for check in checks)
+
+
+@pytest.fixture(scope="module")
+def client():
+    warehouse = Warehouse(Path("data/demo"), Path("/tmp/crosscheck-verifier-datasets"))
+    app = create_app(
+        Settings(allow_local_datasets=True), EventStore(), RunStore(), warehouse
+    )
+    with TestClient(app) as test_client:
+        yield test_client
+    app.state.manager.shutdown()
+
+
+def test_verifier_page_and_tamper_lab_assets(client):
+    page = client.get("/verify")
+    assert page.status_code == 200
+    assert "Try to forge a receipt." in page.text
+    assert "/assets/verifier.js" in page.text
+    assert "Re-seal after tampering" in page.text
+    script = client.get("/assets/verifier.js")
+    assert script.status_code == 200
+    for needle in ("/api/verify", "/api/receipts/seal", "data-tamper", "sample-receipt.json"):
+        assert needle in script.text
+    # nav entry is visible on the main pages
+    for path in ("/", "/console", "/runs"):
+        assert 'href="/verify"' in client.get(path).text
+
+
+def test_verify_endpoint_accepts_the_sample_and_rejects_a_tampered_twin(client):
+    sample = _sample()
+    original = client.post("/api/verify", json=sample)
+    assert original.status_code == 200
+    assert original.json()["ok"] is True
+
+    forged = json.loads(json.dumps(sample))
+    forged["answer"]["value"] += 1
+    checked = client.post("/api/verify", json=forged).json()
+    assert checked["ok"] is False
+    failed = {c["name"] for c in checked["receipts"][0]["checks"] if not c["ok"]}
+    assert "seal" in failed and "answer" in failed
+
+
+def test_resealing_a_forged_receipt_still_fails_reexecution(client):
+    sample = _sample()
+    forged = json.loads(json.dumps(sample))
+    forged["answer"]["value"] += 1
+    sealed = client.post("/api/receipts/seal", json={"receipt": forged})
+    assert sealed.status_code == 200
+    resealed = sealed.json()["receipt"]
+    assert resealed["receipt_hash"] != sample["receipt_hash"]
+
+    checked = client.post("/api/verify", json=resealed).json()
+    assert checked["ok"] is False
+    failed = {c["name"] for c in checked["receipts"][0]["checks"] if not c["ok"]}
+    assert "seal" not in failed
+    assert "answer" in failed
+
+
+def test_tampering_a_step_or_the_question_is_caught_even_after_reseal(client):
+    for mutate in (
+        lambda r: r["steps"][0].__setitem__("value", r["steps"][0]["value"] + 1),
+        lambda r: r.__setitem__(
+            "question", r["question"].replace("enterprise", "midmarket")
+        ),
+    ):
+        forged = json.loads(json.dumps(_sample()))
+        mutate(forged)
+        resealed = client.post("/api/receipts/seal", json=forged).json()["receipt"]
+        result = client.post("/api/verify", json=resealed).json()
+        assert result["ok"] is False
+        failed = {c["name"] for c in result["receipts"][0]["checks"] if not c["ok"]}
+        assert failed

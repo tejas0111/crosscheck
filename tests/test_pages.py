@@ -31,7 +31,16 @@ def client():
 
 @pytest.mark.parametrize(
     "path",
-    ["/", "/console", "/runs", "/guide", "/guide/concepts", "/guide/models", "/guide/integrations"],
+    [
+        "/",
+        "/console",
+        "/runs",
+        "/verify",
+        "/guide",
+        "/guide/concepts",
+        "/guide/models",
+        "/guide/integrations",
+    ],
 )
 def test_pages_render(client, path):
     response = client.get(path)
@@ -53,6 +62,7 @@ def test_robots_and_sitemap_use_the_request_host(client):
     sitemap = client.get("/sitemap.xml")
     assert sitemap.status_code == 200
     assert "<loc>http://testserver/console</loc>" in sitemap.text
+    assert "<loc>http://testserver/verify</loc>" in sitemap.text
 
 
 def test_unknown_pages_return_the_designed_404(client):

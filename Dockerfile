@@ -14,6 +14,7 @@ RUN pip install '.[postgres,duckdb,signing]'
 
 COPY web ./web
 COPY data ./data
+COPY config ./config
 
 RUN useradd --create-home --uid 10001 crosscheck \
     && mkdir -p /data \

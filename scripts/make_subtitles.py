@@ -28,15 +28,15 @@ MAX_WORDS = 11
 # Measured beat durations (seconds) from the render log; totals match the MP4s
 # (70.73 s and 101.17 s) and several boundaries were confirmed by scene detection.
 TIMELINES = {
-    "demo": [5.03, 11.33, 11.53, 10.20, 7.37, 6.27, 7.93, 9.00, 4.83],
+    "demo": [7.98, 10.98, 11.51, 10.19, 7.35, 6.87, 13.91, 9.08, 4.86],
     "walkthrough": [8.43, 14.37, 12.67, 10.13, 7.93, 8.8, 6.23, 9.17, 7.8, 8.77, 8.17, 7.97, 11.67, 4.83],
 }
 SOURCES = {"demo": BEATS, "walkthrough": BEATS_WALKTHROUGH}
 FILES = {"demo": "crosscheck-demo.mp4", "walkthrough": "crosscheck-walkthrough.mp4"}
 
-# The 60 s cut is the demo without the "problem" beat, rendered from the same
-# synthesised speech - so its timeline is the demo's minus that beat.
-CUT_BEATS = {"metrics"}  # what the 60 s cut leaves out
+# The short cut leaves out the ledger scene and the receipt beat, and keeps
+# the fan-out dispute, the tamper lab and the close.
+CUT_BEATS = {"ledger", "receipt"}  # what the short cut leaves out
 SOURCES["demo-60s"] = [beat for beat in BEATS if beat["id"] not in CUT_BEATS]
 TIMELINES["demo-60s"] = [
     duration

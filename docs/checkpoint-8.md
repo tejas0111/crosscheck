@@ -97,8 +97,8 @@ install and mobile-clean web surface.
   and desktop 1280x800 with no console errors, videos play with captions.
 
 ## Evidence at checkpoint 8
-- **884 tests**, **93% line coverage** (re-measured 2026-12-26 at 884 tests:
-  5,830 statements, 383 missed; gateway 98%); `ruff` and `mypy` clean (mypy ignores uninstalled
+- **910 tests**, **93% line coverage** (re-measured 2026-12-26 at 910 tests:
+  5,888 statements, 388 missed; gateway 98%); `ruff` and `mypy` clean (mypy ignores uninstalled
   optional extras via overrides).
 - `scripts/verify.sh` **6/6 PASS** including from a clean fresh clone with its
   own venv; `mypy` optional-extras clean; postgres-extra test skips cleanly in

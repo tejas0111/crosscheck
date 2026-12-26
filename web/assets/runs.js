@@ -73,6 +73,14 @@ async function load() {
     link.textContent = "Replay";
     link.className = "small";
     open.append(link);
+    if (run.status === "COMPLETED") {
+      open.append(" · ");
+      const verifyLink = document.createElement("a");
+      verifyLink.href = `/verify?run=${encodeURIComponent(run.id)}`;
+      verifyLink.textContent = "Verify";
+      verifyLink.className = "small";
+      open.append(verifyLink);
+    }
     tr.append(open);
     tbody.append(tr);
   }

@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Crosscheck - don't trust the agents, trust the protocol</title>
+    <title>Crosscheck - the verification layer your analytics agent calls</title>
     <meta
       name="description"
-      content="Crosscheck is a multi-agent protocol that only shows a number after a second agent re-derives it by a different method - and adjudicates the disagreement when they differ."
+      content="Crosscheck is the verification layer your analytics agent calls: a number is published only after a second method re-derives it, and every answer ships a receipt anyone can re-run - including the wrong attempt it caught."
     />
-    <meta property="og:title" content="Crosscheck" />
+    <meta property="og:title" content="Crosscheck - the verification layer for AI analytics" />
     <meta
       property="og:description"
-      content="Proof-carrying answers from a multi-agent protocol. Every number is independently re-derived before you see it."
+      content="A number is published only when a second method re-derives it. Every answer ships with a receipt anyone can re-run - including the wrong attempt it caught."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="{{BASE_URL}}/" />
@@ -31,6 +31,7 @@
         <nav class="nav" aria-label="Main">
           <a href="/console">Console</a>
           <a href="/runs">Runs</a>
+          <a href="/verify">Verify receipt</a>
           <a href="/guide">Docs</a>
           <a class="hide-sm" href="#how">How it works</a>
           <a class="hide-sm" href="#watch">Demo</a>
@@ -43,22 +44,28 @@
       <section class="hero wrap">
         <div class="hero-grid">
           <div>
-            <p class="eyebrow">Multi-agent protocol &middot; open source</p>
-            <h1>Don&rsquo;t trust the agents. Trust the <em>protocol</em>.</h1>
+            <p class="eyebrow">Verification layer for AI analytics &middot; open source</p>
+            <h1>This number was wrong by <em>$18,069.05</em>.</h1>
             <p class="lede">
-              Crosscheck only publishes an answer after a second agent re-derives it by a
+              Crosscheck is the verification layer your analytics agent calls. No answer is
+              published until a second agent re-derives it by a
               <strong>different method</strong> - and when the two disagree, a third agent
-              adjudicates before anyone sees an answer.
+              adjudicates on rows before anything is published. Every accepted answer ships
+              with a receipt anyone can re-run, including the wrong attempt it caught.
             </p>
             <div class="hero-cta">
               <a class="btn" href="/console">Open the console</a>
+              <a class="btn ghost" href="/verify">Try to forge a receipt</a>
               <a class="btn ghost" href="/guide/architecture">Read the architecture</a>
             </div>
             <div class="hero-proof">
               <div><strong>2 methods</strong>SQL + row-level recompute</div>
-              <div><strong>5 metrics</strong>revenue, orders, AOV, refund rate, MRR</div>
+              <div><strong>4 roles</strong>plan, compute, verify, adjudicate</div>
               <div><strong>0 unverified</strong>answers ever published</div>
             </div>
+            <p class="small muted" style="margin-top: 12px">
+              Built for the analyst who has to defend the number in the room.
+            </p>
           </div>
 
           <!-- product visible above the fold: a real run, condensed -->
@@ -177,6 +184,58 @@
         </div>
       </section>
 
+      <!-- ================= SCENES ================= -->
+      <section class="section wrap" id="scenes">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Three ten-second proofs</p>
+            <h2>Don&rsquo;t watch a slide. Try to break it.</h2>
+          </div>
+          <p>
+            Each scene runs live on the deployment or one Docker command. Run figures are
+            computed from the seed warehouse; the ledger control total in scene two is a
+            labelled synthetic fixture in <code>config/reconciliation.example.json</code>.
+          </p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="n">01 / catch the fan-out</span>
+            <h3>Two methods disagree. Nothing is published.</h3>
+            <p>
+              The analyst joins refunds before aggregating and reports $115,722.63. The
+              independent recompute gets $97,653.58. The adjudicator names the join; the
+              retry lands exactly on the verified answer.
+            </p>
+            <p style="margin-top: 14px">
+              <a class="btn small" href="/console?autorun=1&amp;q=What%20was%20net%20revenue%20in%20Q3%20for%20enterprise%20customers%3F">Run the dispute</a>
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">02 / block agreement</span>
+            <h3>Both methods agree. The ledger says no.</h3>
+            <p>
+              SQL and recompute both land on $107,655.67 for Q3 midmarket revenue. The
+              labelled control total is $106,200.00, so the run escalates with no receipt.
+              Unanimous agents are not the same as truth.
+            </p>
+            <p style="margin-top: 14px">
+              <a class="btn small ghost" href="/console?autorun=1&amp;q=What%20was%20net%20revenue%20in%20Q3%20for%20midmarket%20customers%3F">Watch it block</a>
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">03 / forge the receipt</span>
+            <h3>Change the answer and re-seal it. It still fails.</h3>
+            <p>
+              Edit a real sealed receipt, recompute its checksum, and re-verify. Re-execution
+              against the dataset hash catches the forgery and names the failing check.
+            </p>
+            <p style="margin-top: 14px">
+              <a class="btn small ghost" href="/verify">Open the tamper lab</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= WATCH ================= -->
       <section class="section wrap" id="watch">
         <div class="section-head">
@@ -202,7 +261,7 @@
               <track kind="captions" src="/assets/demo.vtt" srclang="en" label="English" default />
             </video>
             <p class="small muted" style="margin: 10px 4px 2px">
-              The 73-second cut &middot; <a href="/assets/walkthrough.mp4">technical walkthrough (2:07)</a>
+              The 83-second cut &middot; <a href="/assets/walkthrough.mp4">technical walkthrough (2:07)</a>
               &middot; <a href="/console">run it yourself</a>
             </p>
           </div>
@@ -297,6 +356,10 @@
 [PASS] answer: answer 97,653.58 vs evidence 97,653.58
 
 RECEIPT VERIFIED</code></pre>
+            <p class="small" style="margin-top: 12px">
+              <a href="/verify">Open the tamper lab</a> - edit this receipt, re-seal it, and
+              watch re-execution catch the forgery.
+            </p>
           </div>
           <div>
             <div class="mini" style="transform: rotate(-0.5deg)">
@@ -323,6 +386,7 @@ RECEIPT VERIFIED</code></pre>
         <h2 style="max-width: 22ch; margin-inline: auto">One question. Two methods. A receipt.</h2>
         <div class="hero-cta" style="justify-content: center">
           <a class="btn" href="/console">Open the console</a>
+          <a class="btn ghost" href="/verify">Try to forge a receipt</a>
           <a class="btn ghost" href="/guide/getting-started">Run it locally</a>
         </div>
       </section>
@@ -332,7 +396,7 @@ RECEIPT VERIFIED</code></pre>
       <div class="wrap footer-grid">
         <div>
           <a class="brand" href="/" style="font-size: 16px"><span class="mark">X</span>Crosscheck</a>
-          <p class="small" style="margin-top: 8px">Proof-carrying answers from a multi-agent protocol.</p>
+          <p class="small" style="margin-top: 8px">The verification layer for AI analytics.</p>
         </div>
         <div class="small">
           <a href="/guide">Documentation</a> &middot; <a href="/guide/architecture">Architecture</a> &middot;

@@ -36,14 +36,17 @@ FPS = 30
 BEATS: list[dict] = [
     {
         "id": "hook",
-        "line": "One analyst, one wrong number, and a receipt that says whether to trust it.",
+        "line": (
+            "This number is going into a board deck. It is wrong by eighteen thousand "
+            "and sixty-nine dollars. Crosscheck caught it."
+        ),
         "visual": ("card", "hook"),
     },
     {
         "id": "number",
         "line": (
             "An analyst asks for Q3 enterprise revenue. The query joins orders, items and "
-            "refunds, and reports one hundred fifteen thousand, seven hundred twenty-two "
+            "refunds and reports one hundred fifteen thousand, seven hundred twenty-two "
             "dollars."
         ),
         "visual": ("shot", "state5.png", 0, 0, "A number, and the query that produced it."),
@@ -81,20 +84,21 @@ BEATS: list[dict] = [
         "visual": ("shot", "state28.png", 60, 480, "Sealed, hash-chained, re-runnable."),
     },
     {
-        "id": "proof",
+        "id": "ledger",
         "line": (
-            "Run verify and the receipt re-executes the math, including the wrong attempt. "
-            "The correction is checkable, not just claimed."
+            "Then the harder case. Both methods agree on one hundred seven thousand, six "
+            "hundred fifty-five dollars for Q3 midmarket revenue. A certified ledger total "
+            "disagrees, so Crosscheck blocks publication anyway."
         ),
-        "visual": ("card", "proof"),
+        "visual": ("shot", "ledger-blocked.png", 0, 0, "Both methods agree. The ledger says no - no receipt."),
     },
     {
-        "id": "metrics",
+        "id": "tamper",
         "line": (
-            "The same rule covers inflated sums, double-counted rows, an average that "
-            "inherits both, and a subscription history summed as if it were current."
+            "Or try to forge the receipt: edit the answer, recompute the seal, and re-seal "
+            "it. Re-execution catches the forgery and names the failing check."
         ),
-        "visual": ("card", "metrics"),
+        "visual": ("shot", "verify-tamper.png", 0, 0, "A re-sealed forgery fails re-execution."),
     },
     {
         "id": "close",
