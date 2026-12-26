@@ -59,8 +59,9 @@ free model/key if needed. The protocol checks are provider-independent.
 ## Self-serve metric contract + uploaded CSV, verified live (26 Dec 2026)
 
 The review deployment keeps `CROSSCHECK_ALLOW_LOCAL_DATASETS=1` on its disposable
-sandbox, so the whole workflow runs from the console's **Define a metric** and **Upload
-CSVs** controls (or the API):
+sandbox (the console shows a **Disposable review sandbox** banner whenever anonymous
+local mutations are enabled), so the whole workflow runs from the console's **Define a
+metric** and **Upload CSVs** controls (or the API):
 
 1. `POST /api/metrics/contracts` registered `live_deals` (table `deals`, SQL count
    template + independent row walk; keyword `live deals`; statuses `open`, `won`).

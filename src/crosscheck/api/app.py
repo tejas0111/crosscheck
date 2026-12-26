@@ -243,8 +243,23 @@ def create_app(
         return Response(html, media_type="text/html")
 
     @app.get("/console", include_in_schema=False)
-    def console() -> FileResponse:
-        return FileResponse(web / "console.html")
+    def console() -> Response:
+        html = (web / "console.html").read_text(encoding="utf-8")
+        # Anonymous dataset/contract/control mutations are only allowed on a trusted
+        # local/review deployment; say so on the work surface when that mode is on.
+        sandbox_mode = (
+            settings.allow_local_datasets and not settings.api_token and not settings.tokens
+        )
+        if sandbox_mode:
+            html = html.replace(
+                "<!--SANDBOX_NOTE-->",
+                '<div class="wrap"><p class="sandbox-note" role="status">'
+                "<strong>Disposable review sandbox.</strong> Dataset uploads, metric "
+                "contracts and control totals are unauthenticated here and disappear "
+                "when the sandbox stops. Durable deployments set "
+                "<code>CROSSCHECK_API_TOKEN</code>.</p></div>",
+            )
+        return Response(html, media_type="text/html")
 
     @app.get("/runs", include_in_schema=False)
     def runs_page() -> FileResponse:

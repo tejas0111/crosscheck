@@ -6200,6 +6200,19 @@ every skill used.
     runs/parts). Removed judge datasets `judge-widgets`, `review-trials-mtca` and their
     snapshots/contracts/control totals. Final live QA: **18/18 stored receipts verify,
     0 fail, 2 escalated runs have no receipt** (also checked `/api/runs/{id}/verify` live).
+  - **Sandbox disclosure banner (`web/console.html`, `app.py`):** when
+    `allow_local_datasets` is on without token auth, `/console` injects a **Disposable
+    review sandbox** notice stating uploads/contracts/control totals are unauthenticated
+    and disappear with the sandbox; durable deployments set `CROSSCHECK_API_TOKEN`.
+    Static file stays banner-free outside that mode. New test → **939 tests**.
+  - **Live DB isolation (root cause of failing receipts):** local `scripts/verify.sh`
+    runs the CLI against default CWD `crosscheck.db`, which was the same DB the live
+    service served — every local verification added an unsigned + an oracle-bound
+    run to the public history. The live service now runs with
+    `CROSSCHECK_DB=/data/home/.local/share/crosscheck-local/live-data/crosscheck.db`
+    and its own `CROSSCHECK_DATA_DIR`; the cleaned 20-run DB was copied there. Final
+    live API QA after restart: **18 pass, 0 fail, 2 escalated (no receipt), 20 runs**,
+    and local `verify.sh` no longer touches the public DB.
   - **Wording/docs:** residual "certified" reconciliation references replaced with
     operator-supplied/labelled control totals (`README`, `SECURITY`, `.env.example`,
     `SUBMISSION`, `reconciliation.py`); `docs/REPRODUCE.md` 922→938; `ONLINE_DEMO`

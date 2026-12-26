@@ -50,7 +50,7 @@ lab. Expected outputs and commands: [`docs/SCENARIOS.md`](SCENARIOS.md).
 docker compose up --build      # http://localhost:8000 (demo packs + ledger scene loaded)
 # or
 uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-bash scripts/verify.sh         # lint, types, 938 tests, a real run + receipt, MCP
+bash scripts/verify.sh         # lint, types, 939 tests, a real run + receipt, MCP
 CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
 CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
   .venv/bin/crosscheck serve --port 8000
@@ -64,7 +64,7 @@ narrated demo, the 2:07 technical walkthrough, and captions/transcripts for both
 
 | Criterion (weight) | Where the evidence is |
 | --- | --- |
-| **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 938 tests, ruff + mypy clean |
+| **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 939 tests, ruff + mypy clean |
 | **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). Differentiated from all 12 surveyed products (`docs/research/competitors.md`). |
 | **Real-World Utility & Scalability (25%)** | A named user in `docs/PRODUCT_SPEC.md`; five built-in metrics across two packs; dataset uploads with validation; the audit-receipt framing (`docs/research/ai-act-record-keeping.md`, explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in `docs/BENCHMARK.md`. |
 | **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, a 80.0-second narrated live-model video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |

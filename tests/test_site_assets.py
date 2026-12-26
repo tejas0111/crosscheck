@@ -321,3 +321,22 @@ def test_console_self_serve_metric_contract_controls():
     assert example.is_file()
     assert json.loads(example.read_text())["metrics"]
     assert example.read_text() == (ROOT / "config/metrics.example.json").read_text()
+
+
+def test_console_sandbox_banner_only_when_anonymous_mutations_are_enabled(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api import create_app
+    from crosscheck.config import Settings
+
+    for allow, expected in ((True, True), (False, False)):
+        app = create_app(
+            Settings(data_dir=str(tmp_path / f"state-{allow}"), allow_local_datasets=allow)
+        )
+        try:
+            with TestClient(app) as client:
+                html = client.get("/console").text
+            assert ("Disposable review sandbox." in html) is expected
+            assert "CROSSCHECK_API_TOKEN" in html or not expected
+        finally:
+            app.state.manager.shutdown()

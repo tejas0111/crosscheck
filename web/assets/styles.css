@@ -1248,6 +1248,15 @@ label.inline {
   color: var(--ink);
   max-width: 260px;
 }
+.sandbox-note {
+  margin: 14px auto 0;
+  padding: 10px 14px;
+  border: 1px solid var(--stamp);
+  background: var(--paper-2);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
 .upload summary {
   cursor: pointer;
   font-family: var(--mono);
