@@ -10,6 +10,7 @@ from __future__ import annotations
 import sqlite3
 import threading
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 from .models import Event, canonical_json, sha256_text, utcnow
@@ -47,9 +48,23 @@ def event_hash(
     return sha256_text(canonical_json(body))
 
 
+def connect_store(path: str) -> sqlite3.Connection:
+    uri = str(path).startswith("file:")
+    if not uri and path not in (":memory:", ""):
+        db = Path(path)
+        if db.is_dir():
+            raise ValueError(
+                f"{path!r} is a directory; CROSSCHECK_DB/--db must be a SQLite database "
+                "file path (e.g. crosscheck.db)"
+            )
+        db.parent.mkdir(parents=True, exist_ok=True)
+    return sqlite3.connect(path, check_same_thread=False, uri=uri)
+
+
 class EventStore:
     def __init__(self, path: str = ":memory:") -> None:
-        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self.path = path
+        self._conn = connect_store(path)
         self._conn.row_factory = sqlite3.Row
         self._lock = threading.RLock()
         # In-process wakeups for SSE: an append bumps the run's version and notifies.

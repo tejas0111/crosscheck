@@ -5228,6 +5228,34 @@ every skill used.
   panels and any remaining local polish; user-only steps remain public repo,
   hosted video, real model API key, Devpost submit.
 
+## Loops 351-352 - panel round 111; three usability bugs fixed
+
+- **STOP check:** no STOP file; the loop continues past checkpoint 8.
+- **Panel round 111** (free router, `0c5bddd`):
+  - sponsor **9.5 / 9 / 9 / 9 = 9.18** (top 5–10%, recommends accept);
+    verified verify.sh 6/6, 19/19 stored receipts, full surface.
+  - veteran **8.5 / 8 / 7.5 / 8 = 8.05** (top 10–15%), verify.sh 6/6.
+  - skeptic **8 / 7 / 7 / 7 = 7.35** (top ~15–25%); exercised phrasing, tickets
+    demo, verify-all, online demo; found 3 reproducible usability bugs.
+  - Panel mean **8.19**.
+- **Fixes (astra, from skeptic repros):**
+  1. Directory / invalid SQLite DB path: `EventStore`/`RunStore` raise clear
+     ValueError ("... is a directory; CROSSCHECK_DB/--db must be a SQLite
+     database file path"), CLI prints `crosscheck: ...` and exits 2 with no
+     traceback; missing parent directories are created; `:memory:` and URI
+     paths preserved.
+  2. Custom tables without contracts: escalation now appends actionable
+     guidance ("declare a metric contract in JSON and set
+     CROSSCHECK_METRIC_CONTRACTS ... docs/METRIC_CONTRACTS.md and
+     config/metrics.example.json for the tickets example").
+  3. verify --db against wrong/empty DB: check detail now says "no events for
+     run <id> in <db> - is this the database the run was created in?" instead
+     of empty-string hash mismatch; verify-all shares diagnostic.
+- **Evidence:** 793 tests (8 new usability tests); verify.sh 6/6 PASS; mutate
+  check 133/133; docs/counts updated.
+- **Next cycle target:** re-measure coverage; continue loop to deadline/STOP;
+  user-only steps remain public repo, hosted video, model API key, submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

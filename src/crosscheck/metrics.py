@@ -189,5 +189,8 @@ def pack_for(tables: Iterable[str]) -> MetricPack:
             return pack
     expected = "; ".join(f"{p.name} needs {sorted(p.requires)}" for p in PACKS)
     raise UnsupportedDataset(
-        f"no metric pack supports tables {sorted(table_set)}. {expected}"
+        f"no metric pack supports tables {sorted(table_set)}. {expected}. "
+        "For custom tables, declare a metric contract in JSON and set "
+        "CROSSCHECK_METRIC_CONTRACTS to its path. See docs/METRIC_CONTRACTS.md "
+        "and config/metrics.example.json for the tickets example."
     )

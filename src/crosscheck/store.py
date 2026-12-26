@@ -11,6 +11,7 @@ import sqlite3
 import threading
 from typing import Any
 
+from .events import connect_store
 from .models import Artifact, Event, FinalAnswer, Receipt, RunStatus, utcnow
 
 _SCHEMA = """
@@ -58,7 +59,7 @@ CREATE TABLE IF NOT EXISTS receipts (
 
 class RunStore:
     def __init__(self, path: str = ":memory:") -> None:
-        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self._conn = connect_store(path)
         self._conn.row_factory = sqlite3.Row
         self._lock = threading.RLock()
         with self._lock, self._conn:

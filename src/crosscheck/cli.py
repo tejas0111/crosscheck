@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import re
+import sqlite3
 import sys
 from contextlib import suppress
 from dataclasses import asdict, replace
@@ -293,9 +294,15 @@ def _verify_one(
         from .models import sha256_text
         from .store import substantive_events
 
-        expected = sha256_text(
-            "".join(e.hash for e in substantive_events(events.read(receipt.run_id)))
-        )
+        log = events.read(receipt.run_id)
+        if not log:
+            checks.append(Check(
+                "events_hash", False,
+                f"no events for run {receipt.run_id} in {events.path} - "
+                "is this the database the run was created in?",
+            ))
+            return checks
+        expected = sha256_text("".join(e.hash for e in substantive_events(log)))
         checks.append(
             Check(
                 "events_hash",
@@ -660,7 +667,11 @@ def main(argv: list[str] | None = None) -> int:
     serve.set_defaults(func=_serve)
 
     args = parser.parse_args(argv)
-    result: int = args.func(args)
+    try:
+        result: int = args.func(args)
+    except (ValueError, OSError, sqlite3.OperationalError) as exc:
+        print(f"crosscheck: {exc}", file=sys.stderr)
+        return 2
     return result
 
 

@@ -97,7 +97,7 @@ install and mobile-clean web surface.
   and desktop 1280x800 with no console errors, videos play with captions.
 
 ## Evidence at checkpoint 8
-- **785 tests**, **94% line coverage** (measured 2026-12-26: 5,611 statements,
+- **793 tests**, **94% line coverage** (measured 2026-12-26: 5,611 statements,
   363 missed; gateway 98%); `ruff` and `mypy` clean (mypy ignores uninstalled
   optional extras via overrides).
 - `scripts/verify.sh` **6/6 PASS** including from a clean fresh clone with its
