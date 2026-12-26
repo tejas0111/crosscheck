@@ -400,8 +400,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "append-does-not-retry-a-collision",
         "src/crosscheck/events.py",
-        "        for attempt in range(300):",
-        "        for attempt in range(1):",
+        "        # Retry only known transient errors (seq collision / SQLite BUSY-LOCKED),\n        # bounded by both attempts and wall-clock time so permanent DB errors fail fast.\n        deadline = time.monotonic() + 30.0\n        for attempt in range(300):",
+        "        # Retry only known transient errors (seq collision / SQLite BUSY-LOCKED),\n        # bounded by both attempts and wall-clock time so permanent DB errors fail fast.\n        deadline = time.monotonic() + 30.0\n        for attempt in range(1):",
     ),
     (
         "entity-id-allowed",
