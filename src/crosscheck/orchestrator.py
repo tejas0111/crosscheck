@@ -445,6 +445,39 @@ class Orchestrator:
             self._emit_ranking(question, dataset, outcomes)
         return outcomes
 
+    @staticmethod
+    def _precise_value(outcome: RunOutcome) -> float:
+        """Underlying unrounded value from the recompute evidence, when available.
+
+        Answers are sealed at display precision (e.g. 3.72%), but relative changes
+        should not compound that display rounding when exact totals exist.
+        """
+        if outcome.answer is None:
+            return 0.0
+        value = float(outcome.answer.value)
+        receipt = outcome.receipt
+        if receipt is None:
+            return value
+        detail = next(
+            (step.detail for step in receipt.steps if step.method == "recompute"), None
+        )
+        if not detail:
+            return value
+        try:
+            if receipt.metric == "refund_rate":
+                items = float(detail.get("items_total", 0.0))
+                return float(detail.get("refunds_total", 0.0)) / items * 100 if items else 0.0
+            if receipt.metric == "aov":
+                orders = float(detail.get("orders_matched", 0))
+                return float(detail.get("net_total", 0.0)) / orders if orders else 0.0
+            if receipt.metric == "revenue":
+                return float(detail.get("net_total", value))
+            if receipt.metric == "order_count":
+                return float(detail.get("orders_matched", value))
+        except (TypeError, ValueError):
+            return value
+        return value
+
     def _emit_series(
         self, question: str, dataset: Dataset, outcomes: list[RunOutcome]
     ) -> None:
@@ -468,13 +501,19 @@ class Orchestrator:
                 "receipt_hash": outcome.receipt.receipt_hash,
             })
         first, last = points[0]["value"], points[-1]["value"]
+        precise_first = self._precise_value(outcomes[0])
+        precise_last = self._precise_value(outcomes[-1])
         change = round(last - first, 2)
         ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
         self._emit(ctx, "series.computed", "protocol", {
             "frequency": "month", "year": year, "metric": plan.sub_questions[0].metric,
             "unit": outcomes[0].answer.unit if outcomes[0].answer else "",
             "points": points, "first": first, "last": last, "change": change,
-            "pct_change": round(change / first * 100, 4) if first else None,
+            "pct_change": (
+                round((precise_last - precise_first) / precise_first * 100, 4)
+                if precise_first
+                else None
+            ),
             "direction": "up" if change > 0 else "down" if change < 0 else "flat",
         })
 
@@ -503,12 +542,19 @@ class Orchestrator:
                 "receipt_hash": outcome.receipt.receipt_hash,
             })
         a, b = values
+        precise_a = self._precise_value(outcomes[0])
+        precise_b = self._precise_value(outcomes[1])
         delta = round(b - a, 2)
         ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
         self._emit(ctx, "comparison.computed", "protocol", {
             "labels": labels, "values": values, "delta": delta,
             "unit": outcomes[0].answer.unit if outcomes[0].answer else "",
-            "pct_change": round(delta / a * 100, 4) if a else None, "parts": parts,
+            "pct_change": (
+                round((precise_b - precise_a) / precise_a * 100, 4)
+                if precise_a
+                else None
+            ),
+            "parts": parts,
         })
 
     def _emit_ranking(

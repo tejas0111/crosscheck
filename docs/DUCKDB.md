@@ -27,7 +27,7 @@ con.close()
 PY
 
 CROSSCHECK_DUCKDB=var/warehouse.duckdb crosscheck run "What was net revenue in Q3 for enterprise customers?"
-CROSSCHECK_DUCKDB=var/warehouse.duckdb crosscheck verify --receipt var/receipt.json
+CROSSCHECK_DUCKDB=var/warehouse.duckdb crosscheck verify var/receipt.json
 ```
 
 ## What is pushed down

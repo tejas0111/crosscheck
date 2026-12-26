@@ -153,8 +153,9 @@ function renderArtifact(ev) {
 
 function renderPlan(ev) {
   const plan = ev.payload.plan;
-  state.partsRetries = plan.success_criteria?.includes("[series months=") ? 120
-    : plan.success_criteria?.includes("[compare periods=") ? 40 : 0;
+  const criteria = plan.success_criteria || "";
+  state.partsRetries = criteria.includes("[series months=") ? 120
+    : (criteria.includes("[compare periods=") || criteria.includes("[compare entities=")) ? 40 : 0;
   const list = el("ul", { class: "small" });
   for (const sub of plan.sub_questions) {
     const filters = Object.entries(sub.filters || {})
@@ -220,7 +221,11 @@ function renderVerdict(ev) {
       { class: "nums" },
       el("span", {}, "A ", el("b", { text: formatValue(p.proposal_value, state.unit) })),
       el("span", {}, "B ", el("b", { text: formatValue(p.challenge_value, state.unit) })),
-      el("span", {}, "Δ ", el("b", { text: formatValue(Math.abs(p.delta), state.unit) })),
+      el("span", {}, "Δ ", el("b", {
+        text: state.unit === "%"
+          ? `${plain.format(Math.abs(p.delta))} pp`
+          : formatValue(Math.abs(p.delta), state.unit),
+      })),
     ),
     el(
       "div",

@@ -119,7 +119,7 @@ def test_percent_comparison_reports_percentage_points(tmp_path, capsys, monkeypa
     assert cli.main(["run", "Compare refund rate for enterprise and smb in Q3"]) == 0
     out = capsys.readouterr().out
     assert (
-        "comparison: enterprise 3.72% -> smb 4.59% (change +0.87 pp, 23.39%)" in out
+        "comparison: enterprise 3.72% -> smb 4.59% (change +0.87 pp, 23.30%)" in out
     )
 
 
@@ -143,3 +143,20 @@ def test_percent_ranking_and_series_keep_units(tmp_path, capsys, monkeypatch):
 def test_console_marks_percent_deltas_as_percentage_points():
     assert 'unit === "%"' in JS
     assert " pp" in JS
+
+
+def test_comparison_percent_change_uses_precise_totals(tmp_path):
+    outcomes, events = _run("Compare refund rate for enterprise and smb in Q3", tmp_path)
+    payload = next(
+        e.payload for e in events.read(outcomes[0].run_id) if e.type == "comparison.computed"
+    )
+    # Rounded rates (3.72 -> 4.59) would say 23.39%; exact totals say 23.30%.
+    assert payload["pct_change"] == pytest.approx(23.2994, abs=0.001)
+    assert payload["pct_change"] != 23.39
+
+
+def test_console_retries_entity_comparisons_and_labels_points():
+    assert '[compare entities=' in JS
+    assert 'pp`' in JS or "} pp" in JS
+    duckdb_doc = Path("docs/DUCKDB.md").read_text()
+    assert "verify --receipt" not in duckdb_doc

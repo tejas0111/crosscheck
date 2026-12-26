@@ -5447,6 +5447,34 @@ every skill used.
   user-only steps remain public repo, hosted video, model API key, durable
   hosting, Devpost submit.
 
+## Loops 367-368 - panel round 115; console race, precise % change, verdict pp
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 115** (free models, clone `83c31cc`):
+  - skeptic astra **8.5 / 8 / 5.5 / 7 = 7.40** (~93–98th percentile); verified all
+    workflows, pure JSON, tickets contracts, verify-all 33/33; found:
+    1. entity-comparison console never polled for delayed parts (retry flag
+       only set for series / period comparisons), so comparison vanished;
+    2. relative % change was computed from display-rounded rates (23.39% vs
+       exact 23.30%);
+    3. console verdict banner showed delta for % metrics as `1.83%` not `1.83 pp`;
+    4. docs/DUCKDB.md example used unsupported `verify --receipt`.
+  - veteran beam **8 / 7 / 6 / 7 = 7.10** (top 8–12%).
+  - sponsor iceman final report pending.
+- **Fixes:**
+  - console sets parts retries for `[compare entities=...]` too and renders
+    %-metric verdict deltas as `pp`;
+  - orchestrator derives relative pct_change from unrounded recompute evidence
+    totals when available (refund_rate/aov/revenue/order_count; fallback to
+    answer value): refund-rate enterprise vs smb now +23.30% (was 23.39%),
+    delta still +0.87 pp;
+  - docs/DUCKDB.md verify command uses positional receipt path.
+  - tests: pp/precise tests added in test_console_units; 840 tests.
+- **Evidence:** verify.sh 6/6 PASS; mutate check 133/133; audit 33/33 refs + PENDING 5.
+- **Next cycle target:** continue to deadline/STOP; checkpoint 9 at cycle 400;
+  user-only steps remain public repo, hosted video, model API key, durable
+  hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
