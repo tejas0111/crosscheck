@@ -5538,6 +5538,19 @@ every skill used.
   user-only steps remain public repo, hosted video, model API key, durable
   hosting, Devpost submit.
 
+## Loop 374 - verify.sh 6/6 and coverage 93% at 842 tests
+
+- **STOP check:** no STOP file; the loop continues.
+- **Verification:** `bash scripts/verify.sh` -> ALL CHECKS PASSED (6) on HEAD
+  `e4e5f2d`.
+- **Coverage re-measured:** `pytest --cov=crosscheck` -> **842 passed**,
+  **93% line coverage** (5,750 statements, 377 missed; 13 files 100%) in
+  407.7 s on 2026-12-26. README/submission/checkpoint 8 counts corrected to
+  5,750/377 at 842 tests.
+- **Next cycle target:** panel round 117; continue to deadline/STOP; checkpoint
+  9 at cycle 400; user-only steps remain public repo, hosted video, model API
+  key, durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
