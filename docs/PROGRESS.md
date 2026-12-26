@@ -5327,6 +5327,32 @@ every skill used.
   400; user-only steps remain public repo, hosted video, model API key,
   durable hosting, Devpost submit.
 
+## Loop 360 - robustness audit fixes three genuine defects
+
+- **STOP check:** no STOP file; the loop continues.
+- **Robustness QA (astra, own-code edge review; 19 new tests):** found and
+  fixed three real defects:
+  1. **Explicit missing `--dataset` path silently fell back to demo data**
+     (fail-open) — `_dataset()` now raises a clean error; CLI exits 2 for
+     `run`/`verify` on an explicit missing path (demo fallback only when the
+     default placeholder is used).
+  2. **Declared-contract receipt replay without its contract registered**
+     raised an exception that aborted batch verification — `receipts.py` now
+     records a failed metric check and continues other receipts.
+  3. **CSV parse errors** (oversized field / malformed CR line endings)
+     escaped upload handling as 500s — warehouse now returns actionable 422.
+- **Checklist confirmed safe:** token scopes/RBAC routes, idempotency replay,
+  portable verify scope; receipt tampering vs non-sealed `derived`; long,
+  unicode, control-char, SQL-ish questions; upload duplicates/bad bytes/
+  unusual names/limits; missing snapshots/tampered stored receipts; incomplete
+  comparisons withheld in CLI/--json/API/MCP; missing-year trends refused;
+  reversed Q4->Q1 order deterministic.
+- **Evidence:** 821 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  33/33 refs resolve + PENDING 5.
+- **Next cycle target:** continue to deadline/STOP; next checkpoint 9 at cycle
+  400; user-only steps remain public repo, hosted video, model API key,
+  durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

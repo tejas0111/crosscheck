@@ -384,7 +384,10 @@ class Warehouse:
             if suffix in PARQUET_SUFFIXES:
                 columns[table], tables[table] = _parse_parquet(content, path.name)
             else:
-                columns[table], tables[table] = _parse_csv(content, table)
+                try:
+                    columns[table], tables[table] = _parse_csv(content, table)
+                except csv.Error as exc:
+                    raise DatasetError(f"cannot read {filename}: {exc}") from exc
         candidate = Dataset(name=name, tables=tables, columns=columns)
         validate_dataset(candidate)
 

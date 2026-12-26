@@ -12,6 +12,7 @@ from typing import Any
 
 from .dataset import Dataset
 from .intent import dataset_years, parse_intent
+from .metrics import BUILTIN_LABELS, custom_metric
 from .models import Receipt, canonical_json, sha256_text
 from .protocol import within_tolerance
 from .tools.recompute import recompute_metric
@@ -191,6 +192,11 @@ def verify_receipt(
                 else "signature missing, or not made with this key",
             )
         )
+    metric = receipt.metric
+    if metric and metric not in BUILTIN_LABELS and custom_metric(metric) is None:
+        detail = f"unknown metric {metric!r}; check CROSSCHECK_METRIC_CONTRACTS"
+        checks.append(Check("metric", False, detail))
+        return checks
     # The rejected attempt is re-executed too: the receipt proves the correction.
     checks.extend(
         _verify_steps(receipt.rejected_steps, dataset, "rejected", sql_sandbox=sql_sandbox)

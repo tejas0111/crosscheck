@@ -30,7 +30,7 @@ from .receipts import Check, verify_receipt
 from .store import RunStore
 
 
-def _dataset(path: str, settings: Settings | None = None) -> Dataset:
+def _dataset(path: str | None, settings: Settings | None = None) -> Dataset:
     settings = settings or Settings()
     if settings.postgres_dsn:
         snapshot = settings.load_postgres_snapshot()
@@ -41,7 +41,9 @@ def _dataset(path: str, settings: Settings | None = None) -> Dataset:
 
         with DuckDBBackend(settings.duckdb_path) as backend:
             return backend.snapshot()
-    return load_dataset_or_demo(Path(path))
+    if path is not None:
+        return load_dataset(Path(path))
+    return load_dataset_or_demo(Path("data/demo"))
 
 
 def _backend_label(settings: Settings) -> str:
@@ -600,7 +602,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run = sub.add_parser("run", help="run the verification protocol on a question")
     run.add_argument("question")
-    run.add_argument("--dataset", default="data/demo")
+    run.add_argument("--dataset")
     run.add_argument("--pace-ms", type=int, default=0)
     run.add_argument("--json", action="store_true", help="print the receipt as JSON")
     run.add_argument("--db", default="crosscheck.db", help="run/event SQLite database")
@@ -610,7 +612,7 @@ def main(argv: list[str] | None = None) -> int:
     verify = sub.add_parser("verify", help="re-execute a receipt and check it")
     verify.add_argument("receipt")
     verify.add_argument("--json", action="store_true", help="print verification results as JSON")
-    verify.add_argument("--dataset", default="data/demo")
+    verify.add_argument("--dataset")
     verify.add_argument(
         "--db", default="", help="also check the event digest against this run database"
     )
