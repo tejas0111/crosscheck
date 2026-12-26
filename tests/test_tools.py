@@ -376,3 +376,23 @@ def test_a_numeric_column_with_nulls_stays_numeric():
         assert kind == "real"
     finally:
         sandbox.close()
+
+
+def test_scale_factor_inside_a_case_branch_is_not_an_answer_literal():
+    """Unit-scale factors (percent/cents) inside CASE/IIF branches remain legitimate."""
+    from crosscheck.tools.sql import has_constant_case_branch
+
+    assert (
+        has_constant_case_branch(
+            "SELECT CASE WHEN COUNT(*) > 0 THEN SUM(oi.qty * oi.unit_price) / 100 "
+            "ELSE 0 END FROM order_items oi"
+        )
+        is False
+    )
+    assert (
+        has_constant_case_branch(
+            "SELECT IIF(COUNT(*) > 0, SUM(oi.qty * oi.unit_price) * 100, 0) "
+            "FROM order_items oi"
+        )
+        is False
+    )

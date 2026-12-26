@@ -6279,6 +6279,16 @@ every skill used.
     `live_deals` + env example 2; control total only live_deals=2.0. Live browser
     replay check on `run_eb0cbd327631` now shows dataset `live-deals-demo` and
     `verifies live_deals` (not demo seed) — fixes round-127 replay bug.
+- **CI mutation shards findings fixed:** first full un-cancelled mutation run on
+  `3dc2111` finished 3/5 shards green and exposed real catalogue/test gaps:
+  `scale-factors-not-masked` survived because the unit tests called
+  `has_constant_case_branch` on queries with no CASE/IIF (so the scale masker was never
+  exercised) — added a CASE/IIF scale-factor test that fails under the mutant (verified
+  locally); `month-or-season-allowed` and `entity-id-allowed` are true equivalents
+  (refusal outcome unchanged via month-year guard / `_check_unconsumed`, verified by
+  running intent tests under each mutant) and are now documented in `EQUIVALENT`.
+  CI mutation matrix expanded from 5 to **10 shards** to halve wall time (each shard
+  ~13 mutations).
 - **CLI provenance advisory:** `crosscheck verify` prints a NOTE for unsigned receipts
   without `--db` (data/methods verified; issuer/correction provenance not authenticated;
   pass --db or use a signed hosted receipt). New test → **941 tests**.

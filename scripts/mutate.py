@@ -865,6 +865,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
 EQUIVALENT = {
     "complete-only-after-accept": "ALLOWED only lets ACCEPTED reach COMPLETED",
     "relative-date-silently-allowed": "the bare word 'last' is still blocked by _UNSUPPORTED",
+    "month-or-season-allowed": "shorthand month words without a year are still refused by the month-year guard/unconsumed-token check (only the refusal message changes); explicit <month> <year> is handled by _MONTH_YEAR before the guard",
+    "entity-id-allowed": "unhandled entity-like tokens are still refused by _check_unconsumed; Q1-Q4 and years remain allowed",
     "intent-drops-a-qualifier": "unrecognised qualifier words are still caught by _check_unconsumed",
     "gross-revenue-allowed": "'gross' is still caught by _check_unconsumed",
     "unknown-region-allowed": "unknown place names are still caught by _check_unconsumed",

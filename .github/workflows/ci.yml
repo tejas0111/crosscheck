@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -74,8 +74,8 @@ jobs:
           uv pip install --python .venv/bin/python -e ".[dev,signing]"
       - name: Catalogue is valid
         run: .venv/bin/python scripts/mutate.py --check
-      - name: Mutation shard ${{ matrix.shard }}/5
-        run: .venv/bin/python scripts/mutate.py --shard ${{ matrix.shard }}/5
+      - name: Mutation shard ${{ matrix.shard }}/10
+        run: .venv/bin/python scripts/mutate.py --shard ${{ matrix.shard }}/10
 
   docker:
     runs-on: ubuntu-latest
