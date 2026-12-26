@@ -5135,6 +5135,19 @@ every skill used.
 - **Next cycle target:** checkpoint 8 at cycle 350; continue loop; user-only
   steps remain public repo, hosted video, model API key, Devpost submit.
 
+## Loop 341 - coverage re-measured at 94%
+
+- **STOP check:** no STOP file; the loop continues.
+- **Measurement:** `.venv/bin/python -m pytest --cov=crosscheck --cov-report=term`
+  -> **785 passed**, **94% line coverage** (5,611 statements, 363 missed; 13
+  files at 100%), in 187.7 s on 2026-12-26.
+- **Docs:** README badge/text and submission updated from 93% (measured at 763
+  tests) to 94% with exact statement/missed counts and date; gateway remains
+  98%.
+- **Next cycle target:** checkpoint 8 at cycle 350 (9 cycles away); continue
+  loop; user-only steps remain public repo, hosted video, model API key,
+  Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
