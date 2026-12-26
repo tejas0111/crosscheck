@@ -8,7 +8,7 @@ disagreement is adjudicated before you ever see a number.
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
 [![Tests: 793](https://img.shields.io/badge/tests-793%20passing-1E5B45.svg)](#engineering-quality)
-[![Coverage: 94%](https://img.shields.io/badge/coverage-94%25-A67C2E.svg)](#engineering-quality)
+[![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
 [![Watch the demo](docs/screenshots/console-dispute.png)](docs/demo/crosscheck-demo.mp4)

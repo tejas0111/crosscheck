@@ -151,7 +151,7 @@ Compose, GitHub Actions, ffmpeg/edge-tts for the demo video.
 
 ## Accomplishments
 
-- A working protocol with 841 tests collected and 94% line coverage (measured 2026-12-26: 5,697 statements, 362 missed), including tamper detection,
+- A working protocol with 841 tests collected and 93% line coverage (measured 2026-12-26: 5,751 statements, 377 missed), including tamper detection,
   sandbox escapes, the model path with a scripted gateway, MCP framing, the SDK against a real server,
   crash-resume, static mobile/accessibility checks, and full disputed runs on five built-in metrics
   across two dataset packs.
