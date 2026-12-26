@@ -146,10 +146,28 @@ def _declared_vocab() -> tuple[set[str], set[str]]:
     return words, statuses
 
 
+_IS_CONTRACTION = re.compile(r"\b(what|where|who|how|that|it|there|here)['’]s\b")
+_SEGMENT_CUSTOMERS = "|".join(
+    re.escape(alias) for aliases in SEGMENT_ALIASES.values() for alias in aliases
+)
+
+
+def _normalize_phrasing(question: str) -> str:
+    text = _IS_CONTRACTION.sub(r"\1 is", question.lower())
+    text = re.sub(r"\bwhats\b", "what is", text)
+    # A passive verb with a named customer segment is a filter, not a grouping.
+    text = re.sub(
+        rf"\b(earned|generated|placed)\s+by\s+(?=(?:{_SEGMENT_CUSTOMERS})\s+customers\b)",
+        r"\1 for ", text,
+    )
+    # In 'bring in during Q3', 'in' belongs to the verb, not the filter.
+    return re.sub(r"\b(bring|brings|brought)\s+in\s+(?=during\b)", r"\1 ", text)
+
+
 def check_supported(
     question: str, metrics: tuple[str, ...], allow_relative: bool = False
 ) -> None:
-    lowered = question.lower()
+    lowered = _normalize_phrasing(question)
     if allow_relative:
         lowered = _RELATIVE.sub(" ", lowered)
     declared_words, _ = _declared_vocab()
@@ -244,7 +262,9 @@ _CONSUMED = frozenset(
     """
     a an the and or of in on at to from between for with by per each every all any
     what which who whom whose how many much is are was were be been being do does did
-    we our you your me show please there it its their they them this that these those
+    we our you your me please there here where it its their they them this that these those
+    tell tells explain show shows list listed display displayed report reported say says said
+    during over across through within
     has have had get got give gives
     total value values number count average mean sum
     revenue sales net mrr aov monthly recurring subscription subscriptions
@@ -256,7 +276,8 @@ _CONSUMED = frozenset(
     enterprise midmarket smb mid market small business
     na emea apac
     completed cancelled canceled refunded
-    sell sold make made placed generate
+    sell sold make made place placed placing bring brings brought earn earns earned
+    generate generates generated
     current currently now latest as point time snapshot
     q1 q2 q3 q4
     """ .split() + list(MONTHS)  # noqa: SIM905 - a word list is easier to extend
@@ -344,6 +365,9 @@ def _relative_period(phrase: str, reference_date: str) -> tuple[str, str]:
 
 def _check_unconsumed(question: str) -> None:
     """Refuse a content word the parser cannot account for (it would be dropped)."""
+    # 'Over Q3' names a period, but 'over $100' would drop an amount constraint.
+    if re.search(r"\bover\s+(?:[$£€]|(?!20\d\d\b)\d+\b)", question):
+        raise UnsupportedQuestion("I cannot verify a numeric threshold.")
     allowed = set(_CONSUMED)
     words, _ = _declared_vocab()
     allowed.update(words)
@@ -381,7 +405,7 @@ def parse_filters(
         relative_start, relative_end = _relative_period(relatives[0], reference_date)
     else:
         relative_start, relative_end = None, None
-    cleaned_question = _RELATIVE.sub(" ", question)
+    cleaned_question = _RELATIVE.sub(" ", _normalize_phrasing(question))
     q = _RELATIVE.sub(" ", q)
     if OTHER_REGIONS.search(q):
         raise UnsupportedQuestion(

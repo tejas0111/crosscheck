@@ -32,21 +32,21 @@ and the retry lands exactly on $97,653.58. The same rule catches an order count
 docker compose up --build      # http://localhost:8000
 # or
 uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-bash scripts/verify.sh         # lint, types, 733 tests, a real run + receipt, MCP
+bash scripts/verify.sh         # lint, types, 754 tests, a real run + receipt, MCP
 .venv/bin/crosscheck serve --port 8000
 ```
 
-No API key is needed. The live console is at `/console`; `docs/demo/` has the 73-second demo,
- the 2:07 technical walkthrough, and captions/transcripts for both.
+No API key is needed. The live console is at `/console`; `docs/demo/` has the 73.5-second demo,
+the 2:07 technical walkthrough, and captions/transcripts for both.
 
 ## Rubric map
 
 | Criterion (weight) | Where the evidence is |
 | --- | --- |
-| **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 733 tests, ruff + mypy clean |
+| **Technical Architecture & Engineering Depth (35%)** | `docs/ARCHITECTURE.md` (protocol, event sourcing, data model, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` (6 decisions) · 754 tests, ruff + mypy clean |
 | **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). Differentiated from all 12 surveyed products (`docs/research/competitors.md`). |
 | **Real-World Utility & Scalability (25%)** | A named user in `docs/PRODUCT_SPEC.md`; five built-in metrics across two packs; dataset uploads with validation; the audit-receipt framing (`docs/research/ai-act-record-keeping.md`, explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in `docs/BENCHMARK.md`. |
-| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, a 73-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
+| **Execution & Demo Clarity (15%)** | Landing page, console, eight docs pages, a 73.5-second narrated video (`docs/demo/`), a Docker one-liner, and `docs/REPRODUCE.md`. |
 
 ## What is genuinely different
 
@@ -61,11 +61,14 @@ No API key is needed. The live console is at `/console`; `docs/demo/` has the 73
 
 - The recorded demo runs a deterministic **offline policy**, not a hosted LLM. The model
   path is real and tested (`tests/test_llm_path.py`); set `CROSSCHECK_MODEL_BASE_URL` to use
-  any OpenAI-compatible model.
+  an OpenAI-compatible model. `python scripts/online_demo.py` runs a scripted
+  loopback simulation through the HTTP gateway.
 - The independent method is **same-author** - structurally different (SQL engine vs a plain
   Python row walk), not independently sourced.
-- v1 ships two dataset shapes - warehouse (orders / order_items / refunds: net revenue, order
-  count, AOV) and SaaS (accounts / subscription history: MRR) - and no external connectors.
+- The built-in packs cover warehouse metrics (net revenue, order count, AOV and refund
+  rate) and SaaS MRR. Other schemas require declared metrics, as in `data/tickets-demo`.
+  DuckDB is the default; live PostgreSQL requires the `postgres` extra and
+  `CROSSCHECK_POSTGRES_DSN`. Neither Snowflake nor BigQuery is supported.
 - The review URL runs while the review sandbox runs; `docker compose` is the durable path.
 
 ## Questions

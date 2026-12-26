@@ -5009,6 +5009,31 @@ every skill used.
 - **Next cycle target:** checkpoint 8 at cycle 350; minor doc/UX polish; user-only
   steps remain public repo, hosted video, real model key, Devpost submit.
 
+## Loops 327-328 - docs consistency audit; natural phrasing coverage
+
+- **STOP check:** no STOP file; the loop continues.
+- **Docs audit (astra):** reconciled README, submission/SUBMISSION.md,
+  BUSINESS_CASE.md, JUDGE_PACK.md, FAQ.md with verified facts: 93% coverage,
+  754 tests after phrasing tests, DuckDB core/auto default, five metrics,
+  comparisons/trends/grouping, CSV/Parquet/duckdb/Postgres support, RBAC.
+  Fixed stale "three metrics", "DuckDB optional", "SQLite-only", "rankings
+  refused", "no connector" claims; preserved publication placeholders,
+  "Do not submit yet", ephemeral URL and offline-demo disclosures. Submission
+  audit 32/32 references resolve.
+- **Natural phrasing (astra, answers skeptical judge's refusal-rate flaw):**
+  safe normalization of common contractions (what's/what’s -> what is, etc.)
+  and non-semantic filler verbs/prepositions (tell, explain, during, place,
+  bring/earned, show/list/report...). Verified "What's our revenue in Q3 for
+  enterprise customers?" now completes ACCEPTED with a verified receipt and
+  $97,653.58; "Tell me...", "bring in during Q3", "place in Q3", curly
+  apostrophe and passive "earned by enterprise customers" work. Unsupported
+  semantics stay refused: median, forecast/predict, future tense (including
+  what'll), percentages, arbitrary groupings, numeric thresholds (21 tests).
+- **Evidence:** 754 tests; verify.sh 6/6 PASS; mutate check 133/133; audit 32/32.
+- **Next cycle target:** checkpoint 8 at cycle 350 (drafting); next 3-judge
+  panel; user-only steps remain public repo, hosted video, model API key,
+  Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

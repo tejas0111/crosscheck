@@ -19,7 +19,8 @@ Today that is a spreadsheet, a screenshot and a senior analyst's memory.
 ## The wedge
 
 A **per-answer receipt**: the two methods, the artifact hashes, the dataset identity,
-the ruling and the rejected attempt, re-runnable by anyone. It is useful on its own
+and, for disputes, the ruling and rejected attempt. Anyone with the matching data
+and metric definition can re-run it. It is useful on its own
 (one disputed number), and it is the shape an audit trail needs.
 
 ## How it is sold
@@ -49,12 +50,11 @@ reporting cycle, and at least one dispute it would have missed is caught.
 
 ## Evidence we have, and do not
 
-- **Have:** a working protocol, 733 tests, a live deployment, a measured 0-false-accept
-  evaluation on 400 plan-built runs, an MCP/SDK surface, and honest documentation of
-  limits.
-- **Do not have:** a customer, a pilot, a price anyone paid, a model-backed demo, or a
-  warehouse connector. Those are the next proofs, and the ones a judge should weigh
-  most.
+- **Have:** a working protocol, 754 tests collected, a temporary review deployment,
+  zero false accepts on 400 plan-built runs, MCP and Python SDK integrations,
+  DuckDB by default and an optional live PostgreSQL connector.
+- **Do not have:** a customer, a pilot, a price anyone paid, a hosted-model demo,
+  or evidence from a customer's production warehouse.
 
 ## Why now
 

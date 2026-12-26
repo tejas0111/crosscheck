@@ -7,7 +7,7 @@ disagreement is adjudicated before you ever see a number.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 733](https://img.shields.io/badge/tests-733%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 754](https://img.shields.io/badge/tests-754%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -55,11 +55,11 @@ before anything reaches the user.
    Relative periods
    (`last quarter`, `this month`, `last year`) resolve from the **dataset's latest date**,
    never wall-clock time, and the receipt seals the exact ISO period.
-7. **One claim per run, every part answered.** A run ends in `ACCEPTED`, so a multi-part plan
+7. **One claim per run.** A multi-part plan
    runs each part as its own verified run, in order (`start_all`, used by the CLI and the API;
    part runs are `{run_id}-p1`, `-p2` ...) - never a silent truncation to the first part.
-   A question grouped **by segment, region or status** expands into one verified part per value; because each part is
-   the same metric with one filter, the parts reconcile to the unfiltered total.
+   A question grouped **by segment, region or status** expands into one part per value.
+   Additive metrics such as revenue sum across groups; averages and rates do not.
    A ranking question (`"Which segment/region had the highest or lowest net revenue in Q3?"`)
    uses the same decomposition, then emits a hash-chained `ranking.computed` event sealing each
    part's value and receipt hash; `/api/runs/{id}` exposes it as `ranking`.
@@ -97,9 +97,11 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 Try it from the terminal too:
 
 ```bash
+source .venv/bin/activate
 crosscheck run "What was net revenue in Q3 for enterprise customers?"
 crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
 crosscheck verify receipt.json --dataset data/demo
+crosscheck run "Compare net revenue for enterprise and smb in Q3" --json > multi-receipts.json
 crosscheck verify multi-receipts.json --json   # scriptable result for a receipt or an array
 crosscheck verify-chain            # re-check every stored run's event hash chain
 crosscheck benchmark --orders 5000 # measured SQLite vs DuckDB (add --postgres-dsn to include live Postgres)
@@ -138,7 +140,7 @@ stems become table names and the demo export has the exact same
 dataset SHA-256), a **SQLite database** (`.db`, `.sqlite`, `.sqlite3`) or a **DuckDB
 database** (`.duckdb`, `.ddb`) - an existing warehouse is read,
 without an export step.
-Uploads accept either verified shape, warehouse or SaaS.
+Uploads support both built-in packs and configured metric contracts.
 
 ## The run you will see
 
@@ -201,15 +203,16 @@ flowchart LR
   projections that can be rebuilt, which is what makes replay and resume possible.
 - **The model is a boundary, not the system.** Any OpenAI-compatible endpoint can power the
   agents; the protocol, tools and evidence stay identical.
-- **Guardrails are structural.** Read-only in-memory SQL with an allowlist, row and time
+- **Guardrails are structural.** Read-only SQL with an allowlist, row and time
   limits; schema-validated agent output with one repair; per-run model/tool/token/wall
   budgets with a circuit breaker.
 
 ## Production surface
 
-- **Dataset registry**: the shipped warehouse plus validated CSV uploads (name allowlist,
-  size and row caps, required columns, numeric/date checks, actionable 422s). With
-  `CROSSCHECK_METRIC_CONTRACTS` configured, arbitrary CSV schemas matching a declared
+- **Dataset registry**: `POST /api/datasets` accepts CSV, Parquet or mixed uploads and returns
+  the dataset's supported metrics. Validation includes a name allowlist,
+  size and row caps, required columns, numeric/date checks and actionable 422s. With
+  `CROSSCHECK_METRIC_CONTRACTS` configured, schemas matching a declared
   contract can be uploaded and verified without editing package code. Pick a dataset
   in the console or via the API.
 - **Fail-closed model boundary**: by default (`CROSSCHECK_MODEL_FALLBACK=none`) a
@@ -223,7 +226,8 @@ flowchart LR
 - **Zero-setup demo**: Docker Compose, seed data, and a console that shows value in ten
   seconds.
 - **An MCP server**: `crosscheck mcp` exposes `ask_data`, `verify_receipt` and
-  `list_datasets` so other agents can verify a number instead of guessing. See
+  `list_datasets`. Multi-part `ask_data` results include `parts` and, when applicable,
+  `ranking` or `comparison`. See
   [`docs/mcp.md`](docs/mcp.md).
 - **A Python SDK**: `crosscheck.client.Client` covers runs, datasets, receipts,
   verification and resume. See [`docs/sdk.md`](docs/sdk.md).
@@ -231,20 +235,11 @@ flowchart LR
   continues a killed run from where it stopped (covered by a test that crashes mid-challenge).
   On server startup, any non-terminal run left by an interrupted process is reconciled
   from its WAL automatically; corrupted chains and changed datasets fail closed.
-- **Measured, not claimed**: an isolated in-process disputed run (no HTTP, no
-  Python dataset build) has a median of about **10 ms** on this 4-vCPU box, and 8
-  concurrent runs finish in roughly **0.1-0.4 s** - `docs/BENCHMARK.md` is the
-  source of truth, regenerated by `scripts/bench.py`. That microbench is *not*
-  end-to-end latency: a single seed-size run with dataset construction takes
-  **184 ms** (`docs/SCALE.md`), and over HTTP with 2 workers the end-to-end
-  POST-to-terminal median is **622 ms** (p95 1006 ms) with a 74 ms median start
-  latency and **6.0 runs/s** under 20 runs x 3 rounds at concurrency 5, 60/60
-  receipts verified (`docs/LOADTEST.md`). All of these measure the offline policy.
-  The envelope as the warehouse grows is in [`docs/SCALE.md`](docs/SCALE.md)
-  (50,000 orders / 188,656 rows -> ~13.7 s and 438 MB peak per disputed run,
-  including the unmarked randomized derivation challenge copies). See
-  [`docs/BENCHMARK.md`](docs/BENCHMARK.md) and
-  [`docs/LOADTEST.md`](docs/LOADTEST.md).
+- **Offline performance**: the [HTTP load test](docs/LOADTEST.md) measured a **622 ms**
+  median from POST to terminal status at concurrency 5, with 60/60 receipts verified.
+  The [in-process benchmark](docs/BENCHMARK.md) excludes HTTP and dataset generation.
+  See [SQLite scaling](docs/SCALE.md) and the [paired backend benchmark](docs/DUCKDB.md)
+  for time and peak memory as distinct measurements.
 
 ## Why this is not self-consistency (or an LLM judge)
 
@@ -293,7 +288,7 @@ RECEIPT VERIFIED
 ```
 
 The receipt also carries the **rejected attempt and the adjudicator's ruling**, and
-verification re-executes them: a receipt proves the correction, not just the final answer.
+verification re-executes the rejected steps and checks that a ruling with a critique is present.
 Point it at a different dataset and the `dataset` check fails before any number is trusted.
 
 ## Tech stack, and why
@@ -303,14 +298,15 @@ Point it at a different dataset and the `dataset` check fails before any number 
 | Python 3.11+ | The agent/ML ecosystem, and readable protocol code |
 | FastAPI + uvicorn | Small surface, typed, ships OpenAPI, one process serves API + UI |
 | SQLite | Zero-setup durability for the event log and projections; a judge can run it anywhere |
+| DuckDB | Default read-only analytics engine for the CLI and API |
 | Pydantic v2 | Agent outputs are contracts; validation errors are fed back to the model |
 | Vanilla ES modules + CSS | No build step, fast to load, nothing to break in a judge's browser |
 | Docker Compose | One command, one service, no external dependencies |
 
 ## Engineering quality
 
-- **733 tests** and **93% line coverage** (`make coverage`; the model gateway is 98%; 446 test
-  functions expanded by pytest parametrization): every protocol invariant, event tamper detection, sandbox escapes, the
+- **754 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-25;
+  model gateway: 98%). Tests cover protocol invariants, event tamper detection, sandbox escapes, the
   fan-out reconciliation, the agent repair loop, the LLM path end to end with a scripted
   gateway, the HTTP API, and a full disputed run.
 - `ruff` and `mypy` clean, CI runs lint, typecheck, test (3.11/3.12) and a container smoke test.
@@ -361,28 +357,25 @@ its tables, SQL template(s), a safe Python row-walk independent method, keywords
 status vocabulary; it gets the same protocol, challenge-copy lineage check and
 receipt verification as the built-ins. See [`docs/METRIC_CONTRACTS.md`](docs/METRIC_CONTRACTS.md)
 and `tests/test_metric_contracts_config.py` (a complete third-party `tickets` schema).
-Try the shipped sample in one command (no files to write):
+Keep the contract configured for both `run` and `verify`:
 
 ```bash
-CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
-  crosscheck run "How many open tickets in Q3 for enterprise customers?" --dataset data/tickets-demo
+export CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json
+crosscheck run "How many open tickets in Q3 for enterprise customers?" --dataset data/tickets-demo --json > tickets.json
+crosscheck verify tickets.json --dataset data/tickets-demo --json
 # Verified answer: 4 tickets - grouped/ranking questions work on this schema too
+crosscheck run "What were the support hours in Q3 for smb customers?" --dataset data/tickets-demo
+# Verified answer: 8.50 hours
 ```
 
 By default the CLI/API materialize datasets into a hash-keyed DuckDB file. Set
 `CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` to point at an existing DuckDB
 warehouse instead, or `--sqlite` / `CROSSCHECK_AUTO_DUCKDB=0` to force SQLite.
 
-For an optional live warehouse, `CROSSCHECK_POSTGRES_DSN=postgresql://...` runs the SQL
-method, its randomized challenge copies and the built-in independent recompute
-entirely inside PostgreSQL (`docs/POSTGRES.md`): at 50k orders, **17.47 s /
-264 MB** versus **18.40 s / 478 MB** on the in-memory SQLite path.
-The default read-only DuckDB backend runs the SQL method, its randomized
-derivation challenge copies *and* the independent recompute for built-in metrics
-([`docs/DUCKDB.md`](docs/DUCKDB.md)): at 50k orders, **2.18 s and 304 MB** versus
-**13.68 s and 438 MB** on the in-memory SQLite path (`scripts/scale.py`;
-the separate `scripts/duckdb_bench.py` process measures 13.97 s / 520 MB). Custom declared
-metrics still use their Python `independent` row walk.
+For a live [PostgreSQL warehouse](docs/POSTGRES.md), install `pip install '.[postgres]'`
+and set `CROSSCHECK_POSTGRES_DSN`. Both PostgreSQL and DuckDB run the SQL method,
+randomized challenge copies and built-in challenge recomputation in the database.
+Custom declared metrics still use their Python `independent` row walk.
 
 Mutation testing backs the rules that matter: `scripts/mutate.py` injects 133 faults
 into the protocol, the receipt verifier, the resume path, the metric registry, the
@@ -441,7 +434,7 @@ Stated plainly, because an honest demo beats a polished claim:
    is the deterministic policy. Set `CROSSCHECK_MODEL_BASE_URL` to use a real model.
 2. **Both methods were written by the same author.** They are structurally independent
    (SQL engine vs a Python row walk with no joins), but not independently sourced.
-3. **Two dataset shapes ship** (warehouse: revenue, order count, AOV, refund rate; SaaS:
+3. **Two built-in packs ship** (warehouse: revenue, order count, AOV, refund rate; SaaS:
    MRR from a subscription history), with user-declared JSON metric contracts for new
    schemas (including `ratio` and `difference` derived metrics). The SQL method,
    table-read checks and challenge copies
@@ -454,7 +447,7 @@ Stated plainly, because an honest demo beats a polished claim:
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
    because EventSource cannot set headers); `CROSSCHECK_READ_TOKEN` adds a scoped
    read-only role (GET and receipt verification only). `CROSSCHECK_TOKENS` adds named
-   multi-user roles (`admin`, `analyst`, `reader`) with constant-time token matching;
+   multi-user roles (`label:role:token`, with role `admin`, `analyst` or `reader`) with constant-time token matching;
    each authenticated run records its `actor` in `run.created`, and `GET /api/whoami`
    reports the principal. Roles share one workspace - there is no tenant-level data
    isolation - and load numbers come from one 4-vCPU box (`docs/LOADTEST.md`).
@@ -501,18 +494,16 @@ Stated because the protocol's value depends on knowing its edges:
   HMAC by default, Ed25519 when an Ed25519 key is configured.
 - **A compromised host or dataset.** The hash chain detects edits, not a full rewrite
   by someone who controls the store.
-- **Scale.** The SQLite path holds the whole dataset in memory; `docs/SCALE.md`
-  measures it (50k orders -> 13.7 s / 438 MB). The default DuckDB pushdown path
-  runs SQL, challenge copies and built-in independent recomputation in the
-  database (2.18 s / 304 MB), avoiding per-probe Python snapshots; one baseline
+- **Scale.** The SQLite path holds the whole dataset in memory. The default DuckDB
+  path avoids per-probe Python snapshots for built-in metrics; one baseline
   snapshot is still materialised to hash the recompute artifact.
 
 ## Roadmap
 
 - More tool pairs beyond SQL + recompute (HTTP API vs recorded fixtures, code vs differential tests).
-- Connectors: Postgres (live database) and streaming Python recompute so DuckDB
+- Streaming Python recompute so DuckDB
   pushdown no longer needs a Python snapshot.
-- Multi-user runs, persistent artifacts in object storage, and receipt sharing.
+- Tenant isolation, persistent artifacts in object storage, and receipt sharing.
 - A trained adjudicator adapter using exported dispute data.
 
 ## License
