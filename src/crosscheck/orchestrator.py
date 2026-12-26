@@ -472,6 +472,7 @@ class Orchestrator:
         ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
         self._emit(ctx, "series.computed", "protocol", {
             "frequency": "month", "year": year, "metric": plan.sub_questions[0].metric,
+            "unit": outcomes[0].answer.unit if outcomes[0].answer else "",
             "points": points, "first": first, "last": last, "change": change,
             "pct_change": change / first * 100 if first else None,
             "direction": "up" if change > 0 else "down" if change < 0 else "flat",
@@ -506,6 +507,7 @@ class Orchestrator:
         ctx = _Ctx(run_id=outcomes[0].run_id, question=question, dataset=dataset)
         self._emit(ctx, "comparison.computed", "protocol", {
             "labels": labels, "values": values, "delta": delta,
+            "unit": outcomes[0].answer.unit if outcomes[0].answer else "",
             "pct_change": delta / a * 100 if a else None, "parts": parts,
         })
 
@@ -541,7 +543,9 @@ class Orchestrator:
             ctx,
             "ranking.computed",
             "protocol",
-            {"direction": direction, "dimension": dimension, "ranking": rows},
+            {"direction": direction, "dimension": dimension,
+             "unit": outcomes[0].answer.unit if outcomes[0].answer else "",
+             "ranking": rows},
         )
 
     def resume(self, run_id: str, actor: str | None = None) -> RunOutcome:
@@ -925,7 +929,7 @@ class Orchestrator:
                 ctx,
                 "claim.corrected",
                 "protocol",
-                {"stated": proposal.value, "artifact": artifact_value},
+                {"stated": proposal.value, "artifact": artifact_value, "unit": proposal.unit},
             )
             proposal = corrected_proposal(proposal, sub_question.metric, artifact_value)
         sql_content = sql_artifact_content(proposed.sql_result.to_dict())

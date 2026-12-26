@@ -5353,6 +5353,37 @@ every skill used.
   400; user-only steps remain public repo, hosted video, model API key,
   durable hosting, Devpost submit.
 
+## Loops 361-362 - panel round 113; console formats every unit correctly
+
+- **STOP check:** no STOP file; the loop continues.
+- **Panel round 113** (fallback free models after OpenRouter free daily limit):
+  - sponsor `iceman-contributor-free`: **8 / 7 / 6 / 8 = 7.25** (top ~90–94th
+    percentile); no reproducible defect; verified verify.sh 6/6, refund rate
+    receipt, tickets demo, multi-part `--json` derived summaries, clean missing
+    dataset path, verify-all, POST /api/verify auth, online demo.
+  - veteran `beam-contributor`: **8 / 7 / 6 / 7 = 7.10** (top 10%).
+  - skeptic `xingchiapi/gpt-6.3-astra`: **8.5 / 8 / 6 / 7.5 = 7.60**; found a
+    real UI defect: the console rendered every value as USD (`$3.72`) instead
+    of using the answer unit.
+  - Panel mean **7.32**.
+- **Fix (console unit correctness):** added `formatValue(value, unit, display)`
+  in `web/assets/console.js` using backend `answer.display` when present and
+  USD / `%` / unit-suffixed / plain formatting otherwise. Applied to primary
+  receipt answer, count-up animation, challenge/verdict/corrected values,
+  comparison, series (totals and points), ranking rows, part answers, and
+  replay still mode. Orchestrator now seals `unit` in `claim.corrected`,
+  `comparison.computed`, `series.computed`, and `ranking.computed` payloads.
+  `tests/test_console_units.py` verifies formatting through node (skip if node
+  absent), static JS checks, and payload units for comparison/ranking/series.
+- **Note:** while testing a refund-rate monthly series, a legitimate zero-value
+  month exposed `derives_value` rejecting baseline 0 (needs zero-answer
+  handling); queued as next fix.
+- **Evidence:** 825 tests; verify.sh 6/6 PASS; mutate check 133/133; audit
+  32/33? (live transient) -> recheck; docs counts updated.
+- **Next cycle target:** zero-value derivation fix; continue to deadline/STOP;
+  checkpoint 9 at cycle 400; user-only steps remain public repo, hosted video,
+  model API key, durable hosting, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

@@ -4,6 +4,16 @@
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const plain = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+function formatValue(value, unit, display) {
+  if (display) return display;
+  if (!Number.isFinite(value)) return "—";
+  if (unit === "USD") return money.format(value);
+  if (unit === "%") return `${plain.format(value)}%`;
+  if (unit) return `${plain.format(value)} ${unit}`;
+  return plain.format(value);
+}
 const integer = new Intl.NumberFormat("en-US");
 
 const params = new URLSearchParams(location.search);
@@ -18,6 +28,7 @@ const state = {
   models: 0,
   tools: 0,
   ended: false,
+  unit: "USD",
   actorOrder: ["planner", "analyst", "verifier", "adjudicator"],
   activeActor: null,
 };
@@ -180,7 +191,7 @@ function renderChallenge(ev) {
     el(
       "p",
       { class: "claim" },
-      money.format(p.value),
+      formatValue(p.value, state.unit),
       " ",
       el("span", { class: `tag ${p.agrees ? "verdict" : "dispute"}`, text: p.agrees ? "agrees" : "disagrees" }),
     ),
@@ -207,9 +218,9 @@ function renderVerdict(ev) {
     el(
       "span",
       { class: "nums" },
-      el("span", {}, "A ", el("b", { text: money.format(p.proposal_value) })),
-      el("span", {}, "B ", el("b", { text: money.format(p.challenge_value) })),
-      el("span", {}, "Δ ", el("b", { text: money.format(Math.abs(p.delta)) })),
+      el("span", {}, "A ", el("b", { text: formatValue(p.proposal_value, state.unit) })),
+      el("span", {}, "B ", el("b", { text: formatValue(p.challenge_value, state.unit) })),
+      el("span", {}, "Δ ", el("b", { text: formatValue(Math.abs(p.delta), state.unit) })),
     ),
     el(
       "div",
@@ -251,9 +262,9 @@ function renderCorrected(ev) {
       "p",
       { class: "small" },
       "Said-vs-did guardrail: the agent stated ",
-      el("b", { text: money.format(ev.payload.stated) }),
+      el("b", { text: formatValue(ev.payload.stated, ev.payload.unit || state.unit) }),
       " but its artifact produced ",
-      el("b", { text: money.format(ev.payload.artifact) }),
+      el("b", { text: formatValue(ev.payload.artifact, ev.payload.unit || state.unit) }),
       ". The artifact wins.",
     ),
   );
@@ -267,10 +278,10 @@ function renderFailure(ev, label) {
   );
 }
 
-function countUp(node, value) {
+function countUp(node, value, unit, finalDisplay) {
   node.classList.remove("pending");
   if (reduced) {
-    node.textContent = money.format(value);
+    node.textContent = finalDisplay || formatValue(value, unit);
     return;
   }
   const started = performance.now();
@@ -278,27 +289,30 @@ function countUp(node, value) {
   function tick(now) {
     const t = Math.min(1, (now - started) / duration);
     const eased = 1 - Math.pow(1 - t, 3);
-    node.textContent = money.format(value * eased);
+    node.textContent = formatValue(value * eased, unit);
     if (t < 1) requestAnimationFrame(tick);
-    else node.textContent = money.format(value);
+    else node.textContent = finalDisplay || formatValue(value, unit);
   }
   requestAnimationFrame(tick);
 }
 
 function updateReceipt(answer) {
+  const display = formatValue(answer.value, answer.unit, answer.display);
   $("#r-answer").dataset.value = String(answer.value);
+  $("#r-answer").dataset.unit = answer.unit || "";
+  $("#r-answer").dataset.display = answer.display || "";
   if (document.body.classList.contains("still")) {
     $("#r-answer").classList.remove("pending");
-    $("#r-answer").textContent = money.format(answer.value);
+    $("#r-answer").textContent = display;
   } else {
-    countUp($("#r-answer"), answer.value);
+    countUp($("#r-answer"), answer.value, answer.unit, display);
   }
   $("#r-confidence").textContent = `${answer.confidence} · ${answer.attempts} attempt${answer.attempts === 1 ? "" : "s"}`;
   $("#r-attempts").textContent = String(answer.attempts);
 }
 
-function renderComparison({ labels, values, delta, pct_change, parts }) {
-  const amount = (value) => Number.isFinite(value) ? money.format(value) : "—";
+function renderComparison({ labels, values, delta, pct_change, parts, unit }) {
+  const amount = (value) => Number.isFinite(value) ? formatValue(value, unit) : "—";
   const periods = [0, 1].map((i) => `${labels?.[i] ?? "—"} ${amount(values?.[i])}`);
   const change = `${delta > 0 ? "+" : ""}${amount(delta)}`;
   const percent = Number.isFinite(pct_change)
@@ -313,9 +327,8 @@ function renderComparison({ labels, values, delta, pct_change, parts }) {
   );
 }
 
-function renderSeries({ year, frequency, first, last, change, pct_change, direction, points }) {
-  const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
-  const amount = (value, format = money) => Number.isFinite(value) ? format.format(value) : "—";
+function renderSeries({ year, frequency, first, last, change, pct_change, direction, points, unit }) {
+  const amount = (value) => Number.isFinite(value) ? formatValue(value, unit) : "—";
   const percent = Number.isFinite(pct_change)
     ? `${pct_change > 0 ? "+" : ""}${pct_change.toFixed(2)}%` : "—";
   const period = frequency === "month" ? "monthly" : frequency ?? "—";
@@ -326,7 +339,7 @@ function renderSeries({ year, frequency, first, last, change, pct_change, direct
       el(point?.run_id ? "a" : "span", {
         class: "part-link",
         href: point?.run_id ? `?run=${encodeURIComponent(point.run_id)}` : null,
-        text: `${point?.label ?? point?.month ?? "—"} · ${amount(point?.value, compact)}`,
+        text: `${point?.label ?? point?.month ?? "—"} · ${amount(point?.value)}`,
       }),
     )),
   );
@@ -387,7 +400,7 @@ async function loadParts(runId, retries = 0) {
               {
                 class: "part-link small",
                 href: `?run=${encodeURIComponent(row.run_id)}`,
-                text: `${index + 1}. ${row.label} · ${money.format(row.value)} — receipt ${String(row.receipt_hash).slice(0, 12)}...`,
+                text: `${index + 1}. ${row.label} · ${formatValue(row.value, detail.ranking.unit)} — receipt ${String(row.receipt_hash).slice(0, 12)}...`,
               },
             ),
           )
@@ -397,7 +410,7 @@ async function loadParts(runId, retries = 0) {
               {
                 class: "part-link small",
                 href: `?run=${encodeURIComponent(part.id)}`,
-                text: `${part.status}${part.answer ? " · " + money.format(part.answer.value) : ""} — ${part.question}`,
+                text: `${part.status}${part.answer ? " · " + formatValue(part.answer.value, part.answer.unit, part.answer.display) : ""} — ${part.question}`,
               },
             ),
           )),
@@ -452,7 +465,10 @@ const handlers = {
     $("#run-status").className = `tag ${["DISPUTED", "ESCALATED", "FAILED"].includes(status) ? "dispute" : ["ACCEPTED", "COMPLETED"].includes(status) ? "verdict" : ""}`;
   },
   "plan.created": (ev) => appendEvent(ev, null, renderPlan(ev)),
-  "claim.proposed": (ev) => appendEvent(ev, null, renderClaim(ev)),
+  "claim.proposed": (ev) => {
+    if (ev.payload.unit) state.unit = ev.payload.unit;
+    appendEvent(ev, null, renderClaim(ev));
+  },
   "claim.corrected": (ev) => appendEvent(ev, "dispute", renderCorrected(ev)),
   "challenge.issued": (ev) => appendEvent(ev, ev.payload.agrees ? "accept" : "dispute", renderChallenge(ev)),
   "verdict.rendered": (ev) => appendEvent(ev, ev.payload.kind === "DISPUTED" ? "dispute" : "accept", renderVerdict(ev)),
@@ -608,6 +624,7 @@ async function startRun(question) {
   state.tools = 0;
   state.activeActor = null;
   state.ended = false;
+  state.unit = "USD";
   document.querySelectorAll(".actor").forEach((n) => (n.className = "actor"));
   $("#transcript").replaceChildren();
   $("#r-answer").textContent = "—";
@@ -651,8 +668,9 @@ async function replay(runId, upto, still) {
   document.querySelector("#empty")?.remove();
   for (const ev of slice) handle(ev.type, ev);
   if (still) {
-    const value = $("#r-answer").dataset.value;
-    if (value) $("#r-answer").textContent = money.format(Number(value));
+    const node = $("#r-answer");
+    const value = node.dataset.value;
+    if (value) node.textContent = formatValue(Number(value), node.dataset.unit, node.dataset.display);
   }
   if (slice.length === events.length) loadParts(runId);
   const scroll = Number(params.get("scroll") || 0);

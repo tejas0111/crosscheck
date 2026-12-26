@@ -1,0 +1,97 @@
+"""The console formats values by unit (USD, %, counts, hours), not always dollars."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from crosscheck.config import Settings
+from crosscheck.dataset import demo_dataset
+from crosscheck.events import EventStore
+from crosscheck.orchestrator import Orchestrator
+from crosscheck.store import RunStore
+
+JS = Path("web/assets/console.js").read_text()
+
+
+def _node_format(value, unit, display):
+    source = JS
+    pieces = [
+        re.search(r"const money = .*", source).group(0),
+        re.search(r"const plain = .*", source).group(0),
+        re.search(r"function formatValue\(.*?\n\}", source, re.DOTALL).group(0),
+    ]
+    call = (
+        f"formatValue({json.dumps(value)}, {json.dumps(unit)}, "
+        f"{json.dumps(display)})"
+    )
+    script = "\n".join(pieces) + f"\nconsole.log({call});"
+    out = subprocess.run(
+        ["node", "-e", script], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    return out
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_console_formats_percent_counts_hours_and_dollars():
+    assert _node_format(3.72, "%", "") == "3.72%"
+    assert _node_format(97653.58, "USD", "") == "$97,653.58"
+    assert _node_format(4, "tickets", "") == "4 tickets"
+    assert _node_format(8.5, "hours", "") == "8.5 hours"
+    assert _node_format(3.72, "%", "3.72%") == "3.72%"
+
+
+def test_console_uses_answer_unit_and_display_everywhere():
+    assert "function formatValue(value, unit, display)" in JS
+    assert 'answer.display' in JS and 'answer.unit' in JS
+    assert "money.format(answer.value)" not in JS
+    assert "money.format(row.value)" not in JS
+    assert "money.format(part.answer.value)" not in JS
+    assert 'detail.ranking.unit' in JS
+    assert "renderComparison({ labels, values, delta, pct_change, parts, unit })" in JS
+    assert (
+        "renderSeries({ year, frequency, first, last, change, pct_change, "
+        "direction, points, unit })" in JS
+    )
+
+
+def _run(question, tmp_path):
+    settings = Settings(db_path=str(tmp_path / "r.db"), data_dir=str(tmp_path / "var"))
+    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
+    orchestrator = Orchestrator(settings, events, runs)
+    outcomes = orchestrator.start_all(question, demo_dataset(), pace_ms=0)
+    return outcomes, events
+
+
+def test_comparison_and_ranking_payloads_carry_unit(tmp_path):
+    outcomes, events = _run(
+        "Compare refund rate for enterprise and smb in Q3", tmp_path
+    )
+    assert all(o.answer is not None for o in outcomes)
+    compare = next(
+        e.payload for e in events.read(outcomes[0].run_id) if e.type == "comparison.computed"
+    )
+    assert compare["unit"] == "%"
+    outcomes, events = _run(
+        "Which segment had the highest refund rate in Q3?", tmp_path / "rank"
+    )
+    rank = next(
+        e.payload for e in events.read(outcomes[0].run_id) if e.type == "ranking.computed"
+    )
+    assert rank["unit"] == "%"
+
+
+def test_series_payload_carries_unit(tmp_path):
+    outcomes, events = _run(
+        "What was the monthly trend of net revenue in 2026 for enterprise customers?",
+        tmp_path,
+    )
+    series = next(
+        e.payload for e in events.read(outcomes[0].run_id) if e.type == "series.computed"
+    )
+    assert series["unit"] == "USD"
