@@ -5407,6 +5407,16 @@ every skill used.
   user-only steps remain public repo, hosted video, model API key, durable
   hosting, Devpost submit.
 
+## Loop 364 - coverage re-measured after zero/console fixes
+
+- **STOP check:** no STOP file; the loop continues.
+- **Measurement:** `pytest --cov=crosscheck` on `99734b1` -> **833 passed**,
+  **94% line coverage** (5,697 statements, 362 missed; 13 files 100%) in
+  242 s on 2026-12-26. README/submission/checkpoint 8 updated to exact counts.
+- **Evidence:** coverage output above; verify.sh 6/6 previously on same commit.
+- **Next cycle target:** panel round 114 with approved free models; continue to
+  deadline/STOP; checkpoint 9 at cycle 400; user-only publish steps remain.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before
