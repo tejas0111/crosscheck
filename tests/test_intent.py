@@ -444,3 +444,39 @@ def test_numeric_values_and_identifiers_are_refused_not_dropped(question):
 def test_multiple_years_and_through_dates_are_refused(question):
     with pytest.raises(UnsupportedQuestion):
         parse_intent(question, ("revenue", "order_count"))
+
+
+@pytest.mark.parametrize(
+    ("question", "start", "end"),
+    [
+        ("What was net revenue in the previous year?", "2025-01-01", "2025-12-31"),
+        ("What was net revenue in Q3 of last year?", "2025-07-01", "2025-09-30"),
+        ("What was net revenue in Q3 of previous year?", "2025-07-01", "2025-09-30"),
+        ("What was net revenue in March of last year?", "2025-03-01", "2025-03-31"),
+        ("What was net revenue this year?", "2026-01-01", "2026-12-31"),
+        ("What was net revenue in Q3 of this year?", "2026-07-01", "2026-09-30"),
+    ],
+)
+def test_relative_years_resolve_and_combine_with_quarters_and_months(
+    question, start, end
+):
+    intent = parse_intent(
+        question, ("revenue",), default_year=2026, reference_date="2026-12-31"
+    )
+    assert (intent.start, intent.end) == (start, end)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was net revenue in Q3 2025 last year?",
+        "What was net revenue in Q3 last quarter?",
+        "What was net revenue in March 2026 last year?",
+        "What was net revenue on 2026-03-12 last year?",
+    ],
+)
+def test_relative_periods_mixed_with_explicit_periods_are_refused(question):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(
+            question, ("revenue",), default_year=2026, reference_date="2026-12-31"
+        )

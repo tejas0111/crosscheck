@@ -25,7 +25,7 @@ from .events import EventStore
 from .intent import UnsupportedQuestion, normalize_question
 from .llm.base import ModelGateway
 from .llm.openai_compat import OpenAICompatGateway
-from .metrics import UnsupportedDataset, definition_for, pack_for
+from .metrics import UnsupportedDataset, custom_metric, definition_for, pack_for
 from .models import (
     Artifact,
     Challenge,
@@ -802,6 +802,36 @@ class Orchestrator:
             rejected=rejected,
         )
 
+    @staticmethod
+    def _zero_population_exists(sub_question: SubQuestion, dataset: Dataset) -> bool:
+        """Whether a zero result comes from a non-empty filtered population.
+
+        COUNT(*) and COALESCE return 0 for an empty period, not NULL. A zero is
+        only certifiable when the dataset actually has matched rows (e.g. a
+        month with orders and no refunds), never for a period with no data.
+        """
+        metric = sub_question.metric
+        filters = dict(sub_question.filters)
+        if metric in {
+            "revenue",
+            "order_count",
+            "aov",
+            "refund_rate",
+            "mrr",
+        } or custom_metric(metric) is not None:
+            from .tools.recompute import recompute_metric
+
+            if metric == "mrr":
+                filters = {k: v for k, v in filters.items() if k in {"segment", "region"}}
+            evidence = recompute_metric(dataset, metric=metric, **filters)
+            if "orders_matched" in evidence:
+                return int(evidence.get("orders_matched") or 0) > 0
+            if "accounts_matched" in evidence:
+                return int(evidence.get("accounts_matched") or 0) > 0
+            if "rows" in evidence:
+                return int(evidence.get("rows") or 0) > 0
+        return True
+
     def _accepted_from(
         self,
         ctx: _Ctx,
@@ -826,6 +856,10 @@ class Orchestrator:
         ):
             return None
         artifact_value = float(recorded.scalar() or 0.0)
+        if abs(artifact_value) <= TOLERANCE and not self._zero_population_exists(
+            sub_question, ctx.dataset
+        ):
+            return None
         if abs(artifact_value - proposal.value) > TOLERANCE:
             return None
         if abs(challenge.value - proposal.value) > TOLERANCE:
@@ -961,9 +995,15 @@ class Orchestrator:
             raise ProtocolViolation(f"attempt from unexpected state {current.value}")
 
         proposed: Proposed = deps.analyst.propose(sub_question, critique, attempt, culprit)
-        if proposed.sql_result.scalar() is None:
-            # SUM over no matching rows is NULL, not zero: certifying 0.00 would be a
-            # confident answer to a question the data cannot answer.
+        scalar = proposed.sql_result.scalar()
+        zero_without_data = (
+            scalar is not None
+            and abs(float(scalar or 0.0)) <= TOLERANCE
+            and not self._zero_population_exists(sub_question, ctx.dataset)
+        )
+        if scalar is None or zero_without_data:
+            # SUM over no matching rows is NULL, not zero; COUNT/COALESCE return 0.
+            # Certifying either would answer a question the data cannot answer.
             facts.refused = True
             self._transition(ctx, facts, RunStatus.ESCALATED)
             self._emit(

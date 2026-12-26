@@ -896,7 +896,7 @@ into `7`. 325 tests.
 | Criterion | Weight | Score | Justification |
 | --- | ---: | ---: | --- |
 | Technical Architecture & Engineering Depth | 35% | **9** | Explicit protocol with invariants, event-sourced hash-chained state, read-only sandboxed tools, typed agent contracts with repair, budgets/circuit breaker, resume, 55 tests, ruff/mypy clean, CI, Docker. |
-| Innovation & Originality | 25% | **9** | A named cross-examination pattern: independent method enforced by protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the rejected attempt and the ruling. Three metric families with three distinct hazards. Differentiated from all 12 surveyed products; capped in the panel by the same-author method and the absence of a hosted-model demo. |
+| Innovation & Originality | 25% | **9** | A named cross-examination pattern: independent method enforced by protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the rejected attempt and checks the ruling. Three metric families with three distinct hazards. Differentiated from all 12 surveyed products; capped in the panel by the same-author method and the absence of a hosted-model demo. |
 | Real-World Utility & Scalability | 25% | **9** | A named user (a data analyst who must defend a number) gets an auditable answer and a receipt for revenue, counts and AOV; disputes become provenance-carrying training data; the protocol generalises to any verifiable tool pair. v1 still has one dataset shape and no connectors. |
 | Execution & Demo Clarity | 15% | **9** | Live console, landing page and six docs pages; 71s narrated demo + 60s cut; one-command Docker; clear README. |
 | **Weighted total** | 100% | **9.00 / 10** | |

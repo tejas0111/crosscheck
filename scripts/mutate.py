@@ -151,7 +151,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "no-data-guard",
         "src/crosscheck/orchestrator.py",
-        "        if proposed.sql_result.scalar() is None:",
+        "        if scalar is None or zero_without_data:",
         "        if False:",
     ),
     (

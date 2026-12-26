@@ -85,3 +85,36 @@ def test_february_enterprise_refund_rate_is_verified_zero(tmp_path):
         tmp_path, "What was the refund rate in February 2026 for enterprise customers?"
     )
     assert outcome.answer.value == 0.0
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was order count in Q4 2025?",
+        "What was refund rate in Q4 2025?",
+    ],
+)
+def test_empty_period_escalates_instead_of_certifying_zero(question, tmp_path):
+    settings = Settings(db_path=str(tmp_path / "r.db"), data_dir=str(tmp_path / "var"))
+    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
+    outcomes = Orchestrator(settings, events, runs).start_all(
+        question, demo_dataset(), pace_ms=0
+    )
+    assert all(outcome.status is RunStatus.ESCALATED for outcome in outcomes)
+    assert all(outcome.answer is None and outcome.receipt is None for outcome in outcomes)
+
+
+def test_ranking_over_empty_relative_period_publishes_no_zero_ranking(tmp_path):
+    settings = Settings(db_path=str(tmp_path / "r.db"), data_dir=str(tmp_path / "var"))
+    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
+    outcomes = Orchestrator(settings, events, runs).start_all(
+        "Which customer segment had the highest refund rate last year?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    assert all(outcome.status is RunStatus.ESCALATED for outcome in outcomes)
+    assert all(outcome.answer is None and outcome.receipt is None for outcome in outcomes)
+    for outcome in outcomes:
+        assert not [
+            event for event in events.read(outcome.run_id) if event.type == "ranking.computed"
+        ]

@@ -125,3 +125,9 @@ def test_cli_verify_loads_declared_contracts(tmp_path):
     body = __import__("json").loads(verify.stdout)
     assert body["ok"] is True and body["checks"]
     assert all(c["ok"] for c in body["checks"])
+
+
+def test_empty_period_escalates_for_a_declared_metric(tickets, orchestrator):
+    outcome = orchestrator.start("How many open tickets in Q4 2025?", tickets, pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None and outcome.receipt is None

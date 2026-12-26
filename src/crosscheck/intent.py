@@ -108,6 +108,10 @@ _MONTH_YEAR = re.compile(
     r"\b(" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\s+(20\d\d)\b",
     re.IGNORECASE,
 )
+_MONTH_TOKEN = re.compile(
+    r"\b(" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -183,8 +187,14 @@ def check_supported(
     question: str, metrics: tuple[str, ...], allow_relative: bool = False
 ) -> None:
     lowered = _normalize_phrasing(question)
+    relative_year = bool(
+        allow_relative and re.search(r"\b(?:last|this|previous)\s+year\b", lowered, re.I)
+    )
     if allow_relative:
         lowered = _RELATIVE.sub(" ", lowered)
+    if relative_year:
+        # "March of last year" is a precise month inside a relative year.
+        lowered = _MONTH_TOKEN.sub(" ", lowered)
     declared_words, _ = _declared_vocab()
     if declared_words:
         # Contract keywords are domain vocabulary, not unsupported analyses.
@@ -265,6 +275,7 @@ def _check_filter_words(question: str) -> None:
             continue
         declared_words, _ = _declared_vocab()
         month_words = {m.lower() for m, _ in _MONTH_YEAR.findall(question.lower())}
+        month_words |= {m.lower() for m in _MONTH_TOKEN.findall(question.lower())}
         if word not in _FILTER_WORDS and word not in declared_words and word not in month_words:
             raise UnsupportedQuestion(
                 f"I do not understand {word!r} as a filter; I can verify segment, region, "
@@ -355,7 +366,7 @@ def _relative_period(phrase: str, reference_date: str) -> tuple[str, str]:
     qualifier, unit = phrase.lower().split()
     year, month, _day = (int(part) for part in reference_date.split("-"))
     if unit == "year":
-        target = year - 1 if qualifier == "last" else year
+        target = year - 1 if qualifier in {"last", "previous"} else year
         return f"{target:04d}-01-01", f"{target:04d}-12-31"
     if unit == "quarter":
         quarter = (month - 1) // 3 + 1
@@ -434,11 +445,15 @@ def parse_filters(
         raise UnsupportedQuestion(
             "I can resolve at most one relative period against a dataset date."
         )
-    if relatives:
+    relative_phrase = relatives[0] if relatives else None
+    rel_unit = relative_phrase.split()[1] if relative_phrase else ""
+    if relative_phrase:
         assert reference_date is not None
-        relative_start, relative_end = _relative_period(relatives[0], reference_date)
+        relative_start, relative_end = _relative_period(relative_phrase, reference_date)
+        relative_year: str | None = relative_start[:4]
     else:
         relative_start, relative_end = None, None
+        relative_year = None
     cleaned_question = _RELATIVE.sub(" ", _normalize_phrasing(question))
     q = _RELATIVE.sub(" ", q)
     if OTHER_REGIONS.search(q):
@@ -526,6 +541,31 @@ def parse_filters(
         raise UnsupportedQuestion(
             "This question names more than one month; I verify one claim at a time."
         )
+    month_tokens = [
+        token.lower()
+        for token in _MONTH_TOKEN.findall(_MONTH_YEAR.sub(" ", q_no_range))
+    ]
+    if len(month_tokens) > 1 or (named_months and month_tokens):
+        raise UnsupportedQuestion(
+            "This question names more than one month; I verify one claim at a time."
+        )
+    if relative_phrase:
+        if ranges or single_date:
+            raise UnsupportedQuestion(
+                "This question mixes a relative period with an explicit date; "
+                "I verify one claim at a time."
+            )
+        if rel_unit == "year":
+            if year_match or named_months:
+                raise UnsupportedQuestion(
+                    "This question mixes a relative year with an explicit year; "
+                    "I verify one claim at a time."
+                )
+        elif quarter_key or named_months or month_tokens or year_match:
+            raise UnsupportedQuestion(
+                "This question mixes a relative period with another period; "
+                "I verify one claim at a time."
+            )
     if ranges:
         start, end = ranges[0]
         if quarter_key or named_months or year_match or len(re.findall(r"\b20\d\d\b", q)) > 2:
@@ -545,8 +585,21 @@ def parse_filters(
         month = MONTHS[month_word.lower()]
         last_day = calendar.monthrange(int(year), month)[1]
         start, end = f"{year}-{month:02d}-01", f"{year}-{month:02d}-{last_day:02d}"
+    elif month_tokens:
+        if rel_unit == "year" and relative_year is not None:
+            month = MONTHS[month_tokens[0]]
+            year = relative_year
+            last_day = calendar.monthrange(int(year), month)[1]
+            start = f"{year}-{month:02d}-01"
+            end = f"{year}-{month:02d}-{last_day:02d}"
+        else:
+            raise UnsupportedQuestion(
+                "I cannot tell which year that month is in; name it (e.g. March 2025)."
+            )
     elif quarter_key:
-        if year_match:
+        if rel_unit == "year" and relative_year is not None:
+            year = relative_year
+        elif year_match:
             year = year_match.group(1)
         elif default_year is None:
             raise UnsupportedQuestion(

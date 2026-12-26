@@ -169,3 +169,27 @@ def test_grouping_by_region_with_a_segment_filter_still_verifies(tmp_path):
     for outcome in outcomes:
         assert outcome.receipt is not None
         assert outcome.receipt.filters.get("segment") == "enterprise"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was net revenue in Q3 of last year?",
+        "What was net revenue in the previous year?",
+        "What was net revenue in March of last year?",
+    ],
+)
+def test_empty_relative_periods_escalate_without_a_receipt(question, tmp_path):
+    outcomes, _ = _run(question, tmp_path)
+    assert all(outcome.status.value == "ESCALATED" for outcome in outcomes)
+    assert all(outcome.answer is None and outcome.receipt is None for outcome in outcomes)
+
+
+def test_relative_quarter_with_data_verifies(tmp_path):
+    from crosscheck.receipts import verify_receipt
+
+    outcomes, events = _run("What was net revenue in Q3 of this year?", tmp_path)
+    assert outcomes[0].answer is not None and outcomes[0].answer.value > 0
+    assert outcomes[0].receipt is not None
+    checks = verify_receipt(outcomes[0].receipt, demo_dataset(), events=events)
+    assert all(check.ok for check in checks)
