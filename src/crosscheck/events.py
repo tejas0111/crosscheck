@@ -89,11 +89,28 @@ class EventStore:
         # In-process wakeups for SSE: an append bumps the run's version and notifies.
         self._condition = threading.Condition()
         self._versions: dict[str, int] = {}
-        with self._lock, self._conn:
-            self._conn.execute("PRAGMA journal_mode=WAL")
-            self._conn.execute("PRAGMA temp_store=MEMORY")
-            self._conn.execute("PRAGMA busy_timeout=15000")
-            self._conn.executescript(_SCHEMA)
+        # Several processes starting on a fresh database at once can race the WAL
+        # switch / schema creation before busy_timeout applies; retry that transient
+        # lock instead of failing a worker during construction.
+        deadline = time.monotonic() + 30.0
+        for attempt in range(300):
+            try:
+                with self._lock, self._conn:
+                    self._conn.execute("PRAGMA busy_timeout=15000")
+                    self._conn.execute("PRAGMA temp_store=MEMORY")
+                    self._conn.execute("PRAGMA journal_mode=WAL")
+                    self._conn.executescript(_SCHEMA)
+                break
+            except sqlite3.OperationalError as exc:
+                if (
+                    attempt == 299
+                    or time.monotonic() >= deadline
+                    or not _transient_append_error(exc)
+                ):
+                    raise
+                import random
+
+                time.sleep(min(0.005 * (attempt + 1), 0.05) + random.uniform(0, 0.01))
 
     def close(self) -> None:
         with self._lock:
