@@ -9,7 +9,7 @@ the adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 921](https://img.shields.io/badge/tests-921%20passing-1E5B45.svg)](#engineering-quality)
+[![Tests: 922](https://img.shields.io/badge/tests-922%20passing-1E5B45.svg)](#engineering-quality)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#engineering-quality)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 
@@ -358,7 +358,7 @@ Point it at a different dataset and the `dataset` check fails before any number 
 
 ## Engineering quality
 
-- **921 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
+- **922 tests collected** and **93% line coverage** (`make coverage`, measured 2026-12-26:
   5,897 statements, 387 missed; model gateway: 98%). This figure requires the optional
   Postgres + signing extras and the local PostgreSQL test database; without optional
   extras/database the skipped tests make a plain install report ~90%. Tests cover protocol invariants, event tamper detection, sandbox escapes, the

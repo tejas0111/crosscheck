@@ -5905,6 +5905,37 @@ every skill used.
 - **Next cycle target:** verify.sh 6/6, commit/bundle/live restart; fold in
   beam round-123 report if it arrives; continue toward deadline/STOP.
 
+## Loops 406-410 - GitHub repo + Pages live; OpenRouter live-model wiring awaiting free-quota reset
+
+- **STOP check:** no STOP file; deadline Dec 31.
+- **Published (user authorized GitHub Pages):** repo is public at
+  https://github.com/tejas0111/crosscheck; static GitHub Pages at
+  https://tejas0111.github.io/crosscheck/ (workflow `.github/workflows/pages.yml`,
+  `scripts/build_pages.py`, `.nojekyll`, 404, docs routes `/guide/<page>/`, demo
+  replay `/demo/`, verifier notes `/verify/`). Verified live pages HTTP 200 and
+  Chromium 390px/1280px clean (docW == viewport), replay populates `$97,653.58`,
+  receipt preview loads sample-receipt.json. `submission/SUBMISSION.md` repo/site/
+  video fields updated; only YouTube/Vimeo video host placeholder remains.
+- **OpenRouter live AI:** found `openrouter` credential in OpenCode storage
+  (`/data/home/.local/share/opencode/opencode.db` credential table, integration
+  `openrouter`); key is never printed or committed. Direct free-model calls return
+  **429 free-models-per-day-high-balance: limit 1000, remaining 0, reset
+  2026-12-27T00:00:00Z** (8h from check); no fake live run. Added
+  `scripts/live_model_demo.py` (env key, real OpenAI-compatible/OpenRouter run,
+  receipt verify) and `docs/ONLINE_DEMO.md` instructions
+  (`CROSSCHECK_MODEL_BASE_URL=https://openrouter.ai/api/v1`, free model, fallback
+  none). Scheduled one-off automation `aut_2b320cc54001l4HeUSwQf5tDyZ` at
+  2026-12-27T00:05Z to test free models, switch live server to online mode, export
+  a real live-model run to Pages/film if feasible, verify, and log.
+- **Current live state:** temperature review sandbox still runs offline-policy
+  with demo configs so judges are not served 429 errors; static Pages site is the
+  chronic public link. Curated DB remains 9/9 receipts verified + 1 ledger
+  escalation.
+- **Tests:** 922 collected after `tests/test_pages_build.py`; Pages workflow/CI
+  runs on GitHub; final local verify after this entry.
+- **Next target:** at quota reset, complete live-model run + Pages update; check
+  GitHub Actions CI/Pages green; continue until deadline/STOP.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

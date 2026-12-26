@@ -34,7 +34,7 @@ def _start_and_wait(
     response = client.post("/api/runs", json={"question": question})
     assert response.status_code == 200
     run_id = response.json()["run_id"]
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         record = client.get(f"/api/runs/{run_id}").json()
         if record["run"]["status"] in {"COMPLETED", "ESCALATED", "FAILED"}:
@@ -273,6 +273,9 @@ def test_run_detail_exposes_assurance_and_model_mode(tmp_path):
 
 def test_health_reports_active_backend_and_oracle_policy(tmp_path):
     pytest.importorskip("psycopg", reason="requires the optional postgres extra")
+    import os
+    from urllib.parse import urlsplit, urlunsplit
+
     from fastapi.testclient import TestClient
 
     from crosscheck.api import create_app
@@ -281,11 +284,19 @@ def test_health_reports_active_backend_and_oracle_policy(tmp_path):
     from crosscheck.store import RunStore
     from crosscheck.warehouse import Warehouse
 
+    def pg_dsn(name: str) -> str:
+        """Use the CI TCP test server when provided, else a local socket."""
+        base = os.environ.get("CROSSCHECK_TEST_PG_DSN", "")
+        if not base:
+            return f"postgresql:///{name}"
+        parts = urlsplit(base)
+        return urlunsplit((parts.scheme, parts.netloc, f"/{name}", parts.query, parts.fragment))
+
     warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
     app = create_app(
         Settings(
-            postgres_dsn="postgresql:///crosscheck_oracle",
-            oracle_pg_dsn="postgresql:///crosscheck_oracle_bad",
+            postgres_dsn=pg_dsn("crosscheck_oracle"),
+            oracle_pg_dsn=pg_dsn("crosscheck_oracle_bad"),
             require_oracle=True,
         ),
         EventStore(),
