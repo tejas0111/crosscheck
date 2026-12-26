@@ -54,12 +54,12 @@ override it. Without an operator-supplied control the limit remains, and is stat
 
 Open `/verify` on the live deployment (or `serve` locally). It loads
 `web/assets/sample-receipt.json`, a real sealed run, and verifies it statelessly:
-**22/22 checks passed**. Then:
+**24/24 checks passed**. Then:
 
 1. Press **Edit the answer (+$1)**. With **Re-seal after tampering** checked, the page
    calls `POST /api/receipts/seal` to recompute the checksum (a checksum is public; it is
    not a signature), then `POST /api/verify`.
-2. The verdict becomes **REJECTED** with **21/22 checks passed** (one failed): the `seal` check passes,
+2. The verdict becomes **REJECTED** with **23/24 checks passed** (one failed): the `seal` check passes,
    and `answer` fails with `answer 97,654.58 vs evidence 97,653.58`. Editing a step or the
    question fails the re-executed step or `question.binds-metric` the same way.
 3. **Restore the real receipt** returns to verified. The same page accepts

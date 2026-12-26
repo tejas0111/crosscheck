@@ -6019,7 +6019,11 @@ every skill used.
     60s -> 180s); `test_api` uses an isolated tmp data_dir.
   - **Counts/tests:** new tests for stripped rejected steps, padded first-pass,
     inconsistent provenance fields, portable `provenance_checked: false`; test
-    count now **926**. Submission/checklist corrected to 79.8 s main cut, 66.7 s
+    count now **926**. Resulting check counts: portable `/api/verify` sample
+    **24/24**, live receipt **16/16** (tampered answer +$1 re-sealed → 23/24 and
+    15/16, failing `answer`); `/api/runs/{id}/verify` live run **19/19** with
+    `provenance_checked: true`. Live service restarted on the new code; tamper
+    screenshot and film rebuilt (1 of 16 failed). Submission/checklist corrected to 79.8 s main cut, 66.7 s
     short cut, 22/22 sample vs 14/14 live receipt; banner says ready for human
     reviewer (never auto-submitted), YouTube/Vimeo upload is the remaining user step.
 - **Next:** full `scripts/verify.sh` + CI green on the new commit, verify Pages

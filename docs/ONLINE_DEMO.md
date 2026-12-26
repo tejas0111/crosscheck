@@ -17,7 +17,7 @@ Real run `run_31960e12fefa` on the shipped demo data:
 - receipt `10453071236385f9d1ebfb4a7d856453778816238e90d8388a421019e564ad7e`,
   `model_mode: online`; `POST /api/runs/run_31960e12fefa/verify` returns `ok: true`
 - loading that receipt in `/verify?run=run_31960e12fefa`, editing the answer by `+$1`
-  and re-sealing it is **REJECTED** ("Forgery caught: 1 of 14 checks failed", failing
+  and re-sealing it is **REJECTED** ("Forgery caught: 1 of 16 checks failed", failing
   check `answer`)
 
 Real run `run_6f8ceec3aa9c` ("Q3 completed midmarket") shows the block: both methods

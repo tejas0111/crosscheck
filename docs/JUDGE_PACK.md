@@ -19,9 +19,9 @@ same protocol catches a join fan-out that misses by $18,069.05.
 
 **The 20-second proof:** open `/verify` in the live deployment (or
 `/verify?run=run_31960e12fefa` for the live run's receipt). The default sample receipt
-passes 22/22 checks; the live run's receipt passes 14/14. Click **Edit the answer (+$1)**
-with re-seal on: the checksum recomputes, then re-execution fails `answer` (21/22 on the
-sample, 13/14 on the live receipt). Restore returns to verified. The verifier is
+passes 24/24 checks; the live run's receipt passes 16/16. Click **Edit the answer (+$1)**
+with re-seal on: the checksum recomputes, then re-execution fails `answer` (23/24 on the
+sample, 15/16 on the live receipt). Restore returns to verified. The verifier is
 stateless: `POST /api/verify` takes JSON and the dataset hash, not a stored run.
 
 ## The one thing to watch

@@ -23,7 +23,7 @@ Two real live runs appear in the film:
 
 The tamper beat is the live `/verify` lab loaded with that same live receipt
 (`/verify?run=run_31960e12fefa`): the answer is edited by `+$1` (to $97,654.58) and
-re-sealed, then verification reports **REJECTED - Forgery caught: 1 of 14 checks failed**
+re-sealed, then verification reports **REJECTED - Forgery caught: 1 of 16 checks failed**
 on `answer` (the seal check passes). See `assets/video/shots/verify-tamper.png`.
 
 The opening card shows only the live run's output ($97,653.58, run id, model name,

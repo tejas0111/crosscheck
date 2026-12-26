@@ -46,7 +46,7 @@ made four live model calls, the protocol corrected the stated claim to the SQL a
 **$97,653.58**, the verifier re-derived the same figure from 131 item rows / 20 refunds,
 and the run was `ACCEPTED` on attempt 1 with **delta $0.00** and a verified receipt
 (`POST /api/runs/run_31960e12fefa/verify` → `ok: true`). Loading that receipt in the
-tamper lab and adding `$1` (re-sealed) is rejected: 1 of 14 checks fails on `answer`.
+tamper lab and adding `$1` (re-sealed) is rejected: 1 of 16 checks fails on `answer`.
 
 - **Committed evidence:** [`web/assets/demo-run.json`](web/assets/demo-run.json) (full
   exported run, events and receipt) · [`docs/demo/NOTES.md`](docs/demo/NOTES.md) ·
@@ -66,12 +66,12 @@ tamper lab and adding `$1` (re-sealed) is rejected: 1 of 14 checks fails on `ans
 Open [`/verify`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify) on the
 running service (or read the [Pages verifier notes](https://tejas0111.github.io/crosscheck/verify/)).
 By default it loads the sample offline-policy receipt and verifies it statelessly
-(**22/22 checks passed**); [`/verify?run=run_31960e12fefa`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa)
-loads the live free-model receipt (**14/14**). Press **Edit
+(**24/24 checks passed**); [`/verify?run=run_31960e12fefa`](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa)
+loads the live free-model receipt (**16/16**). Press **Edit
 the answer (+$1)**: the page recomputes the seal (a checksum everyone can compute), then
 re-executes the SQL and the independent recompute against the dataset hash. The seal
 passes and **one check fails** on `answer`: `97,654.58 vs evidence 97,653.58`
-(21/22 on the sample; 13/14 on the live receipt). **Restore the real receipt** returns
+(23/24 on the sample; 15/16 on the live receipt). **Restore the real receipt** returns
 to verified.
 
 ## Who pays
