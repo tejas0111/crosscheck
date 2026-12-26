@@ -5071,6 +5071,25 @@ every skill used.
   command; checkpoint 8 at cycle 350; user-only steps remain public repo,
   hosted video, model API key, Devpost submit.
 
+## Loops 333-334 - per-dataset token scopes; verify-all audit command
+
+- **STOP check:** no STOP file; the loop continues.
+- **Token dataset scopes (astra):** `CROSSCHECK_TOKENS` entries accept
+  `label:role:token@demo|demo-saas` (or `@*`); parsed scopes are enforced on:
+  dataset list/get, create/delete (scoped tokens get 403), POST /api/runs,
+  run list pagination/counts, idempotency replay lookup, every run-scoped
+  route, stateless POST /api/verify (failed `dataset.scope` check), and
+  `/api/whoami` (`scopes`: sorted list or "all"). Legacy unscoped tokens
+  unchanged; honest doc: shared storage, access scoping not separate tenants.
+- **verify-all audit command (astra):** `crosscheck verify-all [--db] [--json]`
+  loads every stored receipt, resolves each dataset snapshot (hash-matched
+  fallback `--dataset`), verifies receipt checks + event-chain digest, reports
+  `PASS/FAIL` per run and totals (`verified 2/2 stored receipts`), exits 0 iff
+  all verified; missing snapshots/tampered receipts report clean FAILs.
+- **Evidence:** 783 tests; verify.sh 6/6 PASS; mutate check 133/133; docs updated.
+- **Next cycle target:** checkpoint 8 at cycle 350; user-only steps remain
+  public repo, hosted video, model API key, Devpost submit.
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

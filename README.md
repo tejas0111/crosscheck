@@ -104,6 +104,7 @@ crosscheck verify receipt.json --dataset data/demo
 crosscheck run "Compare net revenue for enterprise and smb in Q3" --json > multi-receipts.json
 crosscheck verify multi-receipts.json --json   # scriptable result for a receipt or an array
 crosscheck verify-chain            # re-check every stored run's event hash chain
+crosscheck verify-all              # re-execute every stored receipt against its snapshot
 crosscheck benchmark --orders 5000 # measured SQLite vs DuckDB (add --postgres-dsn to include live Postgres)
 ```
 
@@ -222,9 +223,13 @@ flowchart LR
 - **Stateless verification**: `POST /api/verify` accepts one receipt or an array and
   returns per-receipt checks without needing the run database (parity with
   `crosscheck verify --json` and MCP `verify_receipt`).
-- **Roles and identity**: `CROSSCHECK_TOKENS="label:role:token,..."` adds named
-  `admin` / `analyst` / `reader` principals; each API run records its `actor` in
-  `run.created`, and `GET /api/whoami` reports the caller.
+- **Roles and identity**: `CROSSCHECK_TOKENS="label:role:token[@dataset1|dataset2],..."`
+  adds named `admin` / `analyst` / `reader` principals, optionally scoped to specific
+  datasets (runs, run reads/verify, dataset listing and stateless verify all enforce
+  the scope; scoped tokens cannot create or delete global datasets). Each API run
+  records its `actor` in `run.created`, and `GET /api/whoami` reports the caller and
+  scope. This is per-dataset access scoping in one shared workspace, not separate
+  tenant storage.
 - **Operability**: request ids and timing headers on every response, security headers and
   a strict CSP, per-client rate limiting on mutations, optional bearer auth, and
   Prometheus/JSON metrics at `/api/metrics` and `/api/stats`.
@@ -453,10 +458,12 @@ Stated plainly, because an honest demo beats a polished claim:
    covers every `/api` route (health excepted, and the SSE stream may pass `?token=`
    because EventSource cannot set headers); `CROSSCHECK_READ_TOKEN` adds a scoped
    read-only role (GET and receipt verification only). `CROSSCHECK_TOKENS` adds named
-   multi-user roles (`label:role:token`, with role `admin`, `analyst` or `reader`) with constant-time token matching;
-   each authenticated run records its `actor` in `run.created`, and `GET /api/whoami`
-   reports the principal. Roles share one workspace - there is no tenant-level data
-   isolation - and load numbers come from one 4-vCPU box (`docs/LOADTEST.md`).
+   multi-user roles (`label:role:token[@dataset1|dataset2]`, with role `admin`,
+   `analyst` or `reader`) with constant-time token matching and optional per-dataset
+   access scopes; each authenticated run records its `actor` in `run.created`, and
+   `GET /api/whoami` reports the principal. Roles share one workspace and storage -
+   scopes restrict API access, not physical tenant isolation - and load numbers come
+   from one 4-vCPU box (`docs/LOADTEST.md`).
 6. **Net revenue is booked revenue by default.** Every order row counts regardless of
    `status`; a question that names one (`completed`, `cancelled`, `refunded`) filters
    both methods. The default is pinned by a contract test so the definition cannot
