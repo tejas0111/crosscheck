@@ -23,6 +23,7 @@ from fastapi.responses import (
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from ..bundle import verification_bundle
 from ..config import Settings
 from ..dataset import Dataset
 from ..events import EventStore
@@ -504,7 +505,7 @@ def create_app(
                 finally:
                     temp.unlink(missing_ok=True)
                 try:
-                    names = commit_contracts(definitions, pending)
+                    names = commit_contracts(definitions, pending, raw_metrics)
                 except ContractError:
                     # Keep memory and disk consistent if registration unexpectedly fails.
                     if previous_bytes is None:
@@ -915,27 +916,54 @@ def create_app(
         """
         return {"receipt": request.receipt.sealed().model_dump(mode="json")}
 
-    @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut, responses=NOT_FOUND)
-    def verify(run_id: str, request: Request) -> dict[str, Any]:
-        record = _require_run(request, run_id)
-        receipt = runs.get_receipt(run_id)
-        if receipt is None:
-            raise HTTPException(status_code=404, detail="no receipt for this run")
+    def _dataset_for_receipt(receipt: Receipt, dataset_name: str) -> Dataset:
+        """The snapshot sealed by the receipt: current dataset if it matches, else snapshot."""
         from ..snapshots import load_snapshot
 
         try:
-            dataset = warehouse.get(record["dataset"])
+            dataset = warehouse.get(dataset_name)
         except DatasetError as exc:
             snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
             if snapshot is None:
                 raise HTTPException(
                     status_code=409, detail=f"dataset for this run is unavailable: {exc}"
                 ) from exc
-            dataset = snapshot
+            return snapshot
         if dataset.sha256() != receipt.dataset_sha256:
             snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
             if snapshot is not None:
-                dataset = snapshot
+                return snapshot
+        return dataset
+
+    @app.get("/api/runs/{run_id}/bundle", responses=NOT_FOUND)
+    def download_bundle(run_id: str, request: Request) -> Response:
+        """Self-contained zip: receipt, sealed dataset CSVs, contract (if any), README."""
+        record = _require_run(request, run_id)
+        receipt = runs.get_receipt(run_id)
+        if receipt is None:
+            raise HTTPException(status_code=404, detail="no receipt for this run")
+        dataset = _dataset_for_receipt(receipt, record["dataset"])
+        try:
+            payload = verification_bundle(receipt, dataset)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return Response(
+            content=payload,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": (
+                    f'attachment; filename="crosscheck-{run_id}.zip"'
+                )
+            },
+        )
+
+    @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut, responses=NOT_FOUND)
+    def verify(run_id: str, request: Request) -> dict[str, Any]:
+        record = _require_run(request, run_id)
+        receipt = runs.get_receipt(run_id)
+        if receipt is None:
+            raise HTTPException(status_code=404, detail="no receipt for this run")
+        dataset = _dataset_for_receipt(receipt, record["dataset"])
         checks = _verify_checks(receipt, dataset, events)
         # The receipt's event digest ties it to this run's log, not just to the data.
         expected = sha256_text(

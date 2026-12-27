@@ -104,6 +104,15 @@ do not carry `reconciliation.external`). The gate matches metric/dataset mutatio
 token on production; local flag on the disposable review sandbox). This remains an
 operator-supplied check, not an ERP/GL connector.
 
+## Portable verification bundle
+
+`GET /api/runs/{id}/bundle` (console **Download bundle**) returns a zip with
+`receipt.json`, the sealed `data/*.csv` snapshot, `metric_contracts.json` for declared
+metrics and a README command. Extracting and running `crosscheck verify receipt.json
+--dataset data` in a fresh process reproduces `RECEIPT VERIFIED` with no database or
+network; for a custom-contract run the test deletes the uploaded dataset first, proving
+the snapshot + contract in the bundle are sufficient.
+
 ## Scripted loopback simulation (not a real LLM)
 
 `scripts/online_demo.py` exercises the HTTP gateway without any provider account or API

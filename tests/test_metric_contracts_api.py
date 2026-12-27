@@ -100,6 +100,38 @@ def test_contract_then_upload_then_run_and_verify(app_client):
     after_delete = client.post(f"/api/runs/{run_id}/verify").json()
     assert after_delete["ok"] is True, after_delete
 
+    # A self-contained bundle lets an auditor re-verify without this workspace:
+    # receipt + sealed CSV snapshot + declared metric contract + README.
+    import io
+    import os
+    import subprocess
+    import sys
+    import zipfile
+
+    bundle = client.get(f"/api/runs/{run_id}/bundle")
+    assert bundle.status_code == 200, bundle.text
+    assert bundle.headers["content-type"] == "application/zip"
+    archive = zipfile.ZipFile(io.BytesIO(bundle.content))
+    names = set(archive.namelist())
+    assert {"receipt.json", "data/tickets.csv", "metric_contracts.json", "README.txt"} <= names
+    extracted = tmp_path / "bundle-check"
+    archive.extractall(extracted)
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("CROSSCHECK_")
+    }
+    env["CROSSCHECK_METRIC_CONTRACTS"] = str(extracted / "metric_contracts.json")
+    verify = subprocess.run(
+        [sys.executable, "-m", "crosscheck.cli", "verify", "receipt.json", "--dataset", "data"],
+        cwd=extracted,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert verify.returncode == 0, verify.stdout + verify.stderr
+    assert "RECEIPT VERIFIED" in verify.stdout
+
 
 def test_saved_contract_reloads_on_restart(app_client):
     client, tmp_path = app_client

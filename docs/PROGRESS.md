@@ -6410,6 +6410,28 @@ every skill used.
   green without further pushes, create v1.0.0 release, clean live judge artifacts and
   re-run final QA, refresh bundle, handoff with user-only blockers.
 
+## Loops 446-450 - self-contained verification bundle (receipt + snapshot + contract)
+
+- **STOP check:** no STOP file; deadline Dec 31 2026 15:15 UTC. v1.0.0 release was cut
+  at `b6c735d` with full green CI (13/13 jobs, 10 mutation shards).
+- **Backlog upgrade (from rounds 128-129 UX/utility gaps):** portable verification of a
+  custom run previously required the exact CSV snapshot and contract JSON outside the
+  receipt; the console only offered Copy JSON.
+- **Built:** `src/crosscheck/bundle.py` (`verification_bundle`) packages `receipt.json`,
+  sealed `data/*.csv` snapshot (from the run's immutable snapshot), `metric_contracts.json`
+  for declared metrics, and a README with the verify command. `GET
+  /api/runs/{id}/bundle` falls back to the snapshot when the uploaded dataset was deleted;
+  console receipt panel adds **Download bundle**. `metric_contracts` keeps a raw-contract
+  registry for bundles.
+- **Verified:** extended custom-contract e2e test deletes its dataset, downloads the
+  bundle, extracts it, runs `crosscheck verify receipt.json --dataset data` in a fresh
+  subprocess with only the bundled contract env, and gets `RECEIPT VERIFIED` (exit 0);
+  console asset test checks the button/route. Tests remain **953**; ruff/mypy clean;
+  mutate catalogue 133/133.
+- **Next:** commit/push, run full verify + 10-shard CI green, cut v1.0.1, restart live
+  and verify bundle endpoint/QA, refresh bundle, final handoff (user-only video host,
+  eligibility, durable host, submit click remain).
+
 ## Next
 
 - [ ] Human review of `submission/SUBMISSION.md`, then submit on Devpost (stopped before

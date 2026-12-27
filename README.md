@@ -324,6 +324,13 @@ flowchart LR
   `reconciliation_expected` total that applied when issued: later control-total edits
   affect new runs, not old evidence (legacy receipts without the sealed field simply do
   not carry `reconciliation.external`).
+- **Self-contained verification bundles**: `GET /api/runs/{id}/bundle` (and the
+  console **Download bundle** button) returns a zip containing `receipt.json`, the
+  immutable `data/*.csv` snapshot the receipt sealed, `metric_contracts.json` for a
+  declared metric, and a README with the exact command. An auditor can extract it and
+  run `crosscheck verify receipt.json --dataset data` in a fresh process with no run
+  database, network, or model key (tested end-to-end, including a custom-contract run
+  after its uploaded dataset was deleted).
 - **Fail-closed model boundary**: by default (`CROSSCHECK_MODEL_FALLBACK=none`) a
   failed model aborts the run with no answer. Setting `CROSSCHECK_MODEL_FALLBACK=policy`
   opts into an explicit offline-policy fallback, recorded as `model_mode=online-fallback`

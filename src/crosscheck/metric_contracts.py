@@ -250,6 +250,7 @@ def _validate(contract: dict[str, Any]) -> MetricDefinition:
 
 
 _LOADED_SIGNATURES: dict[str, str] = {}
+_RAW_CONTRACTS: dict[str, dict[str, Any]] = {}
 
 
 def prepare_contracts(
@@ -293,6 +294,7 @@ def prepare_contracts(
 def commit_contracts(
     definitions: list[MetricDefinition],
     pending: list[tuple[str, MetricDefinition, str]],
+    raw_metrics: list[dict[str, Any]] | None = None,
 ) -> list[str]:
     """Register prepared definitions all-or-nothing; roll back on unexpected failure."""
     registered: list[str] = []
@@ -306,7 +308,15 @@ def commit_contracts(
             unregister_metric(name)
             _LOADED_SIGNATURES.pop(name, None)
         raise ContractError(str(exc)) from exc
+    if raw_metrics is not None:
+        for raw, definition in zip(raw_metrics, definitions, strict=True):
+            _RAW_CONTRACTS[definition.name] = raw
     return [definition.name for definition in definitions]
+
+
+def raw_contract(name: str) -> dict[str, Any] | None:
+    """The operator's raw JSON contract for a registered declared metric, if known."""
+    return _RAW_CONTRACTS.get(name)
 
 
 def register_contracts(body: Any) -> list[str]:
@@ -317,8 +327,8 @@ def register_contracts(body: Any) -> list[str]:
     can re-post the saved file), while a different definition under an already
     registered name is rejected. No file IO: callers may persist the object.
     """
-    _raw, definitions, pending = prepare_contracts(body)
-    return commit_contracts(definitions, pending)
+    raw, definitions, pending = prepare_contracts(body)
+    return commit_contracts(definitions, pending, raw)
 
 
 def load_contracts(path: str | Path) -> list[str]:

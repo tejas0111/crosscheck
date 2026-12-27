@@ -311,6 +311,7 @@ def test_console_self_serve_metric_contract_controls():
     js = (ROOT / "web/assets/console.js").read_text()
     for needle in ('id="contract-upload"', 'id="dc-file"', 'id="dc-register"', 'id="dc-status"'):
         assert needle in html
+    assert 'id="bundle"' in html and "/bundle" in js
     assert "/api/metrics/contracts" in js
     assert "registerContract" in js and "loadDatasets()" in js
     for needle in ('id="control-upload"', 'id="ct-metric"', 'id="ct-expected"',

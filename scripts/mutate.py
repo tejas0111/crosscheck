@@ -665,8 +665,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "api-snapshot-fallback-disabled",
         "src/crosscheck/api/app.py",
-        "            if snapshot is not None:\n                dataset = snapshot",
-        "            if False:\n                dataset = snapshot",
+        "        except DatasetError as exc:\n            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)\n            if snapshot is None:",
+        "        except DatasetError as exc:\n            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)\n            if True:",
     ),
     (
         "snapshot-fallback-disabled",

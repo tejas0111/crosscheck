@@ -490,6 +490,7 @@ function issueReceipt(ev) {
   );
   $("#verify").disabled = false;
   $("#copy").disabled = false;
+  $("#bundle").disabled = false;
   $("#training").disabled = false;
 }
 
@@ -788,6 +789,7 @@ async function startRun(question) {
   $("#checks").replaceChildren();
   $("#verify").disabled = true;
   $("#copy").disabled = true;
+  $("#bundle").disabled = true;
   $("#training").disabled = true;
   $("#d-question").textContent = question;
   updateBudget();
@@ -923,6 +925,16 @@ $("#training").addEventListener("click", async () => {
   box.replaceChildren(
     el("div", { class: "ok" }, `Exported one training row (culprit: ${row.culprit}, verified: ${row.verified}).`),
   );
+});
+
+$("#bundle").addEventListener("click", () => {
+  if (!state.runId) return;
+  const link = document.createElement("a");
+  link.href = `/api/runs/${encodeURIComponent(state.runId)}/bundle`;
+  link.download = `crosscheck-${state.runId}.zip`;
+  document.body.append(link);
+  link.click();
+  link.remove();
 });
 
 $("#copy").addEventListener("click", async () => {
