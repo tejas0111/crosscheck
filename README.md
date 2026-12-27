@@ -83,6 +83,31 @@ but the subscription table is append-only, so summing it counts each account per
 historical row. The naive query returns `$78,219.77`; the latest-row-per-account
 recompute returns `$44,004.82` for enterprise accounts.
 
+
+## Judge Quickstart (5 minutes)
+
+A judge can personally verify the core claim in under 5 minutes. Here is the shortest path:
+
+1. **Read the live console** (or static replay): <https://tejas0111.github.io/crosscheck/console> or <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console>
+2. **Download a verification bundle** from any run's API: `GET /api/runs/run_31960e12fefa/bundle` (or click **Download bundle** in the console).
+3. **Verify locally** (no network, model key, or database needed):
+   ```bash
+   crosscheck verify receipt.json --dataset data --sqlite
+   ```
+   Expected output:
+   ```
+   [PASS] seal / dataset / attempts / provenance.fields / signature
+   [PASS] accepted[0].sql.no-literal-branch / derives-value / hash / value
+   [PASS] accepted[1].recompute.hash / value
+   [PASS] metric / question.binds-metric / definition.bound / methods / agreement / answer
+   assurance: same-snapshot · model_mode: online
+   RECEIPT VERIFIED  (exit 0, 17/17 checks)
+   ```
+4. **Tamper lab:** Open <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify>, edit a receipt's answer, click **Re-seal**. The signature check and re-execution both fail — the receipt cannot be forged.
+5. **View a real run** (with rejected attempt): <https://tejas0111.github.io/crosscheck/runs/run_31960e12fefa>
+
+This demonstrates the full protocol: the analyst proposes a number, the independent method re-derives it, disagreement triggers adjudication, and an Ed25519-signed receipt sealing both attempts and the ruling is independently re-runnable by anyone.
+
 ## Features
 
 - **Protocol, not prompt voting.** Typed state machine, artifact-grounded verdicts and
