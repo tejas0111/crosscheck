@@ -1,7 +1,7 @@
 # Third-party notices
 
 Crosscheck's own code is Apache-2.0 (see `LICENSE`). This file discloses everything
-third-party that the repository bundles or depends on, as the hackathon rules require
+third-party that the repository bundles or depends on, as required for open-source disclosure
 ("all third-party components and external code are clearly credited and disclosed").
 
 No third-party source code was copied into `src/`. The project uses the libraries below

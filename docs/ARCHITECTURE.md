@@ -245,7 +245,7 @@ that can be rebuilt by replaying events - which is what makes crash-resume (`cro
 
 ```mermaid
 flowchart TB
-  subgraph Judge machine
+  subgraph Independent verifier
     B["Browser"]
   end
   subgraph Docker["docker compose"]

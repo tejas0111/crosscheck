@@ -672,7 +672,7 @@ def test_dataset_changes_from_a_remote_client_need_a_token(tmp_path):
         response = remote.delete("/api/datasets/anything")
         assert response.status_code == 403
         assert "CROSSCHECK_API_TOKEN" in response.json()["detail"]
-        # reads and runs stay usable for a judge
+        # reads and runs stay usable for a reviewer
         assert remote.get("/api/health").status_code == 200
     app.state.manager.shutdown()
 

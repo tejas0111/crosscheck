@@ -87,7 +87,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ## [0.1.0] - 2026-12-22
 
-The first release, built for the Zyrelyx Global AI Hackathon 2026.
+The first public release: protocol engine, signed receipts, tamper lab, console, CLI, API, SDK, MCP server, metric contracts and operator control totals.
 
 ### Added
 

@@ -107,7 +107,7 @@ BEATS: list[dict] = [
 ]
 
 
-# The 3-minute technical walkthrough (Devpost's "technical walkthrough video").
+# The technical walkthrough (2:07).
 BEATS_WALKTHROUGH: list[dict] = [
     {
         "id": "w-intro",

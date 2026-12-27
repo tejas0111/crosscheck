@@ -248,7 +248,7 @@ def close() -> str:
     return page(
         """
 <div class="frame" style="justify-content:space-between">
-  <div class="kicker"><span class="sq"></span>Zyrelyx Global AI Hackathon &middot; 2026</div>
+  <div class="kicker"><span class="sq"></span>Crosscheck &middot; verification layer for AI analytics</div>
   <div class="mid">
     <div class="big" style="font-size:190px">Crosscheck</div>
     <div class="big" style="font-size:76px;color:var(--ink-2);margin-top:28px;font-weight:400;font-family:'Inter'">Don&rsquo;t trust the agents. Trust the protocol.</div>

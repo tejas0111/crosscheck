@@ -1,4 +1,4 @@
-"""Exercise the shipped ticket contracts against the CSV a judge can run."""
+"""Exercise the shipped ticket contracts against the CSV a user can run."""
 
 import subprocess
 import sys

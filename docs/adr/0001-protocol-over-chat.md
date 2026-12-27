@@ -10,7 +10,7 @@ picks the next speaker, and the loop ends when the text looks done. That is flex
 unverifiable. There is no point at which the system can say "this claim is admissible",
 and two agents repeating the same mistake look like consensus.
 
-The hackathon rubric weights orchestration logic, tool-use reliability, state management
+Verification workflows weight orchestration logic, tool-use reliability, state management
 and guardrails at 35% of the score, and asks for genuinely new agentic patterns.
 
 ## Decision

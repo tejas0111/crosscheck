@@ -1,7 +1,7 @@
 """The web surface and the API's error contract.
 
 The link crawl checks these pages over HTTP in the sandbox; this makes them part of
-the test suite, together with the 404/422 paths a judge poking the API would hit.
+the test suite, together with the 404/422 paths a user poking the API would hit.
 """
 
 from __future__ import annotations

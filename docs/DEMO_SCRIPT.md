@@ -37,4 +37,4 @@ burns the `OFFLINE POLICY - NO MODEL KEY` badge; captions and transcript are nex
 
 The first draft of this document was written before the code and described a different
 cut with different numbers. Earlier shipped cuts (81.9 s hero / 61.9 s short) told the
-offline-policy fan-out dispute story; their history is in `docs/PROGRESS.md`.
+offline-policy fan-out dispute story and are superseded by the cuts above.

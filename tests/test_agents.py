@@ -220,7 +220,7 @@ def test_the_adjudicator_blames_the_analyst_without_a_multi_refund_order():
 
 
 def test_the_adjudicator_recomputes_instead_of_trusting_the_verifier_facts():
-    """The judge of a dispute must not decide from one disputant's payload."""
+    """The adjudicator of a dispute must not decide from one disputant's payload."""
     from crosscheck.agents.adjudicator import Adjudicator
     from crosscheck.agents.analyst import naive_revenue_sql
     from crosscheck.models import Challenge, Proposal, SubQuestion

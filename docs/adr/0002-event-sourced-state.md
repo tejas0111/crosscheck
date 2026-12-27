@@ -33,5 +33,5 @@ attempt from the log and only executes what is missing.
 
 - **Mutable run rows only** - rejected: no replay, no tamper evidence.
 - **A durable workflow engine (Temporal/Inngest)** - excellent for production, but it hides
-  the orchestration the rubric wants to see, and adds an external service to a hackathon demo.
+  the orchestration the protocol needs, and adds an external service to a local demo.
 - **Plain text logs** - rejected: not machine-replayable.

@@ -5,8 +5,8 @@
 
 ## Context
 
-The build environment has no hosted model key and no local model runtime. A hackathon
-judge must be able to run the demo with zero setup, and the demo must be honest: no
+The build environment has no hosted model key and no local model runtime. A build
+user must be able to run the demo with zero setup, and the demo must be honest: no
 fabricated model output, no pre-recorded "AI magic".
 
 ## Decision
@@ -28,4 +28,4 @@ as a language model.
 - The model path is real code, not a stub, and is unit-tested with a fake gateway.
 - The demo's intelligence is in the orchestration and verification, which is the product's
   thesis anyway.
-- A judge with a key can switch to real model reasoning by setting one environment variable.
+- An operator with a key can switch to real model reasoning by setting one environment variable.

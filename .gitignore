@@ -40,3 +40,6 @@ var/
 .coverage.*
 
 pytest-of-user/
+
+# Local-only submission notes (not published)
+/submission/
