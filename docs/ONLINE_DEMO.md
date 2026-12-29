@@ -1,5 +1,10 @@
 # Online model paths: a real live run, and a scripted simulation
 
+For the current per-run table of every recorded online-model run on the live service
+(with local bundle re-verification), see [`MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md) and
+[`model-evidence.json`](model-evidence.json); regenerate with
+`python scripts/model_evidence.py --base-url <live-url> --json ... --md ...`.
+
 ## Real live free-model run (recorded 26 Dec 2026)
 
 The running service has completed real runs through an OpenAI-compatible gateway using a

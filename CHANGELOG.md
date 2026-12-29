@@ -82,8 +82,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 - DuckDB challenge copies now remap keys consistently across joined tables.
 - Fixed mobile overflow on `/runs`.
-- Corrected README links and coverage figures: 94% coverage measured across 785 tests
-  on 2026-12-26.
+- Corrected README links and coverage figures (94% coverage measured across 785 tests
+  at that commit; the suite has since grown to 953 tests at 93% line coverage).
 
 ## [0.1.0] - 2026-12-22
 

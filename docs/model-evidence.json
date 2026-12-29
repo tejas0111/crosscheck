@@ -1,0 +1,1060 @@
+{
+  "base_url": "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech",
+  "generated_at": "2026-12-29T14:59:37Z",
+  "runs": [
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$91,963.99 (part 3)",
+        "unit": "USD",
+        "value": 91963.99
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:54:07.180+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 91963.99,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 6694,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "net revenue in Q3 for APAC ?",
+      "receipt_hash": "4350cdf9d34f387e148cc5a568edc1cc665f38f21fa772c4fc495c11a957eb16",
+      "result": "$91,963.99 (part 3)",
+      "run_id": "run_db96ce129a10-p2",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "8.50 hours",
+        "unit": "hours",
+        "value": 8.5
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "metric_contracts.json",
+          "receipt.json",
+          "tickets.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:53:43.910+00:00",
+      "dataset": "tickets-demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 8.5,
+            "stated": 0.0,
+            "unit": "hours"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 3886,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What were the support hours in Q3 for smb customers?",
+      "receipt_hash": "9eb12bd03ca1cddf4dc843947381384ca87d934acf66fb0414d4335b33dea8e7",
+      "result": "8.50 hours",
+      "run_id": "run_fe5d25198765",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$58,580.04",
+        "unit": "USD",
+        "value": 58580.04
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "accounts.csv",
+          "receipt.json",
+          "subscriptions.csv",
+          "users.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:52:58.360+00:00",
+      "dataset": "demo-saas",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 58580.04,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 6394,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What is the current MRR for smb accounts?",
+      "receipt_hash": "aa8f88ccca47477695f6e3e020760703b28ea30783507b9fe5415949592ec11c",
+      "result": "$58,580.04",
+      "run_id": "run_c77fb7ed9205",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$110,155.17 (part 2)",
+        "unit": "USD",
+        "value": 110155.17
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:52:55.056+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 110155.17,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 7756,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "net revenue in Q3 for EMEA ?",
+      "receipt_hash": "26742a87a12c7823017a47248ff72d5f4ceb067c867a1c5f726597647dab12a0",
+      "result": "$110,155.17 (part 2)",
+      "run_id": "run_db96ce129a10-p1",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$91,362.19 (part 1)",
+        "unit": "USD",
+        "value": 91362.19
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:51:57.314+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 91362.19,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 6805,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "Which region had the highest net revenue in Q3?",
+      "receipt_hash": "46b6ba3a58f81a93aa0ecb9c1631d268454df1516d3a5475a7b0f5997809b5ee",
+      "result": "highest region: EMEA 110,155.17 > APAC 91,963.99 > NA 91,362.19",
+      "run_id": "run_db96ce129a10",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$88,172.10 (part 2)",
+        "unit": "USD",
+        "value": 88172.1
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:51:55.953+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 88172.1,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 7026,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q3 2026 for smb customers?",
+      "receipt_hash": "76f3d19e789f79b606294f41896bada94cfd1362e0f381f8c9721bce26d18acc",
+      "result": "$88,172.10 (part 2)",
+      "run_id": "run_f32ee8208587-p1",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$97,653.58 (part 1)",
+        "unit": "USD",
+        "value": 97653.58
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:50:06.259+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 97653.58,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 10459,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "Compare net revenue for enterprise and smb in Q3",
+      "receipt_hash": "c8b97a6ef9831cb329e00eb3a6ff74d3fb7dfd3b2324a8c87274ee6a63442fa9",
+      "result": "enterprise 97,653.58, smb 88,172.10 (delta -9,481.48)",
+      "run_id": "run_f32ee8208587",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$1,775.52",
+        "unit": "USD",
+        "value": 1775.5196363636364
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:48:57.972+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 1775.5196363636364,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 9415,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was the average order value in Q3 for enterprise customers?",
+      "receipt_hash": "db00d6fcf105ee284e000305b5a8c737f8f63990f5ef7deeb701874cdff2681d",
+      "result": "$1,775.52",
+      "run_id": "run_5e5859d17aad",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "55 orders",
+        "unit": "orders",
+        "value": 55.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:47:43.044+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 55.0,
+            "stated": 0.0,
+            "unit": "orders"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 7847,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many orders were there in Q3 2026 for enterprise customers?",
+      "receipt_hash": "7cbe1a451a871b1d833148759cc8d0b43b70c973790b4495e1d4258c3b454a87",
+      "result": "55 orders",
+      "run_id": "run_8d42d288291f",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "3.72%",
+        "unit": "%",
+        "value": 3.71938161812553
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:46:35.345+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 3.71938161812553,
+            "stated": 0.0,
+            "unit": "%"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 10182,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was the refund rate in Q3 2026 for enterprise customers?",
+      "receipt_hash": "39e33b6026d32549a2e2a7c1dda48995dfb91eb7dd1ac13d0495f4ddb93bdd53",
+      "result": "3.72%",
+      "run_id": "run_bd67c89e9ded",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$49,066.38",
+        "unit": "USD",
+        "value": 49066.38
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:45:37.192+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 49066.38,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 6774,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q1 2026 for smb customers?",
+      "receipt_hash": "22a2ce35482b60750608cf7af94f7dfc692f88fc996d611e0297e4ab0a041196",
+      "result": "$49,066.38",
+      "run_id": "run_b63db4b49b97",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$60,091.36",
+        "unit": "USD",
+        "value": 60091.36
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T14:44:02.107+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 60091.36,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 7981,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q4 2026 for enterprise customers?",
+      "receipt_hash": "e10db3b9c9d3959fdb833596aa57cef39c6e5c31790513487a98e38d087c394e",
+      "result": "$60,091.36",
+      "run_id": "run_14c5c35522a6",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "2 deals",
+        "unit": "deals",
+        "value": 2.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 18,
+        "checks_total": 18,
+        "files": [
+          "README.txt",
+          "deals.csv",
+          "metric_contracts.json",
+          "receipt.json"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-26T20:41:50.623+00:00",
+      "dataset": "live-deals-demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 2.0,
+            "stated": 0.0,
+            "unit": "deals"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 5222,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many live deals in Q3 for enterprise customers?",
+      "receipt_hash": "38e39b4113c0cd6cde0eca4dce96904967d1fab261cfdfd0028bdc53c0c499df",
+      "result": "2 deals",
+      "run_id": "run_eb0cbd327631",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "2 deals",
+        "unit": "deals",
+        "value": 2.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "deals.csv",
+          "metric_contracts.json",
+          "receipt.json"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-26T19:27:52.816+00:00",
+      "dataset": "live-deals-demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 2.0,
+            "stated": 0.0,
+            "unit": "deals"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 4966,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many live deals in Q3 for enterprise customers?",
+      "receipt_hash": "c366ce2dff9ba52d5634067574e93943bf80df0b0aa93cb63359017d2234433a",
+      "result": "2 deals",
+      "run_id": "run_9f49b9caea3d",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "2 deals",
+        "unit": "deals",
+        "value": 2.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "deals.csv",
+          "metric_contracts.json",
+          "receipt.json"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-26T19:22:36.718+00:00",
+      "dataset": "live-deals-demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 2.0,
+            "stated": 0.0,
+            "unit": "deals"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 4600,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many live deals in Q3 for enterprise customers?",
+      "receipt_hash": "4db21f6e1ada751ca66e8bbeeea42f4115dce5680fd99bbe255a95b64f923c64",
+      "result": "2 deals",
+      "run_id": "run_03cdbb459692",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$70,112.89",
+        "unit": "USD",
+        "value": 70112.89
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-26T18:32:24.012+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 70112.89,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 6,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 11160,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q2 for midmarket customers?",
+      "receipt_hash": "c6ba645d71347371f7e8e47d1936c1a2e5c478ac972e1bb9c0c706ca372a6e17",
+      "result": "$70,112.89",
+      "run_id": "run_13b63d81356d",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$293,481.35",
+        "unit": "USD",
+        "value": 293481.35
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-26T17:55:39.810+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 293481.35,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 7527,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q3?",
+      "receipt_hash": "4cb20ce9154dda4a393eb87466609fe9783f676829e3d779bd01c3fcb03e9c16",
+      "result": "$293,481.35",
+      "run_id": "run_48d6947d2d39",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$88,172.10",
+        "unit": "USD",
+        "value": 88172.1
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-26T17:50:38.911+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 88172.1,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 7137,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q3 for smb customers?",
+      "receipt_hash": "7359b066287de5eb634998e8f804745c7b76c4d6ff8afff6c88112eaf94eff9d",
+      "result": "$88,172.10",
+      "run_id": "run_0c3922f2ba05",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$97,653.58",
+        "unit": "USD",
+        "value": 97653.58
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-26T17:25:50.211+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 97653.58,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 9855,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q3 for enterprise customers?",
+      "receipt_hash": "10453071236385f9d1ebfb4a7d856453778816238e90d8388a421019e564ad7e",
+      "result": "$97,653.58",
+      "run_id": "run_31960e12fefa",
+      "status": "COMPLETED"
+    }
+  ],
+  "service": {
+    "datasets": 4,
+    "model": "online",
+    "model_name": "cheaperinference/beam-contributor",
+    "warehouse_backend": "duckdb"
+  },
+  "summary": {
+    "adjudications": 0,
+    "claim_corrections": 19,
+    "completed": 19,
+    "escalated": 0,
+    "model_calls": 74,
+    "online_runs": 19,
+    "other_status": 0,
+    "receipts": 19,
+    "receipts_reverified_locally": 19,
+    "retries": 0
+  }
+}
