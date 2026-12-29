@@ -86,6 +86,13 @@ async function load() {
       verifyLink.textContent = "Verify";
       verifyLink.className = "small";
       open.append(verifyLink);
+    } else if (run.status === "ESCALATED") {
+      open.append(" · ");
+      const refusalLink = document.createElement("a");
+      refusalLink.href = `/api/runs/${encodeURIComponent(run.id)}/refusal`;
+      refusalLink.textContent = "Refusal record";
+      refusalLink.className = "small";
+      open.append(refusalLink);
     }
     tr.append(open);
     tbody.append(tr);

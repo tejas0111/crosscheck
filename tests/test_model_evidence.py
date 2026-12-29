@@ -61,6 +61,18 @@ def test_result_text_prefers_ranking_and_comparison_over_part_answer():
     }
     text = module._result_text(comparison)
     assert "enterprise 97,653.58" in text and "delta -9,481.48" in text
+    series = {
+        "answer": {"display": "$30,357.75 (part 1)"},
+        "series": {
+            "points": [{"value": 1.0}] * 12,
+            "first": 100.0,
+            "last": 250.0,
+            "change": 150.0,
+            "direction": "up",
+        },
+    }
+    text = module._result_text(series)
+    assert "monthly trend" in text and "12 points" in text and "(up)" in text
     assert module._result_text({"answer": {"display": "55 orders"}}) == "55 orders"
 
 

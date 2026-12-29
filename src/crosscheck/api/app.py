@@ -37,6 +37,7 @@ from ..metrics import UnsupportedDataset, custom_metrics, pack_for
 from ..models import Event, Receipt, RunStatus, sha256_text
 from ..orchestrator import Orchestrator, RunOutcome
 from ..receipts import Check, verify_receipt
+from ..refusals import build_refusal
 from ..store import RunStore, substantive_events
 from ..warehouse import DatasetError, Warehouse
 from .middleware import GovernanceMiddleware, Metrics, RateLimiter
@@ -746,6 +747,21 @@ def create_app(
             "escalation": latest("run.escalated"),
             "failure": latest("run.failed"),
         }
+
+    @app.get(
+        "/api/runs/{run_id}/refusal",
+        responses=NOT_FOUND | {409: {"model": ErrorOut, "description": "Run was not refused"}},
+    )
+    def get_refusal(run_id: str, request: Request) -> dict[str, Any]:
+        """Signed record of a refused run (escalated, no published answer)."""
+        record = _require_run(request, run_id)
+        refusal = build_refusal(record, events.read(run_id), key=settings.receipt_key)
+        if refusal is None:
+            raise HTTPException(
+                status_code=409,
+                detail=f"run {run_id} was not refused (status {record.get('status')})",
+            )
+        return refusal.model_dump(mode="json")
 
     @app.post(
         "/api/runs/{run_id}/resume",

@@ -1,6 +1,6 @@
 # Real-model evidence
 
-Captured 2026-12-29T16:56:45Z from the live instance <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech> by `scripts/model_evidence.py` (GET-only).
+Captured 2026-12-29T19:51:36Z from the live instance <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech> by `scripts/model_evidence.py` (GET-only).
 
 - Service reports `model: online`, `model_name: cheaperinference/beam-contributor`, backend `duckdb`.
 - Every row below is a stored run on the live service whose receipt carries `model_mode: online`; the model planned the question, wrote the SQL and stated its answer. Protocol checks, not the model, decide publication.
@@ -10,22 +10,35 @@ Captured 2026-12-29T16:56:45Z from the live instance <https://8000-agq3geder2ss5
 
 | Measure | Value |
 | --- | ---: |
-| Online-model runs recorded | 31 |
-| Completed (verified receipt) | 31 |
+| Online-model runs recorded | 44 |
+| Completed (verified receipt) | 44 |
 | Escalated (no receipt published) | 0 |
-| Receipts re-verified locally from bundles | 31 / 31 |
-| Claim values corrected by the protocol | 31 |
-| Retries requested after a dispute | 1 |
-| Adjudications ruled | 1 |
-| Model calls recorded | 118 |
+| Receipts re-verified locally from bundles | 44 / 44 |
+| Claim values corrected by the protocol | 44 |
+| Retries requested after a dispute | 4 |
+| Adjudications ruled | 4 |
+| Model calls recorded | 176 |
 
 ## Runs
 
 | Run | Dataset | Question | Status | Result | Model calls | Corrections | Retries | Local bundle verify |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| `run_9be9faf8b3f3-p11` | demo | What was revenue in December 2026 for enterprise customers? | COMPLETED | $23,662.89 (part 12) | 4 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p10` | demo | What was revenue in November 2026 for enterprise customers? | COMPLETED | $22,930.89 (part 11) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p9` | demo | What was revenue in October 2026 for enterprise customers? | COMPLETED | $13,497.58 (part 10) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p8` | demo | What was revenue in September 2026 for enterprise customers? | COMPLETED | $17,624.01 (part 9) | 4 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p7` | demo | What was revenue in August 2026 for enterprise customers? | COMPLETED | $37,819.49 | 14 | 1 | 2 | VERIFIED (25/25 checks) |
+| `run_9be9faf8b3f3-p6` | demo | What was revenue in July 2026 for enterprise customers? | COMPLETED | $42,210.08 (part 7) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p5` | demo | What was revenue in June 2026 for enterprise customers? | COMPLETED | $9,717.43 (part 6) | 4 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p4` | demo | What was revenue in May 2026 for enterprise customers? | COMPLETED | $21,836.37 (part 5) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p3` | demo | What was revenue in April 2026 for enterprise customers? | COMPLETED | $19,813.68 (part 4) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3-p2` | demo | What was revenue in March 2026 for enterprise customers? | COMPLETED | $27,983.67 (part 3) | 8 | 1 | 1 | VERIFIED (25/25 checks) |
+| `run_9be9faf8b3f3-p1` | demo | What was revenue in February 2026 for enterprise customers? | COMPLETED | $12,753.00 (part 2) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_9be9faf8b3f3` | demo | What was the monthly trend of net revenue in 2026 for enterprise customers? | COMPLETED | monthly trend: 12 points, 30,357.75 -> 23,662.89 (down) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_c40decbf44d7-p2` | demo | refund rate in Q3 for smb customers? | COMPLETED | 4.59% (part 3) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
 | `run_eeac663e8f50` | demo | What was the refund rate in Q2 2026 for smb customers? | COMPLETED | 2.15% | 4 | 1 | 0 | VERIFIED (17/17 checks) |
 | `run_c40decbf44d7-p1` | demo | refund rate in Q3 for midmarket customers? | COMPLETED | 2.60% (part 2) | 3 | 1 | 0 | VERIFIED (17/17 checks) |
-| `run_c40decbf44d7` | demo | Which segment had the highest refund rate in Q3? | COMPLETED | 3.72% (part 1) | 4 | 1 | 0 | VERIFIED (17/17 checks) |
+| `run_c40decbf44d7` | demo | Which segment had the highest refund rate in Q3? | COMPLETED | highest segment: smb 4.59 > enterprise 3.72 > midmarket 2.60 | 4 | 1 | 0 | VERIFIED (17/17 checks) |
 | `run_0e86c3764d17` | demo | What was the refund rate in Q3 2026 for enterprise customers? | COMPLETED | 3.72% | 4 | 1 | 0 | VERIFIED (17/17 checks) |
 | `run_06ab205d5cd2` | demo | What was the average order value in Q3 for enterprise customers? | COMPLETED | $1,775.52 | 5 | 1 | 0 | VERIFIED (17/17 checks) |
 | `run_f937de1c17e2` | demo | What was the average order value for enterprise customers in Q3? | COMPLETED | $1,775.52 | 8 | 1 | 1 | VERIFIED (25/25 checks) |

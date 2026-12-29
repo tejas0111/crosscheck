@@ -280,3 +280,80 @@ class Receipt(BaseModel):
             key.encode("utf-8"), self.receipt_hash.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return hmac.compare_digest(self.signature, expected)
+
+
+class RefusalRecord(BaseModel):
+    """A signed record that a run refused to publish an answer, and why.
+
+    Escalation is a first-class outcome: when the protocol stops without a verified
+    answer (a control-total mismatch, exhausted retries, no data), no receipt exists.
+    The refusal record proves *that refusal* happened - which question, dataset and
+    run, the recorded reason and verdicts - without certifying any number. It uses
+    the same seal and Ed25519 signing scheme as a receipt so an auditor can verify
+    that the block is authentic, not a look-alike.
+    """
+
+    kind: Literal["refusal"] = "refusal"
+    version: int = 1
+    run_id: str
+    question: str
+    dataset: str
+    dataset_sha256: str
+    refused_at: str
+    attempts: int = 1
+    reason: str
+    verdicts: list[str] = Field(default_factory=list)
+    events_hash: str
+    model_mode: str = ""
+    record_hash: str = ""
+    signature: str = ""
+    signature_algorithm: str = ""
+
+    _UNSIGNED = {"record_hash", "signature", "signature_algorithm"}
+
+    def _body(self) -> dict:
+        body = self.model_dump(exclude=self._UNSIGNED)
+        if not self.verdicts:
+            body.pop("verdicts", None)
+        if not self.model_mode:
+            body.pop("model_mode", None)
+        return body
+
+    def sealed(self) -> RefusalRecord:
+        return self.model_copy(update={"record_hash": sha256_text(canonical_json(self._body()))})
+
+    def verify_seal(self) -> bool:
+        return self.record_hash == sha256_text(canonical_json(self._body()))
+
+    def signed(self, key: str) -> RefusalRecord:
+        private = _ed25519_private(key)
+        if private is not None:
+            signature = base64.b64encode(private.sign(self.record_hash.encode())).decode()
+            return self.model_copy(
+                update={"signature": signature, "signature_algorithm": "ed25519"}
+            )
+        if _ed25519_public(key) is not None:
+            raise ValueError("signing requires an Ed25519 private key, not a public key")
+        digest = hmac.new(key.encode("utf-8"), self.record_hash.encode("utf-8"), hashlib.sha256)
+        return self.model_copy(
+            update={"signature": digest.hexdigest(), "signature_algorithm": "hmac-sha256"}
+        )
+
+    def verify_signature(self, key: str) -> bool:
+        if not self.signature or not key:
+            return False
+        public = _ed25519_public(key)
+        if public is not None:
+            if self.signature_algorithm != "ed25519":
+                return False
+            try:
+                public.verify(base64.b64decode(self.signature), self.record_hash.encode())
+            except Exception:  # noqa: BLE001 - an invalid signature is a False, not a crash
+                return False
+            return True
+        if self.signature_algorithm != "hmac-sha256":
+            return False
+        expected = hmac.new(
+            key.encode("utf-8"), self.record_hash.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest(self.signature, expected)

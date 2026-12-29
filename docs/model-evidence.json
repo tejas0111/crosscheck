@@ -1,7 +1,741 @@
 {
   "base_url": "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech",
-  "generated_at": "2026-12-29T16:56:45Z",
+  "generated_at": "2026-12-29T19:51:36Z",
   "runs": [
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$23,662.89 (part 12)",
+        "unit": "USD",
+        "value": 23662.89
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:45:54.464+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 23662.89,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 12254,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in December 2026 for enterprise customers?",
+      "receipt_hash": "ee65676f6125ab6ad72dbd453ef2d21e1ccedcb7b933fe9491b7d5ff980007b9",
+      "result": "$23,662.89 (part 12)",
+      "run_id": "run_9be9faf8b3f3-p11",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$22,930.89 (part 11)",
+        "unit": "USD",
+        "value": 22930.89
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:45:17.010+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 22930.89,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 4924,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online-fallback",
+      "question": "What was revenue in November 2026 for enterprise customers?",
+      "receipt_hash": "129d778afcde12fccf7138801a37e4fc9e80e24eb3b7876d18a3e20f16493c08",
+      "result": "$22,930.89 (part 11)",
+      "run_id": "run_9be9faf8b3f3-p10",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$13,497.58 (part 10)",
+        "unit": "USD",
+        "value": 13497.58
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:44:29.904+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 13497.58,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 4519,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in October 2026 for enterprise customers?",
+      "receipt_hash": "9750bf28d549868161fa95622a9f97baf71c93568589de3637f2170816e37ca3",
+      "result": "$13,497.58 (part 10)",
+      "run_id": "run_9be9faf8b3f3-p9",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$17,624.01 (part 9)",
+        "unit": "USD",
+        "value": 17624.01
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:42:50.098+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 17624.01,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 10386,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in September 2026 for enterprise customers?",
+      "receipt_hash": "4c2a2371c2acdec4954ff60b03c6b8a05aeacdd3617a678bbb4395191b9febe4",
+      "result": "$17,624.01 (part 9)",
+      "run_id": "run_9be9faf8b3f3-p8",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 2,
+        "confidence": "verified",
+        "display": "$37,819.49",
+        "unit": "USD",
+        "value": 37819.49
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 25,
+        "checks_total": 25,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:41:35.021+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 2,
+        "corrections": [
+          {
+            "artifact": 1073.49,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 14,
+        "retries": 2,
+        "roles": [
+          "adjudicator",
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 31928,
+        "verdicts": [
+          "DISPUTED",
+          "DISPUTED",
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in August 2026 for enterprise customers?",
+      "receipt_hash": "c257e32b7c53f99ce3e5d166a062bab47f47ba0cf9f8990b68ebf4daa3bd071f",
+      "result": "$37,819.49",
+      "run_id": "run_9be9faf8b3f3-p7",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$42,210.08 (part 7)",
+        "unit": "USD",
+        "value": 42210.08
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:40:54.838+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 42210.08,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 7443,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in July 2026 for enterprise customers?",
+      "receipt_hash": "ab421aff3fea88202a83250e87b6f1ddaa3e489479db35fbac7055450872cead",
+      "result": "$42,210.08 (part 7)",
+      "run_id": "run_9be9faf8b3f3-p6",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$9,717.43 (part 6)",
+        "unit": "USD",
+        "value": 9717.43
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:39:39.392+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 9717.43,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 11526,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in June 2026 for enterprise customers?",
+      "receipt_hash": "515f7e0cc56c568733a9a12644dc4cd3794edf1afc706d3b17cb8b8109aa4dc2",
+      "result": "$9,717.43 (part 6)",
+      "run_id": "run_9be9faf8b3f3-p5",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$21,836.37 (part 5)",
+        "unit": "USD",
+        "value": 21836.37
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:39:06.036+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 21836.37,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 6190,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in May 2026 for enterprise customers?",
+      "receipt_hash": "0196a10583bb55a5e96fbc86b1be93acfe9199bcb18bc54f39e52228ef6503b4",
+      "result": "$21,836.37 (part 5)",
+      "run_id": "run_9be9faf8b3f3-p4",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$19,813.68 (part 4)",
+        "unit": "USD",
+        "value": 19813.68
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:38:46.266+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 19813.68,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 3773,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in April 2026 for enterprise customers?",
+      "receipt_hash": "2fa18c6437b4c52c921584dbfc086f0efab3db8591a0148ef49b1c0011b6fed8",
+      "result": "$19,813.68 (part 4)",
+      "run_id": "run_9be9faf8b3f3-p3",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 2,
+        "confidence": "verified",
+        "display": "$27,983.67 (part 3)",
+        "unit": "USD",
+        "value": 27983.67
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 25,
+        "checks_total": 25,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:37:22.504+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 1,
+        "corrections": [
+          {
+            "artifact": 8782.67,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 8,
+        "retries": 1,
+        "roles": [
+          "adjudicator",
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 14656,
+        "verdicts": [
+          "DISPUTED",
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in March 2026 for enterprise customers?",
+      "receipt_hash": "05c716c81c3c132da2e545d8e13e0f48b8d29c14126ad9b3b3214adb58777c38",
+      "result": "$27,983.67 (part 3)",
+      "run_id": "run_9be9faf8b3f3-p2",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$12,753.00 (part 2)",
+        "unit": "USD",
+        "value": 12753.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:37:04.696+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 12753.0,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 3205,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was revenue in February 2026 for enterprise customers?",
+      "receipt_hash": "f028fd37b5e675ea555561a91e7ce4cfced56e177fc50f8dfcdc08b5d5a5e42d",
+      "result": "$12,753.00 (part 2)",
+      "run_id": "run_9be9faf8b3f3-p1",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$30,357.75 (part 1)",
+        "unit": "USD",
+        "value": 30357.75
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T19:36:28.650+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 30357.75,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 5290,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was the monthly trend of net revenue in 2026 for enterprise customers?",
+      "receipt_hash": "3f385ef8f6b508ee6e6d6b0aec3448b0bf146453ae22f348f20df5b8135ea700",
+      "result": "monthly trend: 12 points, 30,357.75 -> 23,662.89 (down)",
+      "run_id": "run_9be9faf8b3f3",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "4.59% (part 3)",
+        "unit": "%",
+        "value": 4.58597554377232
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:53:24.979+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 4.58597554377232,
+            "stated": 0.0,
+            "unit": "%"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 4677,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "refund rate in Q3 for smb customers?",
+      "receipt_hash": "2756218636319822ef14c651846d4332afbfd08b59c9ec8ad44df3c47eac32d9",
+      "result": "4.59% (part 3)",
+      "run_id": "run_c40decbf44d7-p2",
+      "status": "COMPLETED"
+    },
     {
       "answer": {
         "attempts": 1,
@@ -167,7 +901,7 @@
       "model_mode": "online",
       "question": "Which segment had the highest refund rate in Q3?",
       "receipt_hash": "117d0eee9f0cfd50b5bf9d739b8b5b9562ccca6831bb9d1f83305bbbeac0bea3",
-      "result": "3.72% (part 1)",
+      "result": "highest segment: smb 4.59 > enterprise 3.72 > midmarket 2.60",
       "run_id": "run_c40decbf44d7",
       "status": "COMPLETED"
     },
@@ -1757,15 +2491,15 @@
     "warehouse_backend": "duckdb"
   },
   "summary": {
-    "adjudications": 1,
-    "claim_corrections": 31,
-    "completed": 31,
+    "adjudications": 4,
+    "claim_corrections": 44,
+    "completed": 44,
     "escalated": 0,
-    "model_calls": 118,
-    "online_runs": 31,
+    "model_calls": 176,
+    "online_runs": 44,
     "other_status": 0,
-    "receipts": 31,
-    "receipts_reverified_locally": 31,
-    "retries": 1
+    "receipts": 44,
+    "receipts_reverified_locally": 44,
+    "retries": 4
   }
 }

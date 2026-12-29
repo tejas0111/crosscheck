@@ -292,8 +292,16 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "ed25519-signature-check-skipped",
         "src/crosscheck/models.py",
-        "        if public is not None:",
-        "        if public is None:",
+        "        if public is not None:\n"
+        "            if self.signature_algorithm != \"ed25519\":\n"
+        "                return False\n"
+        "            try:\n"
+        "                public.verify(base64.b64decode(self.signature), self.receipt_hash.encode())",
+        "        if public is None:\n"
+        "            if self.signature_algorithm != \"ed25519\":\n"
+        "                return False\n"
+        "            try:\n"
+        "                public.verify(base64.b64decode(self.signature), self.receipt_hash.encode())",
     ),
     (
         "monthly-grouping-not-expanded",

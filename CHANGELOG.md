@@ -7,10 +7,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **Signed refusal records**: escalated runs now expose `GET /api/runs/{id}/refusal`, a
+  sealed (Ed25519-signed with the issuer key) record of why nothing was published -
+  question, dataset hash, reason, attempts, verdicts and event-chain hash, never an
+  answer. `crosscheck verify refusal.json` checks it (`tests/test_refusal_record.py`),
+  and the runs page links it for escalated rows.
 - **Real online-model evidence**: `scripts/model_evidence.py` summarises every recorded
   online-model run and re-verifies each downloadable bundle locally. Committed report:
-  `docs/MODEL_EVIDENCE.md` (31 online runs, 31 completed, 31/31 bundles `RECEIPT VERIFIED`,
-  including one adjudicated dispute resolved on retry with the rejected step re-executed).
+  `docs/MODEL_EVIDENCE.md` (44 online runs, 44 completed, 44/44 bundles `RECEIPT VERIFIED`,
+  including four adjudicated disputes resolved on retry with the rejected step re-executed
+  and a 12-month revenue trend built from 12 separately verified monthly receipts).
 - **Managed-container portability**: `crosscheck serve` listens on `$PORT` when set
   (default 8000), the Docker healthcheck follows it, and `railway.json` plus a Railway
   section in `docs/DEPLOYMENT.md` cover a persistent `/data` volume and environment.
@@ -98,7 +104,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 - DuckDB challenge copies now remap keys consistently across joined tables.
 - Fixed mobile overflow on `/runs`.
 - Corrected README links and coverage figures (94% coverage measured across 785 tests
-  at that commit; the suite has since grown to 963 tests at 93% line coverage).
+  at that commit; the suite has since grown to 966 tests at 93% line coverage).
 
 ## [0.1.0] - 2026-12-22
 

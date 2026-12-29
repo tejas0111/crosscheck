@@ -235,12 +235,75 @@ def _verification_settings(args: argparse.Namespace) -> Settings | None:
     return base
 
 
+def _verify_refusal_record(payload: dict[str, object], args: argparse.Namespace) -> int:
+    from .config import bundled_receipt_public_key
+    from .models import RefusalRecord
+    from .refusals import verify_refusal
+
+    try:
+        record = RefusalRecord.model_validate(payload)
+    except ValidationError as exc:
+        error = exc.errors()[0]
+        field = ".".join(map(str, error["loc"]))
+        print(f"Invalid refusal record ({field}): {error['msg']}", file=sys.stderr)
+        return 1
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    key = base.receipt_key or bundled_receipt_public_key()
+    checks = verify_refusal(record, key=key, require_signature=bool(base.receipt_key))
+    if getattr(args, "db", ""):
+        from .events import EventStore
+        from .models import sha256_text
+        from .store import substantive_events
+
+        log = EventStore(args.db).read(record.run_id)
+        if not log:
+            checks.append(
+                Check("events_hash", False, f"no events for run {record.run_id} in {args.db}")
+            )
+        else:
+            expected = sha256_text("".join(e.hash for e in substantive_events(log)))
+            checks.append(
+                Check(
+                    "events_hash",
+                    expected == record.events_hash,
+                    f"record binds event chain {record.events_hash[:16]}...",
+                )
+            )
+    ok = all(check.ok for check in checks)
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "ok": ok,
+                    "kind": "refusal",
+                    "record_hash": record.record_hash,
+                    "run_id": record.run_id,
+                    "signature_algorithm": record.signature_algorithm,
+                    "checks": [asdict(check) for check in checks],
+                },
+                indent=2,
+            )
+        )
+    else:
+        for check in checks:
+            print(check.line())
+        print("This record documents a refused run; it certifies no answer.")
+        if not record.signature:
+            print("NOTE unsigned refusal: the seal is a checksum; no issuer signature is attached.")
+        print("\nREFUSAL RECORD VERIFIED" if ok else "\nREFUSAL RECORD INVALID")
+    return 0 if ok else 1
+
+
 def _verify(args: argparse.Namespace) -> int:
     try:
         payload = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print(f"Cannot read receipt JSON from {args.receipt}: {exc}", file=sys.stderr)
         return 1
+    if isinstance(payload, dict) and payload.get("kind") == "refusal":
+        return _verify_refusal_record(payload, args)
 
     batch = isinstance(payload, list)
     items = payload if batch else [payload]

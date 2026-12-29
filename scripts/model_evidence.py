@@ -134,6 +134,15 @@ def _result_text(detail: dict[str, Any]) -> str:
         )
         delta = comparison.get("delta")
         return f"{pairs} (delta {delta:,.2f})" if delta is not None else pairs
+    series = detail.get("series")
+    if series and series.get("first") is not None and series.get("last") is not None:
+        direction = series.get("direction") or ""
+        points = series.get("points") or []
+        return (
+            f"monthly trend: {len(points)} points, "
+            f"{series['first']:,.2f} -> {series['last']:,.2f}"
+            + (f" ({direction})" if direction else "")
+        )
     return str(answer.get("display") or answer.get("value") or "")
 
 

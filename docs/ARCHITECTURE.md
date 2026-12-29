@@ -229,6 +229,13 @@ The **event log is the source of truth**. Run state, claims and the receipt are 
 that can be rebuilt by replaying events - which is what makes crash-resume (`crosscheck resume
 <run>`) and replay/fork possible.
 
+A run that refuses to publish has no `RECEIPTS` row. Its refusal lives in the event log
+(`run.escalated`) and is materialized on demand as a signed **refusal record**
+(`GET /api/runs/{id}/refusal`; `crosscheck verify refusal.json`). The record binds the run
+id, question, dataset hash, reason, attempts, verdicts and the substantive event-chain
+hash under the same seal and issuer key as receipts, and never carries an answer or a
+confidence value.
+
 ## 5. Trust boundaries and guardrails
 
 | Boundary | Control |
