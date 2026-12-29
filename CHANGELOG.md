@@ -7,6 +7,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **Public judge pack and FAQ**: [`docs/JUDGE_PACK.md`](docs/JUDGE_PACK.md) (two-minute
+  orientation, rubric map, honest limits) and [`docs/FAQ.md`](docs/FAQ.md) are now in the
+  repository and linked from the README documentation index.
 - **Runtime operator oracle**: `GET/POST/DELETE /api/oracle` nominates an uploaded dataset
   as the workspace's independent oracle without a restart (persisted in
   `<data_dir>/oracle.json`, reloaded before each run, honoured by API verification,
@@ -101,6 +104,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **Numeric upload validation**: empty/non-finite numeric cells (`""`, `nan`, `inf`) are
+  rejected with a clear 422 instead of being coerced to zero or IEEE values; CSV
+  coercion keeps non-finite tokens as text for validation to catch.
+  (`tests/test_warehouse.py`)
+- **Race-free snapshots**: concurrent writers of the same dataset snapshot use unique
+  staging directories, so two simultaneous first runs cannot rename each other's
+  half-written snapshot. (`tests/test_snapshots.py`)
+- **Numeric-ID challenge collisions**: DuckDB and PostgreSQL challenge copies shift
+  numeric ids above the dataset's id range (with a per-copy step wider than that range),
+  so remapped ids cannot collide with original rows; PostgreSQL now remaps numeric id
+  columns as keys rather than scaling them as measures.
+  (`tests/test_duckdb_backend.py`)
+- **Challenge-probe coincidence retry**: a random challenge copy can land within one
+  cent of a non-zero baseline by pure chance (for example a small negative net
+  revenue). All three backends (SQLite, DuckDB, PostgreSQL) now retry that ambiguous
+  draw with a bounded number of fresh challenge copies instead of falsely rejecting a
+  legitimate query; constant queries still fail every draw.
+  (`tests/test_challenge_coincidence.py`)
 - **Engine-stable receipt artifact hashes**: `sql_artifact_content` rounds SQL-result
   floats to 12 significant digits before hashing, so a receipt produced by DuckDB
   verifies identically under SQLite and across reruns even when parallel aggregation

@@ -118,3 +118,28 @@ def test_receipt_referenced_snapshots_are_never_pruned(tmp_path):
 
 def test_missing_snapshot_returns_none(tmp_path):
     assert load_snapshot(tmp_path, "0" * 64) is None
+
+
+def test_concurrent_save_snapshot_is_race_free(tmp_path, monkeypatch):
+    """Every concurrent writer of one dataset must leave a valid snapshot."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from crosscheck.dataset import Dataset
+
+    dataset = demo_dataset(n_orders=40)
+    root = tmp_path / "var"
+    original = Dataset.write_csvs
+    gate = threading.Barrier(4)
+
+    def slow_write(self, path):
+        gate.wait(timeout=5)
+        return original(self, path)
+
+    monkeypatch.setattr(Dataset, "write_csvs", slow_write)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        paths = list(pool.map(lambda _: save_snapshot(dataset, root), range(4)))
+    assert len(set(paths)) == 1
+    restored = load_snapshot(root, dataset.sha256())
+    assert restored is not None and restored.sha256() == dataset.sha256()
+    assert not list((root / "snapshots").glob("*.tmp"))

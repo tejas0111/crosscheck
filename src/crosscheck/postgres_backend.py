@@ -17,7 +17,7 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
-from .tools.sql import SQLError, SQLResult, SQLSandbox, probe_agrees
+from .tools.sql import SQLError, SQLResult, SQLSandbox, probe_agrees, probe_ambiguous
 
 _NUMERIC_TYPES = frozenset(
     {"smallint", "integer", "bigint", "real", "double precision", "numeric", "decimal"}
@@ -167,34 +167,61 @@ class PostgresBackend:
         factor = rng.uniform(1.15, 2.2)
         shift = rng.uniform(0.05, 0.5)
         copies = rng.randint(2, 3)
-        offset = rng.randint(1000, 10_000)
+        table_cols = {table: list(self._columns[table]) for table in self.tables}
+        lo: int | None = None
+        hi: int | None = None
+        for table in self.tables:
+            for name, dtype in table_cols[table]:
+                if name != "id" and not name.endswith("_id"):
+                    continue
+                q = _quote(name)
+                if dtype in _NUMERIC_TYPES:
+                    expr = f"CAST({q} AS BIGINT)"
+                else:
+                    expr = f"CASE WHEN {q} ~ '^[0-9]+$' THEN {q}::bigint END"
+                low, high = self._conn.execute(
+                    f'SELECT MIN({expr}), MAX({expr}) FROM public."{table}"'
+                ).fetchone()
+                if low is not None:
+                    lo = int(low) if lo is None else min(lo, int(low))
+                if high is not None:
+                    hi = int(high) if hi is None else max(hi, int(high))
+        span = (hi or 0) - (lo or 0)
+        offset = span + rng.randint(1000, 10_000) + 1
+        step = span + offset + 1
         self.builds += 1
         self._conn.execute(f"CREATE SCHEMA IF NOT EXISTS {self.CHALLENGE_SCHEMA}")
         for table in self.tables:
-            cols = self._columns[table]
+            cols = table_cols[table]
             selects: list[str] = []
             for name, dtype in cols:
                 q = _quote(name)
-                if dtype in _NUMERIC_TYPES:
-                    selects.append(f"ROUND({q}::numeric * %s::numeric + %s::numeric, 2) AS {q}")
-                elif name == "id" or name.endswith("_id"):
+                if name == "id" or name.endswith("_id"):
                     # Deterministic, collision-free remapping shared across all tables.
-                    selects.append(
-                        f"CASE WHEN {q} ~ '^[A-Za-z].*[0-9]$' "
-                        f"THEN regexp_replace({q}, '([0-9]+)$', "
-                        f"'\\1-' || g.copy_idx::text) "
-                        f"WHEN {q} ~ '^[0-9]+$' "
-                        f"THEN ({q}::bigint + %s + (g.copy_idx - 1) * 1000000)::text "
-                        f"ELSE {q} || '-' || g.copy_idx::text END AS {q}"
-                    )
+                    if dtype in _NUMERIC_TYPES:
+                        selects.append(
+                            f"(CAST({q} AS BIGINT) + %s + (g.copy_idx - 1) * %s) AS {q}"
+                        )
+                    else:
+                        selects.append(
+                            f"CASE WHEN {q} ~ '^[A-Za-z].*[0-9]$' "
+                            f"THEN regexp_replace({q}, '([0-9]+)$', "
+                            f"'\\1-' || g.copy_idx::text) "
+                            f"WHEN {q} ~ '^[0-9]+$' "
+                            f"THEN (CAST({q} AS BIGINT) + %s + "
+                            f"(g.copy_idx - 1) * %s)::text "
+                            f"ELSE {q} || '-' || g.copy_idx::text END AS {q}"
+                        )
+                elif dtype in _NUMERIC_TYPES:
+                    selects.append(f"ROUND({q}::numeric * %s::numeric + %s::numeric, 2) AS {q}")
                 else:
                     selects.append(f"{q} AS {q}")
             params: list[Any] = []
             for name, dtype in cols:
-                if dtype in _NUMERIC_TYPES:
+                if name == "id" or name.endswith("_id"):
+                    params.extend([offset, step])
+                elif dtype in _NUMERIC_TYPES:
                     params.extend([factor, shift])
-                elif name == "id" or name.endswith("_id"):
-                    params.append(offset)
             sql = (
                 # UNLOGGED avoids WAL growth for throwaway challenge copies.
                 f'CREATE UNLOGGED TABLE {self.CHALLENGE_SCHEMA}."{table}" AS '
@@ -259,7 +286,8 @@ class PostgresBackend:
         recompute_spec: tuple[str, dict[str, str]] | None = None,
     ) -> bool:
         checked = self._check(sql)
-        for _ in range(probes):
+        confirmed = 0
+        for _ in range(probes + 2):
             self._drop_challenge_tables()
             try:
                 self._challenge_tables()
@@ -275,11 +303,16 @@ class PostgresBackend:
                         expected = self.recompute_value(*recompute_spec)
                 if expected is None and expected_fn is not None:
                     expected = expected_fn(self.snapshot())
-                if not probe_agrees(float(scalar), baseline, expected):
+                scalar_f = float(scalar)
+                if probe_agrees(scalar_f, baseline, expected):
+                    confirmed += 1
+                    if confirmed >= probes:
+                        return True
+                elif not probe_ambiguous(scalar_f, baseline):
                     return False
             except (SQLError, ValueError, KeyError, Exception):  # noqa: BLE001
                 return False
             finally:
                 self._drop_challenge_tables()
                 self._conn.execute("SET search_path = public")
-        return True
+        return False

@@ -3,7 +3,7 @@
 Captured 2026-12-29T20:11:22Z from the live instance <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech> by `scripts/model_evidence.py` (GET-only).
 
 - Service reports `model: online`, `model_name: cheaperinference/beam-contributor`, backend `duckdb`.
-- Every row below is a stored run on the live service whose receipt carries `model_mode: online`; the model planned the question, wrote the SQL and stated its answer. Protocol checks, not the model, decide publication.
+- Every row below is a stored run on the live service whose receipt carries `model_mode: online` (43 runs) or the labelled `online-fallback` (1 run, where a model reply was repaired by the deterministic policy); the model planned the question, wrote the SQL and stated its answer. Protocol checks, not the model, decide publication.
 - `receipts re-verified locally` means the run's downloadable bundle was extracted on this machine and `crosscheck verify receipt.json --dataset data` returned `RECEIPT VERIFIED` against the sealed CSV snapshot (`CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json` when the bundle carries a contract, as its README.txt says).
 
 ## Summary

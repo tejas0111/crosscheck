@@ -9,7 +9,7 @@ MCP; when two methods disagree, an adjudicator rules on rows before anything is 
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 970](https://img.shields.io/badge/tests-970%20passing-1E5B45.svg)](#testing)
+[![Tests: 985](https://img.shields.io/badge/tests-985%20passing-1E5B45.svg)](#testing)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#testing)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 [![CI](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml)
@@ -21,6 +21,7 @@ MCP; when two methods disagree, an adjudicator rules on rows before anything is 
 **[Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)** (temporary demo instance; run Docker for durable use) ·
 **[Receipt verifier](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify)** ·
 **[Architecture](docs/ARCHITECTURE.md)** ·
+**[Judge pack (2 min)](docs/JUDGE_PACK.md)** ·
 **[Technical walkthrough (2:07)](https://tejas0111.github.io/crosscheck/assets/walkthrough.mp4)** ·
 **[Demo film (80 s)](https://tejas0111.github.io/crosscheck/demo/)**
 
@@ -146,9 +147,9 @@ This demonstrates the full protocol: the analyst proposes a number, the independ
 
 The agents can run on any OpenAI-compatible chat-completions endpoint
 (`CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY`, `CROSSCHECK_MODEL`). As of
-2026-12-29, the live demo has **44 recorded online-model runs** using the free model
-`cheaperinference/beam-contributor` across four datasets and built-in plus declared
-metrics: all 44 completed with signed receipts, the protocol corrected each analyst
+2026-12-29, the live demo has **44 recorded online-model runs** (43 `online`, 1 labelled
+`online-fallback`) using the free model `cheaperinference/beam-contributor` across four
+datasets and built-in plus declared metrics: all 44 completed with signed receipts, the protocol corrected each analyst
 claim to its SQL artifact, four disagreements were adjudicated and resolved on retry
 (those receipts re-execute the rejected step too), and **44/44 receipts re-verified
 locally** from their downloaded bundles (`RECEIPT VERIFIED`, 17–25 checks). The set
@@ -293,7 +294,7 @@ python scripts/mutate.py --check  # validate mutation catalogue
 python scripts/mutate.py --shard 0/10   # mutation testing (CI runs 10 shards)
 ```
 
-- **970 tests** collected; 93% line coverage on the complete environment (PostgreSQL and
+- **985 tests** collected; 93% line coverage on the complete environment (PostgreSQL and
   signing extras installed; plain installs skip optional tests and report ~90%).
 - CI runs lint, type checks, tests on Python 3.11 and 3.12, Docker build + smoke test,
   and 10 mutation shards that remove each promised rule and require the suite to fail.
@@ -319,7 +320,7 @@ examples/           Python SDK and MCP examples
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](SECURITY.md)
+- [Judge pack](docs/JUDGE_PACK.md) · [FAQ](docs/FAQ.md) · [Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](SECURITY.md)
 - [Metric contracts](docs/METRIC_CONTRACTS.md) · [Online model runs](docs/ONLINE_DEMO.md) · [Real-model evidence](docs/MODEL_EVIDENCE.md) · [Scenarios](docs/SCENARIOS.md)
 - [Reproduce the results](docs/REPRODUCE.md) · [Benchmark](docs/BENCHMARK.md) · [Load test](docs/LOADTEST.md)
 - [DuckDB](docs/DUCKDB.md) · [PostgreSQL](docs/POSTGRES.md) · [Scale](docs/SCALE.md) · [Evaluation](docs/EVALUATION.md)

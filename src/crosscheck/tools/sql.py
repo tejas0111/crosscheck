@@ -167,6 +167,16 @@ def probe_agrees(scalar: float, baseline: float, expected: float | None) -> bool
     )
 
 
+def probe_ambiguous(scalar: float, baseline: float) -> bool:
+    """A non-zero baseline can be hit by chance on one random challenge draw.
+
+    A constant query hits it on *every* draw; each derives_value loop therefore
+    retries a bounded number of extra probes before rejecting. Zero baselines are
+    never ambiguous: ``probe_agrees`` treats them explicitly instead.
+    """
+    return within_tolerance(scalar, baseline) and not within_tolerance(baseline, 0.0)
+
+
 class SQLSandbox:
     def __init__(self, dataset: Dataset, row_limit: int = 500, time_limit_s: float = 5.0) -> None:
         self._dataset = dataset
@@ -314,7 +324,8 @@ class SQLSandbox:
         move, and every probe must agree with the independent method when known.
         """
         self._check(sql)
-        for _ in range(probes):
+        confirmed = 0
+        for _ in range(probes + 2):
             perturbed = self._perturbed_dataset()
             probe = SQLSandbox(perturbed, self._row_limit, self._time_limit_s)
             try:
@@ -327,9 +338,14 @@ class SQLSandbox:
             if scalar is None:
                 return False
             expected = expected_fn(perturbed) if expected_fn is not None else None
-            if not probe_agrees(float(scalar), baseline, expected):
+            scalar_f = float(scalar)
+            if probe_agrees(scalar_f, baseline, expected):
+                confirmed += 1
+                if confirmed >= probes:
+                    return True
+            elif not probe_ambiguous(scalar_f, baseline):
                 return False
-        return True
+        return False
 
     def close(self) -> None:
         if self._conn is not None:

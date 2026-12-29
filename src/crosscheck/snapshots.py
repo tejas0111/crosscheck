@@ -8,6 +8,8 @@ re-verify an old receipt against the exact bytes it certified.
 from __future__ import annotations
 
 import os
+import shutil
+import uuid
 from pathlib import Path
 
 from .dataset import Dataset
@@ -23,19 +25,18 @@ def save_snapshot(dataset: Dataset, root: str | Path) -> Path:
     target = snapshot_dir(root, sha)
     if target.is_dir() and any(target.glob("*.csv")):
         return target
-    staging = target.with_name(target.name + ".tmp")
-    if staging.exists():
-        import shutil
-
-        shutil.rmtree(staging)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Unique staging per writer: concurrent runs of the same dataset must never
+    # write into (and rename away) each other's half-written directory.
+    staging = target.with_name(f".{target.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
     dataset.write_csvs(staging)
     try:
         os.rename(staging, target)
     except OSError:
-        # Concurrent writers may have created it first; the bytes are identical.
-        import shutil
-
         shutil.rmtree(staging, ignore_errors=True)
+        # Another writer may have created the identical content-addressed snapshot.
+        if not (target.is_dir() and any(target.glob("*.csv"))):
+            raise
     return target
 
 

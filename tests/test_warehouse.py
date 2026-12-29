@@ -106,6 +106,23 @@ def test_upload_non_numeric_value_names_the_row_and_column(warehouse):
         warehouse.save_upload("numeric", files)
 
 
+@pytest.mark.parametrize("bad", ["", "nan", "NaN", "inf", "-Infinity"])
+def test_upload_rejects_missing_or_non_finite_numeric_values(warehouse, bad):
+    files = replace_column(csv_files(), "order_items", "unit_price", bad)
+    with pytest.raises(DatasetError, match="must be a finite number"):
+        warehouse.save_upload("numeric", files)
+
+
+def test_csv_coercion_keeps_non_finite_tokens_as_text():
+    from crosscheck.dataset import _coerce
+
+    assert _coerce({"a": "nan", "b": "Infinity", "c": "1.5"}) == {
+        "a": "nan",
+        "b": "Infinity",
+        "c": 1.5,
+    }
+
+
 def test_upload_bad_date(warehouse):
     files = replace_column(csv_files(), "orders", "created_at", "07/01/2026")
     with pytest.raises(DatasetError, match="created_at' must be YYYY-MM-DD"):

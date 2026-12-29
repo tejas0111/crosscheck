@@ -173,6 +173,40 @@ def test_challenge_copies_keep_entity_keys_join_consistent(tmp_path):
             assert backend.derives_value(sql, value, probes=2) is True
 
 
+def test_challenge_copies_do_not_collide_with_numeric_ids(tmp_path):
+    """Remapped ids must shift above every existing id, not into it."""
+    from crosscheck.duckdb_backend import DuckDBBackend
+
+    # Any offset in the old 1000..10000 range collides the remapped id 1 with
+    # one of these originals; the shifted remapping must keep every id unique.
+    ids = [1, *range(1001, 10002)]
+    dataset = Dataset(
+        name="numeric-ids",
+        tables={
+            "orders": [
+                {"order_id": value, "segment": "smb", "created_at": "2026-07-01"}
+                for value in ids
+            ]
+        },
+    )
+    path = _duckdb_file(tmp_path, dataset)
+    with DuckDBBackend(path) as backend:
+        assert (
+            backend.derives_value(
+                "SELECT COUNT(DISTINCT order_id) FROM orders", float(len(ids)), probes=1
+            )
+            is True
+        )
+        backend._challenge_tables()
+        try:
+            duplicates = backend.execute(
+                "SELECT COUNT(*) - COUNT(DISTINCT order_id) FROM orders"
+            ).scalar()
+            assert int(duplicates) == 0
+        finally:
+            backend._drop_challenge_tables()
+
+
 def test_backend_error_paths_are_reported_not_crashed(tmp_path):
     from crosscheck.duckdb_backend import DuckDBBackend
 

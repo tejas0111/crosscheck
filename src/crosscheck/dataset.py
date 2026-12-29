@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import random
 import sqlite3
 from dataclasses import dataclass, field
@@ -231,9 +232,13 @@ def _coerce(row: dict[str, str]) -> dict[str, Any]:
             out[key] = int(raw)
         except (TypeError, ValueError):
             try:
-                out[key] = float(raw)
+                number = float(raw)
             except (TypeError, ValueError):
                 out[key] = raw
+            else:
+                # "nan"/"inf" parse as floats but are not valid measurements;
+                # keep them as text so the upload validators reject them loudly.
+                out[key] = number if math.isfinite(number) else raw
     return out
 
 

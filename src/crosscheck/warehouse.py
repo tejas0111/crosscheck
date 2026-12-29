@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import re
 import shutil
 import tempfile
@@ -102,12 +103,17 @@ def _validate_tables(
     for table, columns in numeric.items():
         for column in columns:
             for index, row in enumerate(dataset.tables[table]):
+                value = row.get(column)
                 try:
-                    float(row.get(column) or 0)
+                    if value is None or (isinstance(value, str) and not value.strip()):
+                        raise ValueError("missing")
+                    number = float(value)
+                    if not math.isfinite(number):
+                        raise ValueError("non-finite")
                 except (TypeError, ValueError):
                     raise DatasetError(
-                        f"{table}.csv row {index + 2}: '{column}' must be a number, "
-                        f"got {row.get(column)!r}"
+                        f"{table}.csv row {index + 2}: '{column}' must be a finite number, "
+                        f"got {value!r}"
                     ) from None
     for table, columns in dates.items():
         for column in columns:
@@ -206,13 +212,20 @@ def validate_custom_dataset(dataset: Dataset) -> None:
                 break
             for row in dataset.table(table):
                 val = row.get(field)
-                if not isinstance(val, (int, float, str)) or isinstance(val, bool):
+                if (
+                    not isinstance(val, (int, float, str))
+                    or isinstance(val, bool)
+                    or (isinstance(val, str) and not val.strip())
+                ):
                     invalid = f"{table}.{field} must be numeric (got {val!r})"
                     break
                 try:
-                    float(val)
+                    number = float(val)
                 except ValueError:
                     invalid = f"{table}.{field} must be numeric (got {val!r})"
+                    break
+                if not math.isfinite(number):
+                    invalid = f"{table}.{field} must be finite (got {val!r})"
                     break
             if invalid:
                 break

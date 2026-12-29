@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .dataset import Dataset
-from .tools.sql import SQLError, SQLResult, SQLSandbox, probe_agrees
+from .tools.sql import SQLError, SQLResult, SQLSandbox, probe_agrees, probe_ambiguous
 
 _NUMERIC_TYPES = frozenset(
     {"tinyint", "smallint", "integer", "bigint", "hugeint", "utinyint",
@@ -190,10 +190,37 @@ class DuckDBBackend:
         factor = rng.uniform(1.15, 2.2)
         shift = rng.uniform(0.05, 0.5)
         copies = rng.randint(2, 3)
-        offset = rng.randint(1000, 10_000)
+        table_info = {table: self._column_info(table) for table in self.tables}
+        # Pick a shift above every existing numeric id so a remapped id can never
+        # collide with an original row (or with another copy's remapped id).
+        lo: int | None = None
+        hi: int | None = None
+        for table in self.tables:
+            names, declared_numeric, _text_numeric = table_info[table]
+            for name, is_num in zip(names, declared_numeric, strict=True):
+                if name != "id" and not name.endswith("_id"):
+                    continue
+                q = f'"{name}"'
+                if is_num:
+                    expr = f"CAST({q} AS BIGINT)"
+                else:
+                    expr = (
+                        f"CASE WHEN REGEXP_MATCHES({q}, '^[0-9]+$') "
+                        f"THEN CAST({q} AS BIGINT) END"
+                    )
+                low, high = self._conn.execute(
+                    f'SELECT min({expr}), max({expr}) FROM main."{table}"'
+                ).fetchone()
+                if low is not None:
+                    lo = int(low) if lo is None else min(lo, int(low))
+                if high is not None:
+                    hi = int(high) if hi is None else max(hi, int(high))
+        span = (hi or 0) - (lo or 0)
+        offset = span + rng.randint(1000, 10_000) + 1
+        step = span + offset + 1
         self.builds += 1
         for table in self.tables:
-            names, declared_numeric, text_numeric = self._column_info(table)
+            names, declared_numeric, text_numeric = table_info[table]
             selects: list[str] = []
             for name, is_num, is_text_num in zip(
                 names, declared_numeric, text_numeric, strict=True
@@ -202,7 +229,7 @@ class DuckDBBackend:
                 idx = "g.copy_idx"
                 if name == "id" or name.endswith("_id"):
                     if is_num:
-                        expr = f"CAST({q} AS BIGINT) + {offset} + ({idx} - 1) * 1000000"
+                        expr = f"CAST({q} AS BIGINT) + {offset} + ({idx} - 1) * {step}"
                     else:
                         expr = (
                             f"CASE WHEN REGEXP_MATCHES({q}, '^[A-Za-z].*[0-9]$') "
@@ -210,7 +237,7 @@ class DuckDBBackend:
                             f"'\\1-' || CAST({idx} AS VARCHAR)) "
                             f"WHEN REGEXP_MATCHES({q}, '^[0-9]+$') "
                             f"THEN CAST(CAST({q} AS BIGINT) + {offset} + "
-                            f"({idx} - 1) * 1000000 AS VARCHAR) "
+                            f"({idx} - 1) * {step} AS VARCHAR) "
                             f"ELSE {q} || '-' || CAST({idx} AS VARCHAR) END"
                         )
                 elif is_num:
@@ -254,7 +281,8 @@ class DuckDBBackend:
     ) -> bool:
         """True when the answer tracks the data on fresh challenge copies."""
         checked = self._check(sql)
-        for _ in range(probes):
+        confirmed = 0
+        for _ in range(probes + 2):
             self._drop_challenge_tables()
             try:
                 self._challenge_tables()
@@ -268,10 +296,15 @@ class DuckDBBackend:
                     expected = self.recompute_value(*recompute_spec)
                 if expected is None and expected_fn is not None:
                     expected = expected_fn(self.snapshot())
-                if not probe_agrees(float(scalar), baseline, expected):
+                scalar_f = float(scalar)
+                if probe_agrees(scalar_f, baseline, expected):
+                    confirmed += 1
+                    if confirmed >= probes:
+                        return True
+                elif not probe_ambiguous(scalar_f, baseline):
                     return False
             except (SQLError, ValueError, KeyError):
                 return False
             finally:
                 self._drop_challenge_tables()
-        return True
+        return False
