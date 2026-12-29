@@ -79,7 +79,7 @@ flowchart LR
 | `protocol.py` | legal states and invariants | `test_protocol.py` |
 | `orchestrator.py` | run loop, budgets, retries, adjudication, resume | `test_e2e.py` |
 | `events.py`, `store.py` | hash-chained event log and its projections | `test_events.py` |
-| `models.py` | typed contracts (claims, artifacts, verdicts, receipts) | - |
+| `models.py` | typed contracts (claims, artifacts, verdicts, receipts, refusal records) | `test_refusal_record.py` |
 | `metrics.py` | routes a dataset to a metric pack by its tables | `test_metrics.py` |
 | `agents/` | four roles, schema validation, one repair, offline policies | `test_agents.py`, `test_llm_path.py` |
 | `tools/sql.py` | read-only SQL sandbox with row and time limits | `test_tools.py` |
@@ -87,6 +87,9 @@ flowchart LR
 | `llm/` | model gateway (OpenAI-compatible) and prompt templates | `test_llm_path.py` |
 | `warehouse.py` | dataset registry and validated CSV uploads | `test_api.py` |
 | `receipts.py` | sealed receipt and re-verification | `test_e2e.py` |
+| `refusals.py` | signed refusal records for escalated runs | `test_refusal_record.py` |
+| `bundle.py` | self-contained verification bundles (receipt, data, contract, oracle) | `test_metric_contracts_api.py` |
+| `oracle_config.py` | runtime operator oracle selection and reload | `test_runtime_oracle.py` |
 | `training.py` | disputes become provenance-carrying training data | `test_training.py` |
 | `api/` | HTTP, SSE and governance middleware | `test_api.py` |
 | `client.py` | Python SDK | `test_client.py` |
