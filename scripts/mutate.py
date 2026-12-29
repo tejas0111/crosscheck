@@ -101,8 +101,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-step-hash",
         "src/crosscheck/receipts.py",
-        "digest == step.artifact_sha256,",
-        "True,",
+        "hash_ok = digest == step.artifact_sha256",
+        "hash_ok = True",
     ),
     (
         "receipt-step-value",

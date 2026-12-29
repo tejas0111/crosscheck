@@ -637,6 +637,12 @@ def _settings_with_flags(args: argparse.Namespace) -> Settings:
     return settings
 
 
+def _default_serve_port() -> int:
+    """Platforms such as Railway, Fly.io and Heroku inject PORT; fall back to 8000."""
+    raw = os.environ.get("PORT", "").strip()
+    return int(raw) if raw.isdigit() else 8000
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crosscheck", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -721,7 +727,7 @@ def main(argv: list[str] | None = None) -> int:
     mcp.set_defaults(func=_mcp)
 
     serve = sub.add_parser("serve", help="serve the web app and API")
-    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--port", type=int, default=_default_serve_port())
     serve.add_argument("--host", default="0.0.0.0")
     serve.add_argument("--log-format", choices=["text", "json"], default=Settings().log_format)
     serve.set_defaults(func=_serve)

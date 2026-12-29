@@ -26,6 +26,40 @@ docker compose down          # keeps the volume
 docker compose down -v       # deletes runs and receipts too
 ```
 
+## Railway (managed container + persistent volume)
+
+The same image runs unchanged on Railway. `crosscheck serve` listens on `$PORT` when
+the platform sets one (falling back to 8000), and `railway.json` points Railway at the
+Dockerfile with `/api/health` as the healthcheck.
+
+1. Create a Railway project from this GitHub repository (or run `railway up` from a
+   checkout). Railway builds the Dockerfile.
+2. **Add a Volume mounted at `/data`.** The image already sets
+   `CROSSCHECK_DATA_DIR=/data` and `CROSSCHECK_DB=/data/crosscheck.db`. Without the
+   volume, runs, uploaded datasets and snapshots disappear on redeploy.
+3. Set the service variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `CROSSCHECK_DATASET` | `/app/data/demo` (seed dataset; defaults to `/app/data/demo` when unset) |
+| `CROSSCHECK_METRIC_CONTRACTS` | `config/metrics.example.json` to declare the ticket/support metrics |
+| `CROSSCHECK_RECONCILIATION` | `config/reconciliation.example.json` for the labelled synthetic control-total demo |
+| `CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY`, `CROSSCHECK_MODEL` | any OpenAI-compatible endpoint and model (see `docs/ONLINE_DEMO.md`) |
+| `CROSSCHECK_MODEL_FALLBACK` | `policy` on a public review demo (labelled `online-fallback`), `none` for fail-closed production |
+| `CROSSCHECK_RECEIPT_KEY` | PEM private key for Ed25519 receipt signing. Use the issuer key whose public half is `config/receipt-public-key.pem` so hosted receipts verify against the bundled key; without it, receipts are checksum-sealed but unsigned (the verifier says so) |
+| `CROSSCHECK_ALLOW_LOCAL_DATASETS` | `1` only for a public review demo: anonymous CSV uploads, metric contracts and control totals from the console (rate-limited; the console shows a disposable-sandbox banner) |
+| `CROSSCHECK_API_TOKEN` / `CROSSCHECK_TOKENS` | Protected deployment: every `/api` route except `/api/health` requires a bearer token (CLI, SDK, MCP, curl; SSE accepts `?token=`). Do not combine with anonymous console writes |
+
+4. Settings -> Networking -> Generate Domain. Verify `https://<domain>/api/health`
+   reports `model`, `model_name` and `datasets`, then download a bundle from
+   `https://<domain>/api/runs/<id>/bundle` and re-run `crosscheck verify` locally.
+
+A public review deployment normally leaves `CROSSCHECK_API_TOKEN` unset and sets
+`CROSSCHECK_ALLOW_LOCAL_DATASETS=1` so visitors can use the console and tamper lab.
+That is a disposable demo posture - anyone with the URL can create runs, upload demo
+datasets and add control totals. Back up `/data` (see "Persistence and backup") and
+use token auth for anything real.
+
 ## Local process
 
 ```bash

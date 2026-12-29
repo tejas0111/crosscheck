@@ -1,7 +1,794 @@
 {
   "base_url": "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech",
-  "generated_at": "2026-12-29T14:59:37Z",
+  "generated_at": "2026-12-29T16:56:45Z",
   "runs": [
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "2.15%",
+        "unit": "%",
+        "value": 2.1516254383470765
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:51:45.760+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 2.1516254383470765,
+            "stated": 0.0,
+            "unit": "%"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 8696,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was the refund rate in Q2 2026 for smb customers?",
+      "receipt_hash": "c225e83f497602d2a0449e569943e694d5d900dfa31a50c4818128601eb2412c",
+      "result": "2.15%",
+      "run_id": "run_eeac663e8f50",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "2.60% (part 2)",
+        "unit": "%",
+        "value": 2.5952100901161734
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:51:42.979+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 2.5952100901161734,
+            "stated": 0.0,
+            "unit": "%"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 9762,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "refund rate in Q3 for midmarket customers?",
+      "receipt_hash": "d54626ad866ff909719ce3bda257fd965ca757de06b8978c6f427f1570a85cff",
+      "result": "2.60% (part 2)",
+      "run_id": "run_c40decbf44d7-p1",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "3.72% (part 1)",
+        "unit": "%",
+        "value": 3.719381618125531
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:50:05.531+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 3.719381618125531,
+            "stated": 0.0,
+            "unit": "%"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 8430,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "Which segment had the highest refund rate in Q3?",
+      "receipt_hash": "117d0eee9f0cfd50b5bf9d739b8b5b9562ccca6831bb9d1f83305bbbeac0bea3",
+      "result": "3.72% (part 1)",
+      "run_id": "run_c40decbf44d7",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "3.72%",
+        "unit": "%",
+        "value": 3.71938161812553
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:49:11.859+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 3.71938161812553,
+            "stated": 0.0,
+            "unit": "%"
+          }
+        ],
+        "model_calls": 4,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 7386,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was the refund rate in Q3 2026 for enterprise customers?",
+      "receipt_hash": "77a1790b7544deac4b88ed94f3085d25ee244fc069f4258b7908b0f7e0ace4fc",
+      "result": "3.72%",
+      "run_id": "run_0e86c3764d17",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$1,775.52",
+        "unit": "USD",
+        "value": 1775.5196363636364
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:47:05.862+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 1775.5196363636364,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 5,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 10832,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was the average order value in Q3 for enterprise customers?",
+      "receipt_hash": "8c7b377ed77677d639e5e651f901ce4d941e23d0787d1b52849f20d80b6c7ad7",
+      "result": "$1,775.52",
+      "run_id": "run_06ab205d5cd2",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 2,
+        "confidence": "verified",
+        "display": "$1,775.52",
+        "unit": "USD",
+        "value": 1775.5196363636364
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 25,
+        "checks_total": 25,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:43:40.432+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 1,
+        "corrections": [
+          {
+            "artifact": 97653.58,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 8,
+        "retries": 1,
+        "roles": [
+          "adjudicator",
+          "analyst",
+          "planner",
+          "verifier"
+        ],
+        "tokens": 15727,
+        "verdicts": [
+          "DISPUTED",
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was the average order value for enterprise customers in Q3?",
+      "receipt_hash": "58ab28bc4d37f7505cda79958fab493e19c298d90e8227a5db5d0b4882c4d4b2",
+      "result": "$1,775.52",
+      "run_id": "run_f937de1c17e2",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "2 tickets (part 3)",
+        "unit": "tickets",
+        "value": 2.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb.lock",
+          "4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb",
+          "README.txt",
+          "metric_contracts.json",
+          "receipt.json",
+          "tickets.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:15:04.462+00:00",
+      "dataset": "tickets-demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 2.0,
+            "stated": 0.0,
+            "unit": "tickets"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 3181,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many open tickets in Q3 for smb customers?",
+      "receipt_hash": "a3134094cbd2fef4f37e5e8f05652898f2a06adbad4e53a0fd64b645fdddba90",
+      "result": "2 tickets (part 3)",
+      "run_id": "run_d08a5b8d27ce-p2",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "3 tickets (part 2)",
+        "unit": "tickets",
+        "value": 3.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb.lock",
+          "4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb",
+          "README.txt",
+          "metric_contracts.json",
+          "receipt.json",
+          "tickets.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:14:27.605+00:00",
+      "dataset": "tickets-demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 3.0,
+            "stated": 0.0,
+            "unit": "tickets"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 2619,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many open tickets in Q3 for midmarket customers?",
+      "receipt_hash": "3d8a559f89a561b3f2c7bf24f6bbe1abb89e205864b3199aef65f9356d933670",
+      "result": "3 tickets (part 2)",
+      "run_id": "run_d08a5b8d27ce-p1",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "4 tickets (part 1)",
+        "unit": "tickets",
+        "value": 4.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb.lock",
+          "4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb",
+          "README.txt",
+          "metric_contracts.json",
+          "receipt.json",
+          "tickets.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:13:57.019+00:00",
+      "dataset": "tickets-demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 4.0,
+            "stated": 0.0,
+            "unit": "tickets"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 2473,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many open tickets by segment in Q3?",
+      "receipt_hash": "9802cb44c67cdfdea4ab5a28e7eab172649ee212a8ee0054c8fbae0ab643fe12",
+      "result": "4 tickets (part 1)",
+      "run_id": "run_d08a5b8d27ce",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$97,653.58 (part 2)",
+        "unit": "USD",
+        "value": 97653.58
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:11:09.066+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 97653.58,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 6433,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "What was net revenue in Q3 2026 for enterprise customers?",
+      "receipt_hash": "7955e6efecff58a60ca918f87187cd48a23b33458117c82b1ef37a88024cfa85",
+      "result": "$97,653.58 (part 2)",
+      "run_id": "run_c99644cb17c6-p1",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "$51,367.48 (part 1)",
+        "unit": "USD",
+        "value": 51367.48
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:09:55.864+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 51367.48,
+            "stated": 0.0,
+            "unit": "USD"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 7794,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How much did net revenue change from Q2 to Q3 for enterprise customers?",
+      "receipt_hash": "429eb04f846b17ce143b5167509ce66e5272ea34196049b9f0e06aa2ffa93796",
+      "result": "Q2 2026 51,367.48, Q3 2026 97,653.58 (delta 46,286.10)",
+      "run_id": "run_c99644cb17c6",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "52 orders (part 3)",
+        "unit": "orders",
+        "value": 52.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:09:41.840+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 52.0,
+            "stated": 0.0,
+            "unit": "orders"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 6786,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many orders were there in Q3 for smb customers?",
+      "receipt_hash": "cde4bb3884c309a7a8fb2a99d47f828caffcfb2d564fcdf7a9f7819429eac8ee",
+      "result": "52 orders (part 3)",
+      "run_id": "run_e674d96d7cf1-p2",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "62 orders (part 2)",
+        "unit": "orders",
+        "value": 62.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:08:46.598+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 62.0,
+            "stated": 0.0,
+            "unit": "orders"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 5909,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many orders were there in Q3 for midmarket customers?",
+      "receipt_hash": "27613d6962ea204246a961ef7df6a374cb5ef6b71dc74fbbbcc068dc7842d7f7",
+      "result": "62 orders (part 2)",
+      "run_id": "run_e674d96d7cf1-p1",
+      "status": "COMPLETED"
+    },
+    {
+      "answer": {
+        "attempts": 1,
+        "confidence": "verified",
+        "display": "55 orders (part 1)",
+        "unit": "orders",
+        "value": 55.0
+      },
+      "assurance": "same-snapshot",
+      "bundle_verify": {
+        "available": true,
+        "checks_failed": 0,
+        "checks_passed": 17,
+        "checks_total": 17,
+        "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
+          "README.txt",
+          "order_items.csv",
+          "orders.csv",
+          "receipt.json",
+          "refunds.csv"
+        ],
+        "ok": true
+      },
+      "chain_valid": true,
+      "created_at": "2026-12-29T16:07:44.539+00:00",
+      "dataset": "demo",
+      "escalation_reason": null,
+      "events": {
+        "adjudications": 0,
+        "corrections": [
+          {
+            "artifact": 55.0,
+            "stated": 0.0,
+            "unit": "orders"
+          }
+        ],
+        "model_calls": 3,
+        "retries": 0,
+        "roles": [
+          "analyst",
+          "verifier"
+        ],
+        "tokens": 5721,
+        "verdicts": [
+          "ACCEPTED"
+        ]
+      },
+      "model_mode": "online",
+      "question": "How many orders were there by segment in Q3?",
+      "receipt_hash": "ebbd92a1fd288c9baa18cb26c44b9ebfc4c7a16c1cbf3e25fbb42466bb5a9010",
+      "result": "55 orders (part 1)",
+      "run_id": "run_e674d96d7cf1",
+      "status": "COMPLETED"
+    },
     {
       "answer": {
         "attempts": 1,
@@ -17,6 +804,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -71,6 +860,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb.lock",
+          "4d336a06c22870e65ad451d4c30c5b10575a18b6feb830ee72b9886b68a1a5ab.duckdb",
           "README.txt",
           "metric_contracts.json",
           "receipt.json",
@@ -125,6 +916,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".69966050d64cf8ec12570805088730480eec2141fea9f7974ef3b83c674467cc.duckdb.lock",
+          "69966050d64cf8ec12570805088730480eec2141fea9f7974ef3b83c674467cc.duckdb",
           "README.txt",
           "accounts.csv",
           "receipt.json",
@@ -180,6 +973,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -234,6 +1029,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -288,6 +1085,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -342,6 +1141,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -385,61 +1186,6 @@
       "answer": {
         "attempts": 1,
         "confidence": "verified",
-        "display": "$1,775.52",
-        "unit": "USD",
-        "value": 1775.5196363636364
-      },
-      "assurance": "same-snapshot",
-      "bundle_verify": {
-        "available": true,
-        "checks_failed": 0,
-        "checks_passed": 17,
-        "checks_total": 17,
-        "files": [
-          "README.txt",
-          "order_items.csv",
-          "orders.csv",
-          "receipt.json",
-          "refunds.csv"
-        ],
-        "ok": true
-      },
-      "chain_valid": true,
-      "created_at": "2026-12-29T14:48:57.972+00:00",
-      "dataset": "demo",
-      "escalation_reason": null,
-      "events": {
-        "adjudications": 0,
-        "corrections": [
-          {
-            "artifact": 1775.5196363636364,
-            "stated": 0.0,
-            "unit": "USD"
-          }
-        ],
-        "model_calls": 4,
-        "retries": 0,
-        "roles": [
-          "analyst",
-          "planner",
-          "verifier"
-        ],
-        "tokens": 9415,
-        "verdicts": [
-          "ACCEPTED"
-        ]
-      },
-      "model_mode": "online",
-      "question": "What was the average order value in Q3 for enterprise customers?",
-      "receipt_hash": "db00d6fcf105ee284e000305b5a8c737f8f63990f5ef7deeb701874cdff2681d",
-      "result": "$1,775.52",
-      "run_id": "run_5e5859d17aad",
-      "status": "COMPLETED"
-    },
-    {
-      "answer": {
-        "attempts": 1,
-        "confidence": "verified",
         "display": "55 orders",
         "unit": "orders",
         "value": 55.0
@@ -451,6 +1197,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -495,61 +1243,6 @@
       "answer": {
         "attempts": 1,
         "confidence": "verified",
-        "display": "3.72%",
-        "unit": "%",
-        "value": 3.71938161812553
-      },
-      "assurance": "same-snapshot",
-      "bundle_verify": {
-        "available": true,
-        "checks_failed": 0,
-        "checks_passed": 17,
-        "checks_total": 17,
-        "files": [
-          "README.txt",
-          "order_items.csv",
-          "orders.csv",
-          "receipt.json",
-          "refunds.csv"
-        ],
-        "ok": true
-      },
-      "chain_valid": true,
-      "created_at": "2026-12-29T14:46:35.345+00:00",
-      "dataset": "demo",
-      "escalation_reason": null,
-      "events": {
-        "adjudications": 0,
-        "corrections": [
-          {
-            "artifact": 3.71938161812553,
-            "stated": 0.0,
-            "unit": "%"
-          }
-        ],
-        "model_calls": 4,
-        "retries": 0,
-        "roles": [
-          "analyst",
-          "planner",
-          "verifier"
-        ],
-        "tokens": 10182,
-        "verdicts": [
-          "ACCEPTED"
-        ]
-      },
-      "model_mode": "online",
-      "question": "What was the refund rate in Q3 2026 for enterprise customers?",
-      "receipt_hash": "39e33b6026d32549a2e2a7c1dda48995dfb91eb7dd1ac13d0495f4ddb93bdd53",
-      "result": "3.72%",
-      "run_id": "run_bd67c89e9ded",
-      "status": "COMPLETED"
-    },
-    {
-      "answer": {
-        "attempts": 1,
-        "confidence": "verified",
         "display": "$49,066.38",
         "unit": "USD",
         "value": 49066.38
@@ -561,6 +1254,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -616,6 +1311,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -671,6 +1368,8 @@
         "checks_passed": 18,
         "checks_total": 18,
         "files": [
+          ".44dabec3adeccdf16dddcf54f1eb058766bfcb36a610e5c9d0df9c8e0c549430.duckdb.lock",
+          "44dabec3adeccdf16dddcf54f1eb058766bfcb36a610e5c9d0df9c8e0c549430.duckdb",
           "README.txt",
           "deals.csv",
           "metric_contracts.json",
@@ -725,6 +1424,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".44dabec3adeccdf16dddcf54f1eb058766bfcb36a610e5c9d0df9c8e0c549430.duckdb.lock",
+          "44dabec3adeccdf16dddcf54f1eb058766bfcb36a610e5c9d0df9c8e0c549430.duckdb",
           "README.txt",
           "deals.csv",
           "metric_contracts.json",
@@ -779,6 +1480,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".44dabec3adeccdf16dddcf54f1eb058766bfcb36a610e5c9d0df9c8e0c549430.duckdb.lock",
+          "44dabec3adeccdf16dddcf54f1eb058766bfcb36a610e5c9d0df9c8e0c549430.duckdb",
           "README.txt",
           "deals.csv",
           "metric_contracts.json",
@@ -833,6 +1536,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -888,6 +1593,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -943,6 +1650,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -998,6 +1707,8 @@
         "checks_passed": 17,
         "checks_total": 17,
         "files": [
+          ".1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb.lock",
+          "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a.duckdb",
           "README.txt",
           "order_items.csv",
           "orders.csv",
@@ -1046,15 +1757,15 @@
     "warehouse_backend": "duckdb"
   },
   "summary": {
-    "adjudications": 0,
-    "claim_corrections": 19,
-    "completed": 19,
+    "adjudications": 1,
+    "claim_corrections": 31,
+    "completed": 31,
     "escalated": 0,
-    "model_calls": 74,
-    "online_runs": 19,
+    "model_calls": 118,
+    "online_runs": 31,
     "other_status": 0,
-    "receipts": 19,
-    "receipts_reverified_locally": 19,
-    "retries": 0
+    "receipts": 31,
+    "receipts_reverified_locally": 31,
+    "retries": 1
   }
 }

@@ -97,7 +97,6 @@ def _verify_bundle(base_url: str, run_id: str, workdir: Path) -> dict[str, Any]:
             "receipt.json",
             "--dataset",
             "data",
-            "--sqlite",
         ],
         cwd=extracted,
         env=env,
@@ -222,8 +221,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "`model_mode: online`; the model planned the question, wrote the SQL and stated "
         "its answer. Protocol checks, not the model, decide publication.",
         "- `receipts re-verified locally` means the run's downloadable bundle was "
-        "extracted on this machine and `crosscheck verify receipt.json --dataset data "
-        "--sqlite` returned `RECEIPT VERIFIED` against the sealed CSV snapshot "
+        "extracted on this machine and `crosscheck verify receipt.json --dataset data` "
+        "returned `RECEIPT VERIFIED` against the sealed CSV snapshot "
         "(`CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json` when the bundle carries a "
         "contract, as its README.txt says).",
         "",

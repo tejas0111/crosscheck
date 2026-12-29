@@ -111,7 +111,10 @@
           const node = document.querySelector("#receipt-preview code");
           if (node) node.textContent = JSON.stringify(receipt, null, 2);
         })
-        .catch(() => {});
+        .catch(() => {
+          const node = document.querySelector("#receipt-preview code");
+          if (node) node.textContent = "Sample receipt could not be loaded here - download assets/sample-receipt.json directly.";
+        });
     </script>
   </body>
 </html>

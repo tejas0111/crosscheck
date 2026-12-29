@@ -32,10 +32,30 @@ class Check:
         return f"[{mark}] {self.name}: {self.detail}"
 
 
+def _stable_floats(value: Any, digits: int = 12) -> Any:
+    """Round floats to 12 significant digits so engine last-bit noise is not hashed.
+
+    DuckDB and SQLite can differ in the final binary digit of a ratio (for example
+    ``sum * 100.0 / count``), which would otherwise make a receipt produced by one
+    engine fail its artifact hash under the other.
+    """
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            return value
+        return float(f"{value:.{digits}g}")
+    if isinstance(value, (list, tuple)):
+        return [_stable_floats(item, digits) for item in value]
+    if isinstance(value, dict):
+        return {key: _stable_floats(item, digits) for key, item in value.items()}
+    return value
+
+
 def sql_artifact_content(result_dict: dict) -> dict:
-    """The deterministic part of a SQL result (no latency)."""
+    """The deterministic part of a SQL result (no latency, engine-stable numbers)."""
     content = dict(result_dict)
     content.pop("elapsed_ms", None)
+    if "rows" in content:
+        content["rows"] = _stable_floats(content["rows"])
     return content
 
 
@@ -144,10 +164,17 @@ def _verify_with(
             checks.append(Check(f"{name}.method", False, f"unknown method {step.method}"))
             continue
         digest = sha256_text(canonical_json(content))
+        hash_ok = digest == step.artifact_sha256
+        if not hash_ok and step.method == "sql":
+            # Receipts sealed before float stabilisation stored the raw engine digest;
+            # accept that legacy digest when it reproduces exactly.
+            legacy = dict(result.to_dict())
+            legacy.pop("elapsed_ms", None)
+            hash_ok = sha256_text(canonical_json(legacy)) == step.artifact_sha256
         checks.append(
             Check(
                 f"{name}.{step.method}.hash",
-                digest == step.artifact_sha256,
+                hash_ok,
                 f"expected {step.artifact_sha256[:16]}..., got {digest[:16]}...",
             )
         )

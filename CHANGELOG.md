@@ -7,6 +7,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **Real online-model evidence**: `scripts/model_evidence.py` summarises every recorded
+  online-model run and re-verifies each downloadable bundle locally. Committed report:
+  `docs/MODEL_EVIDENCE.md` (31 online runs, 31 completed, 31/31 bundles `RECEIPT VERIFIED`,
+  including one adjudicated dispute resolved on retry with the rejected step re-executed).
+- **Managed-container portability**: `crosscheck serve` listens on `$PORT` when set
+  (default 8000), the Docker healthcheck follows it, and `railway.json` plus a Railway
+  section in `docs/DEPLOYMENT.md` cover a persistent `/data` volume and environment.
+- **Pages film page** embeds the 2:07 technical walkthrough next to the 80 s cut (captions
+  synced with `docs/demo/`), and the getting-started guide adds a five-minute hosted
+  verification path.
 - **Five built-in metrics**
   - Net revenue (`revenue`), `order_count` and average order value (`aov`) each have a naive
     query and an independent row-level check for join fan-out, joined-row counting or both.
@@ -80,10 +90,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **Engine-stable receipt artifact hashes**: `sql_artifact_content` rounds SQL-result
+  floats to 12 significant digits before hashing, so a receipt produced by DuckDB
+  verifies identically under SQLite and across reruns even when parallel aggregation
+  changes the last binary digit. Verification still accepts legacy raw digests and
+  keeps the tamper check. (`tests/test_receipt_float_portability.py`)
 - DuckDB challenge copies now remap keys consistently across joined tables.
 - Fixed mobile overflow on `/runs`.
 - Corrected README links and coverage figures (94% coverage measured across 785 tests
-  at that commit; the suite has since grown to 956 tests at 93% line coverage).
+  at that commit; the suite has since grown to 963 tests at 93% line coverage).
 
 ## [0.1.0] - 2026-12-22
 
