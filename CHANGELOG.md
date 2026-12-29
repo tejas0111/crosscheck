@@ -7,6 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **Runtime operator oracle**: `GET/POST/DELETE /api/oracle` nominates an uploaded dataset
+  as the workspace's independent oracle without a restart (persisted in
+  `<data_dir>/oracle.json`, reloaded before each run, honoured by API verification,
+  bundles include `oracle/*.csv` and the matching verify command). `/api/health` reports
+  `oracle_configured`, `assurance_policy` and `declared_metrics`.
 - **Signed refusal records**: escalated runs now expose `GET /api/runs/{id}/refusal`, a
   sealed (Ed25519-signed with the issuer key) record of why nothing was published -
   question, dataset hash, reason, attempts, verdicts and event-chain hash, never an
@@ -104,7 +109,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 - DuckDB challenge copies now remap keys consistently across joined tables.
 - Fixed mobile overflow on `/runs`.
 - Corrected README links and coverage figures (94% coverage measured across 785 tests
-  at that commit; the suite has since grown to 966 tests at 93% line coverage).
+  at that commit; the suite has since grown to 970 tests at 93% line coverage).
 
 ## [0.1.0] - 2026-12-22
 

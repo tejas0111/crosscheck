@@ -30,6 +30,7 @@ class HealthOut(BaseModel):
     warehouse_backend: str = "in-memory-sqlite"
     oracle_configured: bool = False
     assurance_policy: str = "optional"
+    declared_metrics: int = 0
 
 
 class DatasetOut(BaseModel):

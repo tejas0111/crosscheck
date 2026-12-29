@@ -273,6 +273,36 @@ def render_markdown(payload: dict[str, Any]) -> str:
             f"| {result} | {events['model_calls']} | {len(events['corrections'])} "
             f"| {events['retries']} | {verify_text} |"
         )
+    disputes = [
+        run for run in payload["runs"]
+        if run["events"].get("retries", 0) > 0
+        or "DISPUTED" in (run["events"].get("verdicts") or [])
+    ]
+    lines += ["", "## Adjudicated disputes in online runs", ""]
+    if disputes:
+        lines += [
+            "These runs show the protocol catching a wrong first attempt on the live model: "
+            "a `DISPUTED` verdict was adjudicated, the analyst retried, and the accepted "
+            "receipt re-executes and hash-checks the rejected step as well.",
+            "",
+            "| Run | Dataset | Question | Verdicts | Retries | Receipt checks re-verified |",
+            "| --- | --- | --- | --- | ---: | --- |",
+        ]
+        for run in disputes:
+            verdicts = ", ".join(run["events"].get("verdicts") or [])
+            bundle = run.get("bundle_verify") or {}
+            verify_text = (
+                f"VERIFIED ({bundle['checks_passed']}/{bundle['checks_total']} checks)"
+                if bundle.get("ok")
+                else "unverified"
+            )
+            question = str(run.get("question") or "").replace("|", "\\|")
+            lines.append(
+                f"| `{run['run_id']}` | {run.get('dataset')} | {question} | {verdicts} "
+                f"| {run['events'].get('retries', 0)} | {verify_text} |"
+            )
+    else:
+        lines.append("No online run needed a retry in this capture.")
     lines += [
         "",
         "## What this shows, and what it does not",

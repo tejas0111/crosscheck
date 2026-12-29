@@ -314,6 +314,11 @@ def commit_contracts(
     return [definition.name for definition in definitions]
 
 
+def declared_metric_names() -> list[str]:
+    """Sorted names of the metric contracts currently registered at runtime."""
+    return sorted(_RAW_CONTRACTS)
+
+
 def raw_contract(name: str) -> dict[str, Any] | None:
     """The operator's raw JSON contract for a registered declared metric, if known."""
     return _RAW_CONTRACTS.get(name)

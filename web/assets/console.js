@@ -632,7 +632,74 @@ async function loadDatasets(selected) {
   );
   if (selected) select.value = selected;
   datasetIndex = Object.fromEntries(datasets.map((d) => [d.name, d]));
+  const oracleSelect = $("#or-dataset");
+  if (oracleSelect) {
+    oracleSelect.replaceChildren(
+      ...datasets.map((d) => {
+        const option = document.createElement("option");
+        option.value = d.name;
+        option.textContent = d.name;
+        return option;
+      }),
+    );
+  }
   showDatasetInfo(datasetIndex[select.value]);
+  await refreshOracle();
+}
+
+async function refreshOracle() {
+  const status = $("#or-status");
+  if (!status) return;
+  try {
+    const state = await (await fetch("/api/oracle")).json();
+    if (state.source === "runtime") {
+      const note = state.available ? "" : " - dataset missing";
+      status.textContent = `Oracle: ${state.dataset}${state.required ? " (required)" : " (optional)"}${note}`;
+    } else if (state.source === "env") {
+      status.textContent = `Oracle: ${state.dataset} (from environment)`;
+    } else {
+      status.textContent = "No oracle set (same-snapshot assurance).";
+    }
+  } catch {
+    status.textContent = "";
+  }
+}
+
+async function setOracle() {
+  const select = $("#or-dataset");
+  const status = $("#or-status");
+  const name = select ? select.value : "";
+  if (!name) {
+    showError("Upload or pick a dataset to nominate as the oracle.");
+    return;
+  }
+  $("#or-set").disabled = true;
+  try {
+    const response = await fetch("/api/oracle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataset: name, required: $("#or-required").checked }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      showError(typeof body.detail === "string" ? body.detail : `Oracle rejected (HTTP ${response.status}).`);
+      return;
+    }
+    showError(`Oracle set to ${body.dataset} (${body.required ? "required" : "optional"}). New runs bind it.`, true);
+    await refreshOracle();
+  } finally {
+    $("#or-set").disabled = false;
+  }
+}
+
+async function clearOracle() {
+  const response = await fetch("/api/oracle", { method: "DELETE" });
+  if (!response.ok) {
+    showError(`Could not clear oracle (HTTP ${response.status}).`);
+    return;
+  }
+  showError("Oracle cleared; new runs use same-snapshot assurance.", true);
+  await refreshOracle();
 }
 
 let datasetIndex = {};
@@ -859,6 +926,10 @@ async function boot() {
   $("#ds-upload").addEventListener("click", uploadDataset);
   $("#dc-register").addEventListener("click", registerContract);
   $("#ct-save").addEventListener("click", saveControlTotal);
+  if ($("#or-set")) {
+    $("#or-set").addEventListener("click", setOracle);
+    $("#or-clear").addEventListener("click", clearOracle);
+  }
   $("#dataset").addEventListener("change", () => showDatasetInfo(datasetIndex[$("#dataset").value]));
   const replayId = params.get("run");
   if (replayId) {

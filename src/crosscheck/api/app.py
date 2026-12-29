@@ -30,6 +30,7 @@ from ..events import EventStore
 from ..metric_contracts import (
     ContractError,
     commit_contracts,
+    declared_metric_names,
     load_contracts,
     prepare_contracts,
 )
@@ -327,6 +328,35 @@ def create_app(
         return FileResponse(target)
 
     # -- reconciliation control totals -----------------------------------------
+    def _runtime_oracle() -> tuple[dict[str, Any] | None, Dataset | None]:
+        """The persisted runtime oracle selection and its dataset, if available."""
+        from ..oracle_config import load_oracle_config
+
+        config = load_oracle_config(settings.data_dir)
+        if config is None:
+            return None, None
+        dataset = None
+        try:
+            dataset = warehouse.get(config["dataset"])
+        except Exception:  # noqa: BLE001 - a removed dataset leaves the oracle unavailable
+            dataset = None
+        return config, dataset
+
+    def _dataset_by_sha(sha: str) -> Dataset | None:
+        _config, runtime_dataset = _runtime_oracle()
+        if runtime_dataset is not None and runtime_dataset.sha256() == sha:
+            return runtime_dataset
+        env_oracle = settings.load_oracle()
+        if env_oracle is not None and env_oracle.sha256() == sha:
+            return env_oracle
+        for info in warehouse.list():
+            if getattr(info, "sha256", "") == sha:
+                try:
+                    return warehouse.get(info.name)
+                except Exception:  # noqa: BLE001 - fall through to None
+                    return None
+        return None
+
     @app.get("/api/reconciliation/totals", response_model=ControlTotalListOut)
     def list_control_totals(request: Request) -> dict[str, Any]:
         totals: list[dict[str, Any]] = []
@@ -526,6 +556,76 @@ def create_app(
             metrics = []
         return {**info.to_dict(), "metrics": metrics}
 
+    @app.get("/api/oracle")
+    def get_oracle() -> dict[str, Any]:
+        config, dataset = _runtime_oracle()
+        if config is not None:
+            return {
+                "source": "runtime",
+                "dataset": config["dataset"],
+                "sha256": dataset.sha256() if dataset is not None else "",
+                "available": dataset is not None,
+                "required": bool(config.get("required", True)),
+            }
+        if settings.oracle_dataset or settings.oracle_pg_dsn:
+            return {
+                "source": "env",
+                "dataset": settings.oracle_dataset or "postgres",
+                "sha256": "",
+                "available": True,
+                "required": settings.require_oracle,
+            }
+        return {
+            "source": "none",
+            "dataset": "",
+            "sha256": "",
+            "available": False,
+            "required": settings.require_oracle,
+        }
+
+    @app.post("/api/oracle")
+    def set_oracle(
+        request: Request,
+        payload: dict[str, Any] = Body(...),  # noqa: B008 - FastAPI dependency pattern
+    ) -> dict[str, Any]:
+        """Nominate one uploaded dataset as the workspace's independent oracle."""
+        if getattr(request.state, "scopes", None) is not None:
+            raise HTTPException(
+                status_code=403,
+                detail="scoped token cannot set the workspace oracle",
+            )
+        name = payload.get("dataset")
+        if not isinstance(name, str) or not name:
+            raise HTTPException(status_code=422, detail="dataset name is required")
+        if not warehouse.exists(name):
+            raise HTTPException(status_code=404, detail=f"unknown dataset {name!r}")
+        from ..oracle_config import save_oracle_config
+
+        config = save_oracle_config(
+            settings.data_dir, name, required=bool(payload.get("required", True))
+        )
+        dataset = warehouse.get(name)
+        return {
+            "source": "runtime",
+            "dataset": config["dataset"],
+            "sha256": dataset.sha256(),
+            "available": True,
+            "required": config["required"],
+        }
+
+    @app.delete("/api/oracle")
+    def delete_oracle(request: Request) -> dict[str, Any]:
+        if getattr(request.state, "scopes", None) is not None:
+            raise HTTPException(
+                status_code=403,
+                detail="scoped token cannot clear the workspace oracle",
+            )
+        from ..oracle_config import clear_oracle_config
+
+        cleared = clear_oracle_config(settings.data_dir)
+        env_set = bool(settings.oracle_dataset or settings.oracle_pg_dsn)
+        return {"cleared": cleared, "source": "env" if env_set else "none"}
+
     @app.get("/api/datasets", response_model=list[DatasetOut])
     def list_datasets(request: Request) -> list[dict[str, Any]]:
         return [_with_metrics(info) for info in warehouse.list() if _allowed(request, info.name)]
@@ -608,6 +708,14 @@ def create_app(
     @app.get("/api/health", response_model=HealthOut)
     def health() -> dict[str, Any]:
         default = warehouse.default()
+        runtime_config, _runtime_dataset = _runtime_oracle()
+        oracle_configured = bool(
+            runtime_config is not None or settings.oracle_dataset or settings.oracle_pg_dsn
+        )
+        required = bool(
+            settings.require_oracle
+            or (runtime_config is not None and runtime_config.get("required", True))
+        )
         return {
             "ok": True,
             "dataset": default.name,
@@ -616,10 +724,9 @@ def create_app(
             "model": "online" if settings.online_model else "offline-policy",
             "model_name": settings.model_name if settings.online_model else "offline-policy",
             "warehouse_backend": _warehouse_backend(),
-            "oracle_configured": bool(
-                settings.oracle_dataset or settings.oracle_pg_dsn
-            ),
-            "assurance_policy": "required" if settings.require_oracle else "optional",
+            "oracle_configured": oracle_configured,
+            "assurance_policy": "required" if required else "optional",
+            "declared_metrics": len(declared_metric_names()),
         }
 
     @app.get("/health", include_in_schema=False)
@@ -861,6 +968,14 @@ def create_app(
         try:
             from ..config import bundled_receipt_public_key
 
+            runtime_config, runtime_oracle = _runtime_oracle()
+            oracle_dataset = settings.load_oracle()
+            oracle_db = settings.load_oracle_db()
+            require_oracle = settings.require_oracle
+            if runtime_config is not None:
+                oracle_dataset = runtime_oracle
+                oracle_db = None
+                require_oracle = require_oracle or bool(runtime_config.get("required", True))
             return verify_receipt(
                 receipt,
                 dataset,
@@ -869,9 +984,9 @@ def create_app(
                 events=log,
                 approved_definitions=settings.approved_definition_set() or None,
                 reconciliation=settings.reconciliation_totals() or None,
-                oracle=settings.load_oracle(),
-                oracle_db=settings.load_oracle_db(),
-                require_oracle=settings.require_oracle,
+                oracle=oracle_dataset,
+                oracle_db=oracle_db,
+                require_oracle=require_oracle,
                 # When the service holds a signing key, every receipt it verifies
                 # must carry a valid signature; unsigned or re-sealed files fail.
                 require_signature=bool(settings.receipt_key),
@@ -959,8 +1074,9 @@ def create_app(
         if receipt is None:
             raise HTTPException(status_code=404, detail="no receipt for this run")
         dataset = _dataset_for_receipt(receipt, record["dataset"])
+        oracle = _dataset_by_sha(receipt.oracle_sha256) if receipt.oracle_sha256 else None
         try:
-            payload = verification_bundle(receipt, dataset)
+            payload = verification_bundle(receipt, dataset, oracle=oracle)
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return Response(

@@ -64,3 +64,20 @@ def test_demo_page_embeds_both_films_and_captions_match_the_video():
     assert "api/runs/run_31960e12fefa/bundle" in guide
     deployment = (ROOT / "docs/DEPLOYMENT.md").read_text()
     assert "## Railway" in deployment and "/data" in deployment
+
+
+def test_health_reports_the_number_of_declared_metric_contracts(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api import create_app
+    from crosscheck.config import Settings
+    from crosscheck.metric_contracts import declared_metric_names
+    from crosscheck.warehouse import Warehouse
+
+    app = create_app(
+        Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var")),
+        warehouse=Warehouse(Path("data/demo"), tmp_path / "datasets"),
+    )
+    with TestClient(app) as client:
+        body = client.get("/api/health").json()
+    assert body["declared_metrics"] == len(declared_metric_names())

@@ -1,6 +1,6 @@
 # Real-model evidence
 
-Captured 2026-12-29T19:51:36Z from the live instance <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech> by `scripts/model_evidence.py` (GET-only).
+Captured 2026-12-29T20:11:22Z from the live instance <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech> by `scripts/model_evidence.py` (GET-only).
 
 - Service reports `model: online`, `model_name: cheaperinference/beam-contributor`, backend `duckdb`.
 - Every row below is a stored run on the live service whose receipt carries `model_mode: online`; the model planned the question, wrote the SQL and stated its answer. Protocol checks, not the model, decide publication.
@@ -67,6 +67,16 @@ Captured 2026-12-29T19:51:36Z from the live instance <https://8000-agq3geder2ss5
 | `run_48d6947d2d39` | demo | What was net revenue in Q3? | COMPLETED | $293,481.35 | 4 | 1 | 0 | VERIFIED (17/17 checks) |
 | `run_0c3922f2ba05` | demo | What was net revenue in Q3 for smb customers? | COMPLETED | $88,172.10 | 4 | 1 | 0 | VERIFIED (17/17 checks) |
 | `run_31960e12fefa` | demo | What was net revenue in Q3 for enterprise customers? | COMPLETED | $97,653.58 | 4 | 1 | 0 | VERIFIED (17/17 checks) |
+
+## Adjudicated disputes in online runs
+
+These runs show the protocol catching a wrong first attempt on the live model: a `DISPUTED` verdict was adjudicated, the analyst retried, and the accepted receipt re-executes and hash-checks the rejected step as well.
+
+| Run | Dataset | Question | Verdicts | Retries | Receipt checks re-verified |
+| --- | --- | --- | --- | ---: | --- |
+| `run_9be9faf8b3f3-p7` | demo | What was revenue in August 2026 for enterprise customers? | DISPUTED, DISPUTED, ACCEPTED, ACCEPTED | 2 | VERIFIED (25/25 checks) |
+| `run_9be9faf8b3f3-p2` | demo | What was revenue in March 2026 for enterprise customers? | DISPUTED, ACCEPTED | 1 | VERIFIED (25/25 checks) |
+| `run_f937de1c17e2` | demo | What was the average order value for enterprise customers in Q3? | DISPUTED, ACCEPTED | 1 | VERIFIED (25/25 checks) |
 
 ## What this shows, and what it does not
 

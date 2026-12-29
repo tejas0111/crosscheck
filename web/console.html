@@ -143,6 +143,24 @@
                 <span id="ct-status" class="small muted" role="status"></span>
               </div>
             </details>
+            <details class="upload" id="oracle-upload">
+              <summary>Set oracle</summary>
+              <div class="upload-body">
+                <p class="small muted" style="flex-basis: 100%; margin: 0">
+                  Nominate an uploaded dataset (for example your GL or ledger extract) as
+                  the independent oracle. New receipts seal
+                  <code>assurance: independent-source</code> and the oracle hash;
+                  verification checks <code>oracle.source-agrees</code>.
+                </p>
+                <select id="or-dataset" aria-label="Oracle dataset"></select>
+                <label class="small muted" style="display: inline-flex; gap: 4px; align-items: center">
+                  <input id="or-required" type="checkbox" checked aria-label="Require the oracle" /> required
+                </label>
+                <button type="button" class="btn small ghost" id="or-set">Set oracle</button>
+                <button type="button" class="btn small ghost" id="or-clear">Clear</button>
+                <span id="or-status" class="small muted" role="status"></span>
+              </div>
+            </details>
           </div>
           <p class="error" id="ask-error" role="alert" hidden></p>
           <label for="q">Ask the data</label>

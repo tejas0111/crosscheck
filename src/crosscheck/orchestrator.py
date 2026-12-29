@@ -125,8 +125,11 @@ class Orchestrator:
         self.events = events
         self.runs = runs
         self.warehouse = warehouse
-        self.oracle_dataset = settings.load_oracle()
-        self.oracle_db = settings.load_oracle_db()
+        self._env_oracle_dataset = settings.load_oracle()
+        self._env_oracle_db = settings.load_oracle_db()
+        self.oracle_dataset = self._env_oracle_dataset
+        self.oracle_db = self._env_oracle_db
+        self._runtime_require_oracle = False
         from .metric_contracts import load_configured_contracts
 
         load_configured_contracts(settings)
@@ -241,6 +244,31 @@ class Orchestrator:
         return artifact
 
     # -- public API ------------------------------------------------------------
+    def _refresh_runtime_oracle(self) -> None:
+        """Apply a runtime operator oracle selection before a run starts.
+
+        A runtime selection replaces the environment oracle. If its dataset is no
+        longer available the oracle becomes None while the requirement stays on, so
+        the run escalates instead of silently certifying without an oracle.
+        """
+        from .oracle_config import load_oracle_config
+
+        config = load_oracle_config(self.settings.data_dir)
+        if config is None:
+            self.oracle_dataset = self._env_oracle_dataset
+            self.oracle_db = self._env_oracle_db
+            self._runtime_require_oracle = False
+            return
+        dataset = None
+        if self.warehouse is not None:
+            try:
+                dataset = self.warehouse.get(config["dataset"])
+            except Exception:  # noqa: BLE001 - missing oracle is handled as unavailable
+                dataset = None
+        self.oracle_dataset = dataset
+        self.oracle_db = None
+        self._runtime_require_oracle = bool(config.get("required", True))
+
     def _new_run(
         self,
         question: str,
@@ -250,6 +278,7 @@ class Orchestrator:
         part: str = "",
         actor: str | None = None,
     ) -> _Ctx:
+        self._refresh_runtime_oracle()
         question = normalize_question(question)
         if self.settings.postgres_dsn:
             # Identity and artifact hashes bind to the live PostgreSQL contents;
@@ -615,6 +644,7 @@ class Orchestrator:
         run = self.runs.get_run(run_id)
         if run is None:
             raise KeyError(f"unknown run {run_id}")
+        self._refresh_runtime_oracle()
         events = self.events.read(run_id)
         if not self.events.verify_chain(run_id):
             self.runs.set_status(run_id, RunStatus.FAILED)
@@ -1506,7 +1536,11 @@ class Orchestrator:
                 f"total ({certified:,.2f}){suffix}"
             )
             return False
-        if self.settings.require_oracle and self.oracle_dataset is None and self.oracle_db is None:
+        if (
+            (self.settings.require_oracle or self._runtime_require_oracle)
+            and self.oracle_dataset is None
+            and self.oracle_db is None
+        ):
             ctx.oracle_reason = (
                 "an independently extracted oracle dataset is required by policy "
                 "(CROSSCHECK_REQUIRE_ORACLE=1)"

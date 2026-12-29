@@ -136,6 +136,45 @@ direct runs use `CROSSCHECK_ACTOR` when set.
 | --- | --- |
 | `POST /api/verify` | Send `{"receipt": ...}` or a nonempty `{"receipts": [...]}`. Readers and higher roles receive per-receipt checks and totals without a stored run or event log. |
 
+## Independent oracle and issuer key
+
+An operator can raise a receipt above `same-snapshot` assurance without code changes:
+
+```bash
+# A separately produced extract with the same table/column names (CSV dir/file, SQLite, Parquet)
+export CROSSCHECK_ORACLE_DATASET=/srv/ledger-extract
+export CROSSCHECK_REQUIRE_ORACLE=1   # optional: refuse any answer not bound to the oracle
+```
+
+Accepted receipts then seal `assurance: independent-source` and `oracle_sha256`; when
+verifying, give the same extract (`CROSSCHECK_ORACLE_DATASET=... crosscheck verify ...`
+or `verify_receipt(..., oracle=ledger_dataset)`) so `oracle.present` and
+`oracle.source-agrees` are reported.
+
+On a running service you can nominate an uploaded dataset as the oracle without a
+restart:
+
+```bash
+# upload the separately produced extract as a dataset (console or POST /api/datasets)
+curl -s -X POST "$URL/api/oracle" -H 'Content-Type: application/json' \
+  -d '{"dataset": "ledger", "required": true}'
+curl -s "$URL/api/oracle"          # {"source": "runtime", "dataset": "ledger", "required": true, ...}
+curl -s "$URL/api/health"          # oracle_configured true, assurance_policy "required"
+curl -s -X DELETE "$URL/api/oracle"  # clear it for the next runs
+```
+
+The selection persists in `<CROSSCHECK_DATA_DIR>/oracle.json`; the orchestrator reloads
+it before every run, `/api/runs/{id}/verify` checks against the same dataset, and
+bundles for oracle-bound receipts include `oracle/*.csv` with the matching
+`CROSSCHECK_ORACLE_DATASET=oracle` verify command. If the nominated dataset is removed,
+runs fail closed (escalate) while the requirement is on. A scoped token cannot change the
+workspace oracle.
+
+To sign receipts and refusal records with an operator identity, generate an Ed25519 key
+pair and set the private PEM as `CROSSCHECK_RECEIPT_KEY` on the service; verifiers set
+`CROSSCHECK_RECEIPT_KEY` to the public PEM (or pass `key=` to `verify_receipt`). The
+verification algorithm is derived from the trusted key, never from the file.
+
 ## Persistence and backup
 
 `POST /api/datasets` accepts CSV and Parquet (`.parquet` or `.pq`) together, one

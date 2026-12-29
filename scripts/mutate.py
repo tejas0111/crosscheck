@@ -547,7 +547,11 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "require-oracle-policy-disabled",
         "src/crosscheck/orchestrator.py",
-        "        if self.settings.require_oracle and self.oracle_dataset is None and self.oracle_db is None:",
+        "        if (\n"
+        "            (self.settings.require_oracle or self._runtime_require_oracle)\n"
+        "            and self.oracle_dataset is None\n"
+        "            and self.oracle_db is None\n"
+        "        ):",
         "        if False:"
     ),
     (

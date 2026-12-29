@@ -109,6 +109,23 @@ def test_markdown_labels_synthetic_limits_and_bundle_verification():
     assert "VERIFIED (17/17 checks)" in markdown
     assert "q \\| pipe" in markdown
     assert "synthetic" in markdown and "not evidence about real company data" in markdown
+    assert "No online run needed a retry in this capture." in markdown
+    disputed = dict(payload)
+    disputed["runs"] = [
+        dict(
+            payload["runs"][0],
+            run_id="run_disputed",
+            events={
+                "model_calls": 8,
+                "corrections": [{}],
+                "retries": 1,
+                "verdicts": ["DISPUTED", "ACCEPTED"],
+            },
+        )
+    ]
+    text = module.render_markdown(disputed)
+    assert "## Adjudicated disputes in online runs" in text
+    assert "`run_disputed`" in text and "DISPUTED, ACCEPTED" in text
     # The generated report shipped in docs must stay parseable and agree with its summary.
     shipped = json.loads(Path("docs/model-evidence.json").read_text())
     assert shipped["summary"]["receipts_reverified_locally"] == shipped["summary"]["receipts"]
