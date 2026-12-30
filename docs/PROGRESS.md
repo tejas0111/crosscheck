@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,209 collected**; full `scripts/verify.sh` **6/6 PASS** on `3b0bf9e`; fuzz guardrail fix merged `2df0cab` (worker full suite 1,197 passed / 12 skipped); final full verify pending |
+| Test suite | **1,209 collected**; full `scripts/verify.sh` **6/6 PASS** on `cdef9ff`; fuzz guardrail fix `2df0cab` verified by independent 664-question re-audit; pushed; live PID 3885324 `live_qa` 0 failures |
 | CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -141,8 +141,8 @@ synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
 
 ## Next targets
 
-1. **Final release checks:** commit/push `2df0cab` + counts/ledger after full verify, restart live, smoke/QA, submission refresh to 1,209 tests.
-2. **Fuzz follow-up:** receive independent 664-question re-audit; continue adversarial testing/round-8 judges and low-risk fixes until deadline/STOP.
+1. **Final release checks:** refresh submission files to 1,209 tests + fuzz guardrails; live/Pages QA and CI/Pages check.
+2. **Fuzz follow-up:** optional round-8 judges and further adversarial testing/low-risk fixes until deadline or STOP.
 3. **User-only publication:** upload `docs/demo/crosscheck-walkthrough.mp4` (2:07) to
    YouTube/Vimeo Public or Unlisted, paste URL into Devpost and `submission/SUBMISSION.md`,
    then click final Submit. Never auto-submitted.

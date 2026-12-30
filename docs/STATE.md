@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 19:51 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 19:56 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,13 +44,12 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest pushed/verified commit: `d0ecf8f` (round-7 guardrails + ledger); latest full
-  `bash scripts/verify.sh` **6/6 PASS** on `3b0bf9e`.
-  - Local new code commit `2df0cab` (fuzz-audit guardrails: operators, refund
-    existence, cohorts, multi-period, unsupported metric/segment); independent repro
-    confirmed 7 unsupported cases escalate and mid-market verifies $413,120.13;
-    1,209 collected; full verify/push/live restart pending.
-  - Live currently PID 3702891 (pre-`2df0cab`), health 200, live_qa 0 failures.
+  - Latest pushed/verified commit: `cdef9ff` (fuzz-audit guardrails `2df0cab` + docs
+  counts/ledger); full `bash scripts/verify.sh` **6/6 PASS**.
+  - Test count **1,209 collected**; independent 664-question fuzz re-audit PASS
+    (292 completed / 372 escalated, 8,212 checks pass; 7 unsupported cases escalate,
+    mid-market verifies $413,120.13; controls verify).
+  - Live restarted on latest code (`PID 3885324`), public health 200, `live_qa` 0 failures.
   - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
     `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
     report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
@@ -89,8 +88,8 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 19 | **Round-7 semantics fixes**: all Unicode decimal digits, cohort punctuation, average/aggregation denominator | Architecture 35% + Utility 25% | `ses_d37af9028ffesHYXZJb4BOdotG` | **Local reproduction verified**: Arabic-Indic/Devanagari Q3 ٢٠٢٥/२०२५ ESCALATED; cohort punctuation ESCALATED; average customer revenue/average net revenue ESCALATED; Q3 $97,653.58, AOV $1,775.52, Q3 2026 169, refunded Q3 18 verify; merged `d1720f2`; 1,209 collected; full verify pending |
 | 20 | **Final release**: full verify/push `d1720f2`, restart live, final QA, submission/ledger refresh | All | orchestrator + QA | Pushed `d0ecf8f`; full verify 6/6 on `3b0bf9e`; live PID 3702891; QA PASS |
 | 21 | **Adversarial semantic fuzz audit**: 664 questions/676 runs vs independent CSV evaluator | Architecture 35% + Utility 25% | `ses_d37954a9dfferkSK3bFC73X355` | Found 8 critical/high false certifications + variants; report `semantic-fuzz-round8.md` |
-| 22 | **Fuzz guardrail fix**: reject unbound operators/predicates/cohorts/multi-period/unknown metric/segment; support mid-market + completed counts | Architecture 35% + Utility 25% | `ses_d378fb7efffeaTIMcTXavUOJm4` | **Fixed** `0f3efc1` merged as `2df0cab`; 7 cases ESCALATE zero receipts; mid-market $413,120.13; controls verify; 1,209 collected; full verify pending; independent 664-question re-audit still running |
-| 23 | **Final release**: full verify/push fuzz fix, live restart, QA, submission/ledger refresh | All | orchestrator + QA | Pending |
+| 22 | **Fuzz guardrail fix**: reject unbound operators/predicates/cohorts/multi-period/unknown metric/segment; support mid-market + completed counts | Architecture 35% + Utility 25% | `ses_d378fb7efffeaTIMcTXavUOJm4` + fuzz auditor | **Verified PASS**: independent 664-question re-audit (292 completed/372 escalated, 8,212 checks pass, no wrong completed in corpus); 7 cases ESCALATE, mid-market $413,120.13, controls verify; merged `2df0cab`; full verify 6/6 on `cdef9ff` |
+| 23 | **Final release**: full verify/push fuzz fix, live restart, QA, submission/ledger refresh | All | orchestrator + QA | **Pushed `cdef9ff`; full verify 6/6; live PID 3885324; live_qa 0 failures**; submission refresh pending |
 
 ## Decisions
 
@@ -134,9 +133,9 @@ and only one top-level online adjudication/retry in retained runs.
 
 ## Next action
 
-Commit/push `2df0cab` + counts/ledger after full verify, restart live, smoke/QA,
-refresh submission files to 1,209 tests and fuzz guardrails. Continue adversarial
-testing / round-8 judges and low-risk fixes until deadline or STOP file.
+Refresh submission files to 1,209 tests + fuzz guardrails/round-7 results; run live/Pages
+QA + CI check; optionally run round-8 judges on `cdef9ff` and fix only concrete
+high-value defects until deadline or STOP file.
 
 ## User-only remaining steps
 
