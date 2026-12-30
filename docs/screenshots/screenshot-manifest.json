@@ -1,0 +1,197 @@
+{
+  "captureDate": "2026-12-30T20:20:01.010125",
+  "baseUrl": "http://127.0.0.1:8000",
+  "screenshots": [
+    {
+      "name": "landing-hero",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1425,
+        "height": 7414
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/landing-hero.png",
+      "fileSize": 1084420,
+      "uniqueColors": 9320,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000",
+      "timestamp": "2026-12-30T20:19:55.122923",
+      "fullPage": true
+    },
+    {
+      "name": "console-live",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/console-live.png",
+      "fileSize": 51039,
+      "uniqueColors": 1480,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/console/console",
+      "timestamp": "2026-12-30T20:19:55.870836",
+      "fullPage": false
+    },
+    {
+      "name": "console-live-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 2,
+      "dimensions": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/console-live-mobile.png",
+      "fileSize": 36617,
+      "uniqueColors": 1429,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/console/console",
+      "timestamp": "2026-12-30T20:19:56.899627",
+      "fullPage": false
+    },
+    {
+      "name": "verify-lab",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/verify-lab.png",
+      "fileSize": 51039,
+      "uniqueColors": 1480,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/verify/verify",
+      "timestamp": "2026-12-30T20:19:57.569994",
+      "fullPage": false
+    },
+    {
+      "name": "verify-lab-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 2,
+      "dimensions": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/verify-lab-mobile.png",
+      "fileSize": 36617,
+      "uniqueColors": 1429,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/verify/verify",
+      "timestamp": "2026-12-30T20:19:58.182033",
+      "fullPage": false
+    },
+    {
+      "name": "march-report",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/march-report.png",
+      "fileSize": 9226,
+      "uniqueColors": 222,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/api/runs/run_9be9faf8b3f3-p2/report/api/runs/run_9be9faf8b3f3-p2/report",
+      "timestamp": "2026-12-30T20:19:58.809550",
+      "fullPage": false
+    },
+    {
+      "name": "verify-static",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/verify-static.png",
+      "fileSize": 51039,
+      "uniqueColors": 1480,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/verify-static.html/verify-static.html",
+      "timestamp": "2026-12-30T20:19:59.473953",
+      "fullPage": false
+    },
+    {
+      "name": "demo-html",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/demo-html.png",
+      "fileSize": 51039,
+      "uniqueColors": 1480,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/demo.html/demo.html",
+      "timestamp": "2026-12-30T20:20:00.155891",
+      "fullPage": false
+    },
+    {
+      "name": "runs-html",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "/data/tmp/subagent-shots/docs/screenshots/runs-html.png",
+      "fileSize": 51039,
+      "uniqueColors": 1480,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/runs/runs",
+      "timestamp": "2026-12-30T20:20:00.840619",
+      "fullPage": false
+    },
+    {
+      "name": "mobile-landing",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 2,
+      "dimensions": {
+        "width": 375,
+        "height": 12173
+      },
+      "file": "docs/screenshots/mobile-landing.png",
+      "fileSize": 889075,
+      "uniqueColors": 7851,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000",
+      "timestamp": "2026-12-30T20:21:12.082783",
+      "fullPage": true
+    }
+  ],
+  "notes": "Some screenshots capture live temporary service URLs; see individual entries for details."
+}
