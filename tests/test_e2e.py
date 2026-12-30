@@ -15,6 +15,45 @@ from crosscheck.store import RunStore
 QUESTION = "What was net revenue in Q3 for enterprise customers?"
 
 
+@pytest.mark.parametrize("question", [
+    "order count for customers who had refunded orders",
+    "What was the order count for customers who had refunded orders?",
+    "order count for customers with refunded orders",
+    "order count for enterprise customers that placed completed orders",
+    "number of orders belonging to customers with refunds",
+    "order count in Q3 ２０２５",
+    "order count in Q3 2025",
+])
+def test_unsupported_cohort_or_empty_quarter_has_no_receipt(question):
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(question, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None and outcome.receipt is None
+    assert runs.get_receipt(outcome.run_id) is None
+    kinds = {e.type for e in events.read(outcome.run_id)}
+    assert kinds.isdisjoint({"verdict.rendered", "receipt.issued"})
+
+
+@pytest.mark.parametrize(("period", "count"), [
+    ("from 2026-03-12", 516),
+    ("since 2026-03-12", 516),
+    ("until 2026-03-12", 107),
+    ("before 2026-03-12", 104),
+    ("after 2026-03-12", 513),
+    ("on ２０２６-０３-１２", 3),
+    ("in Ｑ３ ２０２６", 169),
+])
+def test_order_count_period_matches_demo_csv(period, count):
+    # Independent counts from orders.csv created_at, including three rows on March 12.
+    dataset = demo_dataset()
+    outcome = Orchestrator(Settings(), EventStore(), RunStore()).start(
+        f"order count {period}", dataset, pace_ms=0
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer.value == count
+    assert all(check.ok for check in verify_receipt(outcome.receipt, dataset))
+
+
 @pytest.fixture(scope="module")
 def finished():
     events, runs = EventStore(), RunStore()

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import calendar
 import re
+import unicodedata
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from .dataset import REGIONS, SEGMENTS, Dataset
 from .metrics import WAREHOUSE_PACK, MetricDefinition, custom_metrics
@@ -180,13 +181,13 @@ _CUSTOMER_SEGMENT = re.compile(
 
 def normalize_question(question: str) -> str:
     """Shared phrasing normalization for CLI, API, MCP and direct orchestrator runs."""
-    return _CUSTOMER_SEGMENT.sub(r"\1", question)
+    return _CUSTOMER_SEGMENT.sub(r"\1", unicodedata.normalize("NFKC", question))
 
 
 def check_supported(
     question: str, metrics: tuple[str, ...], allow_relative: bool = False
 ) -> None:
-    lowered = _normalize_phrasing(question)
+    lowered = _normalize_phrasing(normalize_question(question))
     relative_year = bool(
         allow_relative and re.search(r"\b(?:last|this|previous)\s+year\b", lowered, re.I)
     )
@@ -235,7 +236,7 @@ def check_supported(
 
 def named_metrics(question: str, metrics: tuple[str, ...]) -> list[str]:
     """Every metric the question names, in the pack's order (never silently one)."""
-    q = question.lower()
+    q = normalize_question(question).lower()
     declared = [
         definition.name
         for definition in custom_metrics()
@@ -436,6 +437,14 @@ def _check_unconsumed(question: str) -> None:
         )
 
 
+_COHORT = re.compile(
+    r"\b(?:customers?|accounts?|users?)\b[\s,]+"
+    r"(?:who|whose|that|with|having|had|have|has|placing|making)\b"
+    r"|\b(?:orders?|sales|revenue)\s+belonging\s+to\b"
+)
+_DATE_BOUND = re.compile(r"\b(from|since|until|before|after|to|between)\s+(?=\d{4}-\d{2}-\d{2}\b)")
+
+
 def parse_filters(
     question: str,
     default_year: int | None = 2026,
@@ -447,7 +456,13 @@ def parse_filters(
     cannot say which year is meant. Relative periods are resolved from
     `reference_date` (the dataset's latest date), never from wall-clock time.
     """
+    question = normalize_question(question)
     q = question.lower()
+    if _COHORT.search(q):
+        raise UnsupportedQuestion(
+            "I can filter individual orders, not customer cohorts based on other orders. "
+            "Please ask for an order status or a named customer segment instead."
+        )
     relatives = [match.group(0) for match in _RELATIVE.finditer(q)]
     if relatives and (len(relatives) > 1 or reference_date is None):
         raise UnsupportedQuestion(
@@ -526,7 +541,7 @@ def parse_filters(
     single_date = iso_dates[0] if iso_dates else None
     if single_date:
         try:
-            date.fromisoformat(single_date)
+            day = date.fromisoformat(single_date)
         except ValueError as exc:
             raise UnsupportedQuestion("That date is not a valid calendar date.") from exc
     quarters = {f"q{value}" for value in re.findall(r"\bq([1-4])\b", q_no_range)}
@@ -602,7 +617,27 @@ def parse_filters(
                 "This question mixes an explicit date with another period; "
                 "I verify one claim at a time."
             )
-        start, end = single_date, single_date
+        # Both execution paths use inclusive bounds. Consume a qualifier only
+        # when it belongs to this date, never as general filler vocabulary.
+        bound = _DATE_BOUND.search(q)
+        if bound:
+            qualifier = bound.group(1)
+            cleaned_question = _DATE_BOUND.sub("", cleaned_question)
+            try:
+                if qualifier in {"from", "since"}:
+                    start = single_date
+                elif qualifier in {"until", "to"}:
+                    end = single_date
+                elif qualifier == "before":
+                    end = (day - timedelta(days=1)).isoformat()
+                elif qualifier == "after":
+                    start = (day + timedelta(days=1)).isoformat()
+                else:
+                    raise UnsupportedQuestion("Please give both dates for a between range.")
+            except OverflowError as exc:
+                raise UnsupportedQuestion("That bound falls outside the calendar.") from exc
+        else:
+            start, end = single_date, single_date
     elif named_months:
         month_word, year = named_months[0]
         month = MONTHS[month_word.lower()]
@@ -679,6 +714,7 @@ def shared_metric_filters(
     question: str, named: list[str], default_year: int | None, reference_date: str | None,
 ) -> dict[str, str]:
     """Only share an outer scope or filters repeated for every metric."""
+    question = normalize_question(question)
     filters = parse_filters(question, default_year, reference_date)
     q = question.lower()
     clarification = (
@@ -742,6 +778,7 @@ def parse_intent(
     default_year: int | None = 2026,
     reference_date: str | None = None,
 ) -> Intent:
+    question = normalize_question(question)
     check_supported(question, metrics, allow_relative=reference_date is not None)
     q = question.lower()
     named = named_metrics(question, metrics)

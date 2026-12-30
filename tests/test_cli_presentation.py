@@ -46,6 +46,14 @@ def test_run_json_stdout_is_only_the_receipt(db, capsys):
     assert stdout == json.dumps(receipt.model_dump(), indent=2) + "\n"
 
 
+@pytest.mark.parametrize(("operator", "period"), [
+    ("from", "2026-03-12.."), ("before", "..2026-03-11"),
+])
+def test_one_sided_period_discloses_inclusive_bound(db, capsys, operator, period):
+    assert cli.main(["run", f"order count {operator} 2026-03-12"]) == 0
+    assert f"period: {period}" in capsys.readouterr().out.splitlines()
+
+
 def test_unscoped_total_discloses_the_all_dates_scope(db, capsys):
     assert cli.main(["run", "How much revenue did we make?"]) == 0
     output = capsys.readouterr()

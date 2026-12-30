@@ -179,8 +179,8 @@ def _run(args: argparse.Namespace) -> int:
             print(f"\nEscalated to a human (status {outcome.status.value}) - no answer published.")
             if reason:
                 print(f"Why: {reason}")
-        if filters.get("start") and filters.get("end"):
-            print(f"period: {filters['start']}..{filters['end']}")
+        if filters.get("start") or filters.get("end"):
+            print(f"period: {filters.get('start', '')}..{filters.get('end', '')}")
         elif (
             outcome.answer is not None
             and outcome.receipt is not None

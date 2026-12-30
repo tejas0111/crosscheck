@@ -243,6 +243,11 @@ parser also handles grouped values (segment, region, status), rankings, period a
 entity comparisons, and monthly series; questions outside the verifiable grammar are
 refused with an explanation rather than answered as a different number.
 
+Order status filters individual orders. Customer cohorts such as “customers who had
+refunded orders” require a separate analysis and escalate without a receipt. Questions
+use Unicode NFKC normalization, so `Q3 ２０２５` means `Q3 2025`. For ISO dates, `from`,
+`since` and `until` include the named day; `before` and `after` exclude it.
+
 For multiple metrics, put the shared scope after the list: “What was net revenue
 and average order value for enterprise customers in Q3?” Ask separate questions
 for different populations, order statuses or periods. If the planner detects mixed

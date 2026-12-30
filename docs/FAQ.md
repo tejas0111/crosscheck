@@ -127,6 +127,11 @@ to verified. The same page accepts `/verify?run=<id>` from the runs table.
 
 ## 3b. What if I ask something it cannot verify?
 
+For example, “order count for customers who had refunded orders” requires identifying
+customers first, so it escalates. Ask for “order count for refunded orders” to count
+only those orders. For dates, `on 2026-03-12` means one day; `from 2026-03-12` means
+that day and all later dates in the snapshot.
+
 It refuses. A question that names no metric the dataset supports, or asks for an analysis
 the protocol does not do (a forecast or an unsupported grouping), ends the run as
 `ESCALATED` with no answer and no receipt — it never falls back to "assume they meant

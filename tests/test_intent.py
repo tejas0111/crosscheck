@@ -7,6 +7,23 @@ import pytest
 from crosscheck.intent import UnsupportedQuestion, parse_intent
 
 
+@pytest.mark.parametrize("period", ["Q3 2025", "Q3 2026", "on 2026-03-12", "from 2026-03-12"])
+def test_full_width_digits_preserve_period(period):
+    wide = period.translate(str.maketrans("0123456789", "０１２３４５６７８９"))
+    assert parse_intent(f"order count {wide}").filters() == parse_intent(
+        f"order count {period}"
+    ).filters()
+
+
+@pytest.mark.parametrize("period", [
+    "between 2026-03-12", "after 9999-12-31", "before 0001-01-01",
+    "since Q3 2026", "since 2026-03-12 and before 2026-04-01",
+])
+def test_invalid_or_ambiguous_date_bounds_are_refused(period):
+    with pytest.raises(UnsupportedQuestion):
+        parse_intent(f"order count {period}")
+
+
 @pytest.mark.parametrize(
     "question",
     [

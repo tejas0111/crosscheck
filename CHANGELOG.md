@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ## [Unreleased]
 
+### Question interpretation
+
+- Refuse customer-cohort wording instead of applying a status to individual orders.
+  Normalize questions with Unicode NFKC before matching periods and qualifiers.
+  Support one-sided ISO dates: inclusive `from`/`since`/`until` and exclusive
+  `before`/`after`.
+
 ### Compound question scope
 
 - Refuse mixed or ambiguous metric scopes before execution. Previously, asking for
