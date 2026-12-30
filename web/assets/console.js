@@ -492,6 +492,44 @@ function issueReceipt(ev) {
   $("#copy").disabled = false;
   $("#bundle").disabled = false;
   $("#training").disabled = false;
+
+  // Auto-verify the freshly issued receipt; the judge sees every PASS/FAIL
+  // check and the final RECEIPT VERIFIED line without clicking anything.
+  runVerify();
+}
+
+async function runVerify() {
+  if (!state.runId) return;
+  const runId = state.runId;
+  try {
+    const response = await fetch(`/api/runs/${runId}/verify`, { method: "POST" });
+    const result = await response.json();
+    if (state.runId !== runId) return;
+    const box = $("#checks");
+    box.replaceChildren();
+    if (!response.ok || !Array.isArray(result.checks)) {
+      box.append(el("div", { class: "bad" }, `Verification failed: ${result.detail || response.status}`));
+      return;
+    }
+    for (const check of result.checks) {
+      box.append(
+        el(
+          "div",
+          { class: check.ok ? "ok" : "bad" },
+          `${check.ok ? "PASS" : "FAIL"} ${check.name} · ${check.detail}`,
+        ),
+      );
+    }
+    box.append(
+      el("div", { class: result.ok ? "ok" : "bad" }, result.ok ? "RECEIPT VERIFIED" : "RECEIPT INVALID"),
+    );
+  } catch (e) {
+    if (state.runId === runId) {
+      $("#checks").append(
+        el("div", { class: "bad" }, `Verification error: ${e instanceof Error ? e.message : e}`),
+      );
+    }
+  }
 }
 
 function updateBudget() {
@@ -961,17 +999,8 @@ document.querySelectorAll(".chip").forEach((chip) => {
   });
 });
 
-$("#verify").addEventListener("click", async () => {
-  if (!state.runId) return;
-  const result = await (await fetch(`/api/runs/${state.runId}/verify`, { method: "POST" })).json();
-  const box = $("#checks");
-  box.replaceChildren();
-  for (const check of result.checks) {
-    box.append(
-      el("div", { class: check.ok ? "ok" : "bad" }, `${check.ok ? "PASS" : "FAIL"} ${check.name} · ${check.detail}`),
-    );
-  }
-  box.append(el("div", { class: result.ok ? "ok" : "bad" }, result.ok ? "RECEIPT VERIFIED" : "RECEIPT INVALID"));
+$("#verify").addEventListener("click", () => {
+  runVerify();
 });
 
 $("#training").addEventListener("click", async () => {

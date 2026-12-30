@@ -19,6 +19,7 @@
     return (spec.components && spec.components.schemas && spec.components.schemas[name]) || schema;
   };
   const typeOf = (schema) => {
+    if (!schema) return "unspecified";
     const s = resolve(schema);
     if (s.anyOf) return s.anyOf.map(typeOf).join(" | ");
     if (s.type === "array") return `${typeOf(s.items)}[]`;

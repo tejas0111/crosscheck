@@ -7,11 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **Automatic receipt verification in the console**: when `receipt.issued` arrives,
+  the console immediately calls `POST /api/runs/{id}/verify` and renders every
+  PASS/FAIL check plus `RECEIPT VERIFIED` / `RECEIPT INVALID`, so a judge sees the
+  proof next to the answer without clicking anything. The manual button shares the
+  same `runVerify()` path and stale responses are ignored if the run changes.
 - **Self-hosted API reference**: `GET /api/docs` now renders the live OpenAPI schema
   from `/assets/api-docs.js` and `/assets/api-docs.css` (same-origin, no CDN), because
   the strict CSP blocked FastAPI's default externally-hosted Swagger UI assets. The
   page has a path/method filter, request/response summaries and is mobile-friendly;
   `/api/openapi.json` is unchanged. (`tests/test_robustness_audit.py`)
+- **Event brief**: [`docs/brief.md`](docs/brief.md) records the official source links,
+  criteria/weights, deliverables, deadline and the duplicate-weight/eligibility
+  assumptions used while building the submission.
 - **Public judge pack and FAQ**: [`docs/JUDGE_PACK.md`](docs/JUDGE_PACK.md) (two-minute
   orientation, rubric map, honest limits) and [`docs/FAQ.md`](docs/FAQ.md) are now in the
   repository and linked from the README documentation index.
@@ -109,6 +117,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **SSE cache hardening**: event streams now send `Cache-Control: no-store` so
+  `?token=` EventSource credentials are not stored in shared caches.
 - **Bounded upload reads**: `POST /api/datasets` reads multipart files with a strict
   remaining byte budget instead of loading an arbitrarily large upload into memory before
   the warehouse size check; the cap applies across all files in one request.

@@ -267,6 +267,15 @@ def test_console_displays_receipt_assurance():
     assert "ev.payload.assurance" in js
 
 
+def test_console_auto_verifies_the_issued_receipt():
+    js = (ROOT / "web/assets/console.js").read_text()
+    assert "async function runVerify()" in js
+    issue = js.split("function issueReceipt", 1)[1].split("\nfunction ", 1)[0]
+    assert "runVerify();" in issue
+    assert "RECEIPT VERIFIED" in js and "RECEIPT INVALID" in js
+    assert "state.runId !== runId" in js
+
+
 def test_runs_table_scroll_wrapper_contains_sr_only_header():
     """The absolutely-positioned sr-only header must not widen a 390px viewport."""
     html = (ROOT / "web/runs.html").read_text()

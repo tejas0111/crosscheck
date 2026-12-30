@@ -17,6 +17,10 @@
   align-items: center;
   margin: 24px 0 28px;
 }
+.api-toolbar input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
 .api-toolbar input {
   flex: 1 1 240px;
   min-height: 44px;

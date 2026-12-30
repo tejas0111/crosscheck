@@ -970,7 +970,7 @@ def create_app(
         return StreamingResponse(
             generate(),
             media_type="text/event-stream",
-            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         )
 
     @app.get("/api/runs/{run_id}/events.json", response_model=list[Event], responses=NOT_FOUND)
