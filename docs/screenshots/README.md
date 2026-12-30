@@ -4,19 +4,16 @@
 
 **Base URL:** http://127.0.0.1:8000
 
-## Screenshots captured for Crosscheck verification layer gallery refresh.
+Open a PNG below or see the [capture manifest](screenshot-manifest.json).
 
-The following screenshots were captured at the specified viewports:
-
-- **landing-hero**: 1425x7414 (full-page) — http://127.0.0.1:8000
-- **console-live**: 1440x900 — http://127.0.0.1:8000/console/console
-- **console-live-mobile**: 390x844 — http://127.0.0.1:8000/console/console
-- **verify-lab**: 1440x900 — http://127.0.0.1:8000/verify/verify
-- **verify-lab-mobile**: 390x844 — http://127.0.0.1:8000/verify/verify
-- **march-report**: 1440x900 — http://127.0.0.1:8000/api/runs/run_9be9faf8b3f3-p2/report/api/runs/run_9be9faf8b3f3-p2/report
-- **verify-static**: 1440x900 — http://127.0.0.1:8000/verify-static.html/verify-static.html
-- **demo-html**: 1440x900 — http://127.0.0.1:8000/demo.html/demo.html
-- **runs-html**: 1440x900 — http://127.0.0.1:8000/runs/runs
-- **mobile-landing**: 375x12173 (full-page) — http://127.0.0.1:8000
+| Screen | Desktop | Mobile |
+| --- | --- | --- |
+| Console | [1440×900](console-live.png) | [390×844](console-live-mobile.png) |
+| Tamper lab | [1440×900](verify-lab.png) | [390×844](verify-lab-mobile.png) |
+| March report | [1440×900](march-report.png) | — |
+| Static verifier | [1440×900](verify-static.png) | — |
+| Demo | [1440×900](demo-html.png) | — |
+| Runs | [1440×900](runs-html.png) | — |
+| Landing page (full page) | [1425×7414](landing-hero.png) | [375×12173](mobile-landing.png) |
 
 *Some screenshots capture live temporary service URLs. The live service runs on this sandbox and may be temporarily available.*

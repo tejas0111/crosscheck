@@ -13,6 +13,10 @@
 
 Open [Rejected attempt in the March report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report), compare the [two queries](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json), or [replay both attempts](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2) (26/26 checks). This is a recorded model run on synthetic orders.
 
+**[Watch the launch film: The missing $19,201](docs/demo/crosscheck-launch-v2.mp4)** (78.25 s, 1080p, captioned) · [Captions (VTT)](docs/demo/crosscheck-launch-v2.vtt) · [Film notes and evidence](docs/demo/NOTES-v2.md)
+
+Recorded verifier footage and a synthesized voiceover show how Crosscheck caught the missing orders and detected a $1 edit to the receipt. All orders are synthetic.
+
 ## Why this is different
 
 | Question | What you can check |
@@ -24,7 +28,9 @@ Open [Rejected attempt in the March report](https://8000-agq3geder2ss5x7dtbcrws2
 
 [![Console showing the recorded Q3 model run and its verified result](docs/screenshots/console-live.png)](https://tejas0111.github.io/crosscheck/demo/)
 
-The [80-second film](https://tejas0111.github.io/crosscheck/demo/) shows Q3. The interactive host is temporary and model calls can hit provider quotas. Use the static replay or run a fresh dispute locally.
+[Technical walkthrough (2:07)](docs/demo/crosscheck-walkthrough.mp4) · Earlier Q3 cuts: [80 seconds](https://tejas0111.github.io/crosscheck/demo/) and [60 seconds](docs/demo/crosscheck-demo-60s.mp4) · [Screenshot gallery](docs/screenshots/README.md)
+
+The interactive host is temporary and model calls can hit provider quotas. Use the static replay or run a fresh dispute locally.
 
 ## Run locally without a model key
 
