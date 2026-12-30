@@ -82,7 +82,7 @@ def test_bundle_contains_human_report_and_command_in_readme():
 
 
 def test_report_contains_inline_favicon():
-    """Assert the standalone report HTML contains a data-URI favicon and no absolute /favicon.ico."""
+    """Assert report HTML has inline data-URI favicon, no /favicon.ico."""
     ds = demo_dataset(n_orders=20)
     question = "<script>alert('x')</script> & \"quote\""
     receipt = _receipt(ds.sha256(), question)
