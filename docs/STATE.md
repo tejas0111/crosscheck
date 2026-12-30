@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 16:59 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 17:44 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,12 +44,13 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest verified implementation commit: `b5efead` (docs/counts on top of
-    workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses `334ccb0`,
-    external truth `523ca65`, docs/QA/competitors).
-  - This STATE/PROGRESS ledger update is committed immediately after `b5efead`.
-  - Full `bash scripts/verify.sh` **6/6 PASS** on `a63371c`; site/assets/page/deploy
-    tests pass on `b5efead`.
+  - Latest pushed commit: `066effa` (landing/demo recovery media; Pages build).
+  - Latest full `bash scripts/verify.sh` **6/6 PASS** on `cda285f`; 38 site/pages/deploy
+    tests pass on `066effa`.
+  - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
+    `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
+    report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
+  - `docs/MODEL_EVIDENCE.md`/evidence script correction is pending verification.
 - Live console: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech>
   (temporary review sandbox; public health 200, keepalive `/data/tmp/keepalive.sh`;
   live service restart on latest code is pending).
@@ -72,7 +73,9 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 7 | **Docs clarity / stale counts**: test count 1,042, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged** `b5efead`; 38 site/deploy tests pass |
 | 8 | **Competitive landscape**: 6 comparators, strongest rival, fair advantage | Innovation 25% + Utility 25% | `ses_d38808b12ffeIxzFgYJ3bJ4rto` | **Merged** `459cc3b`; source URLs verified |
 | 9 | **Submission package**: `SUBMISSION.md`, `RELEASE_CHECKLIST.md`, `DEVPOST_FORM.md`, `BUSINESS_CASE.md` | Demo 15% | `ses_d385b10d9ffev73eROEl7iv4PZ` | Refreshed with rules/AI/attribution; final count refresh after push pending |
-| 10 | **Final release**: push, restart live, smoke test, fresh-clone verify, round-4 blind judges, final STATE/PROGRESS | All | orchestrator + Astra/freeai subagents | **In progress** |
+| 10 | **Round-4 blind judges**: 3 new Astra judges on public repo/live after restart | All | sponsor `ses_d381adf3effetSMHY2Q8W7Sq7U`, veteran `ses_d381adf3dffeWz5B3yJtPsK2Nt`, skeptic `ses_d381adf3bffesdnyhLwrPe54UJ` | **Complete**: 8.10 / 8.10 / 7.35, mean **7.85**; reports in `panel-round-4/` |
+| 11 | **Model-evidence coverage fix**: include receiptless escalations, exclude offline/child runs, accurate denominators | Utility 25% + sponsor flaw | `ses_d380a7c21ffeKTTQTZbqsh7wiK` | In progress; first attempt rejected (included 9 offline top-level); correction under review |
+| 12 | **Final release**: push, live re-QA, fresh-clone verify, final STATE/PROGRESS/submission refresh | All | orchestrator + QA | Live restarted & smoke passed; docs/favicon pushed; evidence fix pending |
 
 ## Decisions
 
@@ -93,30 +96,33 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 - Mandatory YouTube/Vimeo upload and final Devpost submit remain user-only; assistant
   never clicks final submit or publish.
 
-## Blind judge scores (round 3, latest)
+## Blind judge scores (round 4, latest)
 
 Weights: Architecture 35%, Innovation 25%, Utility/Scale 25%, Demo 15%.
-Weighted values recomputed from the criterion scores (judge prose rounded differently).
 
 | Judge | Architecture | Innovation | Utility/Scale | Demo | Weighted | Report |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Sponsor engineer | 8 | 8 | 8 | 7.5 | **7.925** | `/data/workspace/crosscheck-private/panel-round-3/sponsor.md` |
-| Veteran judge | 7 | 8 | 6 | 5 | **6.700** | `/data/workspace/crosscheck-private/panel-round-3/veteran.md` |
-| Skeptical user | 7 | 6.5 | 5 | 5.5 | **6.150** | `/data/workspace/crosscheck-private/panel-round-3/skeptic.md` |
-| **Mean** | **7.33** | **7.50** | **6.33** | **6.00** | **6.925** | |
+| Sponsor engineer | 9 | 8 | 7 | 8 | **8.10** | `/data/workspace/crosscheck-private/panel-round-4/sponsor.md` |
+| Veteran judge | 9 | 8 | 7 | 8 | **8.10** | `/data/workspace/crosscheck-private/panel-round-4/veteran.md` |
+| Skeptical user | 8 | 8 | 6 | 7 | **7.35** | `/data/workspace/crosscheck-private/panel-round-4/skeptic.md` |
+| **Mean** | **8.67** | **8.00** | **6.67** | **7.67** | **7.85** | |
 
-Round-2 mean was **8.17** (range 7.65–8.75). The drop was driven mainly by one judge
-reporting a transient live URL timeout (public URL rechecked 200; keepalive running),
-plus the now-addressed external-truth/tolerance/workspace gaps. Round-4 judges run
-after live restart + final push.
+Round-3 mean was **6.925** (range 6.15–7.925); round-2 mean 8.17.
+Round-4 flaws and responses: revenue/same-author definition risk (documented booked
+vs completed definition and contract/control-total controls); demo first-pass issue
+(README now leads with real AOV recovery run `run_f937de1c17e2`); replay overclaim
+(verify vs `--db` boundaries documented); bundle raw-data privacy warning added;
+online evidence excludes receiptless escalations (fix in progress); walkthrough still
+records a first-pass narration — docs explicitly correct its scope.
 
 ## Next action
 
-Commit and push the merged tree + docs/ledger, restart the live service on latest
-code (`a63371c`/`b5efead`), smoke-test live endpoints/replay/verify/report/bundle,
-run fresh-clone verification, refresh submission counts, then spawn 3 new blind
-judges (round 4) with only the public submission and official criteria. Fix any
-concrete new defect; be honest about remaining structural limitations.
+Finish and independently verify the model-evidence coverage fix (expected: 25
+top-level online runs = 23 completed + 2 escalated, excluding 9 offline-policy and
+child runs); merge, rerun full `scripts/verify.sh`, push, and restart/smoke live if
+runtime changes. Refresh submission files with final counts and round-4 scores.
+Continue improvement loop until deadline or STOP file; keep structural limitations
+honest. The three round-4 reports are saved under `panel-round-4/`.
 
 ## User-only remaining steps
 

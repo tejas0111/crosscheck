@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,042 collected**; full `bash scripts/verify.sh` **6/6 PASS** on `a63371c` (lint, mypy, pytest, protocol run, oracle fixture, MCP); QA full suite 1,029 passed / 12 skipped + favicon regression test = 1,042; site/deploy tests pass |
+| Test suite | **1,042 collected**; full `bash scripts/verify.sh` **6/6 PASS** on `cda285f` (lint, mypy, pytest, protocol run, oracle fixture, MCP); QA full suite 1,029 passed / 12 skipped + favicon regression test = 1,042; site/deploy tests pass |
 | CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -18,7 +18,26 @@ Working log of the submission cycles. Event source links and assumptions:
 | Security/secrets | 320 tracked files scanned: no real credentials; third-party notices + font OFL files added (`334ccb0`) |
 | Fresh clone | Previous public baseline verified; final fresh-clone run pending after last push |
 
-## Blind judge panel (round 3, latest)
+## Blind judge panel (round 4, latest)
+
+Three new blind reviewers scored the post-workspace/tolerance public submission:
+
+| Judge | Architecture 35% | Innovation 25% | Utility/Scale 25% | Demo 15% | Weighted | Rank view |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Sponsor engineer | 9 | 8 | 7 | 8 | **8.10** | top 5–10% |
+| Veteran judge | 9 | 8 | 7 | 8 | **8.10** | top 10% |
+| Skeptical user | 8 | 8 | 6 | 7 | **7.35** | top 15% |
+| **Mean** | **8.67** | **8.00** | **6.67** | **7.67** | **7.85** | |
+
+Round-3 mean was 6.925. Flaws named: same-author business-definition risk (booked
+revenue includes cancelled/refunded; docs now show completed-only $89,558.33),
+bundles contain raw rows (privacy warning added), online evidence excluded
+receiptless escalations (fix in progress), quickstart/demo focused on first-pass
+success (README now points to real AOV recovery `run_f937de1c17e2`), walkthrough
+overstates replay (verify vs `--db` boundaries documented). Reports:
+`/data/workspace/crosscheck-private/panel-round-4/`.
+
+## Blind judge panel (round 3, prior)
 
 Three new blind reviewers (sponsor engineer, veteran judge, skeptical user) scored only
 the submitted repo, live URL and official criteria. Weighted by 35/25/25/15:
@@ -61,11 +80,12 @@ synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
 | 17 | Workspace isolation: DB/state namespacing, deterministic memory URIs, URI fragment/query scoping, CLI override/reset, benchmark flag, validation; fragment leak fixed + validation duplicate fix | `tests/test_workspace_isolation.py`; merged `6e2dd1c` + `fc92253` + `a63371c`; 36 workspace+tolerance tests, independent Astra PASS |
 | 18 | Stale-doc refresh: 1,041 test count, 26/26 sample, 18/18 live, badge anchors, workspace/tolerance docs, historical count qualifiers | merged `b5efead`; 38 site/deploy tests pass; full `scripts/verify.sh` 6/6 on `a63371c` |
 | 19 | Round-4 judge-fix docs + QA polish: flagship real recovery run `run_f937de1c17e2`; replay boundary, revenue definition, bundle privacy, evidence coverage 25 top-level; static verifier counts; report inline favicon + regression test (1,042 tests) | merged `dc8b151` + `0e7a8ca`; site tests pass; `tests/test_bundle_report.py` 3 pass |
+| 20 | Round-4 blind judges + QA + lint/push: 8.10/8.10/7.35 mean 7.85; QA full 1,029 pass/12 skip, live 58 runs/56 receipts verify; lint E501 favicon fix; pushed cda285f | `panel-round-4/`, `qa-round4.md`; full `scripts/verify.sh` 6/6 on `cda285f` |
 
 ## Next targets
 
-1. **Final release checks:** commit/push merged tree, restart live service on latest code, smoke-test endpoints + replay + report/bundle, fresh-clone verify, CI check.
-2. **Round-4 blind judges:** three new reviewers (sponsor engineer, veteran judge, skeptical user) using only the public submission and official criteria; fix largest weighted gap if concrete.
+1. **Final release checks:** verify/merge model-evidence coverage fix, push, rerun full `scripts/verify.sh`, fresh-clone verify, live re-smoke, CI check.
+2. **Round-4 follow-up:** model-evidence denominator fix (25 top-level online = 23 completed + 2 escalated; exclude 9 offline + children), refresh submission counts/status, continue loop until deadline/STOP.
 3. **User-only publication:** upload `docs/demo/crosscheck-walkthrough.mp4` (2:07) to
    YouTube/Vimeo Public or Unlisted, paste URL into Devpost and `submission/SUBMISSION.md`,
    then click final Submit. Never auto-submitted.
