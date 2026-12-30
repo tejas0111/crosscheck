@@ -29,6 +29,65 @@ Captured 2026-12-30T17:49:37Z from the live instance <http://127.0.0.1:8000> by 
 | Adjudications ruled | 1 |
 | Model calls recorded | 102 |
 
+## Observed online-run duration (recorded, uncontrolled)
+
+The 23 completed questions took **69.518 s median, 255.138 s p95** through the last recorded result. These are server wall-clock observations from December 26 and 29, 2026, including retries and adjudication. Each question counts once.
+
+| Interval (seconds) | n | Min | Median | p95 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Completed, parent status only | 23 | 23.520 | 55.164 | 172.941 | 189.917 |
+| Completed, including all parts | 23 | 23.520 | 69.518 | 255.138 | 655.946 |
+| All outcomes, including all parts | 25 | 23.520 | 56.000 | 255.138 | 655.946 |
+
+The two escalations took **27.400 s** and **41.173 s** to `ESCALATED`. Percentiles use nearest rank (p95 = sorted value at 1-based position `ceil(0.95 × n)`).
+
+Subtract the parent record's `created_at` from the `run.status` event's `ts` where `payload.status` is `COMPLETED` or `ESCALATED`. Both fields are ISO 8601 UTC (`+00:00`); the first `run.created` event can lag record creation by 28.4 s. Seven parents finished before their children. For all parts, use the latest terminal status across the family or subsequent aggregate event, whichever is later. Children add elapsed time only where they extend the interval, never extra samples.
+
+The disputed AOV (`run_f937de1c17e2`) took **172.941 s**. The monthly trend (`run_9be9faf8b3f3`) reached parent completion in **36.028 s**, but `series.computed` took **655.946 s** from creation. March (`-p2`) took **83.750 s** within that span.
+
+This small retained sample had uncontrolled concurrency, network and provider delays. It measures neither browser response time nor deployed throughput; [42.1 runs/s](BENCHMARK.md) is offline only. The 23 completed families logged 176 `model.called` events (median 4 per result, up to 55), including children unlike the summary above. These record token counts but no request durations or charges, so they establish neither a per-request latency histogram nor dollar cost per result.
+
+Reproduce from the repository root (Python 3, GET only, while the listed runs remain available):
+
+```python
+import json, math, re, statistics
+from datetime import datetime
+from pathlib import Path
+from urllib.request import urlopen
+
+base = 'https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs'
+ids = set(re.findall(r'^\| `(run_\w+)`', Path('docs/MODEL_EVIDENCE.md').read_text(), re.M))
+rows = {r['id']: r for r in json.load(urlopen(base + '?limit=200'))}
+family = {k: re.sub(r'-p\d+$', '', k) for k in rows}
+events = {k: json.load(urlopen(f'{base}/{k}/events.json')) for k in rows if family[k] in ids}
+assert len(ids) == 25 and len(events) == 46
+dt = datetime.fromisoformat
+def terminal(k):
+    return next(e['ts'] for e in events[k] if e['type'] == 'run.status'
+                and e['payload']['status'] == rows[k]['status'])
+
+parent, full, escalated, calls = [], [], [], []
+for i in sorted(ids):
+    keys = [k for k in events if family[k] == i]
+    log = [e for k in keys for e in events[k]]
+    ends = [terminal(k) for k in keys] + [e['ts'] for e in log if e['type'] in
+            ('series.computed', 'ranking.computed', 'comparison.computed')]
+    start = dt(rows[i]['created_at'])
+    seconds = (max(map(dt, ends)) - start).total_seconds()
+    print(i, seconds)
+    if rows[i]['status'] == 'COMPLETED':
+        parent.append((dt(terminal(i)) - start).total_seconds())
+        full.append(seconds)
+        calls.append(sum(e['type'] == 'model.called' for e in log))
+    else:
+        escalated.append(seconds)
+for a in (parent, full, full + escalated):
+    print(len(a), min(a), statistics.median(a), sorted(a)[math.ceil(.95*len(a))-1], max(a))
+print(escalated, sum(calls), statistics.median(calls), max(calls))
+march = 'run_9be9faf8b3f3-p2'
+print((dt(terminal(march)) - dt(rows[march]['created_at'])).total_seconds())
+```
+
 ## Runs
 
 | Run | Dataset | Question | Status | Result | Model calls | Corrections | Retries | Local bundle verify |
