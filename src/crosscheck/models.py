@@ -202,6 +202,7 @@ class Receipt(BaseModel):
     definition: str = ""
     oracle_sha256: str = ""
     assurance: str = ""  # same-snapshot | independent-source
+    external_truth: bool = False  # True when receipt binds independent oracle or control total
     # The operator control total that applied when this answer was accepted. Sealed
     # with the receipt so changing the live control total later does not retroactively
     # invalidate evidence issued under the earlier total.
@@ -229,6 +230,8 @@ class Receipt(BaseModel):
             body.pop("oracle_sha256", None)
         if not self.assurance:
             body.pop("assurance", None)
+        if not self.external_truth:
+            body.pop("external_truth", None)
         if self.reconciliation_expected is None:
             body.pop("reconciliation_expected", None)
         if not self.model_derivation:

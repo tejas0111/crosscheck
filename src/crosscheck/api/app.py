@@ -1085,6 +1085,7 @@ def create_app(
                 "run_id": receipt.run_id,
                 "assurance": receipt.assurance,
                 "model_mode": receipt.model_mode,
+                "external_truth": receipt.external_truth,
                 **_verification_result(checks),
             })
         verified = sum(result["ok"] for result in results)

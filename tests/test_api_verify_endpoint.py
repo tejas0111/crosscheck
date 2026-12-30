@@ -42,7 +42,7 @@ def test_verify_without_run(client, receipts):
     body = response.json()
     assert body["ok"] is True and body["count"] == body["verified"] == 1
     result, = body["receipts"]
-    for field in ("receipt_hash", "run_id", "assurance", "model_mode"):
+    for field in ("receipt_hash", "run_id", "assurance", "model_mode", "external_truth"):
         assert result[field] == receipt[field]
     assert result["ok"] is True and result["checks"]
     assert all(check["ok"] for check in result["checks"])

@@ -9,7 +9,7 @@ from crosscheck.store import RunStore
 RELATIVE = "What was net revenue last quarter for enterprise customers?"
 RANKING = "Which customer segment had the highest net revenue in Q3?"
 PERIOD = "period: 2026-07-01..2026-09-30"
-ASSURANCE = "assurance: same-snapshot · model_mode: offline-policy"
+ASSURANCE = "assurance: same-snapshot · external_truth: False · model_mode: offline-policy"
 
 
 @pytest.fixture
@@ -22,8 +22,9 @@ def db(tmp_path, monkeypatch):
 def test_run_shows_resolved_period_and_assurance(db, capsys):
     assert cli.main(["run", RELATIVE]) == 0
     output = capsys.readouterr()
-    assert PERIOD in output.out.splitlines()
-    assert ASSURANCE in output.out.splitlines()
+    assert PERIOD in output.out
+    assert ASSURANCE in output.out
+    assert "external_truth: False" in output.out
     assert output.err.count("backend: ") == 1
     assert "backend: " not in output.out
 

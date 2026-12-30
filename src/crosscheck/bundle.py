@@ -79,6 +79,13 @@ def render_report_html(receipt: Receipt, verify_command: str) -> str:
         if receipt.oracle_sha256
         else ""
     )
+    external = (
+        "<tr><th>External truth</th><td><code>{}</code></td></tr>".format(
+            "verified" if receipt.external_truth else "same-snapshot only"
+        )
+        if receipt.external_truth is not None
+        else ""
+    )
     control = (
         "<tr><th>Control total</th>"
         f"<td class=\"num\">{receipt.reconciliation_expected:,.2f}</td></tr>"
@@ -137,7 +144,7 @@ footer {{ margin-top:34px; color:var(--muted); font-size:13px; }}
 <tr><th>Filters</th><td><code>{_e(filters)}</code></td></tr>
 <tr><th>Model mode</th><td><code>{_e(receipt.model_mode or 'offline-policy')}</code></td></tr>
 <tr><th>Assurance</th><td><code>{_e(receipt.assurance or 'same-snapshot')}</code></td></tr>
-{oracle}{control}
+{oracle}{external}{control}
 <tr><th>Receipt SHA-256</th><td><code>{_e(receipt.receipt_hash)}</code></td></tr>
 <tr><th>Signature</th><td>{_e(signature)}</td></tr>
 <tr><th>Definition</th><td><code>{_e(receipt.definition or '—')}</code></td></tr>

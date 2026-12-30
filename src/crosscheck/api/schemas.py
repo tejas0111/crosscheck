@@ -96,6 +96,7 @@ class RunDetailOut(BaseModel):
     series: dict[str, Any] | None = None
     assurance: str = ""
     model_mode: str = ""
+    external_truth: bool = False
 
 
 class CheckOut(BaseModel):
@@ -136,6 +137,7 @@ class VerifyReceiptOut(VerifyOut):
     run_id: str
     assurance: str
     model_mode: str
+    external_truth: bool
 
 
 class VerifyBatchOut(BaseModel):

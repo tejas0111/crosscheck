@@ -1440,6 +1440,7 @@ class Orchestrator:
                 if (self.oracle_dataset or self.oracle_db)
                 else "same-snapshot"
             ),
+            external_truth=bool(self.oracle_dataset or self.oracle_db),
             reconciliation_expected=(
                 float(applied_control["expected"]) if applied_control is not None else None
             ),

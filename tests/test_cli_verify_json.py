@@ -35,7 +35,7 @@ def test_verify_json_single(run, capsys):
     assert "RECEIPT VERIFIED" not in stdout
     result = json.loads(stdout)
     assert result["ok"] is True
-    for key in ("receipt_hash", "run_id", "assurance", "model_mode"):
+    for key in ("receipt_hash", "run_id", "assurance", "model_mode", "external_truth"):
         assert result[key] == receipt[key]
     assert isinstance(result["checks"], list) and result["checks"]
     for check in result["checks"]:

@@ -6,6 +6,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 ## [Unreleased]
 
 ### Added
+- **`external_truth` field on receipts**: every receipt now carries
+  `external_truth: false` (same-snapshot, internal consistency only) or
+  `external_truth: true` (independent oracle or control total sealed), providing a
+  machine-readable guarantee level alongside the human-readable `assurance` field.
+  Visible in receipt JSON, API /verify output, CLI, bundles, console, and reports.
+  Old receipts without the field default to `false` for backward compatibility.
+- **One-command external-oracle demo**: `python scripts/oracle_demo.py` stages the
+  clearly labelled synthetic oracle fixture, runs with `require_oracle=True`, prints
+  `assurance: independent-source`, the sealed oracle hash and `RECEIPT VERIFIED`;
+  covered by `tests/test_oracle_demo.py` and documented in README, JUDGE_PACK and
+  SCENARIOS scene 4. Production points `CROSSCHECK_ORACLE_DATASET` /
+  `CROSSCHECK_ORACLE_PG_DSN` / runtime `/api/oracle` at its own independent extract.
+- **SDK report/bundle helpers**: `Client.report(run_id)` returns the HTML audit report
+  and `Client.bundle(run_id)` returns the verification-bundle zip bytes, tested against
+  a real uvicorn server. (`tests/test_client.py`, `docs/sdk.md`)
+- **Audit report endpoint + console link**: `GET /api/runs/{id}/report` serves the same
+  escaped audit report as HTML (with `Cache-Control: no-store`), `crosscheck report
+  <run_id> --out report.html` renders it from the CLI, and the console shows an
+  **Audit report** link as soon as a receipt is issued.
+  (`tests/test_metric_contracts_api.py`, `tests/test_cli_report.py`)
+- **Self-contained audit report in bundles**: `GET /api/runs/{id}/bundle` now includes
+  an escaped, print-friendly `report.html` summarizing the verified answer, sealed
+  hashes, accepted/rejected methods, adjudicator ruling and the exact verify command,
+  alongside `receipt.json`, the CSV snapshot, contract/oracle folder and `README.txt`.
+  (`tests/test_bundle_report.py`)
+- **Automatic receipt verification in the console**: when `receipt.issued` arrives,
+  the console immediately calls `POST /api/runs/{id}/verify` and renders every
 
 - **One-command external-oracle demo**: `python scripts/oracle_demo.py` stages the
   clearly labelled synthetic oracle fixture, runs with `require_oracle=True`, prints

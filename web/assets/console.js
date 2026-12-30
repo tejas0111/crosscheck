@@ -477,15 +477,16 @@ function issueReceipt(ev) {
   state.receiptHash = ev.payload.receipt_hash;
   $("#r-hash").textContent = `${ev.payload.receipt_hash.slice(0, 16)}...`;
   $("#r-state").textContent = "issued";
-  const assurance =
-    ev.payload.assurance === "same-snapshot"
+  const external = ev.payload.external_truth
+    ? "independent oracle confirmed"
+    : ev.payload.assurance === "same-snapshot"
       ? "same-snapshot · no independent oracle"
       : ev.payload.assurance;
   $("#r-seal").replaceChildren(
     el("span", { class: "stamp verdict thump", text: "Verified" }),
     el("span", {
       class: "mono small muted",
-      text: [assurance, ev.payload.model_mode].filter(Boolean).join(" · ") || "sealed",
+      text: [external, ev.payload.model_mode].filter(Boolean).join(" · ") || "sealed",
     }),
   );
   $("#verify").disabled = false;
