@@ -243,6 +243,11 @@ parser also handles grouped values (segment, region, status), rankings, period a
 entity comparisons, and monthly series; questions outside the verifiable grammar are
 refused with an explanation rather than answered as a different number.
 
+For multiple metrics, put the shared scope after the list: “What was net revenue
+and average order value for enterprise customers in Q3?” Ask separate questions
+for different populations, order statuses or periods. If the planner detects mixed
+or ambiguous scopes, it escalates before publishing any part or issuing a receipt.
+
 ## Metric contracts and custom schemas
 
 Declare a metric pair in JSON (SQL template + independent row walk), either with

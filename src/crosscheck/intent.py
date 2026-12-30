@@ -675,6 +675,67 @@ def parse_filters(
     return out
 
 
+def shared_metric_filters(
+    question: str, named: list[str], default_year: int | None, reference_date: str | None,
+) -> dict[str, str]:
+    """Only share an outer scope or filters repeated for every metric."""
+    filters = parse_filters(question, default_year, reference_date)
+    q = question.lower()
+    clarification = (
+        "I cannot verify that these metrics share one scope. Ask separately or list "
+        "the metrics together, followed by one population, order status and period."
+    )
+    patterns = {name: METRIC_PATTERNS[name] for name in named if name in METRIC_PATTERNS}
+    for definition in custom_metrics():
+        if definition.name in named:
+            patterns[definition.name] = "|".join(
+                rf"\b{re.escape(keyword)}" for keyword in definition.keywords
+            )
+    mentions = sorted(
+        match.span() for pattern in patterns.values() for match in re.finditer(pattern, q)
+    )
+    prefix = q[:mentions[0][0]]
+    suffix = q[mentions[-1][1]:]
+    # A year on one metric and a quarter on another can collapse to a single
+    # quarter when parsed together. Check the outer phrases independently too.
+    before = parse_filters(prefix, default_year, reference_date)
+    after = parse_filters(suffix, default_year, reference_date)
+    if not before.items() <= filters.items() or not after.items() <= filters.items():
+        raise UnsupportedQuestion(clarification)
+
+    # A suffix after a metric list ("revenue and AOV in Q3") is shared.
+    # A filter *inside* the list must be independently present in each clause.
+    interior = q[mentions[0][1]:mentions[-1][0]]
+    local = parse_filters(interior, default_year, reference_date)
+    # A leading modifier ("enterprise revenue") beside a different trailing
+    # filter could qualify only the first metric. An introductory clause such
+    # as "For enterprise customers, what was ..." scopes the entire list.
+    if before and after and "," not in prefix:
+        local.update(before)
+    # 'All customers' leaves no filter entry. Require narrower populations to
+    # be repeated, but still allow a shared trailing period. 'All time' also
+    # conflicts with a period on a different metric.
+    unrestricted = r"\b(?:all|any|every)\b"
+    if re.search(unrestricted, prefix + " " + interior) or (
+        before and re.search(unrestricted, suffix)
+    ):
+        local.update({k: v for k, v in filters.items() if k not in {"start", "end"}})
+    if "start" in filters and re.search(
+        rf"{unrestricted}\s+(?:time|years?|quarters?|months?|dates?|periods?)\b", q
+    ):
+        raise UnsupportedQuestion(clarification)
+    if local:
+        clauses = re.split(r"\band\b|[,;&]", q)
+        parts = [part for part in clauses if named_metrics(part, tuple(named))]
+        if len(parts) != len(named):
+            raise UnsupportedQuestion(clarification)
+        for part in parts:
+            scope = parse_filters(part, default_year, reference_date)
+            if not local.items() <= scope.items() or not scope.items() <= filters.items():
+                raise UnsupportedQuestion(clarification)
+    return filters
+
+
 def parse_intent(
     question: str,
     metrics: tuple[str, ...] = WAREHOUSE_PACK.metrics,

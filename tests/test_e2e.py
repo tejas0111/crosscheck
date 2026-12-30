@@ -862,6 +862,52 @@ def test_the_offline_planner_splits_a_compound_question():
     assert all(sq.filters.get("start") == "2026-07-01" for sq in plan.sub_questions)
 
 
+@pytest.mark.parametrize("request_text", [
+    "net revenue for all customers and average order value for enterprise customers in Q3",
+    "net revenue for enterprise customers and average order value for all customers in Q3",
+    "net revenue for all orders and order count for completed orders in Q3",
+    "net revenue for completed orders and order count for refunded orders in Q3",
+    "net revenue in Q2 and average order value in Q3",
+    "net revenue in 2026 and average order value in Q3 2026",
+    "2026 net revenue and average order value in Q3 2026",
+    "net revenue for all time and average order value in Q3",
+    "enterprise net revenue and average order value for all customers in Q3",
+    "enterprise net revenue and average order value for completed orders in Q3",
+    "net revenue for all regions and order count for EMEA in Q3",
+    "net revenue for enterprise customers and order count for completed orders in Q3",
+    "net revenue and enterprise average order value in Q3",
+])
+def test_mixed_compound_scope_refused_before_publication(request_text):
+    events = EventStore()
+    outcome, = Orchestrator(Settings(), events, RunStore()).start_all(
+        f"What was {request_text}?", demo_dataset(), pace_ms=0,
+    )
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None and outcome.receipt is None
+    log = events.read(outcome.run_id)
+    assert not any(event.type == "receipt.issued" for event in log)
+    escalation, = [event for event in log if event.type == "run.escalated"]
+    assert escalation.payload["attempts"] == 0
+    assert escalation.payload["reason"]
+
+
+@pytest.mark.parametrize(("request_text", "expected"), [
+    ("net revenue for enterprise customers and average order value for enterprise customers in Q3",
+     [97653.58, 1775.52]),
+    ("net revenue and average order value for all enterprise customers in Q3", [97653.58, 1775.52]),
+    ("net revenue for all customers and average order value for all customers in Q3",
+     [293481.35, 1736.58]),
+])
+def test_shared_compound_scope_reverifies(request_text, expected):
+    dataset = demo_dataset()
+    outcomes = Orchestrator(Settings(), EventStore(), RunStore()).start_all(
+        f"What was {request_text}?", dataset, pace_ms=0,
+    )
+    assert [o.answer.value for o in outcomes] == pytest.approx(expected)
+    for outcome in outcomes:
+        assert all(check.ok for check in verify_receipt(outcome.receipt, dataset))
+
+
 def test_a_compound_question_answers_both_parts():
     events, runs = EventStore(), RunStore()
     outcomes = Orchestrator(Settings(), events, runs).start_all(

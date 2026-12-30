@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ## [Unreleased]
 
+### Compound question scope
+
+- Refuse mixed or ambiguous metric scopes before execution. Previously, asking for
+  revenue for all customers and AOV for enterprise customers could apply the
+  enterprise filter to both metrics and issue two verified receipts. Use one
+  shared scope after the metric list or ask separately for each scope.
+
 ### Workspace namespacing (one workspace per API process)
 
 - Add `CROSSCHECK_WORKSPACE` (environment), `Settings(workspace=...)` and CLI

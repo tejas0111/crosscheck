@@ -16,6 +16,7 @@ from ..intent import (
     normalize_question,
     parse_filters,
     parse_intent,
+    shared_metric_filters,
 )
 from ..llm.base import ModelError
 from ..llm.prompts import planner_system, planner_user
@@ -420,7 +421,7 @@ class Planner(Agent):
             # A compound question becomes one verified part per metric, never just
             # the first match that the parser happens to check.
             check_supported(question, pack.metrics, allow_relative=allow_relative)
-            filters = parse_filters(question, default_year, reference_date)
+            filters = shared_metric_filters(question, named, default_year, reference_date)
             _check_point_in_time(filters, pack.name)
             return Plan(
                 sub_questions=[
