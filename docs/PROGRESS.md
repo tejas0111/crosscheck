@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,088 collected**; full `scripts/verify.sh` **6/6 PASS** on `51fcfaa`; semantics fix `33ff3c7` merged (worker full suite 1,076 passed / 12 skipped) |
+| Test suite | **1,137 collected**; full `scripts/verify.sh` **6/6 PASS** on `51fcfaa`; round-7 semantics fix merged `d1720f2` (worker full suite before latest additions ~1,076 passed/12 skipped); final verify pending |
 | CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -18,7 +18,25 @@ Working log of the submission cycles. Event source links and assumptions:
 | Security/secrets | 320 tracked files scanned: no real credentials; third-party notices + font OFL files added (`334ccb0`) |
 | Fresh clone | Previous public baseline verified; final fresh-clone run pending after last push |
 
-## Blind judge panel (round 6, latest)
+## Blind judge panel (round 7, latest)
+
+| Judge | Architecture 35% | Innovation 25% | Utility/Scale 25% | Demo 15% | Weighted | Rank view |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Sponsor engineer | 8 | 9 | 6 | 8 | **7.75** | finalist contender |
+| Veteran judge | 9 | 8 | 6 | 8 | **7.85** | architecture shortlist |
+| Skeptical user | 9 | 8 | 6 | 7 | **7.70** | strong architecture, pilot for analyst review |
+| **Mean** | **8.67** | **8.33** | **6.00** | **7.67** | **7.77** | |
+
+Round-6 mean 7.72; round-5 7.48. Round-7 found: Arabic-Indic/Devanagari digits
+`٢٠٢٥`/`२०२५` silently verified as 2026; punctuation cohort `customers (with …)`/
+`customers—with …` verified 63 instead of escalating; `average customer revenue…`
+verified total $97,653.58 instead of $2,271.01/customer or clarification. All fixed
+in `d1720f2` (independent reproduction confirms escalation/no receipts for bad cases,
+Q3 total/AOV/Q3 2026/refunded controls verify). Remaining: metric-definition approval
+and independent-ledger distinction, more online adjudications, online latency/cost
+still limitations. Reports: `panel-round-7/`.
+
+## Blind judge panel (round 6, prior)
 
 | Judge | Architecture 35% | Innovation 25% | Utility/Scale 25% | Demo 15% | Weighted | Rank view |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -118,12 +136,13 @@ synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
 | 21 | Model-evidence coverage fix: derive mode independently of receipt; include 25 top-level online runs (23 completed + 2 escalated with 4 model.called each, no receipt), exclude 9 offline-policy + 24 children; 23/23 receipts re-verified; 8 focused tests; 1,047 collected | `scripts/model_evidence.py`, `tests/test_model_evidence.py`, `docs/MODEL_EVIDENCE.md`; merged `0c20ffc`; live script check confirmed summary 25/23/2/23 |
 | 22 | Round-5 adversarial fixes: mixed-scope compound guardrail (intent `shared_metric_filters`; 16 tests; mixed scope ESCALATED 0 receipt; shared scope reverified) `21945c4`; flagship corrected to genuine March model SQL join error and AOV extraction error labelled `a969076`; 1,063 tests collected; full verify 6/6 `e10e6c4` | `src/crosscheck/intent.py`, `agents/planner.py`, `tests/test_e2e.py`, web/docs copy; targeted scope/site tests pass |
 | 23 | Observed online latency evidence added: 23 completed median 69.518s / p95 255.138s incl multipart; all 25 median 56.000s; AOV 172.941s; March child 83.750s; full trend 655.946s; caveats vs offline 42.1 runs/s | `docs/MODEL_EVIDENCE.md`, `docs/BENCHMARK.md`; commit `cc54246`; 41 doc/model tests pass |
-| 24 | Question-semantics guardrails: customer-cohort refusal, NFKC Unicode normalization, one-sided date bounds; sponsor counterexamples fixed; 16 semantics/CLI tests; full suite 1,076 passed/12 skipped; 1,088 collected; final full verify 6/6 `51fcfaa`; pushed; live restarted PID 3643114 live_qa 0 failures | `src/crosscheck/intent.py`, `cli.py`, tests; merged `33ff3c7`; independent repro: cohort ESCALATED, fullwidth Q3 ２０２５ ESCALATED, from 2026-03-12 -> 516 verified |
+| 24 | Question-semantics guardrails: customer-cohort refusal, NFKC Unicode normalization, one-sided date bounds; sponsor counterexamples fixed; 16 semantics/CLI tests; full suite 1,076 passed/12 skipped; final full verify 6/6 `51fcfaa`; pushed; live restarted PID 3643114 live_qa 0 failures | `src/crosscheck/intent.py`, `cli.py`, tests; merged `33ff3c7` |
+| 25 | Round-7 Unicode/cohort/average guardrails: normalize all Nd decimal digits; punctuation-robust cohort guard (1,031 separator variants tested); fail-closed aggregation/denominator guard; independent repro confirms 6 bad cases ESCALATE and 4 controls verify; 1,137 collected | `src/crosscheck/intent.py`, `tests/test_e2e.py`, docs; merged `d1720f2`; full verify/push/live restart pending |
 
 ## Next targets
 
-1. **Final release checks:** refresh submission files to 1,088 tests/semantics behavior; check CI/Pages; final live QA.
-2. **Round-6 follow-up:** continue adversarial testing / optional round-7 judges and low-risk fixes until deadline/STOP.
+1. **Final release checks:** commit/push `d1720f2` + counts/ledger, run full `scripts/verify.sh`, restart live, final QA, CI/Pages.
+2. **Round-7 follow-up:** refresh submission files to 1,137 tests + guardrails; continue adversarial testing/optional round-8 judges until deadline/STOP.
 3. **User-only publication:** upload `docs/demo/crosscheck-walkthrough.mp4` (2:07) to
    YouTube/Vimeo Public or Unlisted, paste URL into Devpost and `submission/SUBMISSION.md`,
    then click final Submit. Never auto-submitted.
