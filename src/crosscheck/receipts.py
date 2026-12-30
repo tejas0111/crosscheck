@@ -14,7 +14,7 @@ from .dataset import Dataset
 from .intent import dataset_reference_date, dataset_years, parse_intent
 from .metrics import BUILTIN_LABELS, custom_metric
 from .models import Receipt, canonical_json, sha256_text
-from .protocol import within_tolerance
+from .tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 from .tools.recompute import recompute_metric
 from .tools.sql import SQLSandbox, has_constant_case_branch
 
@@ -66,12 +66,17 @@ def _verify_steps(
     metric: str | None = None,
     filters: dict[str, str] | None = None,
     sql_sandbox: Any | None = None,
+    tolerance: TolerancePolicy | None = None,
 ) -> list[Check]:
     checks: list[Check] = []
     owned = sql_sandbox is None
     sandbox = sql_sandbox if sql_sandbox is not None else SQLSandbox(dataset)
     try:
-        checks.extend(_verify_with(steps, dataset, sandbox, label, metric, filters))
+        checks.extend(
+            _verify_with(
+                steps, dataset, sandbox, label, metric, filters, tolerance=tolerance
+            )
+        )
     finally:
         if owned:
             sandbox.close()
@@ -85,7 +90,9 @@ def _verify_with(
     label: str,
     metric: str | None = None,
     filters: dict[str, str] | None = None,
+    tolerance: TolerancePolicy | None = None,
 ) -> list[Check]:
+    policy = tolerance or DEFAULT_TOLERANCE
     checks: list[Check] = []
     for index, step in enumerate(steps):
         name = f"{label}[{index}]"
@@ -140,7 +147,9 @@ def _verify_with(
                 kwargs: dict[str, Any] = {}
                 if hasattr(sandbox, "recompute_value"):
                     kwargs["recompute_spec"] = (metric, want)
-                derives = sandbox.derives_value(sql_text, value, expected, **kwargs)
+                derives = sandbox.derives_value(
+                    sql_text, value, expected, tolerance=policy, **kwargs
+                )
                 checks.append(
                     Check(
                         f"{name}.sql.derives-value",
@@ -181,7 +190,7 @@ def _verify_with(
         checks.append(
             Check(
                 f"{name}.{step.method}.value",
-                within_tolerance(value, step.value),
+                policy.within(value, step.value),
                 f"expected {step.value:,.2f}, got {value:,.2f}",
             )
         )
@@ -200,6 +209,7 @@ def verify_receipt(
     oracle_db: Any | None = None,
     require_oracle: bool = False,
     require_signature: bool = False,
+    tolerance: TolerancePolicy | None = None,
 ) -> list[Check]:
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
@@ -209,6 +219,152 @@ def verify_receipt(
             f"expected {receipt.dataset_sha256[:16]}..., got {dataset.sha256()[:16]}...",
         ),
     ]
+    # Resolve the agreement policy before any numeric check. A receipt's sealed
+    # tolerance is evidence, not authority: legacy/default receipts always verify
+    # under the default rule, while a custom tolerance must be independently trusted
+    # (explicit verifier policy, valid signature, or matching run.created provenance).
+    sealed_policy: TolerancePolicy | None
+    sealed_error = ""
+    if receipt.tolerance:
+        try:
+            sealed_policy = TolerancePolicy.from_dict(receipt.tolerance)
+        except ValueError as exc:
+            sealed_policy = None
+            sealed_error = str(exc)
+    else:
+        sealed_policy = DEFAULT_TOLERANCE
+
+    log: list[Any] = []
+    chain_ok: bool | None = None
+    created = None
+    if events is not None:
+        log = events.read(receipt.run_id)
+        chain_ok = bool(events.verify_chain(receipt.run_id))
+        created = next((event for event in log if event.type == "run.created"), None)
+
+    provenance_ok = True
+    provenance_detail = ""
+    provenance_authenticates = False
+    if events is not None:
+        payload = created.payload if created is not None else {}
+        recorded_present = isinstance(payload, dict) and "tolerance" in payload
+        if not recorded_present:
+            provenance_ok = sealed_policy is not None and sealed_policy == DEFAULT_TOLERANCE
+            sealed_label = sealed_policy.describe() if sealed_policy is not None else "invalid"
+            provenance_detail = (
+                "legacy run.created has no tolerance; receipt uses default tolerance "
+                f"{DEFAULT_TOLERANCE.describe()}"
+                if provenance_ok
+                else "run.created has no tolerance; only legacy default-tolerance "
+                f"receipts are accepted (receipt seals {sealed_label})"
+            )
+        else:
+            recorded_raw = payload.get("tolerance")
+            if not isinstance(recorded_raw, dict):
+                provenance_ok = False
+                provenance_detail = (
+                    "run.created tolerance must be an object, got "
+                    f"{type(recorded_raw).__name__}"
+                )
+            else:
+                try:
+                    recorded_policy = TolerancePolicy.from_dict(recorded_raw)
+                except ValueError as exc:
+                    provenance_ok = False
+                    provenance_detail = f"run.created carries invalid tolerance: {exc}"
+                else:
+                    provenance_ok = (
+                        sealed_policy is not None and sealed_policy == recorded_policy
+                    )
+                    sealed_label = (
+                        sealed_policy.describe() if sealed_policy is not None else "invalid"
+                    )
+                    if provenance_ok:
+                        provenance_detail = (
+                            "receipt tolerance matches run.created "
+                            f"({recorded_policy.describe()})"
+                        )
+                        provenance_authenticates = bool(chain_ok)
+                    else:
+                        provenance_detail = (
+                            f"receipt tolerance {sealed_label} does not match "
+                            f"run.created ({recorded_policy.describe()})"
+                        )
+
+    signature_valid = bool(
+        receipt.signature and key and receipt.verify_signature(key)
+    )
+    if sealed_policy is None:
+        policy = DEFAULT_TOLERANCE
+        checks.append(
+            Check(
+                "tolerance.policy",
+                False,
+                f"invalid sealed tolerance ({sealed_error}); using strict default "
+                f"{policy.describe()}",
+            )
+        )
+    elif sealed_policy == DEFAULT_TOLERANCE:
+        # Legacy receipts (no tolerance field) and receipts explicitly sealing the
+        # default rule remain verifiable under the default rule even when the
+        # verifier's environment later changes.
+        policy = DEFAULT_TOLERANCE
+        if tolerance is not None and tolerance != DEFAULT_TOLERANCE:
+            checks.append(
+                Check(
+                    "tolerance.policy",
+                    True,
+                    f"legacy/default receipt verified under {policy.describe()}; configured "
+                    f"verifier policy {tolerance.describe()} is not applied",
+                )
+            )
+        elif receipt.tolerance:
+            checks.append(
+                Check(
+                    "tolerance.policy",
+                    True,
+                    f"receipt seals default tolerance {policy.describe()}",
+                )
+            )
+    elif tolerance is not None:
+        policy = tolerance
+        match = sealed_policy == tolerance
+        checks.append(
+            Check(
+                "tolerance.policy",
+                match,
+                (
+                    f"verification uses explicitly supplied tolerance {policy.describe()}"
+                    if match
+                    else f"verifier policy {policy.describe()} does not match receipt "
+                    f"{sealed_policy.describe()}"
+                ),
+            )
+        )
+    elif signature_valid or provenance_authenticates:
+        policy = sealed_policy
+        how = "valid signature" if signature_valid else "run.created provenance"
+        checks.append(
+            Check(
+                "tolerance.policy",
+                True,
+                f"receipt seals authenticated tolerance {policy.describe()} ({how})",
+            )
+        )
+    else:
+        policy = DEFAULT_TOLERANCE
+        checks.append(
+            Check(
+                "tolerance.policy",
+                False,
+                f"receipt seals custom tolerance {sealed_policy.describe()} but no "
+                "explicit verifier tolerance was supplied and the receipt is not "
+                "authenticated by a valid signature or run.created provenance; using "
+                f"strict default {policy.describe()}",
+            )
+        )
+    if events is not None:
+        checks.append(Check("tolerance.provenance", provenance_ok, provenance_detail))
     # Attempts, rejected evidence and rulings move together. Without this a forger could
     # keep attempts=2 but strip the rejected attempt and re-seal, turning a proof of
     # correction into a clean-looking first-pass receipt.
@@ -290,7 +446,13 @@ def verify_receipt(
         return checks
     # The rejected attempt is re-executed too: the receipt proves the correction.
     checks.extend(
-        _verify_steps(receipt.rejected_steps, dataset, "rejected", sql_sandbox=sql_sandbox)
+        _verify_steps(
+            receipt.rejected_steps,
+            dataset,
+            "rejected",
+            sql_sandbox=sql_sandbox,
+            tolerance=policy,
+        )
     )
     checks.extend(
         _verify_steps(
@@ -300,6 +462,7 @@ def verify_receipt(
             metric=receipt.metric,
             filters=receipt.filters,
             sql_sandbox=sql_sandbox,
+            tolerance=policy,
         )
     )
 
@@ -344,19 +507,16 @@ def verify_receipt(
             question_detail = f"question cannot bind to {receipt.metric}: {exc}"
         checks.append(Check("question.binds-metric", question_ok, question_detail))
     if events is not None:
-        chain_ok = bool(events.verify_chain(receipt.run_id))
         checks.append(
             Check(
                 "events.chain-valid",
-                chain_ok,
+                bool(chain_ok),
                 "the hash chain of every event in this run verifies"
                 if chain_ok
                 else "the event hash chain is broken",
             )
         )
     if events is not None and receipt.model_mode:
-        log = events.read(receipt.run_id)
-        created = next((event for event in log if event.type == "run.created"), None)
         intended = (created.payload.get("model") if created else None) or "offline-policy"
         if intended == "offline-policy":
             expected_mode = "offline-policy"
@@ -396,7 +556,7 @@ def verify_receipt(
         checks.append(
             Check(
                 "reconciliation.external",
-                within_tolerance(receipt.answer.value, certified),
+                policy.within(receipt.answer.value, certified),
                 f"sealed labelled control total {certified:,.2f} vs receipt "
                 f"{receipt.answer.value:,.2f}",
             )
@@ -423,7 +583,7 @@ def verify_receipt(
                 checks.append(
                     Check(
                         "oracle.source-agrees",
-                        within_tolerance(receipt.answer.value, oracle_value),
+                        policy.within(receipt.answer.value, oracle_value),
                         f"independent oracle {oracle_value:,.2f} vs receipt "
                         f"{receipt.answer.value:,.2f}",
                     )
@@ -460,7 +620,11 @@ def verify_receipt(
             md_kwargs["recompute_spec"] = (receipt.metric, want)
         try:
             md_ok = md_sandbox.derives_value(
-                md_sql, receipt.answer.value, expected_md, **md_kwargs
+                md_sql,
+                receipt.answer.value,
+                expected_md,
+                tolerance=policy,
+                **md_kwargs,
             )
         except Exception:  # noqa: BLE001 - report, never crash the verifier
             md_ok = False
@@ -481,7 +645,7 @@ def verify_receipt(
     checks.append(
         Check(
             "agreement",
-            len(values) >= 2 and within_tolerance(max(values), min(values)),
+            len(values) >= 2 and policy.within(max(values), min(values)),
             f"accepted values span {max(values) - min(values):,.2f}"
             if values
             else "no accepted steps",
@@ -490,7 +654,7 @@ def verify_receipt(
     disagreements = [
         step
         for step in receipt.rejected_steps
-        if not within_tolerance(step.value, receipt.answer.value)
+        if not policy.within(step.value, receipt.answer.value)
     ]
     if receipt.rejected_steps:
         checks.append(
@@ -515,7 +679,7 @@ def verify_receipt(
         checks.append(
             Check(
                 "answer",
-                within_tolerance(receipt.answer.value, receipt.steps[-1].value),
+                policy.within(receipt.answer.value, receipt.steps[-1].value),
                 f"answer {receipt.answer.value:,.2f} vs evidence {receipt.steps[-1].value:,.2f}",
             )
         )

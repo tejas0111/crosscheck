@@ -15,8 +15,9 @@ Format::
       ]
     }
 
-A matching entry must agree with the accepted answer within protocol tolerance;
-otherwise the run escalates without a receipt and receipt verification fails.
+A matching entry must agree with the accepted answer within the configured tolerance
+policy (default: 0.01 absolute); otherwise the run escalates without a receipt and
+receipt verification fails.
 """
 
 from __future__ import annotations

@@ -31,6 +31,7 @@ class HealthOut(BaseModel):
     oracle_configured: bool = False
     assurance_policy: str = "optional"
     declared_metrics: int = 0
+    tolerance: dict[str, float] = Field(default_factory=dict)
 
 
 class DatasetOut(BaseModel):

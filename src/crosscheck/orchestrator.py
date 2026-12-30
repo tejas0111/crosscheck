@@ -43,7 +43,6 @@ from .models import (
 )
 from .protocol import (
     METHOD_BY_ARTIFACT_KIND,
-    TOLERANCE,
     ProtocolViolation,
     RunFacts,
     artifact_kind,
@@ -51,6 +50,7 @@ from .protocol import (
 )
 from .receipts import FILTER_KEYS, sql_artifact_content
 from .store import RunStore, substantive_events
+from .tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 from .tools.recompute import recompute_metric
 from .tools.registry import Toolbox
 from .tools.sql import SQLResult, SQLSandbox
@@ -89,6 +89,7 @@ class _Ctx:
     part: str = ""
     reconciliation_reason: str = ""
     oracle_reason: str = ""
+    tolerance: TolerancePolicy = field(default_factory=lambda: DEFAULT_TOLERANCE)
 
 
 @dataclass
@@ -175,7 +176,12 @@ class Orchestrator:
                 row_limit=run_settings.sql_row_limit,
                 time_limit_s=run_settings.sql_time_limit_s,
             )
-        toolbox = Toolbox(dataset=ctx.dataset, sql=sql_backend, budget=budget)
+        toolbox = Toolbox(
+            dataset=ctx.dataset,
+            sql=sql_backend,
+            budget=budget,
+            tolerance=ctx.tolerance,
+        )
 
         def audit(payload: dict[str, Any]) -> None:
             event = "model.fallback" if payload.get("event") == "fallback" else "model.called"
@@ -188,6 +194,7 @@ class Orchestrator:
                 toolbox,
                 audit,
                 fallback=self.settings.model_fallback == "policy",
+                tolerance=ctx.tolerance,
             )
 
         return _Deps(
@@ -207,6 +214,7 @@ class Orchestrator:
                 self.settings.model_name if self.settings.online_model else "offline-policy"
             ),
             "max_retries": self.settings.max_retries,
+            "tolerance": self.settings.tolerance_policy().to_dict(),
         }
 
     # -- recording -------------------------------------------------------------
@@ -277,6 +285,7 @@ class Orchestrator:
         run_id: str | None,
         part: str = "",
         actor: str | None = None,
+        tolerance: TolerancePolicy | None = None,
     ) -> _Ctx:
         self._refresh_runtime_oracle()
         question = normalize_question(question)
@@ -292,6 +301,7 @@ class Orchestrator:
             dataset=dataset,
             pace_ms=self.settings.pace_ms if pace_ms is None else pace_ms,
             part=part,
+            tolerance=tolerance or self.settings.tolerance_policy(),
         )
         if self.runs.get_run(ctx.run_id) is None:
             self.runs.create_run(ctx.run_id, question, dataset.name, self.config_for(dataset))
@@ -316,6 +326,7 @@ class Orchestrator:
                 "dataset": dataset.name,
                 "dataset_sha256": dataset.sha256(),
                 "model": "online" if self.settings.online_model else "offline-policy",
+                "tolerance": ctx.tolerance.to_dict(),
             },
         )
         return ctx
@@ -384,10 +395,15 @@ class Orchestrator:
         run_id: str | None = None,
         _remaining: list[SubQuestion] | None = None,
         actor: str | None = None,
+        _tolerance: TolerancePolicy | None = None,
     ) -> RunOutcome:
-        ctx = self._new_run(question, dataset, pace_ms, run_id, actor=actor)
+        ctx = self._new_run(
+            question, dataset, pace_ms, run_id, actor=actor, tolerance=_tolerance
+        )
         deps = self._open(ctx)
-        facts = RunFacts(max_retries=self.settings.max_retries)
+        facts = RunFacts(
+            max_retries=self.settings.max_retries, tolerance=ctx.tolerance
+        )
 
         def body() -> RunOutcome:
             self._transition(ctx, facts, RunStatus.PLANNING)
@@ -425,7 +441,9 @@ class Orchestrator:
         """Run one already-planned part of a larger question as its own verified run."""
         ctx = self._new_run(sub_question.question, dataset, pace_ms, run_id, part=part, actor=actor)
         deps = self._open(ctx)
-        facts = RunFacts(max_retries=self.settings.max_retries)
+        facts = RunFacts(
+            max_retries=self.settings.max_retries, tolerance=ctx.tolerance
+        )
 
         def body() -> RunOutcome:
             self._transition(ctx, facts, RunStatus.PLANNING)
@@ -649,7 +667,9 @@ class Orchestrator:
         if not self.events.verify_chain(run_id):
             self.runs.set_status(run_id, RunStatus.FAILED)
             return RunOutcome(run_id=run_id, status=RunStatus.FAILED)
-        facts = RunFacts.from_events(events, max_retries=self.settings.max_retries)
+        facts = RunFacts.from_events(
+            events, max_retries=self.settings.max_retries, tolerance=DEFAULT_TOLERANCE
+        )
         status = facts.history[-1] if facts.history else RunStatus.CREATED
         if status in {RunStatus.COMPLETED, RunStatus.ESCALATED, RunStatus.FAILED}:
             # A finished run has nothing to redo, but the caller still wants the result.
@@ -662,10 +682,36 @@ class Orchestrator:
 
         question = run["question"]
         dataset = self._dataset_for_run(run)
+        try:
+            resume_tolerance = self._recorded_tolerance(run)
+        except ValueError as exc:
+            ctx = _Ctx(
+                run_id=run_id,
+                question=question,
+                dataset=dataset,
+                pace_ms=self.settings.pace_ms,
+            )
+            self._emit(ctx, "run.failed", "system", {"error": str(exc)})
+            self.runs.set_status(run_id, RunStatus.FAILED)
+            return RunOutcome(run_id=run_id, status=RunStatus.FAILED)
         if not events:
             # The API persisted the record but the worker never began planning.
-            return self.start(question, dataset, run_id=run_id, actor=actor)
-        ctx = _Ctx(run_id=run_id, question=question, dataset=dataset, pace_ms=self.settings.pace_ms)
+            # Resume under the persisted policy, not whatever the current env says.
+            return self.start(
+                question,
+                dataset,
+                run_id=run_id,
+                actor=actor,
+                _tolerance=resume_tolerance,
+            )
+        facts.tolerance = resume_tolerance
+        ctx = _Ctx(
+            run_id=run_id,
+            question=question,
+            dataset=dataset,
+            pace_ms=self.settings.pace_ms,
+            tolerance=resume_tolerance,
+        )
         created = next((event for event in events if event.type == "run.created"), None)
         expected_sha = str((created.payload or {}).get("dataset_sha256", "")) if created else ""
         if expected_sha and dataset.sha256() != expected_sha:
@@ -700,6 +746,23 @@ class Orchestrator:
             self._emit(ctx, "run.failed", "system", {"error": f"{type(exc).__name__}: {exc}"})
             self.runs.set_status(run_id, RunStatus.FAILED)
             raise
+
+    @staticmethod
+    def _recorded_tolerance(run: dict[str, Any]) -> TolerancePolicy:
+        """The tolerance persisted with a run; legacy runs without one use the default."""
+        config = run.get("config")
+        if not isinstance(config, dict) or "tolerance" not in config:
+            return DEFAULT_TOLERANCE
+        raw = config["tolerance"]
+        if not isinstance(raw, dict):
+            raise ValueError(
+                "recorded tolerance for resume must be an object, got "
+                f"{type(raw).__name__}"
+            )
+        try:
+            return TolerancePolicy.from_dict(raw)
+        except ValueError as exc:
+            raise ValueError(f"recorded tolerance for resume is invalid: {exc}") from exc
 
     def _dataset_for_run(self, run: dict[str, Any]) -> Dataset:
         from pathlib import Path
@@ -885,13 +948,13 @@ class Orchestrator:
         ):
             return None
         artifact_value = float(recorded.scalar() or 0.0)
-        if abs(artifact_value) <= TOLERANCE and not self._zero_population_exists(
+        if ctx.tolerance.within_zero(artifact_value) and not self._zero_population_exists(
             sub_question, ctx.dataset
         ):
             return None
-        if abs(artifact_value - proposal.value) > TOLERANCE:
+        if not ctx.tolerance.within(artifact_value, proposal.value):
             return None
-        if abs(challenge.value - proposal.value) > TOLERANCE:
+        if not ctx.tolerance.within(challenge.value, proposal.value):
             return None
         if not self._derivation_holds(ctx, deps, sub_question, recorded.sql, artifact_value):
             return None
@@ -1027,7 +1090,7 @@ class Orchestrator:
         scalar = proposed.sql_result.scalar()
         zero_without_data = (
             scalar is not None
-            and abs(float(scalar or 0.0)) <= TOLERANCE
+            and ctx.tolerance.within_zero(float(scalar or 0.0))
             and not self._zero_population_exists(sub_question, ctx.dataset)
         )
         if scalar is None or zero_without_data:
@@ -1050,7 +1113,7 @@ class Orchestrator:
             return _AttemptResult(kind="escalated")
         proposal = proposed.proposal
         artifact_value = float(proposed.sql_result.scalar() or 0.0)
-        if abs(artifact_value - proposal.value) > TOLERANCE:
+        if not ctx.tolerance.within(artifact_value, proposal.value):
             # "Said vs did" guardrail: the artifact is authoritative, never the model text.
             self._emit(
                 ctx,
@@ -1446,6 +1509,7 @@ class Orchestrator:
             reconciliation_expected=(
                 float(applied_control["expected"]) if applied_control is not None else None
             ),
+            tolerance=ctx.tolerance.to_dict(),
             model_derivation=challenge.model_derivation,
             events_hash=sha256_text(
                 "".join(e.hash for e in substantive_events(events))
@@ -1519,13 +1583,13 @@ class Orchestrator:
         )
         # An externally owned reconciliation total (e.g. a GL extract) vetoes a
         # shared wrong business definition that both methods would otherwise agree on.
-        from .protocol import within_tolerance
         from .reconciliation import matching_entry
 
+        policy = ctx.tolerance
         entries = self.settings.reconciliation_totals()
         entry = matching_entry(entries, ctx.dataset.sha256(), sub_question.metric, want)
         certified = float(entry["expected"]) if entry is not None else None
-        if certified is not None and not within_tolerance(value, certified):
+        if certified is not None and not policy.within(value, certified):
             label = str((entry or {}).get("label") or (entry or {}).get("note") or "").strip()
             synthetic = "synthetic" in (
                 label + " " + str((entry or {}).get("note", ""))
@@ -1552,7 +1616,7 @@ class Orchestrator:
             return False
         if self.oracle_db is not None:
             oracle_value = self.oracle_db.value(sub_question.metric, want)
-            if oracle_value is None or not within_tolerance(value, oracle_value):
+            if oracle_value is None or not policy.within(value, oracle_value):
                 ctx.oracle_reason = (
                     f"the answer disagrees with the independent PostgreSQL oracle "
                     f"dataset ({oracle_value})"
@@ -1564,7 +1628,7 @@ class Orchestrator:
                     self.oracle_dataset, metric=sub_question.metric, **want
                 )["value"]
             )
-            if not within_tolerance(value, oracle_value):
+            if not policy.within(value, oracle_value):
                 ctx.oracle_reason = (
                     f"the answer disagrees with the independently extracted oracle "
                     f"dataset ({oracle_value:,.2f})"
@@ -1573,7 +1637,9 @@ class Orchestrator:
         kwargs: dict[str, Any] = {}
         if hasattr(deps.toolbox.sql, "recompute_value"):
             kwargs["recompute_spec"] = (sub_question.metric, want)
-        return deps.toolbox.sql.derives_value(sql, value, expected, **kwargs)
+        return deps.toolbox.sql.derives_value(
+            sql, value, expected, tolerance=policy, **kwargs
+        )
 
     def _refuse_derivation(self, ctx: _Ctx, facts: RunFacts, attempts: int) -> _AttemptResult:
         facts.refused = True

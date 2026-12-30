@@ -782,6 +782,7 @@ def create_app(
             "oracle_configured": oracle_configured,
             "assurance_policy": "required" if required else "optional",
             "declared_metrics": len(declared_metric_names()),
+            "tolerance": settings.tolerance_policy().to_dict(),
         }
 
     @app.get("/health", include_in_schema=False)
@@ -1046,6 +1047,7 @@ def create_app(
                 # When the service holds a signing key, every receipt it verifies
                 # must carry a valid signature; unsigned or re-sealed files fail.
                 require_signature=bool(settings.receipt_key),
+                tolerance=settings.tolerance_policy(),
             )
         finally:
             if sql_sandbox is not None:

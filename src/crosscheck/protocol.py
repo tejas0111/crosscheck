@@ -12,8 +12,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .models import Event, RunStatus
+from .tolerance import DEFAULT_ABS_TOLERANCE, DEFAULT_TOLERANCE, TolerancePolicy
 
-TOLERANCE = 0.01  # currency: one cent
+TOLERANCE = DEFAULT_ABS_TOLERANCE  # backward-compatible name for the default absolute floor
 
 # The method a result was produced by is a property of the artifact, not a label an
 # agent attaches to its prose. An agent can say anything; its artifact has a shape.
@@ -73,11 +74,17 @@ class RunFacts:
     no_actionable_ruling: bool = False
     refused: bool = False
     answer_published: bool = False
+    tolerance: TolerancePolicy = field(default_factory=lambda: DEFAULT_TOLERANCE)
     history: list[RunStatus] = field(default_factory=list)
 
     @classmethod
-    def from_events(cls, events: list[Event], max_retries: int = 2) -> RunFacts:
-        facts = cls(max_retries=max_retries)
+    def from_events(
+        cls,
+        events: list[Event],
+        max_retries: int = 2,
+        tolerance: TolerancePolicy | None = None,
+    ) -> RunFacts:
+        facts = cls(max_retries=max_retries, tolerance=tolerance or DEFAULT_TOLERANCE)
         for event in events:
             p = event.payload
             if event.type == "claim.proposed":
@@ -115,13 +122,18 @@ class RunFacts:
             self.challenge_method = method
 
 
-def within_tolerance(a: float, b: float) -> bool:
-    """One cent, with a hair of slack for binary floats (100.01 - 100.0 > 0.01)."""
-    return abs(a - b) <= TOLERANCE + 1e-9
+def within_tolerance(
+    a: float, b: float, policy: TolerancePolicy | None = None
+) -> bool:
+    """Agreement under the configured absolute/relative tolerance policy.
+
+    The default policy is still one cent absolute with no relative allowance.
+    """
+    return (policy or DEFAULT_TOLERANCE).within(a, b)
 
 
-def _agree(a: float, b: float) -> bool:
-    return within_tolerance(a, b)
+def _agree(a: float, b: float, policy: TolerancePolicy | None = None) -> bool:
+    return within_tolerance(a, b, policy)
 
 
 def transition(current: RunStatus, target: RunStatus, facts: RunFacts) -> RunStatus:
@@ -136,13 +148,13 @@ def transition(current: RunStatus, target: RunStatus, facts: RunFacts) -> RunSta
             raise ProtocolViolation("verifier must use a different method than the analyst")
         if facts.proposal_value is None or facts.challenge_value is None:
             raise ProtocolViolation("cannot accept without both values")
-        if not _agree(facts.proposal_value, facts.challenge_value):
+        if not _agree(facts.proposal_value, facts.challenge_value, facts.tolerance):
             raise ProtocolViolation("cannot accept: methods disagree")
 
     if target is RunStatus.DISPUTED:
         if facts.proposal_value is None or facts.challenge_value is None:
             raise ProtocolViolation("cannot dispute without both values")
-        if _agree(facts.proposal_value, facts.challenge_value):
+        if _agree(facts.proposal_value, facts.challenge_value, facts.tolerance):
             raise ProtocolViolation("cannot dispute: methods already agree")
 
     if target is RunStatus.RETRYING and facts.retries >= facts.max_retries:

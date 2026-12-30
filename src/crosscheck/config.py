@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import threading
@@ -107,12 +108,27 @@ class Settings:
     oracle_dataset: str = os.environ.get("CROSSCHECK_ORACLE_DATASET", "")
     oracle_pg_dsn: str = os.environ.get("CROSSCHECK_ORACLE_PG_DSN", "")
     require_oracle: bool = os.environ.get("CROSSCHECK_REQUIRE_ORACLE") == "1"
+    # Agreement rule shared by protocol, adjudication and receipt verification.
+    # Defaults preserve the original one-cent absolute tolerance.
+    abs_tolerance: float = _float("CROSSCHECK_ABS_TOLERANCE", 0.01)
+    rel_tolerance_bps: float = _float("CROSSCHECK_REL_TOLERANCE_BPS", 0.0)
     sql_row_limit: int = _int("CROSSCHECK_SQL_ROW_LIMIT", 500)
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).
     pace_ms: int = _int("CROSSCHECK_PACE_MS", 0)
     web_dir: Path = field(default_factory=lambda: Path(os.environ.get("CROSSCHECK_WEB", "web")))
     tokens: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_TOKENS", ""), repr=False)
+
+    def __post_init__(self) -> None:
+        if not math.isfinite(self.abs_tolerance) or self.abs_tolerance < 0:
+            raise ValueError("abs_tolerance must be a non-negative finite number")
+        if not math.isfinite(self.rel_tolerance_bps) or self.rel_tolerance_bps < 0:
+            raise ValueError("rel_tolerance_bps must be a non-negative finite number")
+
+    def tolerance_policy(self):
+        from .tolerance import TolerancePolicy
+
+        return TolerancePolicy(self.abs_tolerance, self.rel_tolerance_bps)
 
     def parsed_tokens(self) -> list[TokenEntry]:
         from .warehouse import NAME_RE

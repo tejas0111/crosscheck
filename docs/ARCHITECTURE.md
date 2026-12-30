@@ -248,7 +248,7 @@ confidence value.
 | Agent -> filesystem | No filesystem tool in v1; SQL runs against an in-memory copy of the dataset |
 | Data -> model | Dataset cells are untrusted text, labelled as data in every prompt and never executed as instructions; agents have no network or filesystem tool |
 | Run -> budget | Per-run budget (model calls, tool calls, wall clock) with a circuit breaker |
-| Run -> truth | Acceptance requires an independent method; otherwise the run escalates without an answer |
+| Run -> truth | Acceptance requires an independent method and agreement under the configured absolute/relative tolerance policy (sealed in receipts); otherwise the run escalates without an answer |
 | Published answer | Hash-chained receipt, re-verified by `crosscheck verify` |
 
 ## 6. Deployment

@@ -35,7 +35,7 @@ console script.
 | Tool | Arguments | Returns |
 | --- | --- | --- |
 | `ask_data` | `question` (string, required), `dataset` (string, default `demo`) | JSON: `run_id`, `status`, `dataset`, `answer` (or `null`), `receipt_hash`, `verdicts`, `rulings`, `parts`, `comparison`, `ranking` |
-| `verify_receipt` | `receipt` (object, required) | JSON: `ok` and every check (`seal`, `dataset`, each accepted and rejected method, `answer`) |
+| `verify_receipt` | `receipt` (object, required) | JSON: `ok` and every check (`seal`, `dataset`, `tolerance.policy`, `tolerance.provenance` when event-backed, each accepted and rejected method, `answer`) |
 | `list_datasets` | none | JSON array of `{name, sha256, tables, source, created_at}` |
 
 `parts` lists every run in plan order, even for a single answer. Each part has

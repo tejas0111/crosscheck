@@ -210,6 +210,9 @@ class Receipt(BaseModel):
     # with the receipt so changing the live control total later does not retroactively
     # invalidate evidence issued under the earlier total.
     reconciliation_expected: float | None = None
+    # The numeric agreement rule used to accept this answer, sealed so verification
+    # uses the same policy. Empty on legacy receipts, which fall back to 0.01 absolute.
+    tolerance: dict[str, float] = Field(default_factory=dict)
     model_derivation: dict[str, Any] = Field(default_factory=dict)
     receipt_hash: str = ""
     signature: str = ""
@@ -237,6 +240,8 @@ class Receipt(BaseModel):
             body.pop("external_truth", None)
         if self.reconciliation_expected is None:
             body.pop("reconciliation_expected", None)
+        if not self.tolerance:
+            body.pop("tolerance", None)
         if not self.model_derivation:
             body.pop("model_derivation", None)
         return body

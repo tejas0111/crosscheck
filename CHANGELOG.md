@@ -25,28 +25,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
   covered by `tests/test_oracle_demo.py` and documented in README, JUDGE_PACK and
   SCENARIOS scene 4. Production points `CROSSCHECK_ORACLE_DATASET` /
   `CROSSCHECK_ORACLE_PG_DSN` / runtime `/api/oracle` at its own independent extract.
-- **SDK report/bundle helpers**: `Client.report(run_id)` returns the HTML audit report
-  and `Client.bundle(run_id)` returns the verification-bundle zip bytes, tested against
-  a real uvicorn server. (`tests/test_client.py`, `docs/sdk.md`)
-- **Audit report endpoint + console link**: `GET /api/runs/{id}/report` serves the same
-  escaped audit report as HTML (with `Cache-Control: no-store`), `crosscheck report
-  <run_id> --out report.html` renders it from the CLI, and the console shows an
-  **Audit report** link as soon as a receipt is issued.
-  (`tests/test_metric_contracts_api.py`, `tests/test_cli_report.py`)
-- **Self-contained audit report in bundles**: `GET /api/runs/{id}/bundle` now includes
-  an escaped, print-friendly `report.html` summarizing the verified answer, sealed
-  hashes, accepted/rejected methods, adjudicator ruling and the exact verify command,
-  alongside `receipt.json`, the CSV snapshot, contract/oracle folder and `README.txt`.
-  (`tests/test_bundle_report.py`)
-- **Automatic receipt verification in the console**: when `receipt.issued` arrives,
-  the console immediately calls `POST /api/runs/{id}/verify` and renders every
-
-- **One-command external-oracle demo**: `python scripts/oracle_demo.py` stages the
-  clearly labelled synthetic oracle fixture, runs with `require_oracle=True`, prints
-  `assurance: independent-source`, the sealed oracle hash and `RECEIPT VERIFIED`;
-  covered by `tests/test_oracle_demo.py` and documented in README, JUDGE_PACK and
-  SCENARIOS scene 4. Production points `CROSSCHECK_ORACLE_DATASET` /
-  `CROSSCHECK_ORACLE_PG_DSN` / runtime `/api/oracle` at its own independent extract.
+- **Configurable absolute + relative tolerance policy**: new
+  `CROSSCHECK_ABS_TOLERANCE` (default `0.01`) and `CROSSCHECK_REL_TOLERANCE_BPS`
+  (default `0`, basis points where 1 bp = 0.01%) control numeric agreement with the
+  rule `|a-b| <= max(abs, rel_bps/10000 * max(|a|,|b|)) + 1e-9`. The same
+  `TolerancePolicy` now drives the protocol accept/dispute invariant, verifier,
+  adjudicator, SQL derivation probes, reconciliation/oracle checks and receipt
+  verification/recompute. New receipts seal `tolerance`, run records /
+  `run.created` / `/api/health` expose it, bundles emit the matching verify env,
+  and legacy receipts/sample receipts without the field keep the original 0.01
+  absolute rule. Invalid, unauthenticated or mismatched custom verification policies
+  fail closed instead of silently widening tolerance; legacy/default receipts still
+  verify when the verifier environment changes. (`src/crosscheck/tolerance.py`,
+  `tests/test_tolerance.py`, README, docs/DEPLOYMENT.md, .env.example)
 - **SDK report/bundle helpers**: `Client.report(run_id)` returns the HTML audit report
   and `Client.bundle(run_id)` returns the verification-bundle zip bytes, tested against
   a real uvicorn server. (`tests/test_client.py`, `docs/sdk.md`)
@@ -170,6 +161,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **Tolerance provenance and verification trust**: `tolerance.provenance` now fails
+  closed on missing (non-legacy), non-object or invalid `run.created` tolerance data;
+  unsigned resealed receipts can no longer self-authorize a widened tolerance;
+  bundle verify commands preserve exact float precision; resume uses persisted
+  tolerance and fails closed on corrupt config instead of silently downgrading.
+  (`tests/test_tolerance.py`, `src/crosscheck/receipts.py`,
+  `src/crosscheck/orchestrator.py`, `src/crosscheck/bundle.py`)
 - **Quickstart install commands**: `docs/JUDGE_PACK.md` and `docs/REPRODUCE.md` now
   install `.[dev,signing]` like the README, so signed-receipt tests pass on a fresh
   clone (discovered during fresh-clone QA: `.[dev]` alone failed seven signature tests).

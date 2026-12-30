@@ -62,8 +62,9 @@
 
         <h2>Verdict</h2>
         <p>
-          <code>ACCEPTED</code> when the two methods agree within currency tolerance
-          ($0.01). <code>DISPUTED</code> when they do not. The verdict is computed from
+          <code>ACCEPTED</code> when the two methods agree under the tolerance policy
+          (default: absolute $0.01; optionally plus a configured relative tolerance in
+          basis points), and <code>DISPUTED</code> when they do not. The verdict is computed from
           the artifacts, never from prose.
         </p>
 

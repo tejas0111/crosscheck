@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..dataset import Dataset
-from ..protocol import within_tolerance
+from ..tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 
 _COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/", re.DOTALL)
 _FORBIDDEN = re.compile(
@@ -155,26 +155,35 @@ class SQLResult:
         }
 
 
-def probe_agrees(scalar: float, baseline: float, expected: float | None) -> bool:
+def probe_agrees(
+    scalar: float,
+    baseline: float,
+    expected: float | None,
+    tolerance: TolerancePolicy | None = None,
+) -> bool:
     """Scaling can preserve zero. Prechecks defer its confirmation to acceptance."""
-    moved = not within_tolerance(scalar, baseline)
+    policy = tolerance or DEFAULT_TOLERANCE
+    moved = not policy.within(scalar, baseline)
     if moved:
-        return expected is None or within_tolerance(scalar, expected)
+        return expected is None or policy.within(scalar, expected)
     return (
-        within_tolerance(baseline, 0.0)
-        and within_tolerance(scalar, 0.0)
-        and (expected is None or within_tolerance(expected, 0.0))
+        policy.within_zero(baseline)
+        and policy.within_zero(scalar)
+        and (expected is None or policy.within_zero(expected))
     )
 
 
-def probe_ambiguous(scalar: float, baseline: float) -> bool:
+def probe_ambiguous(
+    scalar: float, baseline: float, tolerance: TolerancePolicy | None = None
+) -> bool:
     """A non-zero baseline can be hit by chance on one random challenge draw.
 
     A constant query hits it on *every* draw; each derives_value loop therefore
     retries a bounded number of extra probes before rejecting. Zero baselines are
     never ambiguous: ``probe_agrees`` treats them explicitly instead.
     """
-    return within_tolerance(scalar, baseline) and not within_tolerance(baseline, 0.0)
+    policy = tolerance or DEFAULT_TOLERANCE
+    return policy.within(scalar, baseline) and not policy.within_zero(baseline)
 
 
 class SQLSandbox:
@@ -315,6 +324,7 @@ class SQLSandbox:
         baseline: float,
         expected_fn: Callable[[Dataset], float] | None = None,
         probes: int = 2,
+        tolerance: TolerancePolicy | None = None,
     ) -> bool:
         """True when the query's answer tracks the data on fresh challenge copies.
 
@@ -339,11 +349,11 @@ class SQLSandbox:
                 return False
             expected = expected_fn(perturbed) if expected_fn is not None else None
             scalar_f = float(scalar)
-            if probe_agrees(scalar_f, baseline, expected):
+            if probe_agrees(scalar_f, baseline, expected, tolerance):
                 confirmed += 1
                 if confirmed >= probes:
                     return True
-            elif not probe_ambiguous(scalar_f, baseline):
+            elif not probe_ambiguous(scalar_f, baseline, tolerance):
                 return False
         return False
 

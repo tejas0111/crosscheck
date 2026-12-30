@@ -61,7 +61,11 @@ def _measure(mode: str, orders: int, duckdb_path: str, postgres_dsn: str) -> dic
         and all(
             c.ok
             for c in verify_receipt(
-                receipt, basis, events=events, sql_sandbox=sql_sandbox
+                receipt,
+                basis,
+                events=events,
+                sql_sandbox=sql_sandbox,
+                tolerance=settings.tolerance_policy(),
             )
         )
     )

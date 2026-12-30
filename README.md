@@ -261,6 +261,8 @@ Key environment variables (full list in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.m
 | `CROSSCHECK_MODEL_BASE_URL` / `_API_KEY` / `_MODEL` | OpenAI-compatible model endpoint |
 | `CROSSCHECK_MODEL_FALLBACK` | `none` (fail closed) or `policy` (labelled fallback) |
 | `CROSSCHECK_RECEIPT_KEY` | Private key used to sign receipts (or shared secret) |
+| `CROSSCHECK_ABS_TOLERANCE` | Absolute numeric agreement floor (default `0.01`, one cent) |
+| `CROSSCHECK_REL_TOLERANCE_BPS` | Relative numeric tolerance in basis points (`1 bp = 0.01%`; default `0`, disabled) |
 | `CROSSCHECK_METRIC_CONTRACTS` | JSON metric-contract file |
 | `CROSSCHECK_RECONCILIATION` | JSON operator control totals |
 | `CROSSCHECK_ORACLE_DATASET` | Separately produced ledger/warehouse extract (CSV dir/file, SQLite, Parquet) used as an independent oracle |
@@ -272,6 +274,53 @@ Docker Compose stores all runtime state under the persistent `/data` volume. For
 managed container host, `crosscheck serve` listens on `$PORT` when set, `railway.json`
 configures the Dockerfile with `/api/health`, and the Railway section in
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) covers the volume and variables.
+
+### Tolerance policy
+
+The default remains one cent absolute and no relative allowance, so existing receipts
+and sample outputs behave exactly as before. Set both when larger or percentage-valued
+metrics need relative slack:
+
+```bash
+export CROSSCHECK_ABS_TOLERANCE=0.01          # absolute floor
+export CROSSCHECK_REL_TOLERANCE_BPS=5         # 5 bp = 0.05% relative tolerance
+```
+
+Two values agree when
+
+```text
+|a - b| <= max(CROSSCHECK_ABS_TOLERANCE,
+              (CROSSCHECK_REL_TOLERANCE_BPS / 10000) * max(|a|, |b|)) + 1e-9
+```
+
+The two mechanisms are a floor, not additive: relative tolerance only helps large
+numbers, while values near zero still have only the absolute tolerance. Negative
+values use the same magnitude rule. The policy is applied consistently by the
+protocol acceptance invariant, the verifier, adjudicator, SQL derivation probes,
+reconciliation/oracle checks and receipt re-verification. New receipts seal it as
+`tolerance: {abs_tolerance, rel_tolerance_bps}` (legacy receipts without the field use
+the 0.01 absolute default), the run record/`run.created` event and `/api/health`
+expose it.
+
+Verification trust rules:
+
+- **Legacy and default-policy receipts** (no `tolerance` field, or one sealing the
+  default `0.01` absolute / `0` relative policy) are always verified under the default
+  rule, even if the verifier's environment later sets a different tolerance. Changing
+  `CROSSCHECK_ABS_TOLERANCE` / `CROSSCHECK_REL_TOLERANCE_BPS` never breaks verification
+  of old or default receipts.
+- **Custom-tolerance receipts** are verified under their sealed policy only when the
+  verifier is independently trusted: CLI/API/MCP pass the configured environment policy
+  and it must match the sealed policy; direct `verify_receipt` callers pass `tolerance=`
+  explicitly, or the receipt is authenticated by a valid signature over the trusted
+  key or by matching `run.created` event provenance. An unsigned, unprovenanced
+  receipt cannot self-authorize a widened tolerance; verification fails closed under
+  the strict default rule (`tolerance.policy`).
+- Event-backed verification always emits `tolerance.provenance`: missing tolerance in
+  `run.created` is accepted only for legacy default-policy receipts, non-object or
+  invalid recorded tolerances fail, and a mismatch fails.
+- Bundles encode custom tolerances with lossless float precision in their verify
+  command, so the command reproduces the same policy exactly.
 
 ### Bring your own truth and issuer key
 

@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .dataset import Dataset
+from .tolerance import TolerancePolicy
 from .tools.sql import SQLError, SQLResult, SQLSandbox, probe_agrees, probe_ambiguous
 
 _NUMERIC_TYPES = frozenset(
@@ -278,6 +279,7 @@ class DuckDBBackend:
         expected_fn: Callable[[Dataset], float] | None = None,
         probes: int = 2,
         recompute_spec: tuple[str, dict[str, str]] | None = None,
+        tolerance: TolerancePolicy | None = None,
     ) -> bool:
         """True when the answer tracks the data on fresh challenge copies."""
         checked = self._check(sql)
@@ -297,11 +299,11 @@ class DuckDBBackend:
                 if expected is None and expected_fn is not None:
                     expected = expected_fn(self.snapshot())
                 scalar_f = float(scalar)
-                if probe_agrees(scalar_f, baseline, expected):
+                if probe_agrees(scalar_f, baseline, expected, tolerance):
                     confirmed += 1
                     if confirmed >= probes:
                         return True
-                elif not probe_ambiguous(scalar_f, baseline):
+                elif not probe_ambiguous(scalar_f, baseline, tolerance):
                     return False
             except (SQLError, ValueError, KeyError):
                 return False

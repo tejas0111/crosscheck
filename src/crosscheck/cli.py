@@ -414,6 +414,7 @@ def _verify_one(
             oracle_db=settings.load_oracle_db(),
             require_oracle=settings.require_oracle,
             require_signature=bool(settings.receipt_key),
+            tolerance=settings.tolerance_policy(),
         )
     finally:
         if sql_sandbox is not None:

@@ -94,6 +94,8 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_AUTO_DUCKDB` | `1` | Set to `0` to disable automatic DuckDB materialization |
 | `CROSSCHECK_METRIC_CONTRACTS` | empty | JSON metric contracts to register (demo sets `config/metrics.example.json` for tickets-demo) |
 | `CROSSCHECK_RECONCILIATION` | empty | JSON operator-supplied reconciliation/GL control totals; a mismatch vetoes publication, accepted receipts seal the applied `reconciliation_expected` total and verification re-checks it (the demo fixture in `config/reconciliation.example.json` is synthetic and labelled); runtime totals via `POST /api/reconciliation/totals` override per slice |
+| `CROSSCHECK_ABS_TOLERANCE` | `0.01` | Absolute numeric agreement floor (one cent); must be non-negative and finite |
+| `CROSSCHECK_REL_TOLERANCE_BPS` | `0` | Relative numeric tolerance in basis points (`1 bp = 0.01%`). Agreement uses `max(abs, rel * max(|a|,|b|)) + 1e-9`; values near zero get only the absolute floor. Sealed in new receipts and run config; legacy/default receipts keep verifying under the default rule, while custom-tolerance receipts require a matching configured policy or authenticated provenance/signature |
 | `CROSSCHECK_DUCKDB` | empty | Existing DuckDB warehouse to open read-only |
 | `CROSSCHECK_POSTGRES_DSN` | empty | Optional [PostgreSQL backend](POSTGRES.md) |
 | `CROSSCHECK_WEB` | `web` | Static console/docs directory |

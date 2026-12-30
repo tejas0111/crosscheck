@@ -52,13 +52,13 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "accept-needs-agreement",
         "src/crosscheck/protocol.py",
-        "if not _agree(facts.proposal_value, facts.challenge_value):\n            raise ProtocolViolation(\"cannot accept: methods disagree\")",
+        "if not _agree(facts.proposal_value, facts.challenge_value, facts.tolerance):\n            raise ProtocolViolation(\"cannot accept: methods disagree\")",
         "if False:\n            raise ProtocolViolation(\"cannot accept: methods disagree\")",
     ),
     (
         "dispute-needs-disagreement",
         "src/crosscheck/protocol.py",
-        "if _agree(facts.proposal_value, facts.challenge_value):\n            raise ProtocolViolation(\"cannot dispute: methods already agree\")",
+        "if _agree(facts.proposal_value, facts.challenge_value, facts.tolerance):\n            raise ProtocolViolation(\"cannot dispute: methods already agree\")",
         "if False:\n            raise ProtocolViolation(\"cannot dispute: methods already agree\")",
     ),
     (
@@ -107,7 +107,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-step-value",
         "src/crosscheck/receipts.py",
-        "within_tolerance(value, step.value),",
+        "policy.within(value, step.value),",
         "True,",
     ),
     (
@@ -119,7 +119,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-agreement",
         "src/crosscheck/receipts.py",
-        "len(values) >= 2 and within_tolerance(max(values), min(values)),",
+        "len(values) >= 2 and policy.within(max(values), min(values)),",
         "True,",
     ),
     (
@@ -230,7 +230,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "adjudicator-needs-a-multi-refund-order",
         "src/crosscheck/agents/adjudicator.py",
-        "            and not within_tolerance(proposal.value, challenge.value)",
+        "            and not self.tolerance.within(proposal.value, challenge.value)",
         "            and multi_refund > 0",
     ),
     (
@@ -493,19 +493,19 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-sql-needs-derivation",
         "src/crosscheck/receipts.py",
-        "                derives = sandbox.derives_value(sql_text, value, expected, **kwargs)",
+        "                derives = sandbox.derives_value(\n                    sql_text, value, expected, tolerance=policy, **kwargs\n                )",
         "                derives = True",
     ),
     (
         "toolbox-sql-needs-derivation",
         "src/crosscheck/tools/registry.py",
-        "        if not self.sql.derives_value(sql, float(scalar), probes=2):",
+        "        if not self.sql.derives_value(\n            sql, float(scalar), probes=2, tolerance=self.tolerance\n        ):",
         "        if False:",
     ),
     (
         "acceptance-sql-needs-derivation",
         "src/crosscheck/orchestrator.py",
-        "        return deps.toolbox.sql.derives_value(sql, value, expected, **kwargs)",
+        "        return deps.toolbox.sql.derives_value(\n            sql, value, expected, tolerance=policy, **kwargs\n        )",
         "        return True",
     ),
     (
@@ -563,7 +563,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "external-reconciliation-veto-disabled",
         "src/crosscheck/orchestrator.py",
-        "        if certified is not None and not within_tolerance(value, certified):",
+        "        if certified is not None and not policy.within(value, certified):",
         "        if False:",
     ),
     (

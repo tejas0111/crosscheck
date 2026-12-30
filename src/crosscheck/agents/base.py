@@ -14,6 +14,7 @@ from pydantic import BaseModel, ValidationError
 
 from ..budget import Budget
 from ..llm.base import ModelGateway
+from ..tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 from ..tools.registry import Toolbox
 
 T = TypeVar("T", bound=BaseModel)
@@ -61,12 +62,14 @@ class Agent:
         toolbox: Toolbox,
         audit: Callable[[dict[str, Any]], None] | None = None,
         fallback: bool = False,
+        tolerance: TolerancePolicy | None = None,
     ) -> None:
         self.gateway = gateway
         self.budget = budget
         self.toolbox = toolbox
         self.audit = audit or (lambda payload: None)
         self.fallback = fallback
+        self.tolerance = tolerance or DEFAULT_TOLERANCE
 
     @property
     def online(self) -> bool:

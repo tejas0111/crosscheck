@@ -14,7 +14,7 @@ from ..llm.base import ModelError
 from ..llm.prompts import adjudicator_system, adjudicator_user
 from ..metrics import custom_metric
 from ..models import Challenge, Proposal, Ruling, SubQuestion
-from ..protocol import within_tolerance
+from ..tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 from ..tools.sql import SQLResult, SQLSandbox
 from .base import Agent, AgentError
 
@@ -255,9 +255,9 @@ class Adjudicator(Agent):
         metric = sub_question.metric
         naive_own, row_own = self._own_numbers(sub_question)
         if metric == "mrr":
-            return self._rule_mrr(proposal, challenge, naive_own, row_own)
+            return self._rule_mrr(proposal, challenge, naive_own, row_own, self.tolerance)
         if metric not in self.BUILTIN_METRICS and row_own is not None:
-            if within_tolerance(proposal.value, row_own):
+            if self.tolerance.within(proposal.value, row_own):
                 return Ruling(culprit="none", actionable=False, critique="Consistent.")
             return Ruling(
                 culprit="analyst",
@@ -280,15 +280,16 @@ class Adjudicator(Agent):
         multi_refund = int(detail.get("orders_with_multiple_refunds", 0))
 
         proposal_matches_naive = (
-            naive_value is not None and within_tolerance(proposal.value, float(naive_value))
+            naive_value is not None
+            and self.tolerance.within(proposal.value, float(naive_value))
         )
         challenge_matches_rows = (
-            row_value is not None and within_tolerance(challenge.value, float(row_value))
+            row_value is not None and self.tolerance.within(challenge.value, float(row_value))
         )
         if (
             proposal_matches_naive
             and challenge_matches_rows
-            and not within_tolerance(proposal.value, challenge.value)
+            and not self.tolerance.within(proposal.value, challenge.value)
         ):
             worst = (detail.get("worst_orders") or [None])[0]
             example = (
@@ -378,7 +379,9 @@ class Adjudicator(Agent):
         challenge: Challenge,
         naive_own: float | None = None,
         row_own: float | None = None,
+        policy: TolerancePolicy | None = None,
     ) -> Ruling:
+        tolerance = policy or DEFAULT_TOLERANCE
         detail = challenge.detail
         row_value = row_own if row_own is not None else float(detail.get("value", 0))
         naive_value = (
@@ -390,8 +393,8 @@ class Adjudicator(Agent):
         worst = (detail.get("worst_accounts") or [None])[0]
 
         if (
-            within_tolerance(proposal.value, naive_value)
-            and within_tolerance(challenge.value, row_value)
+            tolerance.within(proposal.value, naive_value)
+            and tolerance.within(challenge.value, row_value)
             and multi
         ):
             example = (
@@ -412,8 +415,8 @@ class Adjudicator(Agent):
                 ),
             )
         if (
-            within_tolerance(challenge.value, row_value)
-            and not within_tolerance(proposal.value, naive_value)
+            tolerance.within(challenge.value, row_value)
+            and not tolerance.within(proposal.value, naive_value)
         ):
             return Ruling(
                 culprit="analyst",
@@ -424,8 +427,8 @@ class Adjudicator(Agent):
                 ),
             )
         if (
-            within_tolerance(proposal.value, naive_value)
-            and not within_tolerance(challenge.value, row_value)
+            tolerance.within(proposal.value, naive_value)
+            and not tolerance.within(challenge.value, row_value)
         ):
             return Ruling(
                 culprit="verifier",

@@ -17,6 +17,7 @@ from pathlib import Path
 from .dataset import Dataset
 from .metric_contracts import raw_contract
 from .models import Receipt
+from .tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 
 
 def verification_command(receipt: Receipt) -> str:
@@ -27,7 +28,21 @@ def verification_command(receipt: Receipt) -> str:
         else ""
     )
     oracle_env = "CROSSCHECK_ORACLE_DATASET=oracle " if receipt.oracle_sha256 else ""
-    return f"{contract_env}{oracle_env}crosscheck verify receipt.json --dataset data"
+    tolerance_env = ""
+    if receipt.tolerance:
+        try:
+            policy = TolerancePolicy.from_dict(receipt.tolerance)
+        except ValueError:
+            policy = DEFAULT_TOLERANCE
+        if policy != DEFAULT_TOLERANCE:
+            tolerance_env = (
+                f"CROSSCHECK_ABS_TOLERANCE={policy.abs_tolerance!r} "
+                f"CROSSCHECK_REL_TOLERANCE_BPS={policy.rel_tolerance_bps!r} "
+            )
+    return (
+        f"{contract_env}{oracle_env}{tolerance_env}"
+        f"crosscheck verify receipt.json --dataset data"
+    )
 
 
 def _e(value: object) -> str:
@@ -92,6 +107,18 @@ def render_report_html(receipt: Receipt, verify_command: str) -> str:
         if receipt.reconciliation_expected is not None
         else ""
     )
+    tolerance_row = ""
+    if receipt.tolerance:
+        try:
+            tolerance_row = (
+                "<tr><th>Tolerance</th>"
+                f"<td>{_e(TolerancePolicy.from_dict(receipt.tolerance).describe())}</td></tr>"
+            )
+        except ValueError:
+            tolerance_row = (
+                "<tr><th>Tolerance</th><td>invalid sealed policy "
+                f"<code>{_e(receipt.tolerance)}</code></td></tr>"
+            )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -144,7 +171,7 @@ footer {{ margin-top:34px; color:var(--muted); font-size:13px; }}
 <tr><th>Filters</th><td><code>{_e(filters)}</code></td></tr>
 <tr><th>Model mode</th><td><code>{_e(receipt.model_mode or 'offline-policy')}</code></td></tr>
 <tr><th>Assurance</th><td><code>{_e(receipt.assurance or 'same-snapshot')}</code></td></tr>
-{oracle}{external}{control}
+{oracle}{external}{control}{tolerance_row}
 <tr><th>Receipt SHA-256</th><td><code>{_e(receipt.receipt_hash)}</code></td></tr>
 <tr><th>Signature</th><td>{_e(signature)}</td></tr>
 <tr><th>Definition</th><td><code>{_e(receipt.definition or '—')}</code></td></tr>

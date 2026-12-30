@@ -196,6 +196,7 @@ class MCPServer:
             oracle_db=self.settings.load_oracle_db(),
             require_oracle=self.settings.require_oracle,
             require_signature=bool(self.settings.receipt_key),
+            tolerance=self.settings.tolerance_policy(),
         )
         return {
             "ok": all(check.ok for check in checks),

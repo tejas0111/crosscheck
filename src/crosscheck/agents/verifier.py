@@ -15,7 +15,6 @@ from ..llm.base import ModelError
 from ..llm.prompts import verifier_system, verifier_user
 from ..metrics import custom_metric
 from ..models import Challenge, Proposal, SubQuestion
-from ..protocol import TOLERANCE, within_tolerance
 from .base import Agent, AgentError
 
 
@@ -42,7 +41,7 @@ class Verifier(Agent):
 
         metric = sub_question.metric
         independent = float(evidence["value"])
-        agrees = within_tolerance(independent, proposal.value)
+        agrees = self.tolerance.within(independent, proposal.value)
         delta = round(independent - proposal.value, 2)
         custom = custom_metric(metric)
         if custom is not None:
@@ -70,10 +69,17 @@ class Verifier(Agent):
                     "items and were ignored by both methods."
                 )
         if agrees:
+            if self.tolerance.rel_tolerance_bps:
+                tolerance_text = (
+                    f"{self.tolerance.abs_tolerance!r} absolute or "
+                    f"{self.tolerance.rel_tolerance_bps!r} bps relative"
+                )
+            else:
+                tolerance_text = f"{self.tolerance.abs_tolerance!r}"
             reasoning = (
                 f"Independent row-level recompute gives {format_value(metric, independent)}; "
                 f"the analyst's {format_value(metric, proposal.value)} agrees within "
-                f"{TOLERANCE:.2f}. Evidence: {evidence_text}"
+                f"{tolerance_text}. Evidence: {evidence_text}"
             )
         else:
             reasoning = (
@@ -105,8 +111,8 @@ class Verifier(Agent):
                     model_derivation = {
                         "sql": sql,
                         "value": derived,
-                        "agrees_with_recompute": within_tolerance(derived, independent),
-                        "agrees_with_analyst": within_tolerance(derived, proposal.value),
+                        "agrees_with_recompute": self.tolerance.within(derived, independent),
+                        "agrees_with_analyst": self.tolerance.within(derived, proposal.value),
                     }
                 except Exception as exc:  # noqa: BLE001 - failed derivation is evidence
                     model_derivation = {
