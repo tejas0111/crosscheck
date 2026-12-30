@@ -492,6 +492,11 @@ function issueReceipt(ev) {
   $("#copy").disabled = false;
   $("#bundle").disabled = false;
   $("#training").disabled = false;
+  const report = $("#report");
+  if (report && state.runId) {
+    report.href = `/api/runs/${encodeURIComponent(state.runId)}/report`;
+    report.hidden = false;
+  }
 
   // Auto-verify the freshly issued receipt; the judge sees every PASS/FAIL
   // check and the final RECEIPT VERIFIED line without clicking anything.
@@ -896,6 +901,11 @@ async function startRun(question) {
   $("#copy").disabled = true;
   $("#bundle").disabled = true;
   $("#training").disabled = true;
+  const report = $("#report");
+  if (report) {
+    report.hidden = true;
+    report.removeAttribute("href");
+  }
   $("#d-question").textContent = question;
   updateBudget();
 

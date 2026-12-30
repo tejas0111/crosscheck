@@ -276,6 +276,14 @@ def test_console_auto_verifies_the_issued_receipt():
     assert "state.runId !== runId" in js
 
 
+def test_console_links_the_audit_report_after_receipt_issue():
+    html = (ROOT / "web/console.html").read_text()
+    js = (ROOT / "web/assets/console.js").read_text()
+    assert 'id="report"' in html and "Audit report" in html
+    assert "/report`" in js
+    assert 'report.hidden = false' in js
+
+
 def test_runs_table_scroll_wrapper_contains_sr_only_header():
     """The absolutely-positioned sr-only header must not widen a 390px viewport."""
     html = (ROOT / "web/runs.html").read_text()

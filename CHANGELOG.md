@@ -7,6 +7,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **Audit report endpoint + console link**: `GET /api/runs/{id}/report` serves the same
+  escaped audit report as HTML (with `Cache-Control: no-store`), and the console shows
+  an **Audit report** link as soon as a receipt is issued. (`tests/test_metric_contracts_api.py`)
+- **Self-contained audit report in bundles**: `GET /api/runs/{id}/bundle` now includes
+  an escaped, print-friendly `report.html` summarizing the verified answer, sealed
+  hashes, accepted/rejected methods, adjudicator ruling and the exact verify command,
+  alongside `receipt.json`, the CSV snapshot, contract/oracle folder and `README.txt`.
+  (`tests/test_bundle_report.py`)
 - **Automatic receipt verification in the console**: when `receipt.issued` arrives,
   the console immediately calls `POST /api/runs/{id}/verify` and renders every
   PASS/FAIL check plus `RECEIPT VERIFIED` / `RECEIPT INVALID`, so a judge sees the

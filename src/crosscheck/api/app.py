@@ -24,7 +24,7 @@ from fastapi.responses import (
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from ..bundle import verification_bundle
+from ..bundle import render_report_html, verification_bundle, verification_command
 from ..config import Settings
 from ..dataset import Dataset
 from ..events import EventStore
@@ -1135,6 +1135,18 @@ def create_app(
                     f'attachment; filename="crosscheck-{run_id}.zip"'
                 )
             },
+        )
+
+    @app.get("/api/runs/{run_id}/report", responses=NOT_FOUND)
+    def audit_report(run_id: str, request: Request) -> HTMLResponse:
+        """Human-readable audit report for a sealed receipt (same data as report.html)."""
+        _require_run(request, run_id)
+        receipt = runs.get_receipt(run_id)
+        if receipt is None:
+            raise HTTPException(status_code=404, detail="no receipt for this run")
+        return HTMLResponse(
+            render_report_html(receipt, verification_command(receipt)),
+            headers={"Cache-Control": "no-store"},
         )
 
     @app.post("/api/runs/{run_id}/verify", response_model=VerifyOut, responses=NOT_FOUND)

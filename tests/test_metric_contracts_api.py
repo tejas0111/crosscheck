@@ -113,7 +113,10 @@ def test_contract_then_upload_then_run_and_verify(app_client):
     assert bundle.headers["content-type"] == "application/zip"
     archive = zipfile.ZipFile(io.BytesIO(bundle.content))
     names = set(archive.namelist())
-    assert {"receipt.json", "data/tickets.csv", "metric_contracts.json", "README.txt"} <= names
+    assert {
+        "receipt.json", "data/tickets.csv", "metric_contracts.json", "README.txt",
+        "report.html",
+    } <= names
     extracted = tmp_path / "bundle-check"
     archive.extractall(extracted)
     env = {
@@ -131,6 +134,13 @@ def test_contract_then_upload_then_run_and_verify(app_client):
     )
     assert verify.returncode == 0, verify.stdout + verify.stderr
     assert "RECEIPT VERIFIED" in verify.stdout
+
+    report = client.get(f"/api/runs/{run_id}/report")
+    assert report.status_code == 200
+    assert report.headers["content-type"].startswith("text/html")
+    assert "Crosscheck audit report" in report.text
+    assert "CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json" in report.text
+    assert "report.html" in archive.read("README.txt").decode()
 
 
 def test_saved_contract_reloads_on_restart(app_client):
