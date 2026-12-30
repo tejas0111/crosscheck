@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 18:28 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 18:49 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,11 +44,10 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest local commits: `cc54246` observed online latency docs, `e10e6c4` counts/round-5
-  ledger, `21945c4` mixed-scope guardrail, `a969076` flagship correction; full
-  `bash scripts/verify.sh` **6/6 PASS** on `e10e6c4` before latency docs; 41 docs/model
-  tests pass on `cc54246`.
-  - Public origin was at `a969076`; push of `e10e6c4`/`cc54246` + ledger update pending.
+  - Latest local code commit: `33ff3c7` question-semantics guardrail (cohort refusal,
+  NFKC Unicode normalization, one-sided date bounds) + `5cebd0f`; full verify pending.
+  - Pushed through `8731096` (latency docs `cc54246`, mixed-scope `21945c4`, flagship
+    `a969076`, evidence `0c20ffc`); test count now **1,088 collected**.
   - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
     `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
     report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
@@ -72,7 +71,7 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 4 | **Rules brief audit**: prizes, eligibility, disqualifiers, AI-use, prior work, judges | Execution 15% + eligibility | `ses_d38502ca5ffecPDJTDhIIYHDp3` | **Merged** `4319e7a`; no confirmed disqualifier |
 | 5 | **Third-party attribution audit**: versions, OFL files, notices | Rules compliance | `ses_d384c1e55ffem2eCF7WHuOsVx1` | **Merged** `ad9c13c` as `334ccb0`; site tests pass |
 | 6 | **QA sweep / docs fixes**: live/Pages/mobile/links/receipts/video/secret scan | Demo 15% + Utility 25% | QA + docs workers | **Verified PASS**; docs fixes merged; final live re-QA after restart pending |
-| 7 | **Docs clarity / stale counts**: test count 1,063, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged**; updated to 1,063 after scope regression tests; site/deploy tests pass |
+| 7 | **Docs clarity / stale counts**: test count 1,088, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged**; counts updated after semantics regression tests; site/deploy tests pass |
 | 8 | **Competitive landscape**: 6 comparators, strongest rival, fair advantage | Innovation 25% + Utility 25% | `ses_d38808b12ffeIxzFgYJ3bJ4rto` | **Merged** `459cc3b`; source URLs verified |
 | 9 | **Submission package**: `SUBMISSION.md`, `RELEASE_CHECKLIST.md`, `DEVPOST_FORM.md`, `BUSINESS_CASE.md` | Demo 15% | `ses_d385b10d9ffev73eROEl7iv4PZ` | Refreshed with rules/AI/attribution; final count refresh after push pending |
 | 10 | **Round-4 blind judges**: 3 new Astra judges on public repo/live after restart | All | sponsor `ses_d381adf3effetSMHY2Q8W7Sq7U`, veteran `ses_d381adf3dffeWz5B3yJtPsK2Nt`, skeptic `ses_d381adf3bffesdnyhLwrPe54UJ` | **Complete**: 8.10 / 8.10 / 7.35, mean **7.85**; reports in `panel-round-4/` |
@@ -80,8 +79,10 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 12 | **Round-5 blind judges**: 3 new Astra judges after landing/evidence updates | All | sponsor `ses_d37e24bb9ffeIQCywrdX88BKxK`, veteran `ses_d37e24bb7ffeWY2YJpBN7wpTvl`, skeptic `ses_d37e24bb6ffeA2iXX4oscgm01D` | **Complete**: 7.40 / 7.55 (judge arithmetic typo 7.65) / 7.50; computed mean **7.48**; reports `panel-round-5/` |
 | 13 | **Mixed-scope compound guardrail**: refuse mixed population/status/period compound questions before receipt; preserve shared scope | Architecture 35% + Utility 25% | `ses_d37dfeb1fffei5zFVTxrUtOv1H` | **Verified PASS**: `21945c4`; 16 scope tests; live/worker tests 1,051/12 skip pre-rebase; full verify 6/6 on merged tree |
 | 14 | **Flagship attribution correction**: switch hero/docs to genuine March SQL join error; label AOV as extraction error | Demo 15% + honesty | `ses_d37ddc575ffeNnWOfDxF8Jy6Cd` | **Merged** `a969076`; 49 site/docs/evidence tests pass; live URLs 200 |
-| 15 | **Observed online latency evidence**: recorded durations for 25 top-level online runs (parent/full parts) with caveats | Utility 25% + Demo | `ses_d37d139cfffeUqEWcCQ6kj4yjJ` | **Merged** `cc54246`; 23 completed median 69.518s/p95 255.138s incl parts; AOV 172.941s; March child 83.750s; 41 doc/model tests pass |
-| 16 | **Final release**: push, restart live on scope fix, smoke test, fresh-clone/site checks, submission refresh | All | orchestrator + QA | Full verify 6/6 on `e10e6c4`; push + live restart pending |
+| 15 | **Observed online latency evidence**: recorded durations for 25 top-level online runs (parent/full parts) with caveats | Utility 25% + Demo | `ses_d37d139cfffeUqEWcCQ6kj4yjJ` | **Merged** `cc54246`; 23 completed median 69.518s/p95 255.138s incl parts; AOV 172.941s; March 83.750s |
+| 16 | **Round-6 blind judges**: 3 new Astra judges on 8731096 | All | sponsor `ses_d37c75267ffev28Gks3yYSI6QT`, veteran `ses_d37c7525fffeM75qYg7x4nl4Qe`, skeptic `ses_d37c7525bffeF8r45mSLrHixVO` | **Complete**: 7.50 / 7.85 / 7.80, computed mean **7.72** (up from 7.48; reports `panel-round-6/`; sponsor found 3 semantics counterexamples) |
+| 17 | **Question-semantics guardrails**: refuse customer-cohort questions, NFKC-normalize Unicode, implement one-sided date bounds | Architecture 35% + Utility 25% | `ses_d37c4d63cffeJbt1GKwlD3AIJE` | **Fixed + local independent repro verified**: cohort ESCALATED 0 receipt; full-width Q3 ２０２５ ESCALATED same as ASCII; from 2026-03-12 -> 516 verified; merged `33ff3c7`; 1,088 collected; full verify pending |
+| 18 | **Final release**: push, restart live on semantics fix, final full verify/QA, submission/ledger refresh | All | orchestrator + QA | Push `33ff3c7` + docs/ledger pending; live restart pending |
 
 ## Decisions
 
@@ -102,33 +103,32 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 - Mandatory YouTube/Vimeo upload and final Devpost submit remain user-only; assistant
   never clicks final submit or publish.
 
-## Blind judge scores (round 5, latest)
+## Blind judge scores (round 6, latest)
 
 Weights: Architecture 35%, Innovation 25%, Utility/Scale 25%, Demo 15%.
 
 | Judge | Architecture | Innovation | Utility/Scale | Demo | Weighted | Report |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Sponsor engineer | 7 | 9 | 6 | 8 | **7.40** | `/data/workspace/crosscheck-private/panel-round-5/sponsor.md` |
-| Veteran judge | 9 | 8 | 6 | 6 | **7.55** | `/data/workspace/crosscheck-private/panel-round-5/veteran.md` (report prints 7.65 in error) |
-| Skeptical user | 8 | 8 | 6 | 8 | **7.50** | `/data/workspace/crosscheck-private/panel-round-5/skeptic.md` |
-| **Mean** | **8.00** | **8.33** | **6.00** | **7.33** | **7.48** | |
+| Sponsor engineer | 8 | 8 | 6 | 8 | **7.50** | `/data/workspace/crosscheck-private/panel-round-6/sponsor.md` |
+| Veteran judge | 9 | 8 | 6 | 8 | **7.85** | `/data/workspace/crosscheck-private/panel-round-6/veteran.md` |
+| Skeptical user | 8.5 | 8 | 6.5 | 8 | **7.80** | `/data/workspace/crosscheck-private/panel-round-6/skeptic.md` |
+| **Mean** | **8.50** | **8.00** | **6.17** | **8.00** | **7.72** | |
 
-Round-4 mean was **7.85**; round-3 6.925; round-2 8.17. Round-5 dropped because
-fresh adversarial testing found two real issues, both now fixed: (1) mixed-scope
-compound questions shared one filter map across metrics and published wrong answers
-(fixed fail-closed in `21945c4`); (2) the AOV hero misattributed a Crosscheck column-
-extraction error to the model (fixed: hero now uses genuine March SQL join error
-$8,782.67→$27,983.67, AOV labelled extraction error). Other remaining flaws: only
-one adjudication/retry across 25 documented online runs; online latency (~173s) not
-benchmarked; metric-definition approval/independent-ledger distinction still relies
-on operator controls/documentation.
+Round-5 mean was **7.48**; round-4 **7.85**. Round-6 sponsor found three concrete
+semantics bugs (all now fixed in `33ff3c7`): customer-cohort wording silently became
+an order-status filter (63 vs 47 customers/309 orders), full-width Unicode year
+`２０２５` was parsed as 2026, and `from 2026-03-12` silently narrowed to a single day
+(3 vs 516). New behavior: cohort questions escalate with zero receipts; Unicode is
+NFKC-normalized; one-sided bounds verify 516/107/104/513 for from/until/before/after.
+Veteran independently reproduced March $19,201 correction (26/26 checks); skeptical
+still flags metric-definition approval/independent ledger gap.
 
 ## Next action
 
-Push `e10e6c4` + `cc54246` and this ledger, restart live on the mixed-scope guardrail
-and run smoke/QA; refresh submission files to 1,063 tests/observed latency/scope
-behavior. Continue adversarial testing / optional round-6 judges until deadline or
-STOP file; keep structural limitations explicit.
+Commit docs counts/ledger, run full `scripts/verify.sh` on `33ff3c7`, push, restart
+live on the semantics guardrails, smoke/QA, and refresh submission files to 1,088
+tests. Continue adversarial testing / optional round-7 judges until deadline or STOP;
+keep structural limitations explicit.
 
 ## User-only remaining steps
 
