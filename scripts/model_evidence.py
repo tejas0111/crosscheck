@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Summarise real online-model runs and re-verify their bundles locally.
 
-The review service records every run. This script selects runs whose receipt says the
-model gateway was used (``model_mode`` is ``online`` or ``online-fallback``), reads the
-run's events for model calls, claim corrections, verdicts and retries, then downloads
-each run's self-contained verification bundle and re-runs the local validator against
-the sealed CSV snapshot. Every request is a GET; nothing is mutated.
+Select top-level online runs using receipt mode, configured model or logged calls.
+Include receiptless outcomes and verify only issued receipts against their sealed
+CSV snapshots. Every service request is a GET.
 
     python scripts/model_evidence.py --base-url https://<review-host> \
-        --json docs/model-evidence.json --md docs/MODEL_EVIDENCE.md
+        --json top-level-evidence.json --md docs/MODEL_EVIDENCE.md
 """
 
 from __future__ import annotations
@@ -16,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -25,8 +24,6 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from typing import Any
-
-ONLINE_MODES = ("online", "online-fallback")
 
 
 def _get(url: str, timeout: float = 30.0) -> bytes:
@@ -146,55 +143,88 @@ def _result_text(detail: dict[str, Any]) -> str:
     return str(answer.get("display") or answer.get("value") or "")
 
 
+def _derive_model_mode(detail: dict[str, Any], record: dict[str, Any], calls: int) -> str:
+    """Prefer explicit receipt provenance, including offline mode, over configuration."""
+    mode = detail.get("model_mode")
+    if mode in ("online", "online-fallback", "offline-policy"):
+        return str(mode)
+    config = record.get("config") or (detail.get("run") or {}).get("config")
+    model = config.get("model") if isinstance(config, dict) else None
+    if isinstance(model, str) and model.strip():
+        return "offline-policy" if model.strip() == "offline-policy" else "online"
+    return "online" if calls else "offline-policy"
+
+
+def _read_events(url: str) -> dict[str, Any] | None:
+    try:
+        events = _get_json(url)
+        if not isinstance(events, list) or not all(
+            isinstance(event, dict)
+            and isinstance(event.get("type"), str)
+            and isinstance(event.get("payload", {}), dict)
+            for event in events
+        ):
+            return None
+        return _events_summary(events)
+    except (OSError, ValueError, TypeError, OverflowError):
+        return None
+
+
 def collect(base_url: str, workdir: Path) -> dict[str, Any]:
     base_url = base_url.rstrip("/")
     health = _get_json(f"{base_url}/api/health")
     runs = _get_json(f"{base_url}/api/runs?limit=200")
     selected: list[dict[str, Any]] = []
+    children = offline = missing_events = 0
     for record in runs:
-        run_id = record.get("id") or record.get("run_id")
-        if not run_id:
+        run_id = record.get("id") or record["run_id"]
+        if re.search(r"-p[0-9]+$", run_id):
+            children += 1
             continue
-        try:
-            detail = _get_json(f"{base_url}/api/runs/{run_id}")
-        except Exception:
+        url = f"{base_url}/api/runs/{run_id}"
+        detail = _get_json(url)
+        events = _read_events(f"{url}/events.json")
+        if events is None:
+            missing_events += 1
+        mode = _derive_model_mode(detail, record, events["model_calls"] if events else 0)
+        if mode == "offline-policy":
+            offline += 1
             continue
-        if detail.get("model_mode") not in ONLINE_MODES:
-            continue
-        try:
-            events = _get_json(f"{base_url}/api/runs/{run_id}/events.json")
-        except Exception:
-            events = []
         entry: dict[str, Any] = {
             "run_id": run_id,
             "dataset": record.get("dataset"),
             "question": record.get("question"),
             "created_at": record.get("created_at"),
             "status": (detail.get("run") or {}).get("status") or record.get("status"),
-            "model_mode": detail.get("model_mode"),
+            "model_mode": mode,
             "assurance": detail.get("assurance"),
             "answer": detail.get("answer"),
             "result": _result_text(detail),
             "receipt_hash": detail.get("receipt_hash"),
             "chain_valid": detail.get("chain_valid"),
             "escalation_reason": (detail.get("escalation") or {}).get("reason"),
-            "events": _events_summary(events),
+            "events": events or _events_summary([]),
+            "events_available": events is not None,
         }
         if detail.get("receipt_hash"):
             entry["bundle_verify"] = _verify_bundle(base_url, run_id, workdir)
         selected.append(entry)
 
-    completed = [r for r in selected if r["status"] == "COMPLETED"]
-    verified = [r for r in selected if (r.get("bundle_verify") or {}).get("ok")]
     summary = {
+        "records": len(runs),
+        "children": children,
+        "offline_or_unclassified": offline,
+        "missing_events": missing_events,
         "online_runs": len(selected),
-        "completed": len(completed),
+        "completed": sum(1 for r in selected if r["status"] == "COMPLETED"),
         "escalated": sum(1 for r in selected if r["status"] == "ESCALATED"),
         "other_status": sum(
             1 for r in selected if r["status"] not in ("COMPLETED", "ESCALATED")
         ),
         "receipts": sum(1 for r in selected if r.get("receipt_hash")),
-        "receipts_reverified_locally": len(verified),
+        "receipts_reverified_locally": sum(
+            1 for r in selected if r.get("bundle_verify", {}).get("ok")
+        ),
         "claim_corrections": sum(len(r["events"]["corrections"]) for r in selected),
         "retries": sum(r["events"]["retries"] for r in selected),
         "adjudications": sum(r["events"]["adjudications"] for r in selected),
@@ -226,22 +256,47 @@ def render_markdown(payload: dict[str, Any]) -> str:
         f"- Service reports `model: {service.get('model')}`, "
         f"`model_name: {service.get('model_name')}`, "
         f"backend `{service.get('warehouse_backend')}`.",
-        "- Every row below is a stored run on the live service whose receipt carries "
-        "`model_mode: online`; the model planned the question, wrote the SQL and stated "
-        "its answer. Protocol checks, not the model, decide publication.",
+        "- Selection uses receipt mode (`online` or `online-fallback`) when available, "
+        "then the configured model, then `model.called` events. An explicit `offline-policy` "
+        "mode or, absent a mode, an `offline-policy` configuration excludes the run. "
+        "Configuration alone does not establish that a call occurred.",
         "- `receipts re-verified locally` means the run's downloadable bundle was "
         "extracted on this machine and `crosscheck verify receipt.json --dataset data` "
         "returned `RECEIPT VERIFIED` against the sealed CSV snapshot "
         "(`CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json` when the bundle carries a "
         "contract, as its README.txt says).",
         "",
+        "## Coverage",
+        "",
+        f"**{summary['online_runs']} top-level online-model runs**: "
+        f"{summary['completed']} completed, {summary['escalated']} escalated, "
+        f"{summary.get('other_status', 0)} other. Receiptless outcomes count toward coverage.",
+        "",
+    ]
+    if "records" in summary:
+        lines += [
+            f"`/api/runs?limit=200` returned {summary['records']} records. Excluded: "
+            f"{summary['children']} `-pN` children and {summary['offline_or_unclassified']} "
+            "top-level runs classified as `offline-policy` (the default without online evidence). "
+            "Event counts cover only the selected top-level IDs.",
+            "",
+        ]
+    if summary.get("missing_events"):
+        lines += [
+            f"Event logs unavailable for {summary['missing_events']} top-level runs. "
+            "Event totals and selection by event activity may be incomplete.",
+            "",
+        ]
+    lines += [
         "## Summary",
         "",
         "| Measure | Value |",
         "| --- | ---: |",
         f"| Online-model runs recorded | {summary['online_runs']} |",
-        f"| Completed (verified receipt) | {summary['completed']} |",
-        f"| Escalated (no receipt published) | {summary['escalated']} |",
+        f"| Completed | {summary['completed']} |",
+        f"| Escalated | {summary['escalated']} |",
+        f"| Other status | {summary.get('other_status', 0)} |",
+        f"| Receipts | {summary['receipts']} |",
         f"| Receipts re-verified locally from bundles | "
         f"{summary['receipts_reverified_locally']} / {summary['receipts']} |",
         f"| Claim values corrected by the protocol | {summary['claim_corrections']} |",
@@ -262,16 +317,21 @@ def render_markdown(payload: dict[str, Any]) -> str:
             verify_text = (
                 f"VERIFIED ({bundle['checks_passed']}/{bundle['checks_total']} checks)"
             )
+        elif not run.get("receipt_hash"):
+            verify_text = "no receipt"
         elif bundle.get("available") is False:
             verify_text = "bundle unavailable"
         else:
             verify_text = f"FAILED ({bundle.get('checks_failed', '?')} failed)"
         question = str(run.get("question") or "").replace("|", "\\|")
-        result = str(run.get("result") or "").replace("|", "\\|")
+        result = str(run.get("result") or run.get("escalation_reason") or "")
+        result = result.replace("|", "\\|")
+        counts = f"{events['model_calls']} | {len(events['corrections'])} | {events['retries']}"
+        if not run.get("events_available", True):
+            counts = "unavailable | — | —"
         lines.append(
             f"| `{run['run_id']}` | {run.get('dataset')} | {question} | {run['status']} "
-            f"| {result} | {events['model_calls']} | {len(events['corrections'])} "
-            f"| {events['retries']} | {verify_text} |"
+            f"| {result} | {counts} | {verify_text} |"
         )
     disputes = [
         run for run in payload["runs"]
@@ -307,15 +367,9 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "",
         "## What this shows, and what it does not",
         "",
-        "- The seeded datasets are synthetic and labelled as such; this is evidence "
-        "that a real hosted model's plan, SQL and stated answer run through the "
-        "protocol and that every accepted receipt re-verifies, not evidence about "
-        "real company data.",
-        "- The model is a free gateway model and its behaviour varies between runs; "
-        "the protocol's guarantee is fail-safe (no publication without an agreeing "
-        "second method and passing checks), not that the model is always right.",
-        "- A receipt whose `model_mode` is `online` proves the HTTP model gateway was "
-        "used for the recorded calls; the full prompt/response text is not stored.",
+        "- The seeded datasets are synthetic. This is a snapshot of retained runs, "
+        "not evidence about real company data or a benchmark of model accuracy.",
+        "- Bundle verification measures receipt replay, not the success rate of requests.",
         "",
     ]
     return "\n".join(lines)

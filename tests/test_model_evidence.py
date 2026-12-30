@@ -5,6 +5,10 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from typing import Any
+from unittest.mock import Mock
+
+import pytest
 
 
 def _module():
@@ -78,7 +82,7 @@ def test_result_text_prefers_ranking_and_comparison_over_part_answer():
 
 def test_markdown_labels_synthetic_limits_and_bundle_verification():
     module = _module()
-    payload = {
+    payload: dict[str, Any] = {
         "generated_at": "2026-12-29T14:57:29Z",
         "base_url": "https://example.test",
         "service": {"model": "online", "model_name": "demo-model", "warehouse_backend": "duckdb"},
@@ -126,7 +130,77 @@ def test_markdown_labels_synthetic_limits_and_bundle_verification():
     text = module.render_markdown(disputed)
     assert "## Adjudicated disputes in online runs" in text
     assert "`run_disputed`" in text and "DISPUTED, ACCEPTED" in text
-    # The generated report shipped in docs must stay parseable and agree with its summary.
+
+
+def test_historical_receipt_capture_matches_its_summary():
     shipped = json.loads(Path("docs/model-evidence.json").read_text())
     assert shipped["summary"]["receipts_reverified_locally"] == shipped["summary"]["receipts"]
     assert shipped["summary"]["online_runs"] == len(shipped["runs"]) >= 1
+
+
+@pytest.mark.parametrize("bad_events", [None, {}, [None], OSError("unavailable")])
+def test_collect_top_level_online_runs(monkeypatch, tmp_path, bad_events):
+    module = _module()
+    base = "https://example.test"
+    runs = base + "/api/runs"
+    online = {"model": "cheaperinference/beam-contributor"}
+    records = [
+        {"id": "a", "status": "COMPLETED"},
+        {"id": "b", "status": "COMPLETED", "config": online},
+        {"id": "b-p1", "config": online},
+        {"id": "c", "status": "ESCALATED", "config": online},
+        {"id": "d", "config": {"model": "offline-policy"}},
+        {"id": "e", "config": online},
+        {"id": "f", "status": "FAILED"},
+        {"id": "g", "status": "FAILED", "config": online},
+    ]
+    calls = [{"type": "model.called"}]
+    responses = {
+        base + "/api/health": {},
+        runs + "?limit=200": records,
+        runs + "/a": {"model_mode": "online", "receipt_hash": "a", "assurance": "verified"},
+        runs + "/b": {"model_mode": "online-fallback", "receipt_hash": "b"},
+        runs + "/c": {"model_mode": "", "assurance": ""},
+        runs + "/d": {"receipt_hash": "d"},
+        runs + "/e": {"model_mode": "offline-policy", "receipt_hash": "e"},
+        runs + "/f": {},
+        runs + "/g": {},
+        runs + "/a/events.json": [],
+        runs + "/b/events.json": calls,
+        runs + "/c/events.json": calls * 4,
+        runs + "/d/events.json": calls,
+        runs + "/e/events.json": [],
+        runs + "/f/events.json": calls,
+        runs + "/g/events.json": bad_events,
+    }
+
+    def get(url):
+        assert "-p1" not in url
+        response = responses[url]
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    verify = Mock(return_value={"ok": True, "checks_passed": 17, "checks_total": 17})
+    monkeypatch.setattr(module, "_get_json", get)
+    monkeypatch.setattr(module, "_verify_bundle", verify)
+    payload = module.collect(base, tmp_path)
+    assert [call.args[1] for call in verify.call_args_list] == ["a", "b"]
+    rows = payload["runs"]
+    assert [(row["run_id"], row["model_mode"]) for row in rows] == [
+        ("a", "online"), ("b", "online-fallback"), ("c", "online"),
+        ("f", "online"), ("g", "online"),
+    ]
+    assert rows[0]["assurance"] == "verified"
+    assert rows[2]["assurance"] == "" and not rows[2]["receipt_hash"]
+    summary = payload["summary"]
+    assert summary["online_runs"] == 5
+    assert summary["completed"] == 2
+    assert summary["receipts"] == summary["receipts_reverified_locally"] == 2
+    assert summary["children"] == 1 and summary["offline_or_unclassified"] == 2
+    assert summary["escalated"] == 1 and summary["other_status"] == 2
+    assert summary["model_calls"] == 6
+    markdown = module.render_markdown(payload)
+    assert "## Coverage" in markdown and "5 top-level online-model runs" in markdown
+    assert "no receipt" in markdown and "FAILED (? failed)" not in markdown
+    assert "unavailable" in markdown
