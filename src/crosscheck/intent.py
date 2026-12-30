@@ -38,7 +38,11 @@ METRIC_PATTERNS = {
     "mrr": r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue",
     "aov": r"\baverage\s+order\s+value\b|\baov\b",
     "refund_rate": r"\brefund\s+rate\b",
-    "order_count": r"how many orders|order count|number of orders|count of orders|orders were",
+    "order_count": (
+        r"\b(?:how many|number of|count of) "
+        r"(?:(?:completed|complete|cancelled|canceled|refunded|enterprise|midmarket|smb|"
+        r"mid[ -]market|small[ -]business|na|emea|apac) )?orders\b|\border count\b|\borders were\b"
+    ),
     "revenue": (
         r"\brevenue\b|\bsales\b|\bnet\b|\bsell\b|\bsold\b"
         r"|how much .*?\b(?:make|made)\b"
@@ -185,6 +189,10 @@ def normalize_question(question: str) -> str:
     # NFKC folds fullwidth digits but not all decimal scripts. Period matching
     # and the unconsumed-token check must see the same ASCII representation.
     text = re.sub(r"\d", lambda m: str(unicodedata.decimal(m[0])), text)
+    # Normalize separators only inside known aliases. In particular a dash
+    # elsewhere could be subtraction, exclusion or a date separator.
+    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"\b(mid|small)[‐–—](?=market\b|business\b)", r"\1-", text, flags=re.I)
     return _CUSTOMER_SEGMENT.sub(r"\1", text)
 
 
@@ -217,6 +225,24 @@ def check_supported(
     question: str, metrics: tuple[str, ...], allow_relative: bool = False
 ) -> None:
     lowered = _normalize_phrasing(normalize_question(question))
+    if "mrr" not in metrics and re.search(r"\b(?:subscriptions?|recurring|saas|mrr)\b", lowered):
+        raise UnsupportedQuestion("This dataset cannot verify subscription metrics or MRR.")
+    if "mrr" not in metrics and re.search(r"\b(?:current|currently|latest|snapshot)\b", lowered):
+        raise UnsupportedQuestion("Please specify the order creation period explicitly.")
+    if re.search(r"\bnet\b(?!\s+(?:revenue|sales)\b)", lowered):
+        raise UnsupportedQuestion("Please specify net revenue or another supported metric.")
+    # Recognize whole metric phrases, not a vocabulary of their component
+    # nouns. A refund row is neither an order status nor a refund-rate request.
+    residual = re.sub(METRIC_PATTERNS["refund_rate"], " ", lowered)
+    for definition in custom_metrics():
+        if definition.name in metrics:
+            for keyword in definition.keywords:
+                residual = re.sub(rf"\b{re.escape(keyword.lower())}\b", " ", residual)
+    if re.search(r"\b(?:refunds?|items?|quantity|qty|price|units?)\b", residual):
+        raise UnsupportedQuestion(
+            "I cannot verify refund existence, refund amounts or item-level constraints. "
+            "Refunded orders means order status; refund rate measures refunded dollars."
+        )
     relative_year = bool(
         allow_relative and re.search(r"\b(?:last|this|previous)\s+year\b", lowered, re.I)
     )
@@ -297,8 +323,8 @@ _FILTER_WORDS = frozenset(
     segments segment regions region status data dataset warehouse demo
     quarter quarters average mean total value number count
     mrr aov revenue sales net recurring monthly saas refund rate
-    completed cancelled canceled refunded
-    enterprise midmarket smb mid-market mid small business
+    completed complete cancelled canceled refunded
+    enterprise midmarket smb mid-market mid small business small-business
     na emea apac
     q1 q2 q3 q4 first second third fourth 1st 2nd 3rd 4th
     how many
@@ -340,7 +366,7 @@ _CONSUMED = frozenset(
     first second third fourth 1st 2nd 3rd 4th
     enterprise midmarket smb mid market small business
     na emea apac
-    completed cancelled canceled refunded
+    completed complete cancelled canceled refunded
     sell sold make made place placed placing bring brings brought earn earns earned
     generate generates generated
     current currently now latest as point time snapshot
@@ -468,12 +494,81 @@ def _check_unconsumed(question: str) -> None:
         )
 
 
+_ORDER_STATUS = "|".join(word for words in STATUS_ALIASES.values() for word in words)
 _COHORT = re.compile(
-    r"\b(?:customers?|accounts?|users?)\s+"
-    r"(?:who|whose|that|with|having|had|have|has|placing|making)\b"
+    r"\b(?:customers?|accounts?|users?)\b.*?"
+    rf"\b(?:who|whose|that|with|having|had|have|has|placing|making|placed|got|{_ORDER_STATUS})\b"
+    rf"|\b(?:{_ORDER_STATUS})\s+(?:customers?|accounts?|users?)\b"
+    # Preserve the ledger demo's 'completed <segment> customers' shorthand.
+    rf"|\b(?:refunded|cancelled|canceled)\s+(?:{_SEGMENT_CUSTOMERS})\s+"
+    r"(?:customers?|accounts?|users?)\b"
     r"|\b(?:orders?|sales|revenue)\s+belonging\s+to\b"
 )
 _DATE_BOUND = re.compile(r"\b(from|since|until|before|after|to|between)\s+(?=\d{4}-\d{2}-\d{2}\b)")
+_ISO_RANGE = re.compile(
+    r"\b(?:between|from)\s+(\d{4}-\d{2}-\d{2})\s+(?:and|to|until)\s+"
+    r"(\d{4}-\d{2}-\d{2})\b"
+)
+_SPELLED_QUARTER = re.compile(r"\b(" + "|".join(SPELLED_QUARTERS) + r")\s+quarter\b")
+
+
+def _check_coordinated_scopes(q: str) -> None:
+    """An unfiltered clause must not inherit its neighbour's narrower scope."""
+    clauses = re.split(r"\band\b|&", _ISO_RANGE.sub(" ", q))
+    if len(clauses) < 2:
+        return
+    full_year = subperiod = full_population = subset = False
+    for clause in clauses:
+        if _MONTH_TOKEN.search(clause) or re.search(r"\b(?:q[1-4]|quarter|month)\b", clause):
+            subperiod = True
+        elif re.search(r"\b(?:20\d\d|year)\b", clause):
+            full_year = True
+        if re.search(r"\b(?:all|any)\s+(?:orders|customers|accounts|users|regions|segments)\b",
+                     clause):
+            full_population = True
+        elif re.search(
+            rf"\b(?:{_ORDER_STATUS}|{_SEGMENT_CUSTOMERS}|{'|'.join(REGIONS).lower()})\b", clause
+        ):
+            subset = True
+    if (full_year and subperiod) or (full_population and subset):
+        raise UnsupportedQuestion("Ask for the full scope and the subset separately.")
+
+
+def _check_filter_syntax(q: str) -> None:
+    """Account for punctuation and partial phrases before tokenization loses them."""
+    # Bind a dimension to its own domain before stripping operators. Otherwise
+    # 'region is completed' could silently turn into a status predicate.
+    probe = q
+    for key, values in (
+        ("status", _ORDER_STATUS),
+        ("region", "|".join(REGIONS).lower()),
+        ("segment", _SEGMENT_CUSTOMERS),
+    ):
+        probe = re.sub(rf"\b{key}\s*(?:[=:]|\bis\b)?\s*\b(?:{values})\b", " ", probe)
+        probe = re.sub(rf"\b(?:{values})\s+{key}\b", " ", probe)
+    if re.search(r"\b(?:status|region|segment)\b", probe):
+        raise UnsupportedQuestion("Name a supported value for each filter dimension.")
+    probe = re.sub(rf"\b(?:{_SEGMENT_CUSTOMERS})\b", " ", probe)
+    if re.search(r"\b(?:mid|market|small|business)\b", probe):
+        raise UnsupportedQuestion("Name a supported segment: enterprise, mid-market or SMB.")
+    # Reject other symbols, including Unicode inequalities, underscores and
+    # invisible separators. The only other supported dash is inside ISO dates.
+    probe = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", probe)
+    if re.search(r"[^a-z0-9\s.,?:;'’\"()&]", probe):
+        raise UnsupportedQuestion("Use a named filter or equality; I cannot verify this operator.")
+    period = _DATE_BOUND.sub(" ", _ISO_RANGE.sub(" ", q))
+    if re.search(
+        rf"\bfrom\s+(?:the\s+)?(?:q[1-4]|20\d\d|{'|'.join(MONTHS)}|"
+        rf"{'|'.join(SPELLED_QUARTERS)}|last|previous|this)\b", period,
+    ):
+        raise UnsupportedQuestion("For an open period use from followed by an ISO date.")
+    period = _SPELLED_QUARTER.sub(" ", _RELATIVE.sub(" ", period))
+    period = re.sub(r"\byear\s+20\d\d\b", " ", period)
+    if re.search(
+        rf"\b(?:{'|'.join(SPELLED_QUARTERS)}|quarters?|years?|between|to|as|now|dates?)\b",
+        period,
+    ):
+        raise UnsupportedQuestion("Name one period or an explicit ISO date range.")
 
 
 def parse_filters(
@@ -496,6 +591,8 @@ def parse_filters(
             "I can filter individual orders, not customer cohorts based on other orders. "
             "Please ask for an order status or a named customer segment instead."
         )
+    _check_filter_syntax(q)
+    _check_coordinated_scopes(q)
     relatives = [match.group(0) for match in _RELATIVE.finditer(q)]
     if relatives and (len(relatives) > 1 or reference_date is None):
         raise UnsupportedQuestion(
@@ -533,7 +630,8 @@ def parse_filters(
             "refunded orders."
         )
     segments = [
-        s for s in SEGMENTS if any(alias in q for alias in SEGMENT_ALIASES.get(s, (s,)))
+        s for s in SEGMENTS
+        if any(re.search(rf"\b{re.escape(alias)}\b", q) for alias in SEGMENT_ALIASES.get(s, (s,)))
     ]
     if len(segments) > 1:
         raise UnsupportedQuestion(
@@ -545,11 +643,8 @@ def parse_filters(
     end: str | None = None
     # Explicit ISO ranges ("from X to Y", "between X and Y") take precedence over
     # year/quarter fallback - dropping them would silently certify a different period.
-    _ISO_RANGE = re.compile(
-        r"\b(?:between|from)\s+(\d{4}-\d{2}-\d{2})\s+(?:and|to)\s+"
-        r"(\d{4}-\d{2}-\d{2})\b"
-    )
     ranges = _ISO_RANGE.findall(q)
+    cleaned_question = _ISO_RANGE.sub(" ", cleaned_question)
     q_no_range = _ISO_RANGE.sub(" ", q)
     if len(ranges) > 1:
         raise UnsupportedQuestion("This question names more than one date range.")
@@ -578,12 +673,7 @@ def parse_filters(
         except ValueError as exc:
             raise UnsupportedQuestion("That date is not a valid calendar date.") from exc
     quarters = {f"q{value}" for value in re.findall(r"\bq([1-4])\b", q_no_range)}
-    quarters |= {
-        SPELLED_QUARTERS[value]
-        for value in re.findall(
-            r"\b(first|1st|second|2nd|third|3rd|fourth|4th)\s+quarter\b", q_no_range
-        )
-    }
+    quarters |= {SPELLED_QUARTERS[value] for value in _SPELLED_QUARTER.findall(q_no_range)}
     if len(quarters) > 1:
         raise UnsupportedQuestion(
             f"This question names more than one quarter ({', '.join(sorted(quarters))}); "
@@ -736,6 +826,17 @@ def parse_filters(
     region = regions_present[0] if regions_present else None
     if region:
         out["region"] = region
+    if (start or end or relative_start) and re.search(r"\b(?:all|any)\s+time\b", q):
+        raise UnsupportedQuestion("Ask for the full period and the subset separately.")
+    for key, population in (
+        ("segment", "customers?|accounts?|users?|segments?"),
+        ("region", "regions?"),
+        ("status", "orders?|statuses"),
+    ):
+        if key in out and re.search(rf"\b(?:all|any)\s+(?:{population})\b", q):
+            raise UnsupportedQuestion("Ask for the full population and the subset separately.")
+    if out and re.search(r"\b(?:and (?:for )?all(?!\s+\w)|all and)\b", q):
+        raise UnsupportedQuestion("Specify one population for the question.")
     if relative_start and relative_end and start is None:
         start, end = relative_start, relative_end
         out["start"], out["end"] = relative_start, relative_end
@@ -756,6 +857,10 @@ def shared_metric_filters(
         "I cannot verify that these metrics share one scope. Ask separately or list "
         "the metrics together, followed by one population, order status and period."
     )
+    # In 'how many completed orders and AOV', the status is *inside* the
+    # metric match, invisible to prefix/interior/suffix scope checks below.
+    if "order_count" in named and re.search(r"\b(?:how many|number of|count of) (?!orders\b)", q):
+        raise UnsupportedQuestion(clarification)
     patterns = {name: METRIC_PATTERNS[name] for name in named if name in METRIC_PATTERNS}
     for definition in custom_metrics():
         if definition.name in named:

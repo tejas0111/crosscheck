@@ -16,6 +16,101 @@ QUESTION = "What was net revenue in Q3 for enterprise customers?"
 
 
 @pytest.mark.parametrize("question", [
+    "order count for status != cancelled",
+    "order count for status ≠ refunded",
+    "order count where region = APAC and status != cancelled",
+    "net revenue where region <> EMEA",
+    "order count for segment ! = enterprise",
+    "order count for status is not completed",
+    "order count where region ≤ NA",
+    "order count for orders with status ≠ refunded",
+    "order count for status = enterprise",
+    "order count where region is completed",
+    "order count for segment sales",
+    "order count where region = LATAM",
+    "how many orders have refunds?",
+    "how many orders did we have with a refund?",
+    "how many orders had a refund in Q3?",
+    "net revenue for orders that have a refund",
+    "how many orders with a refund were completed?",
+    "refund rate for orders with a refund",
+    "AOV for orders with refunds in EMEA",
+    "revenue for customers in NA that had cancelled orders",
+    "revenue from customers in APAC who had refunded orders",
+    "order count for enterprise customers in Q3 with completed orders",
+    "revenue for refunded customers",
+    "revenue for refunded enterprise customers",
+    "revenue for users in APAC refunded in Q3",
+    "order count in the first and second quarters of 2026",
+    "order count in the first and second quarter of 2026",
+    "how many orders did we have in the first and third quarters?",
+    "order count in Q1 and Q3 2026",
+    "net revenue from Q2 2026 to date",
+    "order count from March 2026 to now",
+    "net revenue as of 2026-06-30",
+    "revenue in Q2 and all year",
+    "revenue for all time and Q3",
+    "order count in Q2 and 2026",
+    "revenue in 2026 and Q2",
+    "order count in 2026 and the second quarter",
+    "order count from Q2 2026",
+    "order count for the latest orders",
+    "revenue for all regions and EMEA",
+    "revenue for EMEA and all customers",
+    "order count for all orders and APAC",
+    "revenue for all orders and completed orders in Q3",
+    "revenue for enterprise customers and for all customers",
+    "subscription revenue",
+    "how much did we make in recurring revenue?",
+    "MRR and revenue",
+    "AOV for subscriptions",
+    "what was the net value of refunds?",
+    "what were net orders?",
+    "how many enterprise orders and AOV?",
+    "net revenue and number of completed orders",
+    "net revenue and total refunds",
+    "order count and total quantity",
+    "revenue for first orders",
+    "revenue for refunded items",
+    "net revenue for mid customers",
+    "net revenue for consumer customers",
+    "net revenue EMEA_orders",
+    "net revenue refunded_orders",
+    "order count in the first\u200bquarter of 2026",
+    "net revenue for 東京 customers",
+])
+def test_unbound_constraint_stops_before_publication(question):
+    events, runs = EventStore(), RunStore()
+    outcome, = Orchestrator(Settings(), events, runs).start_all(question, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None and outcome.receipt is None
+    assert runs.get_receipt(outcome.run_id) is None
+    log = events.read(outcome.run_id)
+    assert not any(e.type == "receipt.issued" for e in log)
+    assert next(e for e in log if e.type == "run.escalated").payload["attempts"] == 0
+
+
+@pytest.mark.parametrize(("question", "value"), [
+    ("net revenue for mid‑market customers", 413120.13),
+    ("net revenue for mid–market customers", 413120.13),
+    ("net revenue for mid  market customers", 413120.13),
+    ("net revenue for small‑business customers", 319318.30),
+    ("order count where region = APAC and status = cancelled", 18),
+    ("order count for status = cancelled", 39),
+    ("how many completed orders in Q3?", 140),
+    ("number of refunded orders in Q3", 18),
+    ("how many enterprise orders?", 170),
+    ("order count from 2026-03-12 until 2026-06-30", 183),
+])
+def test_audit_controls_match_demo_csv(question, value):
+    events, data = EventStore(), demo_dataset()
+    outcome = Orchestrator(Settings(), events, RunStore()).start(question, data, pace_ms=0)
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer.value == value
+    assert all(c.ok for c in verify_receipt(outcome.receipt, data, events=events))
+
+
+@pytest.mark.parametrize("question", [
     "order count for customers who had refunded orders",
     "What was the order count for customers who had refunded orders?",
     "order count for customers with refunded orders",

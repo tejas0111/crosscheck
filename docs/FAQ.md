@@ -3,6 +3,18 @@
 The questions a judge is most likely to ask, answered plainly — including the
 uncomfortable ones.
 
+## Why did “orders with refunds” escalate?
+
+`Refunded orders` selects an order status (63 demo orders). A refund row exists
+for 103 orders, including 38 completed and two cancelled orders. The orders pack
+cannot filter on that relationship or on customers' other orders. Refund rate is
+refunded dollars divided by gross sales, not the share of orders with refunds.
+
+Use one equality per dimension and one period for a scalar answer. Inequalities,
+quarter lists, `as of`, `to date`, item-level questions and subscription revenue
+on order data escalate without a receipt. Replay checks the parsed question and
+calculation; it does not independently establish what a speaker meant.
+
 ## Which errors did Crosscheck catch?
 
 **A live model's SQL dropped $19,201 from March enterprise revenue.** Its inner join

@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Question interpretation
 
+- Refuse unsupported operators, refund-existence and item predicates, separated
+  customer-cohort clauses, conflicting population scopes, incomplete periods and
+  subscription metrics on order data before issuing receipts.
+- Recognize Unicode dash and whitespace variants of mid-market and small-business,
+  qualified counts such as `how many completed orders`, and inclusive ISO ranges
+  written `from … until …`.
 - Refuse customer-cohort wording even across punctuation and invisible separators
   instead of applying a status to individual orders.
 - Normalize Unicode decimal digits after NFKC so mixed-script periods retain their year.

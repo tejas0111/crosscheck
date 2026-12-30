@@ -163,6 +163,11 @@ see [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
   cohort, respectively. `What was average customer revenue in Q3 for enterprise
   customers?` also escalates. Ask for `average order value` for that scope to
   verify $1,775.52 per order. See `tests/test_e2e.py`.
+- **Scope checks** (orders demo): `order count for status = cancelled` verifies
+  39; `status != cancelled` escalates. `how many orders have refunds?` also
+  escalates: refund rows and order status are different predicates. Try
+  `net revenue for mid‑market customers` ($413,120.13). Quarter lists, open
+  `to date` periods and `subscription revenue` on this pack issue no receipts.
 - **Signed refusal records**: escalated runs publish no answer and no receipt, but
   `GET /api/runs/{id}/refusal` seals why, and `crosscheck verify refusal.json` checks it.
 - **Runtime operator oracle**: nominate an uploaded ledger extract as the independent

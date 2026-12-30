@@ -249,6 +249,15 @@ use Unicode NFKC normalization and convert decimal digits to ASCII, so `Q3 ٢٠�
 `Q3 २०२५` and `Q3 ２０２５` all mean `Q3 2025`. For ISO dates, `from`,
 `since` and `until` include the named day; `before` and `after` exclude it.
 
+Use equality (`status = refunded`), not exclusions or inequalities. In the demo,
+63 orders have that status but 103 have a refund row. **Orders with a refund**
+requires an existence check and escalates without a receipt. Order dates refer to
+creation, not refund events. For a single total, use one period or an ISO range
+(`from 2026-04-01 until 2026-12-31`); quarter lists, `as of` and `to date` are
+unsupported. Ask separately for a subset and the whole population. Subscription
+revenue requires the SaaS pack; the orders pack cannot attribute it. The built-in
+segment aliases include `mid‑market` and `small‑business`.
+
 Ask for **net revenue** for the total or **average order value** for net revenue
 divided by order count. “Average customer revenue” and “average net revenue”
 escalate without a receipt; the built-in metrics do not compute customer averages.
