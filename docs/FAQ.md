@@ -129,10 +129,15 @@ to verified. The same page accepts `/verify?run=<id>` from the runs table.
 
 For example, “order count for customers who had refunded orders” requires identifying
 customers first, so it escalates. Ask for “order count for refunded orders” to count
-only those orders. For dates, `on 2026-03-12` means one day; `from 2026-03-12` means
+only those orders. Parentheses or dashes around “with refunded orders” still describe
+a cohort. For dates, `on 2026-03-12` means one day; `from 2026-03-12` means
 that day and all later dates in the snapshot.
 
-It refuses. A question that names no metric the dataset supports, or asks for an analysis
+For Q3 enterprise customers, the demo has $97,653.58 in net revenue across 55 orders
+from 43 purchasing customers. “Average order value” divides by 55 ($1,775.52).
+“Average customer revenue” needs a different denominator and escalates.
+
+A question that names no metric the dataset supports, or asks for an analysis
 the protocol does not do (a forecast or an unsupported grouping), ends the run as
 `ESCALATED` with no answer and no receipt — it never falls back to "assume they meant
 revenue". Questions grouped by segment, region or status, by month in a named year, or

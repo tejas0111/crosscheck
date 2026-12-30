@@ -743,7 +743,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "unconsumed-words-allowed",
         "src/crosscheck/intent.py",
-        "        if token in allowed or re.fullmatch(r\"20\\d\\d\", token):\n            continue",
+        "        if token in allowed:\n            continue",
         "        if True:\n            continue",
     ),
     # -- the optional receipt signature --------------------------------------

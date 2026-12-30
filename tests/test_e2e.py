@@ -19,9 +19,29 @@ QUESTION = "What was net revenue in Q3 for enterprise customers?"
     "order count for customers who had refunded orders",
     "What was the order count for customers who had refunded orders?",
     "order count for customers with refunded orders",
+    "order count for customers (with refunded orders)",
+    "order count for customers—with refunded orders",
+    "order count for customers（with refunded orders）",
+    "order count for customers, [whose orders were refunded]",
+    "order count for enterprise customers • who had refunded orders",
+    "order count for customers\u200bwith refunded orders",
+    "order count for customers\u2060with refunded orders",
+    "order count for customers_with refunded orders",
+    "order count for accounts–having refunds",
+    "order count for users: with refunds",
     "order count for enterprise customers that placed completed orders",
     "number of orders belonging to customers with refunds",
     "order count in Q3 ２０２５",
+    "order count in Q3 ٢٠٢٥",
+    "order count in Q3 २०२५",
+    "order count in Q3 ২০২৫",
+    "order count in Q3 ๒๐๒๕",
+    "order count in Q٣ 2०٢５",
+    "order count in Q3 _٢٠٢٥",
+    "order count in Q3 ٢٠٢٥_",
+    "order count in _Q٣ ٢٠٢٦",
+    "order count from (٢٠٢٦-٠٥-٠٤)",
+    "order count on ٢٠٢٥-٠٥-٠٤",
     "order count in Q3 2025",
 ])
 def test_unsupported_cohort_or_empty_quarter_has_no_receipt(question):
@@ -34,7 +54,7 @@ def test_unsupported_cohort_or_empty_quarter_has_no_receipt(question):
     assert kinds.isdisjoint({"verdict.rendered", "receipt.issued"})
 
 
-@pytest.mark.parametrize(("period", "count"), [
+@pytest.mark.parametrize(("scope", "count"), [
     ("from 2026-03-12", 516),
     ("since 2026-03-12", 516),
     ("until 2026-03-12", 107),
@@ -42,15 +62,78 @@ def test_unsupported_cohort_or_empty_quarter_has_no_receipt(question):
     ("after 2026-03-12", 513),
     ("on ２０２６-０３-１２", 3),
     ("in Ｑ３ ２０２６", 169),
+    ("in Q3 2026", 169),
+    ("in Q३ ٢٠٢٦", 169),
+    ("on ٢٠٢٦-٠٥-٠٤", 4),
+    ("after २०२६-०५-०४", 421),
+    ("for refunded orders", 63),
 ])
-def test_order_count_period_matches_demo_csv(period, count):
-    # Independent counts from orders.csv created_at, including three rows on March 12.
+def test_order_count_scope_matches_demo_csv(scope, count):
+    # Independent counts from orders.csv created_at and status.
     dataset = demo_dataset()
     outcome = Orchestrator(Settings(), EventStore(), RunStore()).start(
-        f"order count {period}", dataset, pace_ms=0
+        f"order count {scope}", dataset, pace_ms=0
     )
     assert outcome.status is RunStatus.COMPLETED
     assert outcome.answer.value == count
+    assert all(check.ok for check in verify_receipt(outcome.receipt, dataset))
+
+
+@pytest.mark.parametrize("question", [
+    "What was average customer revenue in Q3 for enterprise customers?",
+    "Average net revenue",
+    "mean revenue in Q3",
+    "net revenue per customer",
+    "net revenue per order",
+    "revenue for each customer",
+    "average order count",
+    "average refund rate",
+    "average revenue and average order value in Q3",
+    "How much on average did we make in Q3?",
+    "revenue (per-customer)",
+    "average_net revenue",
+    "net revenue per enterprise customer",
+    "revenue for every customer",
+    "net revenue/customer",
+    "revenue ÷ order count",
+])
+def test_unbound_average_requests_clarification_without_receipt(question):
+    events, runs = EventStore(), RunStore()
+    outcome = Orchestrator(Settings(), events, runs).start(question, demo_dataset(), pace_ms=0)
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None and outcome.receipt is None
+    assert runs.get_receipt(outcome.run_id) is None
+    refusal = next(e for e in events.read(outcome.run_id) if e.type == "run.escalated")
+    assert "per customer or per order?" in refusal.payload["reason"]
+
+
+@pytest.mark.parametrize("question", [
+    "count of customers by revenue",
+    "customer count and revenue",
+    "sum of average order value",
+    "total refund rate",
+    "number of customers and revenue in Q3",
+])
+def test_unbound_aggregation_has_no_receipt(question):
+    outcome = Orchestrator(Settings(), EventStore(), RunStore()).start(
+        question, demo_dataset(), pace_ms=0
+    )
+    assert outcome.status is RunStatus.ESCALATED
+    assert outcome.answer is None and outcome.receipt is None
+
+
+@pytest.mark.parametrize(("metric", "value"), [
+    ("total net revenue", 97653.58),
+    ("average order value", 1775.52),
+])
+def test_enterprise_q3_aggregation_matches_demo_csv(metric, value):
+    # Net line items less refunds across 55 orders from 43 distinct customers.
+    dataset = demo_dataset()
+    outcome = Orchestrator(Settings(), EventStore(), RunStore()).start(
+        f"What was {metric} in Q3 for enterprise customers?", dataset, pace_ms=0
+    )
+    assert outcome.status is RunStatus.COMPLETED
+    assert outcome.answer.value == value
     assert all(check.ok for check in verify_receipt(outcome.receipt, dataset))
 
 
@@ -931,6 +1014,8 @@ def test_mixed_compound_scope_refused_before_publication(request_text):
 
 
 @pytest.mark.parametrize(("request_text", "expected"), [
+    ("total net revenue and average order value for enterprise customers in Q3",
+     [97653.58, 1775.52]),
     ("net revenue for enterprise customers and average order value for enterprise customers in Q3",
      [97653.58, 1775.52]),
     ("net revenue and average order value for all enterprise customers in Q3", [97653.58, 1775.52]),

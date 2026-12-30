@@ -36,7 +36,7 @@ _UNSUPPORTED = re.compile(
 # question name?" has a single answer for the parser and the planner.
 METRIC_PATTERNS = {
     "mrr": r"\bmrr\b|monthly recurring|recurring revenue|subscription revenue",
-    "aov": r"average order value|\baov\b",
+    "aov": r"\baverage\s+order\s+value\b|\baov\b",
     "refund_rate": r"\brefund\s+rate\b",
     "order_count": r"how many orders|order count|number of orders|count of orders|orders were",
     "revenue": (
@@ -181,7 +181,36 @@ _CUSTOMER_SEGMENT = re.compile(
 
 def normalize_question(question: str) -> str:
     """Shared phrasing normalization for CLI, API, MCP and direct orchestrator runs."""
-    return _CUSTOMER_SEGMENT.sub(r"\1", unicodedata.normalize("NFKC", question))
+    text = unicodedata.normalize("NFKC", question)
+    # NFKC folds fullwidth digits but not all decimal scripts. Period matching
+    # and the unconsumed-token check must see the same ASCII representation.
+    text = re.sub(r"\d", lambda m: str(unicodedata.decimal(m[0])), text)
+    return _CUSTOMER_SEGMENT.sub(r"\1", text)
+
+
+def _check_aggregations(text: str, named: list[str]) -> None:
+    # Only specific metric phrases bind an operation. Check before broad aliases
+    # such as 'how much ... make' can swallow an intervening 'on average'.
+    if "aov" in named or "refund_rate" in named:
+        # In a metric list, 'total net revenue and average order value' is valid.
+        additive = r"(?:net\s+)?(?:revenue|sales)|order count|number of orders"
+        probe = re.sub(rf"\b(?:total|sum of)\s+(?:{additive})\b", " ", text)
+        if re.search(r"\b(?:total|sum)\b", probe.replace("_", " ")):
+            raise UnsupportedQuestion("I cannot sum averages or rates. Ask separately.")
+    # A compound receipt replays one metric at a time against the full question.
+    for metric in ("aov", "order_count"):
+        text = re.sub(METRIC_PATTERNS[metric], " ", text)
+    words = text.replace("_", " ")
+    if re.search(r"\b(?:average|avg|mean|per|each|every)\b|[/÷⁄∕]", words):
+        raise UnsupportedQuestion(
+            "Did you mean per customer or per order? I can verify average order value "
+            "(net revenue per order), not an arbitrary average or denominator."
+        )
+    if re.search(r"\b(?:count|number)\b", words) or (
+        re.search(r"\bhow\s+many\b", words)
+        and not any(name not in METRIC_PATTERNS for name in named)
+    ):
+        raise UnsupportedQuestion("Please specify a supported count, such as order count.")
 
 
 def check_supported(
@@ -209,6 +238,7 @@ def check_supported(
             reverse=True,
         ):
             lowered = lowered.replace(phrase.lower(), " ")
+    _check_aggregations(lowered, named_metrics(question, metrics))
     # Recognised metric aliases (e.g. "monthly recurring" for MRR) are domain
     # vocabulary, not an unsupported temporal granularity.
     for metric in metrics:
@@ -314,7 +344,6 @@ _CONSUMED = frozenset(
     sell sold make made place placed placing bring brings brought earn earns earned
     generate generates generated
     current currently now latest as point time snapshot
-    q1 q2 q3 q4
     """ .split() + list(MONTHS)  # noqa: SIM905 - a word list is easier to extend
 )
 
@@ -423,8 +452,10 @@ def _check_unconsumed(question: str) -> None:
     # A complete ISO date is a period, not an identifier. Everything else with
     # digits (ids, amounts, quantities) is a constraint the filters cannot carry.
     probe = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", question.lower())
+    # Use the parser's word boundaries: e.g. '_2025' is not a matched year.
+    probe = re.sub(r"\b(?:20\d\d|q[1-4])\b", " ", probe)
     for token in re.findall(r"[a-z0-9]+", probe):
-        if token in allowed or re.fullmatch(r"20\d\d", token):
+        if token in allowed:
             continue
         if re.search(r"\d", token):
             raise UnsupportedQuestion(
@@ -438,7 +469,7 @@ def _check_unconsumed(question: str) -> None:
 
 
 _COHORT = re.compile(
-    r"\b(?:customers?|accounts?|users?)\b[\s,]+"
+    r"\b(?:customers?|accounts?|users?)\s+"
     r"(?:who|whose|that|with|having|had|have|has|placing|making)\b"
     r"|\b(?:orders?|sales|revenue)\s+belonging\s+to\b"
 )
@@ -458,7 +489,9 @@ def parse_filters(
     """
     question = normalize_question(question)
     q = question.lower()
-    if _COHORT.search(q):
+    # Treat punctuation and invisible separators as word breaks for this guard
+    # only: dates and other filters still need the original delimiters.
+    if _COHORT.search(re.sub(r"[\W_]+", " ", q)):
         raise UnsupportedQuestion(
             "I can filter individual orders, not customer cohorts based on other orders. "
             "Please ask for an order status or a named customer segment instead."
@@ -636,6 +669,8 @@ def parse_filters(
                     raise UnsupportedQuestion("Please give both dates for a between range.")
             except OverflowError as exc:
                 raise UnsupportedQuestion("That bound falls outside the calendar.") from exc
+        elif re.search(r"\b(?:from|to)[\W_]+\d{4}-", q):
+            raise UnsupportedQuestion("Please put the date directly after its bound.")
         else:
             start, end = single_date, single_date
     elif named_months:

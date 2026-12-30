@@ -158,9 +158,11 @@ see [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
 - **Self-hosted API docs**: `/api/docs` renders `/api/openapi.json` with local assets,
   filterable by path/method; no external CDN, CSP-safe.
 - **Question scope**: on the demo, `order count from 2026-03-12` returns 516 (3 on
-  that day). `order count in Q3 ２０２５` and `order count for customers who had
-  refunded orders` escalate without receipts: no matching quarter and unsupported
-  customer cohort, respectively. See `tests/test_e2e.py`.
+  that day). `order count in Q3 ٢٠٢٥` and `order count for customers (with refunded
+  orders)` escalate without receipts: no matching quarter and unsupported customer
+  cohort, respectively. `What was average customer revenue in Q3 for enterprise
+  customers?` also escalates. Ask for `average order value` for that scope to
+  verify $1,775.52 per order. See `tests/test_e2e.py`.
 - **Signed refusal records**: escalated runs publish no answer and no receipt, but
   `GET /api/runs/{id}/refusal` seals why, and `crosscheck verify refusal.json` checks it.
 - **Runtime operator oracle**: nominate an uploaded ledger extract as the independent

@@ -7,9 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Question interpretation
 
-- Refuse customer-cohort wording instead of applying a status to individual orders.
-  Normalize questions with Unicode NFKC before matching periods and qualifiers.
-  Support one-sided ISO dates: inclusive `from`/`since`/`until` and exclusive
+- Refuse customer-cohort wording even across punctuation and invisible separators
+  instead of applying a status to individual orders.
+- Normalize Unicode decimal digits after NFKC so mixed-script periods retain their year.
+- Clarify unsupported averages and denominators instead of returning a verified total.
+  The built-in average order value remains net revenue divided by order count.
+- Support one-sided ISO dates: inclusive `from`/`since`/`until` and exclusive
   `before`/`after`.
 
 ### Compound question scope

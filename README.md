@@ -245,8 +245,13 @@ refused with an explanation rather than answered as a different number.
 
 Order status filters individual orders. Customer cohorts such as “customers who had
 refunded orders” require a separate analysis and escalate without a receipt. Questions
-use Unicode NFKC normalization, so `Q3 ２０２５` means `Q3 2025`. For ISO dates, `from`,
+use Unicode NFKC normalization and convert decimal digits to ASCII, so `Q3 ٢٠٢٥`,
+`Q3 २०२५` and `Q3 ２０２５` all mean `Q3 2025`. For ISO dates, `from`,
 `since` and `until` include the named day; `before` and `after` exclude it.
+
+Ask for **net revenue** for the total or **average order value** for net revenue
+divided by order count. “Average customer revenue” and “average net revenue”
+escalate without a receipt; the built-in metrics do not compute customer averages.
 
 For multiple metrics, put the shared scope after the list: “What was net revenue
 and average order value for enterprise customers in Q3?” Ask separate questions
