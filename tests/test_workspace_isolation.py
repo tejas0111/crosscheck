@@ -654,3 +654,49 @@ def test_cli_benchmark_accepts_and_validates_workspace(tmp_path, monkeypatch, ca
     assert cli.main(["benchmark", "--workspace", "bad/x"]) == 2
     assert "invalid workspace" in capsys.readouterr().err
     assert os.environ["CROSSCHECK_WORKSPACE"] == "../invalid"
+
+
+def test_scope_db_path_isolates_sqlite_uri_fragments(tmp_path):
+    """SQLite URI fragments (#anchor) must be scoped to the path component only,
+    so different workspaces open distinct databases."""
+    from src.crosscheck.config import scope_db_path
+
+    alpha = scope_db_path("file:runs.db#anchor", "alpha")
+    beta = scope_db_path("file:runs.db#anchor", "beta")
+    assert "runs.db_alpha#anchor" in alpha
+    assert "runs.db_beta#anchor" in beta
+    assert alpha != beta
+    # Fragments are preserved in the output
+    assert "#anchor" in alpha and "#anchor" in beta
+
+
+def test_event_store_uri_fragment_isolation(tmp_path, monkeypatch):
+    """EventStore with fragment URIs and different workspaces isolates data."""
+    from src.crosscheck.events import EventStore
+
+    monkeypatch.chdir(tmp_path)
+    # Different workspaces with fragment URIs should produce distinct paths
+    alpha_ev = EventStore("file:runs.db#alpha", workspace="alpha")
+    beta_ev = EventStore("file:runs.db#alpha", workspace="beta")
+    assert alpha_ev.path != beta_ev.path
+    # Alpha can write, beta cannot read
+    alpha_ev.append("frag_run", "run.created", "test", {"question": "Q?"})
+    assert len(beta_ev.read("frag_run")) == 0
+    assert len(alpha_ev.read("frag_run")) == 1
+    alpha_ev.close()
+    beta_ev.close()
+
+
+def test_compact_database_memory_uri_fragment_no_cwd(tmp_path, monkeypatch, capsys):
+    """compact_database with :memory: URI and workspace creates no cwd files."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("CROSSCHECK_WORKSPACE", raising=False)
+    monkeypatch.setattr(
+        cli,
+        "Settings",
+        lambda: Settings(db_path=str(tmp_path / "runs.db"), data_dir=str(tmp_path / "var")),
+    )
+    # Memory URI with workspace should not create files
+    assert cli.main(["compact", "--db", ":memory:", "--workspace", "alpha"]) == 0
+    assert "compacted file:crosscheck-mem-alpha" in capsys.readouterr().out
+    assert not list(tmp_path.iterdir())

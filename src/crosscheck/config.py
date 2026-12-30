@@ -68,7 +68,8 @@ def scope_db_path(path: str, workspace: str) -> str:
     deterministic shared-cache in-memory URI per workspace so separate stores
     (and repeated Settings property access) share the same in-memory database
     without creating a file in the current directory. File-backed ``file:``
-    URIs scope only the path component and preserve the query string.
+    URIs scope only the path component (before ``?`` and ``#``) and preserve
+    the query string and fragment.
     """
     ws = validate_workspace(workspace)
     if not ws:
@@ -76,13 +77,33 @@ def scope_db_path(path: str, workspace: str) -> str:
     if path in (":memory:", ""):
         return f"file:crosscheck-mem-{ws}?mode=memory&cache=shared"
     if path.startswith("file:"):
-        location, sep, query = path[len("file:"):].partition("?")
+        uri_rest = path[len("file:"):]
+        # Split fragment from path+query (SQLite ignores fragments)
+        if "#" in uri_rest:
+            path_query, fragment = uri_rest.split("#", 1)
+        else:
+            path_query = uri_rest
+            fragment = None
+        # Split query from path
+        if "?" in path_query:
+            location, query = path_query.split("?", 1)
+        else:
+            location = path_query
+            query = None
+        # Handle in-memory cases — replace entirely with canonical form
         if location == ":memory:" or (
-            location == "" and "mode=memory" in query
+            location == "" and "mode=memory" in (query or "")
         ):
             return f"file:crosscheck-mem-{ws}?mode=memory&cache=shared"
-        scoped = f"file:{location}_{ws}"
-        return scoped + (sep + query if sep else "")
+        # Namespace the path component only (before ? and #)
+        scoped_location = f"{location}_{ws}"
+        # Reassemble preserving query and fragment
+        result = f"file:{scoped_location}"
+        if query is not None:
+            result += f"?{query}"
+        if fragment is not None:
+            result += f"#{fragment}"
+        return result
     return f"{path}_{ws}"
 
 
