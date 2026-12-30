@@ -288,6 +288,7 @@ def test_console_replay_sets_run_id_for_verify_and_report_actions():
     js = (ROOT / "web/assets/console.js").read_text()
     replay = js.split("async function replay", 1)[1].split("async function boot", 1)[0]
     assert "state.runId = runId;" in replay
+    assert 'report.hidden = true' in replay
 
 
 def test_runs_table_scroll_wrapper_contains_sr_only_header():

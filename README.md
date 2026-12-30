@@ -90,7 +90,7 @@ recompute returns `$44,004.82` for enterprise accounts.
 A judge can personally verify the core claim in under 5 minutes. Here is the shortest path:
 
 1. **Open the live console** <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console> (static replay: <https://tejas0111.github.io/crosscheck/demo/>)
-2. **Download a verification bundle** from any run's API: `GET /api/runs/run_31960e12fefa/bundle` (or click **Download bundle** in the console).
+2. **Download a verification bundle** from any run's API: `GET /api/runs/run_31960e12fefa/bundle` (or click **Download bundle** in the console). It includes `report.html`, a print-friendly audit report.
 3. **Verify locally** (no network, model key, or run database needed):
    ```bash
    crosscheck verify receipt.json --dataset data
@@ -106,6 +106,7 @@ A judge can personally verify the core claim in under 5 minutes. Here is the sho
    ```
 4. **Tamper lab:** Open <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify>, edit a receipt's answer, click **Re-seal**. The signature check and re-execution both fail — the receipt cannot be forged.
 5. **View a real run** on the live instance: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa> (the `/verify` page loads the stored receipt for inspection).
+6. **Inspect the audit report and API**: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_31960e12fefa/report> · <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/docs> (rendered locally from `/api/openapi.json`).
 
 This demonstrates the full protocol: the analyst proposes a number, the independent method re-derives it, disagreement triggers adjudication, and an Ed25519-signed receipt sealing both attempts and the ruling is independently re-runnable by anyone.
 

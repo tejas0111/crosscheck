@@ -936,6 +936,11 @@ async function replay(runId, upto, still) {
   // and the automatic receipt verification operate on the replayed run.
   state.runId = runId;
   $("#d-run").textContent = runId;
+  const report = $("#report");
+  if (report) {
+    report.hidden = true;
+    report.removeAttribute("href");
+  }
   // Show the dataset this run actually used, not the default seed selection.
   try {
     const detailResponse = await fetch(`/api/runs/${encodeURIComponent(runId)}`);
