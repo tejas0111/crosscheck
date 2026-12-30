@@ -40,9 +40,14 @@ def test_pages_build_rewrites_routes_and_ships_assets(tmp_path):
     assert 'src="/crosscheck/assets/demo.mp4"' in demo
     for page in (index, demo):
         before_replay = page.split('data-replay=', 1)[0]
-        assert '/api/runs/run_f937de1c17e2/report"' in before_replay
-        assert "$97,653.58" in before_replay and "$1,775.52" in before_replay
+        for evidence in ("report", "events.json"):
+            assert f'/api/runs/run_9be9faf8b3f3-p2/{evidence}"' in before_replay
+        for detail in ("March", "$19,201", "orders with refunds", "$8,782.67", "$27,983.67"):
+            assert detail in before_replay
         assert 'href="/crosscheck/guide/getting-started/"' in page
+    assert '/verify?run=run_9be9faf8b3f3-p2"' in index
+    assert '/api/runs/run_f937de1c17e2/report"' in demo
+    assert "Crosscheck initially selected the revenue column" in demo
     assert (out / "verify" / "index.html").exists()
     assert "Try to forge a receipt." in (out / "verify" / "index.html").read_text()
     assert (out / "guide" / "index.html").exists()

@@ -12,6 +12,8 @@ Captured 2026-12-30T17:49:37Z from the live instance <http://127.0.0.1:8000> by 
 
 `/api/runs?limit=200` returned 58 records. Excluded: 24 `-pN` children and 9 top-level runs classified as `offline-policy` (the default without online evidence). Event counts cover only the selected top-level IDs.
 
+[Two recorded disputes](FAQ.md#which-errors-did-crosscheck-catch): the model's join omitted $19,201 in March revenue (`run_9be9faf8b3f3-p2`, excluded child). The top-level AOV dispute (`run_f937de1c17e2`) came from Crosscheck selecting revenue despite the correct AOV in the SQL result.
+
 ## Summary
 
 | Measure | Value |

@@ -29,14 +29,16 @@ MCP; when two methods disagree, an adjudicator rules on rows before anything is 
 
 ## See the correction in 30 seconds
 
-Open the [recorded online AOV report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) and scroll to **Rejected attempt**.
-The analyst's SQL returned both revenue and average order value, but the claim used
-**$97,653.58** (total revenue). The row walk found **$1,775.52** per order. Read the
-**Adjudicator ruling**, then compare the two accepted steps at the top: the retry got
-**$1,775.52** (55 orders). [Inspect the signed receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2).
+**A live model's SQL dropped $19,201 from March enterprise revenue.** Its inner join
+counted only orders with refunds, returning **$8,782.67**. Crosscheck independently
+calculated **$27,983.67**. The adjudicator identified the faulty join, and the retry
+used a `LEFT JOIN` to include orders without refunds. Both methods then agreed.
 
-This is a replay of `run_f937de1c17e2`, not a latency estimate: the stored run spans
-about 173 seconds from creation to last update. The Pages film shows a different run,
+Open the [March report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report) at **Rejected attempt**,
+compare the SQL in the [event log](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json), or
+[replay both attempts](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2) (26/26 portable checks).
+This is part 3 of the recorded 2026 monthly trend. The child run `run_9be9faf8b3f3-p2`
+is excluded from top-level counts. The Pages film shows a different run,
 `run_31960e12fefa`, where revenue passed on attempt one without a dispute.
 
 If the temporary host is down, use the [offline dispute](docs/SCENARIOS.md) after setup.
@@ -120,12 +122,12 @@ auditors, not publicly. For review without CSVs, send `GET /api/runs/{id}/receip
 JSON after checking the question, SQL and results for sensitive details. A trusted
 public key can authenticate a signed receipt; replay needs the matching data.
 
-1. [Open the dispute](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) or the [live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console).
+1. [Open the dispute](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report) or the [live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console).
 2. **Verify both attempts locally.** From the checkout after the Python install above
    (Docker alone does not install the host CLI), download this synthetic bundle:
 
    ```bash
-   curl -fsS -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/bundle"
+   curl -fsS -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle"
    unzip -q bundle.zip -d bundle
    .venv/bin/crosscheck verify bundle/receipt.json --dataset bundle/data
    ```
@@ -133,15 +135,15 @@ public key can authenticate a signed receipt; replay needs the matching data.
    Verification runs offline without a model key. Look for these lines among 26 passing checks:
 
    ```text
-   [PASS] rejected[0].sql.value: expected 97,653.58, got 97,653.58
-   [PASS] rejected[1].recompute.value: expected 1,775.52, got 1,775.52
-   [PASS] accepted[0].sql.value: expected 1,775.52, got 1,775.52
+   [PASS] rejected[0].sql.value: expected 8,782.67, got 8,782.67
+   [PASS] rejected[1].recompute.value: expected 27,983.67, got 27,983.67
+   [PASS] accepted[0].sql.value: expected 27,983.67, got 27,983.67
    [PASS] rulings: 1 ruling(s) explain 2 rejected step(s)
    assurance: same-snapshot · external_truth: False · model_mode: online
    RECEIPT VERIFIED
    ```
 
-3. **Tamper lab:** [Load that receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2). Leave **Re-seal after tampering** checked and click **Edit the answer (+$1)**.
+3. **Tamper lab:** [Load that receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2). Leave **Re-seal after tampering** checked and click **Edit the answer (+$1)**.
    The checksum updates but `signature` and `answer` fail. See also the [API reference](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/docs).
 
 **Walkthrough clarification (1:10–1:24).** Portable `verify` reruns rejected and
@@ -203,13 +205,15 @@ locally** from their downloaded bundles (`RECEIPT VERIFIED`, 17–25 checks at t
 This measures replay, not request success: 21 are child runs and receiptless escalations
 are excluded. The set
 includes grouped counts, rankings, period/entity comparisons and a 12-month revenue
-trend computed as 12 separately verified monthly receipts. The table and raw JSON are
-in [`docs/MODEL_EVIDENCE.md`](docs/MODEL_EVIDENCE.md) and
-[`docs/model-evidence.json`](docs/model-evidence.json), regenerated by
-`scripts/model_evidence.py`. A real online dispute is recorded too: in
-`run_f937de1c17e2` the first AOV attempt disagreed with the independent recompute, the
-adjudicator ruled, the retry was accepted, and the receipt re-executes the
-rejected step ([open it on the live tamper lab](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2)).
+trend computed as 12 separately verified monthly receipts. The [historical JSON](docs/model-evidence.json)
+includes those monthly receipts. The [December 30 coverage table](docs/MODEL_EVIDENCE.md)
+counts 25 top-level runs, including receiptless escalations and excluding children
+such as the March dispute.
+
+**[Q3 average order value](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) was an extraction error.**
+The model's SQL returned revenue, order count and the correct AOV. Crosscheck initially
+selected the revenue column, producing a **$97,653.58** AOV claim. Independent
+verification caught the mismatch; a single-column retry verified **$1,775.52**.
 
 The current verifier also checks `external_truth.consistent`. With default settings,
 `run_31960e12fefa` passes 18/18 portable checks and `run_f937de1c17e2` passes 26/26.

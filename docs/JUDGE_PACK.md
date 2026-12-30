@@ -6,14 +6,16 @@ Current project status, live-surface notes and open work are tracked in the live
 
 ## See the correction in 30 seconds
 
-Open the [recorded online AOV report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) and scroll to **Rejected attempt**.
-The analyst's SQL returned both revenue and average order value, but the claim used
-**$97,653.58** (total revenue). The row walk found **$1,775.52** per order. Read the
-**Adjudicator ruling**, then compare the two accepted steps at the top: the retry got
-**$1,775.52** (55 orders). [Inspect the signed receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2).
+**A live model's SQL dropped $19,201 from March enterprise revenue.** Its inner join
+counted only orders with refunds, returning **$8,782.67**. Crosscheck independently
+calculated **$27,983.67**. The adjudicator identified the faulty join, and the retry
+used a `LEFT JOIN` to include orders without refunds. Both methods then agreed.
 
-This is a replay of `run_f937de1c17e2`, not a latency estimate: the stored run spans
-about 173 seconds from creation to last update. The Pages film shows a different run,
+Open the [March report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report) at **Rejected attempt**,
+compare the SQL in the [event log](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json), or
+[replay both attempts](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2) (26/26 portable checks).
+This is part 3 of the recorded 2026 monthly trend. The child run `run_9be9faf8b3f3-p2`
+is excluded from top-level counts. The Pages film shows a different run,
 `run_31960e12fefa`, where revenue passed on attempt one without a dispute.
 
 If the host is unavailable, follow [scene one](SCENARIOS.md) locally after setup.

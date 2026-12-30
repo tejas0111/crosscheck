@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Demo replay - Crosscheck</title>
-    <meta name="description" content="Replay the live free-model run verified at $97,653.58, the ledger-blocked escalation, the 80.0-second film and the tamper lab." />
+    <meta name="description" content="See how a faulty join dropped $19,201 from March revenue. Replay the correction and watch the separate Q3 run in the film." />
     <meta name="theme-color" content="#f7f3ec" />
     <link rel="stylesheet" href="/assets/styles.css" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -30,18 +30,21 @@
           <h1 style="font-size: clamp(2rem, 4vw, 3rem); margin: 0">The catch, on the record.</h1>
         </div>
         <p>
-          A live model reported <strong>$97,653.58</strong> as average order value.
-          That was revenue across 55 orders. After the adjudicator ruled against the
-          claim, the retry matched the verifier at <strong>$1,775.52</strong> per order.
-          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">Read the rejected attempt and ruling</a>
-          on the temporary review service or <a href="/guide/getting-started">try a separate offline dispute</a>.
+          A live model&rsquo;s SQL dropped <strong>$19,201</strong> from March enterprise revenue.
+          Its inner join counted only orders with refunds, returning <strong>$8,782.67</strong>.
+          Crosscheck independently calculated <strong>$27,983.67</strong>, identified the faulty
+          join and verified the corrected retry.
+          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report">Read the ruling</a>,
+          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json">compare the queries</a> or
+          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2">replay both attempts</a>.
+          <a href="/guide/getting-started">Try a separate offline dispute</a> if the service is down.
         </p>
       </div>
 
       <div class="split" style="margin-bottom: 36px">
         <div class="mini" data-replay="/assets/demo-run.json" aria-label="A real recorded run, replayed">
           <div class="mini-head">
-            <span class="tag">Revenue &middot; first pass</span>
+            <span class="tag">Separate Q3 run &middot; first pass</span>
             <span class="tag verdict" data-field="status">live model &middot; verified</span>
           </div>
           <div class="mini-q" data-field="question">What was net revenue in Q3 for enterprise customers?</div>
@@ -67,7 +70,7 @@
             disagrees, so the run escalates with <strong>no receipt</strong>.
           </p>
           <p class="small muted">
-            On the revenue receipt, editing the answer by $1 and re-sealing it passes
+            On the Q3 enterprise receipt, editing the answer by $1 and re-sealing it passes
             the checksum but fails re-execution (<code>answer 97,654.58 vs evidence
             97,653.58</code>). The film and the local <code>/verify</code> lab show it; the
             interactive lab needs the API/Docker service.
@@ -130,7 +133,8 @@
                 <tr><th>Question</th><th>Dataset</th><th>Status</th><th>Answer</th><th>Proof</th></tr>
               </thead>
               <tbody>
-                <tr><td>Q3 enterprise average order value</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$1,775.52</td><td><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">2 attempts &middot; 2 rejected steps &middot; 1 ruling</a></td></tr>
+                <tr><td>March enterprise net revenue (monthly trend, part 3)</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$27,983.67</td><td><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle">Download both attempts</a> &middot; 26/26 checks</td></tr>
+                <tr><td>Q3 enterprise average order value</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$1,775.52</td><td><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">Extraction error</a>: the model returned revenue, order count and the correct AOV. Crosscheck initially selected the revenue column ($97,653.58). Independent verification caught the mismatch; a single-column retry passed.</td></tr>
                 <tr><td>Q3 enterprise net revenue</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$97,653.58</td><td>live free model (beam-contributor) &middot; accepted first pass &middot; receipt verified</td></tr>
                 <tr><td>Q3 completed midmarket net revenue</td><td>demo</td><td><span class="tag dispute">ESCALATED</span></td><td>&mdash;</td><td>live free model &middot; both methods $93,097.63; ledger control $91,500.00; no receipt</td></tr>
                 <tr><td>Q3 enterprise refund rate</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>3.72%</td><td>verified receipt</td></tr>
