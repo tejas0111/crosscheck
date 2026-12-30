@@ -1,7 +1,20 @@
 # Four demo scenes
 
-Every figure below is computed at run time from the seed warehouse. Facts about the two
-model modes, so the scenes are read correctly:
+## See the correction in 30 seconds
+
+Open the [recorded online AOV report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) and scroll to **Rejected attempt**.
+The analyst's SQL returned both revenue and average order value, but the claim used
+**$97,653.58** (total revenue). The row walk found **$1,775.52** per order. Read the
+**Adjudicator ruling**, then compare the two accepted steps at the top: the retry got
+**$1,775.52** (55 orders). [Inspect the signed receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2).
+
+This is a replay of `run_f937de1c17e2`, not a latency estimate: the stored run spans
+about 173 seconds from creation to last update. The Pages film shows a different run,
+`run_31960e12fefa`, where revenue passed on attempt one without a dispute.
+
+The four scenes below use synthetic data. To reproduce a dispute without a key,
+use scene one. It demonstrates a different error (join fan-out).
+
 
 - With no model endpoint configured, runs use the deterministic **offline policy**; the
   fan-out scene below is that policy's first query (also recorded in the technical
@@ -17,7 +30,10 @@ model modes, so the scenes are read correctly:
 
 ## 1. Catch the fan-out (methods disagree -> verified retry)
 
+From the checkout with the Python CLI installed and its environment activated:
+
 ```bash
+unset CROSSCHECK_MODEL_BASE_URL
 crosscheck run "What was net revenue in Q3 for enterprise customers?" --dataset data/demo
 ```
 
@@ -27,8 +43,16 @@ crosscheck run "What was net revenue in Q3 for enterprise customers?" --dataset 
 - Verdict: `DISPUTED`. The adjudicator names the join, the analyst retries, both methods
   agree, and only then is the answer published with a receipt.
 
-The attack is real; the wrong query and the corrected one are both re-executed by
-`crosscheck verify`.
+To inspect both calculations and check the event chain for a fresh local run:
+
+```bash
+CROSSCHECK_DB=scene.db crosscheck run "What was net revenue in Q3 for enterprise customers?" --dataset data/demo --json > scene.json
+crosscheck verify scene.json --dataset data/demo --db scene.db
+```
+
+Look for `rejected[0].sql.value`, `accepted[0].sql.value` and `events.chain-valid`.
+Without `--db`, verification still replays both calculations but cannot inspect the log.
+The ruling check covers structure, not the quality of the adjudicator's reasoning.
 
 ## 2. Both methods agree, the ledger says no (unanimous agents are not truth)
 

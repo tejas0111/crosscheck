@@ -6,13 +6,34 @@ Captured 2026-12-29T20:11:22Z from the live instance <https://8000-agq3geder2ss5
 - Every row below is a stored run on the live service whose receipt carries `model_mode: online` (43 runs) or the labelled `online-fallback` (1 run, where a model reply was repaired by the deterministic policy); the model planned the question, wrote the SQL and stated its answer. Protocol checks, not the model, decide publication.
 - `receipts re-verified locally` means the run's downloadable bundle was extracted on this machine and `crosscheck verify receipt.json --dataset data` returned `RECEIPT VERIFIED` against the sealed CSV snapshot (`CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json` when the bundle carries a contract, as its README.txt says).
 
-## Summary
+## Coverage: 44 receipts, not 44 independent requests
+
+**44/44 is a replay result, not an online success rate.** The [capture](model-evidence.json)
+contains 23 top-level run IDs and 21 `-pN` children. One monthly trend alone accounts
+for 12 receipts. The [collector](../scripts/model_evidence.py) selects `online` and
+`online-fallback` run details before counting outcomes. The [API](../src/crosscheck/api/app.py)
+returns blank `model_mode` without a receipt, so the captured zero escalations cannot
+measure refusals. Failed detail fetches are also skipped.
+
+**Separate GET-only check, 2026-12-30.** `/api/runs?limit=100` returned 58 stored
+records: 56 completed, two escalated, none marked failed. Twelve were configured for
+`offline-policy`. The other 46 were configured for `cheaperinference/beam-contributor`:
+all 44 IDs above plus `run_df2f458bffea` and `run_88abc47cda50`. Excluding child IDs
+leaves **25 model-configured top-level runs: 23 completed, two escalated**. Both
+escalations had no receipt, blank mode and a control-total mismatch; each run's
+`/api/runs/{id}/events.json` recorded four `model.called` events. These calls are
+outside the 176 below. This is a snapshot of retained runs, not a count of all requests
+submitted or a benchmark of accuracy. The original capture alone cannot establish
+that denominator. Regenerating the table with the script does not reproduce this
+separate check.
+
+## Summary (selected receipts only)
 
 | Measure | Value |
 | --- | ---: |
-| Online-model runs recorded | 44 |
+| Selected model-backed receipts | 44 |
 | Completed (verified receipt) | 44 |
-| Escalated (no receipt published) | 0 |
+| Receiptless outcomes | Excluded |
 | Receipts re-verified locally from bundles | 44 / 44 |
 | Claim values corrected by the protocol | 44 |
 | Retries requested after a dispute | 4 |

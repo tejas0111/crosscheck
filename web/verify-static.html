@@ -47,7 +47,7 @@
           <div class="panel-body">
             <pre id="receipt-preview" style="max-height: 430px; overflow: auto"><code>Loading /assets/sample-receipt.json...</code></pre>
             <p class="small muted" style="margin-top: 10px">
-              This is the same receipt the live tamper lab loads. It verifies 25/25 checks, including the hosted Ed25519 signature.
+              This is the same receipt the live tamper lab loads. It verifies 26/26 checks, including the hosted Ed25519 signature.
             </p>
           </div>
         </section>
@@ -55,22 +55,22 @@
         <aside class="panel" aria-label="Verification notes" aria-live="polite">
           <div class="panel-head">
             <span>The verdict</span>
-            <span class="tag verdict">25/25 on the live service</span>
+            <span class="tag verdict">26/26 on the live service</span>
           </div>
           <div class="panel-body">
             <div class="v-verdict">What the live lab shows</div>
             <p class="small">
               Press <strong>Edit the answer (+$1)</strong> with <strong>Re-seal after
-              tampering</strong>: the seal passes and <strong>23/25 checks pass</strong> - two fail: <code>signature</code>
+              tampering</strong> checked: the seal passes and <strong>24/26 checks pass</strong> - two fail: <code>signature</code>
               (the body changed after the issuer signed it) and <code>answer</code>
-              (<code>97,654.58 vs evidence 97,653.58</code>). Restore returns to 25/25.
+              (<code>97,654.58 vs evidence 97,653.58</code>). Restore returns to 26/26.
             </p>
             <div class="v-explainer">
               <p class="eyebrow">Why the forgery fails</p>
               <ul class="problem-list">
                 <li><span class="y">&check;</span><span><strong>The seal is a checksum.</strong> It catches an accidental edit, and anyone can recompute it.</span></li>
-                <li><span class="y">&check;</span><span><strong>Re-execution is the lock.</strong> Verification runs the SQL and the independent recompute again on the dataset hash.</span></li>
-                <li><span class="y">&check;</span><span><strong>Stateless.</strong> No stored run is consulted; the receipt and the data are the whole proof.</span></li>
+                <li><span class="y">&check;</span><span><strong>Re-execution is the lock.</strong> Verification runs the SQL and the independent recompute again on the matching snapshot.</span></li>
+                <li><span class="y">&check;</span><span><strong>Stateless.</strong> No stored run is consulted. Checking the event chain requires the original run database.</span></li>
               </ul>
             </div>
             <p class="small muted">
@@ -78,9 +78,9 @@
               download. The interactive lab, console and runs history run on the
               <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify">live review service</a> (temporary sandbox) or the
               local service; the film on the <a href="/console">demo page</a> shows the lab
-              in action. The live free-model run's receipt has 17 checks
+              in action. The live free-model run's receipt has 18 checks
               (<a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa">open it in the live lab</a>);
-              the sample JSON below is an earlier offline-policy receipt with 25 checks (signature included).
+              the sample JSON below is an earlier offline-policy receipt with 26 checks (signature included).
             </p>
             <p style="margin-top: 14px">
               <a class="btn small" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify">Open live tamper lab</a>

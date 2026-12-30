@@ -3,6 +3,43 @@
 The questions a judge is most likely to ask, answered plainly — including the
 uncomfortable ones.
 
+## Does “verified” mean finance approved the definition?
+
+**Check the definition before using the number.** On the synthetic Q3 enterprise data,
+`revenue:booked-all-statuses-v1` sums item quantity × unit price minus refunds across
+all statuses: **$97,653.58**. Ask “What was net revenue in Q3 for completed enterprise
+customers?” for **$89,558.33**. The $8,095.25 difference comes from three cancelled
+and five refunded orders. Both methods share a definition and snapshot; neither can
+decide which KPI finance intended or detect every missing row. These examples have
+`same-snapshot` assurance, no independent ledger check.
+
+The 47 completed orders contribute $89,558.33; cancelled orders add $3,135.00 and
+refunded orders add $4,960.25 after subtracting refunds. Choose the status in the
+question. For a custom table, declare the SQL, filters and independent aggregation
+in a [metric contract](../config/metrics.example.json) and load it via
+`CROSSCHECK_METRIC_CONTRACTS`. That specifies meaning, not independent truth. Supply
+an approved control via `CROSSCHECK_RECONCILIATION` for the exact dataset hash,
+metric and filters ([synthetic example](../config/reconciliation.example.json)).
+
+## Can I share proof without sharing the data?
+
+**Bundles contain raw data.** The ZIP includes the entire pinned snapshot, including
+customer IDs in `orders.csv`, even for a filtered question. Share only with authorized
+auditors, not publicly. For review without CSVs, send `GET /api/runs/{id}/receipt`
+JSON after checking the question, SQL and results for sensitive details. A trusted
+public key can authenticate a signed receipt; replay needs the matching data.
+
+The recipient can use a separately authorized copy of the snapshot and, for declared
+metrics, the matching contract. `crosscheck verify` is a data replay, not a standalone
+signature-only command.
+
+**Walkthrough clarification (1:10–1:24).** Portable `verify` reruns rejected and
+accepted calculations, checks ruling counts and nonempty critiques, and verifies the
+hosted signature. It does not judge the reasoning or replay the event chain. The ZIP
+contains an event digest, not the log. Add `--db path/to/run.db` with the original
+run database to check the chain, event digest, stored receipt hash, model mode and
+tolerance against the log.
+
 ## 1. Is this actually multi-agent, or one prompt with personas?
 
 Four roles run as separate protocol steps, each with its own output contract and its own

@@ -3,8 +3,8 @@
 **The verification layer your analytics agent calls.**
 
 A number is published only after a second agent re-derives it by a different method.
-Every accepted answer ships with a receipt anyone can re-run, including the rejected
-attempt it caught. Ask your data a question from the console, CLI, API, Python SDK or
+Every accepted answer ships with a receipt anyone can re-run, including any rejected
+attempts. Ask your data a question from the console, CLI, API, Python SDK or
 MCP; when two methods disagree, an adjudicator rules on rows before anything is published.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
@@ -26,6 +26,33 @@ MCP; when two methods disagree, an adjudicator rules on rows before anything is 
 **[Demo film (80 s)](https://tejas0111.github.io/crosscheck/demo/)**
 
 ---
+
+## See the correction in 30 seconds
+
+Open the [recorded online AOV report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) and scroll to **Rejected attempt**.
+The analyst's SQL returned both revenue and average order value, but the claim used
+**$97,653.58** (total revenue). The row walk found **$1,775.52** per order. Read the
+**Adjudicator ruling**, then compare the two accepted steps at the top: the retry got
+**$1,775.52** (55 orders). [Inspect the signed receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2).
+
+This is a replay of `run_f937de1c17e2`, not a latency estimate: the stored run spans
+about 173 seconds from creation to last update. The Pages film shows a different run,
+`run_31960e12fefa`, where revenue passed on attempt one without a dispute.
+
+If the temporary host is down, use the [offline dispute](docs/SCENARIOS.md) after setup.
+
+**Check the definition before using the number.** On the synthetic Q3 enterprise data,
+`revenue:booked-all-statuses-v1` sums item quantity × unit price minus refunds across
+all statuses: **$97,653.58**. Ask “What was net revenue in Q3 for completed enterprise
+customers?” for **$89,558.33**. The $8,095.25 difference comes from three cancelled
+and five refunded orders. Both methods share a definition and snapshot; neither can
+decide which KPI finance intended or detect every missing row. These examples have
+`same-snapshot` assurance, no independent ledger check.
+
+Use an explicit status filter for built-in revenue. For custom metrics set
+`CROSSCHECK_METRIC_CONTRACTS` to a [contract file](config/metrics.example.json);
+set `CROSSCHECK_RECONCILIATION` to [snapshot-specific totals](config/reconciliation.example.json)
+from an independent source to block publication on a mismatch. The example control is synthetic.
 
 ## Run it in 60 seconds
 
@@ -63,12 +90,12 @@ bash scripts/verify.sh
    a targeted critique.
 5. **Retry or escalate.** The analyst retries with the critique. When the budget is
    exhausted, the run ends `ESCALATED` and **publishes nothing**.
-6. **Seal.** An accepted answer ships with a signed, hash-chained receipt recording both
-   methods, the rejected attempt and the ruling. Verification re-executes every step
-   against the pinned dataset snapshot.
+6. **Seal.** An accepted answer ships with a sealed receipt recording both methods,
+   any rejected attempts and rulings. Hosted receipts are signed. Verification reruns
+   the calculations against the pinned dataset snapshot.
 
-The seed warehouse contains a classic fan-out hazard: joining refunds before
-aggregating duplicates item rows. The first query reports `$115,722.63`; the independent
+The offline policy starts with a classic fan-out error on the seed warehouse:
+joining refunds before aggregating duplicates item rows. The first query reports `$115,722.63`; the independent
 row walk finds `$97,653.58`; the adjudicator points at the join; the retry lands on
 `$97,653.58` and the independent method agrees.
 
@@ -87,30 +114,42 @@ recompute returns `$44,004.82` for enterprise accounts.
 
 ## Judge Quickstart (5 minutes)
 
-A judge can personally verify the core claim in under 5 minutes. Here is the shortest path:
+**Bundles contain raw data.** The ZIP includes the entire pinned snapshot, including
+customer IDs in `orders.csv`, even for a filtered question. Share only with authorized
+auditors, not publicly. For review without CSVs, send `GET /api/runs/{id}/receipt`
+JSON after checking the question, SQL and results for sensitive details. A trusted
+public key can authenticate a signed receipt; replay needs the matching data.
 
-1. **Open the live console** <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console> (static replay: <https://tejas0111.github.io/crosscheck/demo/>)
-2. **Download a verification bundle** from any run's API: `GET /api/runs/run_31960e12fefa/bundle` (or click **Download bundle** in the console). It includes `report.html`, a print-friendly audit report.
-3. **Verify locally** (no network, model key, or run database needed):
+1. [Open the dispute](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) or the [live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console).
+2. **Verify both attempts locally.** From the checkout after the Python install above
+   (Docker alone does not install the host CLI), download this synthetic bundle:
+
    ```bash
-   curl -s -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_31960e12fefa/bundle"
+   curl -fsS -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/bundle"
    unzip -q bundle.zip -d bundle
-   cd bundle && crosscheck verify receipt.json --dataset data
+   .venv/bin/crosscheck verify bundle/receipt.json --dataset bundle/data
    ```
-   Expected output (condensed, default settings):
-   ```
-   [PASS] seal / dataset / attempts / provenance.fields / external_truth.consistent / signature
-   [PASS] accepted[0].sql.no-literal-branch / derives-value / hash / value
-   [PASS] accepted[1].recompute.hash / value
-   [PASS] metric / question.binds-metric / definition.bound / methods / agreement / answer
-   assurance: same-snapshot · external_truth: False · model_mode: online
-   RECEIPT VERIFIED  (exit 0, 18/18 checks)
-   ```
-4. **Tamper lab:** Open <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify>, edit a receipt's answer, click **Re-seal**. The signature check and re-execution both fail — the receipt cannot be forged.
-5. **View a real run** on the live instance: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa> (the `/verify` page loads the stored receipt for inspection).
-6. **Inspect the audit report and API**: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_31960e12fefa/report> · <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/docs> (rendered locally from `/api/openapi.json`).
 
-This demonstrates the full protocol: the analyst proposes a number, the independent method re-derives it, disagreement triggers adjudication, and an Ed25519-signed receipt sealing both attempts and the ruling is independently re-runnable by anyone.
+   Verification runs offline without a model key. Look for these lines among 26 passing checks:
+
+   ```text
+   [PASS] rejected[0].sql.value: expected 97,653.58, got 97,653.58
+   [PASS] rejected[1].recompute.value: expected 1,775.52, got 1,775.52
+   [PASS] accepted[0].sql.value: expected 1,775.52, got 1,775.52
+   [PASS] rulings: 1 ruling(s) explain 2 rejected step(s)
+   assurance: same-snapshot · external_truth: False · model_mode: online
+   RECEIPT VERIFIED
+   ```
+
+3. **Tamper lab:** [Load that receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2). Leave **Re-seal after tampering** checked and click **Edit the answer (+$1)**.
+   The checksum updates but `signature` and `answer` fail. See also the [API reference](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/docs).
+
+**Walkthrough clarification (1:10–1:24).** Portable `verify` reruns rejected and
+accepted calculations, checks ruling counts and nonempty critiques, and verifies the
+hosted signature. It does not judge the reasoning or replay the event chain. The ZIP
+contains an event digest, not the log. Add `--db path/to/run.db` with the original
+run database to check the chain, event digest, stored receipt hash, model mode and
+tolerance against the log.
 
 ## Features
 
@@ -155,12 +194,14 @@ This demonstrates the full protocol: the analyst proposes a number, the independ
 
 The agents can run on any OpenAI-compatible chat-completions endpoint
 (`CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY`, `CROSSCHECK_MODEL`). As of
-2026-12-29, the live demo has **44 recorded online-model runs** (43 `online`, 1 labelled
+2026-12-29, the evidence capture selected **44 model-backed receipts** (43 `online`, 1 labelled
 `online-fallback`) using the free model `cheaperinference/beam-contributor` across four
-datasets and built-in plus declared metrics: all 44 completed with signed receipts, the protocol corrected each analyst
+datasets and built-in plus declared metrics. The protocol corrected each analyst
 claim to its SQL artifact, four disagreements were adjudicated and resolved on retry
 (those receipts re-execute the rejected step too), and **44/44 receipts re-verified
-locally** from their downloaded bundles (`RECEIPT VERIFIED`, 17–25 checks at the time). The set
+locally** from their downloaded bundles (`RECEIPT VERIFIED`, 17–25 checks at the time).
+This measures replay, not request success: 21 are child runs and receiptless escalations
+are excluded. The set
 includes grouped counts, rankings, period/entity comparisons and a 12-month revenue
 trend computed as 12 separately verified monthly receipts. The table and raw JSON are
 in [`docs/MODEL_EVIDENCE.md`](docs/MODEL_EVIDENCE.md) and

@@ -46,7 +46,7 @@ uv pip install --python .venv/bin/python -e ".[dev,signing]"
 # open http://localhost:8000</code></pre>
 
         <h2>Your first run</h2>
-        <p>Open <a href="/console">the console</a>, keep the sample question and press <strong>Run the protocol</strong>. You will see the analyst propose a number, the verifier disagree, the adjudicator rule, and the retry come back verified.</p>
+        <p>With the offline policy, open <a href="/console">the console</a>, keep the sample question and press <strong>Run the protocol</strong>. You will see the analyst propose a number, the verifier disagree, the adjudicator rule, and the retry come back verified.</p>
         <p>Or do it from the terminal:</p>
         <pre><code>.venv/bin/crosscheck run "What was net revenue in Q3 for enterprise customers?"</code></pre>
         <p>To get the sealed receipt as JSON:</p>
@@ -54,13 +54,15 @@ uv pip install --python .venv/bin/python -e ".[dev,signing]"
 .venv/bin/crosscheck verify receipt.json --dataset data/demo</code></pre>
 
         <h2>Verify a hosted receipt in five minutes</h2>
+        <p>Start with the <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">recorded online dispute</a>. Under <strong>Rejected attempt</strong>, the analyst claimed total revenue ($97,653.58) as average order value. The retry agreed with the row walk at $1,775.52. Compare the <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_31960e12fefa/bundle">first-pass revenue bundle</a> from the film.</p>
+        <p><strong>Share bundles only with authorized reviewers.</strong> They contain the full snapshot, including customer IDs. These examples use synthetic data. Run the commands below from the checkout after the Python install.</p>
         <p>Every accepted answer on the review deployment ships with a downloadable verification bundle - the signed receipt, the sealed CSV snapshot, any declared metric contract, and a README with the exact command:</p>
-        <pre><code>curl -s -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_31960e12fefa/bundle"
+        <pre><code>curl -fsS -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/bundle"
 unzip -q bundle.zip -d bundle
-cd bundle &amp;&amp; crosscheck verify receipt.json --dataset data
-# RECEIPT VERIFIED (18/18 checks)</code></pre>
-        <p>The bundle is self-contained: no network, model key or run database is needed. For a bundle that carries <code>metric_contracts.json</code> (declared metrics such as open tickets or live deals), run <code>CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json crosscheck verify receipt.json --dataset data</code>, exactly as its <code>README.txt</code> says.</p>
-        <p>Then open <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa">the tamper lab for that run</a>, edit the answer and re-seal it: the signature and re-execution checks fail. Download bundles for more runs (including declared-metric and multi-part runs) from <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/runs">the runs page</a>.</p>
+.venv/bin/crosscheck verify bundle/receipt.json --dataset bundle/data
+# RECEIPT VERIFIED (26 passing checks)</code></pre>
+        <p>The bundle is self-contained: no network, model key or run database is needed. For a bundle that carries <code>metric_contracts.json</code> (declared metrics such as open tickets or live deals), from the extracted directory with the CLI on PATH run <code>CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json crosscheck verify receipt.json --dataset data</code>, exactly as its <code>README.txt</code> says.</p>
+        <p>Then open <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2">the tamper lab for that run</a>, edit the answer and re-seal it: the signature and re-execution checks fail. Download bundles for more runs (including declared-metric and multi-part runs) from <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/runs">the runs page</a>.</p>
 
         <h2>Configuration</h2>
         <table>

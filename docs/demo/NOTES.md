@@ -1,5 +1,12 @@
 # What the demo videos show - and what they do not
 
+**Walkthrough clarification (1:10–1:24).** Portable `verify` reruns rejected and
+accepted calculations, checks ruling counts and nonempty critiques, and verifies the
+hosted signature. It does not judge the reasoning or replay the event chain. The ZIP
+contains an event digest, not the log. Add `--db path/to/run.db` with the original
+run database to check the chain, event digest, stored receipt hash, model mode and
+tolerance against the log.
+
 ## Hero cut (80.0 s) and short cut (66.7 s): recorded on a live free model
 
 `docs/demo/crosscheck-demo.mp4` and `docs/demo/crosscheck-demo-60s.mp4` were captured on

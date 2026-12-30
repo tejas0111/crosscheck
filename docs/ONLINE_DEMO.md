@@ -30,9 +30,9 @@ free model/key if needed. `CROSSCHECK_MODEL_FALLBACK=none` (the default) fails c
 model errors; `policy` opts into the labelled `online-fallback` mode. Either way,
 deterministic protocol checks do not depend on the provider.
 
-For the current per-run table of every recorded online-model run on the live service
-(with local bundle re-verification), see [`MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md) and
-[`model-evidence.json`](model-evidence.json); regenerate with
+For selected online and fallback receipts (including child runs, excluding receiptless
+escalations) and the separate stored-run coverage check, see [`MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md) and
+[`model-evidence.json`](model-evidence.json); regenerate the receipt table only with
 `python scripts/model_evidence.py --base-url <live-url> --json ... --md ...`.
 
 Check counts below are from the recorded demos. The current verifier adds
@@ -47,7 +47,11 @@ The running service has completed real runs through an OpenAI-compatible gateway
 only through environment variables (never committed, never logged); `/api/health`
 reports `"model":"online","model_name":"cheaperinference/beam-contributor"`.
 
-Real run `run_31960e12fefa` on the shipped demo data:
+For an online **dispute**, see the [AOV report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report):
+`run_f937de1c17e2` claimed revenue instead of average order value, then recovered
+on attempt two ($1,775.52). The current portable verifier passes 26/26 checks.
+
+First-pass run `run_31960e12fefa` on the shipped demo data:
 
 - question: "What was net revenue in Q3 for enterprise customers?"
 - four live model calls recorded as `model.called` (planner, analyst, verifier twice)
@@ -58,9 +62,8 @@ Real run `run_31960e12fefa` on the shipped demo data:
   `model_mode: online`; `POST /api/runs/run_31960e12fefa/verify` returns `ok: true`
 - loading that receipt in `/verify?run=run_31960e12fefa`, editing the answer by `+$1`
   and re-sealing it is **REJECTED** ("Forgery caught: 2 of 17 checks failed", failing
-  `signature` and `answer`). Stripping `rejected_steps`/`rulings` (with or without
-  lowering `attempts`) or editing `model_mode`/`events_hash` and re-sealing fails
-  `signature`. Hosted receipts are Ed25519-signed; the public key is
+  `signature` and `answer`). This receipt has no rejected steps or rulings. Editing
+  `model_mode`/`events_hash` and re-sealing fails `signature`. Hosted receipts are Ed25519-signed; the public key is
   `config/receipt-public-key.pem` (private key lives only in the operator environment).
 
 Real run `run_df2f458bffea` ("Q3 completed midmarket") shows the block: both methods

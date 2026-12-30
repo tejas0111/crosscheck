@@ -4,6 +4,37 @@ For judges skimming many submissions. Everything here is verifiable in this repo
 Current project status, live-surface notes and open work are tracked in the live ledger
 [`docs/STATE.md`](STATE.md).
 
+## See the correction in 30 seconds
+
+Open the [recorded online AOV report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) and scroll to **Rejected attempt**.
+The analyst's SQL returned both revenue and average order value, but the claim used
+**$97,653.58** (total revenue). The row walk found **$1,775.52** per order. Read the
+**Adjudicator ruling**, then compare the two accepted steps at the top: the retry got
+**$1,775.52** (55 orders). [Inspect the signed receipt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2).
+
+This is a replay of `run_f937de1c17e2`, not a latency estimate: the stored run spans
+about 173 seconds from creation to last update. The Pages film shows a different run,
+`run_31960e12fefa`, where revenue passed on attempt one without a dispute.
+
+If the host is unavailable, follow [scene one](SCENARIOS.md) locally after setup.
+
+**What passed?** Both methods used the same synthetic snapshot and definition, with
+no independent ledger check. Q3 enterprise revenue (`booked-all-statuses-v1`) includes
+three cancelled and five refunded orders: **$97,653.58** versus **$89,558.33** if you
+ask for “completed enterprise customers.” For custom metrics, load an approved
+[contract](../config/metrics.example.json) via `CROSSCHECK_METRIC_CONTRACTS`. To block
+publication on a mismatch, supply independent totals by snapshot, metric and filters
+via `CROSSCHECK_RECONCILIATION` ([synthetic example](../config/reconciliation.example.json)).
+
+**Audit sharing:** bundles contain the full raw snapshot, including customer IDs.
+Restrict them to authorized reviewers. Share screened `GET /api/runs/{id}/receipt`
+JSON for inspection without CSVs. A trusted key can authenticate a signed receipt;
+replaying the calculations requires matching data.
+
+**Walkthrough correction (1:10–1:24):** `verify` checks ruling counts and nonempty
+critiques, not the judgment. The ZIP has no event log. Add `--db` with the original
+run database to check the chain, event digest and stored provenance ([details](FAQ.md)).
+
 ## Start here: zero keys vs online model
 
 **You need no API key to evaluate Crosscheck.** The deterministic offline policy runs
@@ -71,7 +102,7 @@ stateless: `POST /api/verify` takes JSON and the dataset hash, not a stored run.
 
 ## The one thing to watch
 
-The demo dataset contains a real join fan-out. In one run:
+In the offline policy demo, a join duplicates rows:
 
 | | Analyst (SQL) | Verifier (row-level) |
 | --- | ---: | ---: |
@@ -106,9 +137,9 @@ set `CROSSCHECK_MODEL_BASE_URL` (the on-switch); `CROSSCHECK_MODEL` defaults to
 providers require one). Free tiers can rate-limit (HTTP 429), and the protocol checks are
 provider-independent either way. The live console is at `/console`, the tamper lab is at
 `/verify`;
-[`docs/SCENARIOS.md`](SCENARIOS.md) gives the three scenes and expected outputs.
+[`docs/SCENARIOS.md`](SCENARIOS.md) gives the four scenes and expected outputs.
 `docs/demo/` has the narrated demo, the 2:07 technical walkthrough, and captions for both.
-For online-model evidence (44 recorded model runs, 44/44 bundled receipts re-verified),
+For online-model evidence (44/44 selected receipts re-verified, including 21 child runs; receiptless escalations excluded),
 see [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
 
 ## What else ships
