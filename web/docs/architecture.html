@@ -59,7 +59,8 @@ FastAPI ──▶ Orchestrator ──▶ Protocol (state machine + invariants)
         <pre><code>if target is ACCEPTED:
     require proposal_artifact and challenge_artifact
     require proposal_method != challenge_method
-    require |proposal_value - challenge_value| &lt;= 0.01</code></pre>
+    scale = max(|proposal_value|, |challenge_value|)
+    require |proposal_value - challenge_value| &lt;= max(abs_tolerance, rel_tolerance_bps / 10000 * scale) + 1e-9</code></pre>
 
         <h2>Event-sourced state</h2>
         <p>

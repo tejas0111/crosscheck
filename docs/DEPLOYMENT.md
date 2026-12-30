@@ -96,7 +96,7 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_METRIC_CONTRACTS` | empty | JSON metric contracts to register (demo sets `config/metrics.example.json` for tickets-demo) |
 | `CROSSCHECK_RECONCILIATION` | empty | JSON operator-supplied reconciliation/GL control totals; a mismatch vetoes publication, accepted receipts seal the applied `reconciliation_expected` total and verification re-checks it (the demo fixture in `config/reconciliation.example.json` is synthetic and labelled); runtime totals via `POST /api/reconciliation/totals` override per slice |
 | `CROSSCHECK_ABS_TOLERANCE` | `0.01` | Absolute numeric agreement floor (one cent); must be non-negative and finite |
-| `CROSSCHECK_REL_TOLERANCE_BPS` | `0` | Relative numeric tolerance in basis points (`1 bp = 0.01%`). Agreement uses `max(abs, rel * max(|a|,|b|)) + 1e-9`; values near zero get only the absolute floor. Sealed in new receipts and run config; legacy/default receipts keep verifying under the default rule, while custom-tolerance receipts require a matching configured policy or authenticated provenance/signature |
+| `CROSSCHECK_REL_TOLERANCE_BPS` | `0` | Relative numeric tolerance in basis points (`1 bp = 0.01%`). Agreement uses `max(abs, rel_bps / 10000 * max(abs(a), abs(b))) + 1e-9`; values near zero get only the absolute floor. Sealed in new receipts and run config; legacy/default receipts keep verifying under the default rule, while custom-tolerance receipts require a matching configured policy in CLI/API/MCP. When no policy is supplied to `verify_receipt`, a valid signature or matching event provenance can authenticate the custom policy |
 | `CROSSCHECK_DUCKDB` | empty | Existing DuckDB warehouse to open read-only |
 | `CROSSCHECK_POSTGRES_DSN` | empty | Optional [PostgreSQL backend](POSTGRES.md) |
 | `CROSSCHECK_WEB` | `web` | Static console/docs directory |
@@ -113,7 +113,7 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_MAX_WALL_SECONDS` | `120` | Per run |
 
 DuckDB is a core dependency. By default, the CLI and API materialize each dataset
-under `CROSSCHECK_DATA_DIR/duckdb/<dataset_sha256>.duckdb` and open the file
+under `duckdb/<dataset_sha256>.duckdb` in the workspace state directory and open the file
 read-only to run SQL and randomized challenge copies. Use `--sqlite` on the CLI
 or set `CROSSCHECK_AUTO_DUCKDB=0` to opt out. If DuckDB cannot be imported,
 automatic execution falls back to SQLite transparently. For 50,000 orders,
@@ -150,6 +150,17 @@ This is optional API access control (token roles plus dataset scopes) inside one
 configured workspace, not enterprise multi-tenant RBAC. Tokens are not workspace
 credentials. Health, stats and metrics report only the configured workspace.
 
+Use labels matching `[A-Za-z0-9_.-]{1,40}` and unique, nonempty bearer tokens
+without whitespace or any of `:`, `@`, `|`, `,`, `;`. A nonempty list
+overrides `CROSSCHECK_API_TOKEN` and `CROSSCHECK_READ_TOKEN`. `GET /api/whoami`
+returns `actor`, `role` and `scopes` (a sorted list or `"all"`).
+`run.created` records the label as `actor`;
+direct runs use `CROSSCHECK_ACTOR` when set.
+
+| Receipt verification API | Request and behavior |
+| --- | --- |
+| `POST /api/verify` | Send `{"receipt": ...}` or a nonempty `{"receipts": [...]}`. Readers and higher roles receive per-receipt checks and totals without a stored run or event log. |
+
 ## Workspace namespacing
 
 Set `CROSSCHECK_WORKSPACE` (or pass `--workspace`/`-w` to CLI commands) to separate
@@ -168,17 +179,6 @@ state by project or team:
   in-process custom metric registry are shared by that process. Runtime uploaded
   datasets, snapshots, control totals, oracle selection, saved contracts, runs, events
   and receipts are isolated per workspace on disk.
-
-Use labels matching `[A-Za-z0-9_.-]{1,40}` and unique, nonempty bearer tokens
-without whitespace or any of `:`, `@`, `|`, `,`, `;`. A nonempty list
-overrides `CROSSCHECK_API_TOKEN` and `CROSSCHECK_READ_TOKEN`. `GET /api/whoami`
-returns `actor`, `role` and `scopes` (a sorted list or `"all"`).
-`run.created` records the label as `actor`;
-direct runs use `CROSSCHECK_ACTOR` when set.
-
-| Receipt verification API | Request and behavior |
-| --- | --- |
-| `POST /api/verify` | Send `{"receipt": ...}` or a nonempty `{"receipts": [...]}`. Readers and higher roles receive per-receipt checks and totals without a stored run or event log. |
 
 ## Independent oracle and issuer key
 
@@ -211,7 +211,7 @@ curl -s "$URL/api/health"          # oracle_configured true, assurance_policy "r
 curl -s -X DELETE "$URL/api/oracle"  # clear it for the next runs
 ```
 
-The selection persists in `<CROSSCHECK_DATA_DIR>/oracle.json`; the orchestrator reloads
+The selection persists in `oracle.json` in the workspace state directory; the orchestrator reloads
 it before every run, `/api/runs/{id}/verify` checks against the same dataset, and
 bundles for oracle-bound receipts include `oracle/*.csv` with the matching
 `CROSSCHECK_ORACLE_DATASET=oracle` verify command. If the nominated dataset is removed,

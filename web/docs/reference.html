@@ -90,7 +90,7 @@
         <table>
           <thead><tr><th>Event</th><th>Actor</th><th>Payload highlights</th></tr></thead>
           <tbody>
-            <tr><td><code>run.created</code></td><td>system</td><td>question, dataset, dataset_sha256, model</td></tr>
+            <tr><td><code>run.created</code></td><td>system</td><td>question, dataset, dataset_sha256, model, tolerance</td></tr>
             <tr><td><code>run.status</code></td><td>protocol</td><td>status</td></tr>
             <tr><td><code>plan.created</code></td><td>planner</td><td>plan {sub_questions, success_criteria}</td></tr>
             <tr><td><code>claim.proposed</code></td><td>analyst</td><td>claim, value, unit, method, sql, reasoning, attempt</td></tr>
@@ -133,6 +133,8 @@
         <p>See <a href="/guide/getting-started">Getting started</a> for the full table. The important ones:</p>
         <pre><code>CROSSCHECK_DB                   crosscheck.db
 CROSSCHECK_WORKSPACE            ""      (optional workspace; namespaces SQLite + state dir)
+CROSSCHECK_ABS_TOLERANCE        0.01
+CROSSCHECK_REL_TOLERANCE_BPS    0       (1 bp = 0.01%)
 CROSSCHECK_DATASET              data/demo
 CROSSCHECK_MODEL_BASE_URL       ""      (offline policy when empty)
 CROSSCHECK_MODEL_API_KEY        ""      (never logged)
@@ -150,13 +152,22 @@ CROSSCHECK_RUN_WORKERS        2        (background run threads)
 CROSSCHECK_LOG_FORMAT         text     (text | json)
 CROSSCHECK_API_TOKEN          ""       (set to require a bearer token on /api; health is public)</code></pre>
 
+        <p>Each API process serves one workspace. An empty workspace keeps the original paths.
+          Named workspaces separate storage, not user permissions: the custom metric registry
+          is process-global, and tokens apply within the configured workspace.</p>
+
         <h2>Receipt format</h2>
+        <p>New receipts seal the tolerance policy. Legacy receipts without it and receipts
+          sealing the defaults always use 0.01 absolute and 0 relative, even if settings change.
+          For custom policies, use the matching settings in the bundle’s verify command.</p>
         <pre><code>{
   "version": 1,
   "run_id": "run_...",
   "question": "...",
   "dataset": "demo",
   "dataset_sha256": "...",
+  "external_truth": false,
+  "tolerance": {"abs_tolerance": 0.01, "rel_tolerance_bps": 0},
   "answer": {"value": 97653.58, "unit": "USD", "display": "$97,653.58",
              "confidence": "verified", "attempts": 2},
   "steps": [

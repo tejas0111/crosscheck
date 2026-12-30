@@ -62,10 +62,10 @@ same protocol catches a join fan-out that misses by $18,069.05.
 `/verify?run=run_31960e12fefa` for the live run's receipt). The interactive
 edit/re-seal/re-verify lab requires the running service — use the local quickstart if the
 temporary hosted sandbox is unavailable; the static Pages replay only displays the
-recorded live run/sample receipt and cannot run the API. The default sample receipt
-passes 25/25 checks; the live run's receipt passes 17/17. Click **Edit the answer (+$1)**
-with re-seal on: the checksum recomputes, then `signature` and `answer` fail (23/25 on
-the sample, 15/17 on the live receipt). Hosted receipts are Ed25519-signed; the public
+recorded live run/sample receipt and cannot run the API. With the current verifier and default settings, the sample
+passes 26/26 checks; the live run's receipt passes 18/18. Click **Edit the answer (+$1)**
+with re-seal on: the checksum recomputes, then `signature` and `answer` fail (24/26 on
+the sample, 16/18 on the live receipt). Hosted receipts are Ed25519-signed; the public
 key is `config/receipt-public-key.pem`. Restore returns to verified. The verifier is
 stateless: `POST /api/verify` takes JSON and the dataset hash, not a stored run.
 
@@ -94,7 +94,7 @@ $91,500.00 disagrees, so the run escalates with **no receipt**. Scene three is t
 docker compose up --build      # http://localhost:8000 (demo packs + ledger scene loaded)
 # or
 uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev,signing]"
-bash scripts/verify.sh         # lint, types, 994 tests, a real run + receipt, MCP
+bash scripts/verify.sh         # lint, types, 1,041 tests, a real run + receipt, MCP
 CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
 CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
   .venv/bin/crosscheck serve --port 8000
@@ -143,7 +143,7 @@ see [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
 
 | Criterion (weight) | Where the evidence is |
 | --- | --- |
-| **Technical Architecture & Engineering Depth (35%)** | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) (protocol, event sourcing, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` · 994 tests, ruff + mypy clean |
+| **Technical Architecture & Engineering Depth (35%)** | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) (protocol, event sourcing, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` · 1,041 tests, ruff + mypy clean |
 | **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). See the README "How this differs" table. |
 | **Real-World Utility & Scalability (25%)** | Five built-in metrics across two packs; validated CSV/Parquet uploads; declared metric contracts; external oracle/control totals; audit-receipt framing (explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in [`docs/BENCHMARK.md`](BENCHMARK.md) and [`docs/DUCKDB.md`](DUCKDB.md). |
 | **Execution & Demo Clarity (15%)** | Landing page with backend-free replay, console, runs and tamper-lab pages, docs, an 80-second live-model film plus a 2:07 technical walkthrough (`docs/demo/`), a Docker one-liner, and [`docs/REPRODUCE.md`](REPRODUCE.md). |

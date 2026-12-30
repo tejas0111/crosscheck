@@ -1,4 +1,4 @@
-# Three ten-second scenes
+# Four demo scenes
 
 Every figure below is computed at run time from the seed warehouse. Facts about the two
 model modes, so the scenes are read correctly:
@@ -54,12 +54,12 @@ override it. Without an operator-supplied control the limit remains, and is stat
 
 Open `/verify` on the live deployment (or `serve` locally). It loads
 `web/assets/sample-receipt.json`, a real sealed run, and verifies it statelessly:
-**25/25 checks passed** (signature included). Then:
+**26/26 checks passed** (signature included). Then:
 
 1. Press **Edit the answer (+$1)**. With **Re-seal after tampering** checked, the page
    calls `POST /api/receipts/seal` to recompute the checksum (a checksum is public; it is
    not a signature), then `POST /api/verify`.
-2. The verdict becomes **REJECTED** with **23/25 checks passed** (two failed): the `seal`
+2. The verdict becomes **REJECTED** with **24/26 checks passed** (two failed): the `seal`
    check passes, `signature` fails (the body changed after the issuer signed it), and
    `answer` fails with `answer 97,654.58 vs evidence 97,653.58`. Editing a step or the
    question fails the signature, the re-executed step or `question.binds-metric` too.

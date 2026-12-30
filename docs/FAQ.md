@@ -64,7 +64,7 @@ Three things, together:
 
 ## 3a. How do I try to break it in 20 seconds?
 
-Open `/verify`. It loads a real signed receipt and verifies it statelessly (25 checks,
+Open `/verify`. It loads a real signed receipt and verifies it statelessly (26 checks,
 signature included). Edit the answer, step value or question; the tamper lab recomputes
 the seal (a public checksum, not a secret) and re-verifies. The seal passes, then
 re-execution fails the forged step or answer and names the failing check. Restore returns

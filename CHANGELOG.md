@@ -5,7 +5,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ## [Unreleased]
 
-### Workspace namespacing (single-process isolation)
+### Workspace namespacing (one workspace per API process)
 
 - Add `CROSSCHECK_WORKSPACE` (environment), `Settings(workspace=...)` and CLI
   `--workspace` / `-w` to partition SQLite state and the runtime state directory by a
@@ -107,7 +107,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
   repository and linked from the README documentation index.
 - **Runtime operator oracle**: `GET/POST/DELETE /api/oracle` nominates an uploaded dataset
   as the workspace's independent oracle without a restart (persisted in
-  `<data_dir>/oracle.json`, reloaded before each run, honoured by API verification,
+  `oracle.json` in the workspace state directory, reloaded before each run, honoured by API verification,
   bundles include `oracle/*.csv` and the matching verify command). `/api/health` reports
   `oracle_configured`, `assurance_policy` and `declared_metrics`.
 - **Signed refusal records**: escalated runs now expose `GET /api/runs/{id}/refusal`, a

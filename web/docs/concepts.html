@@ -63,8 +63,8 @@
         <h2>Verdict</h2>
         <p>
           <code>ACCEPTED</code> when the two methods agree under the tolerance policy
-          (default: absolute $0.01; optionally plus a configured relative tolerance in
-          basis points), and <code>DISPUTED</code> when they do not. The verdict is computed from
+          (the larger of the absolute floor and the relative allowance on the larger magnitude;
+          defaults: 0.01 absolute, 0 basis points), and <code>DISPUTED</code> when they do not. The verdict is computed from
           the artifacts, never from prose.
         </p>
 

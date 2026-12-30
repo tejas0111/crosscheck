@@ -35,6 +35,11 @@ For the current per-run table of every recorded online-model run on the live ser
 [`model-evidence.json`](model-evidence.json); regenerate with
 `python scripts/model_evidence.py --base-url <live-url> --json ... --md ...`.
 
+Check counts below are from the recorded demos. The current verifier adds
+`external_truth.consistent`: with default settings, the portable receipt for
+`run_31960e12fefa` passes 18/18 checks (16/18 after adding $1 and re-sealing),
+and the signed sample passes 26/26. Stored verification also checks event provenance.
+
 ## Real live free-model run (recorded 26 Dec 2026)
 
 The running service has completed real runs through an OpenAI-compatible gateway using a
