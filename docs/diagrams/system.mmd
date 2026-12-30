@@ -1,0 +1,22 @@
+flowchart TB
+  accTitle: Crosscheck execution paths
+  accDescr: CLI, API and MCP share an orchestrator. Two methods produce evidence; the protocol controls receipt issuance.
+  UI[Web console] --> API[FastAPI / SSE]
+  CLI[CLI] & API & MCP[MCP / stdio] --> O([Orchestrator · budgets and protocol])
+  O --> P[Planner] --> A[Analyst]
+  O --> V[Verifier]
+  O -->|dispute| J[Adjudicator]
+  J -. retry guidance .-> A
+  A --> S[Read-only SQL sandbox]
+  V --> R[Independent recompute]
+  S --> B[(DuckDB · SQLite · PostgreSQL)]
+  R -->|built-in pushdown| B
+  R --> W[Python row walk]
+  B & W --> H[Hashed result artifacts]
+  O --> E[(SQLite event store)]
+  E -->|event digest| T[Receipt seal · optional Ed25519 signer]
+  H -->|on acceptance| T
+  classDef core fill:#143348,stroke:#143348,color:#fff
+  classDef proof fill:#d9f6eb,stroke:#14745b,color:#084c3d
+  class O core
+  class H,T proof

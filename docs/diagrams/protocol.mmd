@@ -1,0 +1,20 @@
+flowchart TB
+  accTitle: The challenge is the only route to acceptance
+  accDescr: A dispute requires adjudication. A retry proposes a fresh claim. Exhaustion or an unactionable ruling escalates without an answer.
+  Q([CREATED · question]) --> P[PLANNING · define metric and scope]
+  P --> A[PROPOSING · SQL claim]
+  A --> X[EXECUTING · bind tool result]
+  X --> C{CHALLENGING · independent check}
+  C -->|agree and guards pass| Y[ACCEPTED]
+  Y -->|seal receipt| K([COMPLETED])
+  C -->|values differ| D[DISPUTED]
+  D --> J{ADJUDICATING}
+  J -->|actionable and retries left| R[RETRYING]
+  R --> A
+  J -->|no fix or no retries| E([ESCALATED · no answer])
+  C -->|derivation refused| E
+  B[Budget exhausted during active work] -.-> E
+  classDef proof fill:#d9f6eb,stroke:#14745b,color:#084c3d
+  classDef stop fill:#fff0d9,stroke:#a45316,color:#763707
+  class Y,K proof
+  class D,E stop

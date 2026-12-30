@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="475" viewBox="0 0 960 475" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">Time to the last result</title>
+<desc id="desc">Completed and all outcomes share the same range and p95. Each family contributes one duration.</desc>
+<rect x="0" y="0" width="960.00" height="475" rx="16" fill="#f8fafc"/>
+<rect x="32" y="26" width="6.00" height="19" rx="3" fill="#08745f"/>
+<text x="49" y="41" font-size="15" font-weight="700" fill="#08745f" text-anchor="start">CROSSCHECK    /    03    /    RECORDED ONLINE RUNS</text>
+<text x="32" y="85" font-size="31" font-weight="700" fill="#102f44" text-anchor="start">Time to the last result</text>
+<text x="32" y="118" font-size="18" font-weight="400" fill="#435e71" text-anchor="start">Server wall time in seconds  /  Includes child work, retries and adjudication  /  Dec 26 and 29, 2026</text>
+<text x="32" y="166" font-size="17" font-weight="700" fill="#435e71" text-anchor="start">Questions</text>
+<text x="355" y="166" font-size="17" font-weight="700" fill="#435e71" text-anchor="end">Min</text>
+<text x="545" y="166" font-size="17" font-weight="700" fill="#435e71" text-anchor="end">Median</text>
+<text x="735" y="166" font-size="17" font-weight="700" fill="#435e71" text-anchor="end">p95</text>
+<text x="925" y="166" font-size="17" font-weight="700" fill="#435e71" text-anchor="end">Max</text>
+<text x="32" y="207" font-size="19" font-weight="700" fill="#08745f" text-anchor="start">Completed  ·  n=23</text>
+<text x="355" y="207" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">23.520</text>
+<text x="545" y="207" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">69.518</text>
+<text x="735" y="207" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">255.138</text>
+<text x="925" y="207" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">655.946</text>
+<rect x="32" y="234" width="896.00" height="2" rx="0" fill="#e9eff3"/>
+<rect x="62.105599999999995" y="232" width="809.51" height="6" rx="3" fill="#08745f"/>
+<rect x="61.105599999999995" y="225" width="2.00" height="20" rx="0" fill="#08745f"/>
+<rect x="870.6108800000001" y="225" width="2.00" height="20" rx="0" fill="#08745f"/>
+<circle cx="120.98304" cy="235" r="8" fill="#ffffff" stroke="#08745f" stroke-width="4"/><path d="M 358.57664 223 l12 12 -12 12 -12 -12 Z" fill="#08745f"/>
+<text x="32" y="300" font-size="19" font-weight="700" fill="#305ca3" text-anchor="start">All outcomes  ·  n=25</text>
+<text x="355" y="300" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">23.520</text>
+<text x="545" y="300" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">56.000</text>
+<text x="735" y="300" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">255.138</text>
+<text x="925" y="300" font-size="21" font-weight="700" fill="#102f44" text-anchor="end">655.946</text>
+<rect x="32" y="327" width="896.00" height="2" rx="0" fill="#e9eff3"/>
+<rect x="62.105599999999995" y="325" width="809.51" height="6" rx="3" fill="#305ca3"/>
+<rect x="61.105599999999995" y="318" width="2.00" height="20" rx="0" fill="#305ca3"/>
+<rect x="870.6108800000001" y="318" width="2.00" height="20" rx="0" fill="#305ca3"/>
+<circle cx="103.68" cy="328" r="8" fill="#ffffff" stroke="#305ca3" stroke-width="4"/><path d="M 358.57664 316 l12 12 -12 12 -12 -12 Z" fill="#305ca3"/>
+<text x="32" y="372" font-size="16" font-weight="400" fill="#435e71" text-anchor="start">0 s</text>
+<text x="480" y="372" font-size="16" font-weight="400" fill="#435e71" text-anchor="middle">Ticks: min and max     /     Ring: median     /     Diamond: nearest-rank p95</text>
+<text x="928" y="372" font-size="16" font-weight="400" fill="#435e71" text-anchor="end">700 s</text>
+<text x="32" y="405" font-size="17" font-weight="400" fill="#102f44" text-anchor="start">Uncontrolled sample. The longest run includes the final monthly trend calculation.</text>
+<rect x="32" y="421" width="896.00" height="1" rx="0" fill="#ccd8e0"/>
+<text x="32" y="453" font-size="16" font-weight="400" fill="#435e71" text-anchor="start">Source: docs/MODEL_EVIDENCE.md   /   Captured 2026-12-30   /   No throughput inference</text>
+</svg>

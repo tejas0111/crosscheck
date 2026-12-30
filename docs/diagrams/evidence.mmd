@@ -1,0 +1,19 @@
+flowchart TB
+  accTitle: From 58 service records to 23 portable replay checks
+  accDescr: Excluding 24 child records and nine offline parents leaves 25 online questions. Two escalated and 23 completed.
+  S[(58 records · GET /api/runs)] --> F{Top-level ID?}
+  F -->|no| X[24 child records excluded]
+  F -->|yes| T[34 parent records]
+  T --> M{Online classification?}
+  M -->|no| Y[9 offline parents excluded]
+  M -->|yes| O[25 online questions]
+  O --> E[2 escalated · no answer receipt]
+  O --> C[23 completed]
+  C --> B[Download 23 bundles and extract CSVs]
+  B --> V([23 / 23 receipts verified locally])
+  classDef core fill:#143348,stroke:#143348,color:#fff
+  classDef proof fill:#d9f6eb,stroke:#14745b,color:#084c3d
+  classDef stop fill:#fff0d9,stroke:#a45316,color:#763707
+  class O core
+  class C,V proof
+  class E stop

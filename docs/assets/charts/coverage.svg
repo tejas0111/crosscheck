@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="438" viewBox="0 0 960 438" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">Which questions produced receipts?</title>
+<desc id="desc">23 verified bundles from 25 online questions. The separate service audit covered 56/56 stored receipts.</desc>
+<rect x="0" y="0" width="960.00" height="438" rx="16" fill="#f8fafc"/>
+<rect x="32" y="26" width="6.00" height="19" rx="3" fill="#08745f"/>
+<text x="49" y="41" font-size="15" font-weight="700" fill="#08745f" text-anchor="start">CROSSCHECK    /    04    /    EVIDENCE COVERAGE</text>
+<text x="32" y="85" font-size="31" font-weight="700" fill="#102f44" text-anchor="start">Which questions produced receipts?</text>
+<text x="32" y="118" font-size="18" font-weight="400" fill="#435e71" text-anchor="start">58 service records  −  24 child runs  −  9 offline parents  =  25 online questions</text>
+<rect x="32" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="68" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="104" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="140" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="176" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="212" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="248" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="284" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="320" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="356" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="392" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="428" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="464" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="500" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="536" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="572" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="608" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="644" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="680" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="716" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="752" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="788" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="824" y="157" width="31.00" height="55" rx="4" fill="#08745f"/>
+<rect x="860" y="157" width="31.00" height="55" rx="4" fill="#a74c13"/>
+<rect x="896" y="157" width="31.00" height="55" rx="4" fill="#a74c13"/>
+<text x="32" y="247" font-size="22" font-weight="700" fill="#08745f" text-anchor="start">23 completed  ·  92%</text>
+<text x="928" y="247" font-size="20" font-weight="700" fill="#a74c13" text-anchor="end">2 escalated  ·  no answer receipt</text>
+<rect x="32" y="273" width="896.00" height="91" rx="9" fill="#102f44"/>
+<text x="55" y="315" font-size="31" font-weight="700" fill="#ffffff" text-anchor="start">23/23</text>
+<text x="55" y="343" font-size="17" font-weight="400" fill="#ffffff" text-anchor="start">Online bundles verified locally</text>
+<text x="490" y="315" font-size="31" font-weight="700" fill="#ffffff" text-anchor="start">56/56</text>
+<text x="490" y="343" font-size="17" font-weight="400" fill="#ffffff" text-anchor="start">Stored receipts · all modes</text>
+<rect x="32" y="384" width="896.00" height="1" rx="0" fill="#ccd8e0"/>
+<text x="32" y="416" font-size="16" font-weight="400" fill="#435e71" text-anchor="start">Sources: docs/MODEL_EVIDENCE.md and checkpoint-11.md   /   Separate checks, 2026-12-30</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="436" viewBox="0 0 960 436" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">Local execution  ·  50,000 orders</title>
+<desc id="desc">SQLite: 31131 ms and 457 MB; DuckDB: 3128 ms and 338 MB</desc>
+<rect x="0" y="0" width="960.00" height="436" rx="16" fill="#f8fafc"/>
+<rect x="32" y="26" width="6.00" height="19" rx="3" fill="#08745f"/>
+<text x="49" y="41" font-size="15" font-weight="700" fill="#08745f" text-anchor="start">CROSSCHECK    /    01    /    OFFLINE BENCHMARK</text>
+<text x="32" y="85" font-size="31" font-weight="700" fill="#102f44" text-anchor="start">Local execution  ·  50,000 orders</text>
+<text x="32" y="118" font-size="18" font-weight="400" fill="#435e71" text-anchor="start">Synthetic data  /  One disputed run per backend  /  Compare within this chart only</text>
+<text x="194" y="165" font-size="19" font-weight="700" fill="#305ca3" text-anchor="start">Run time  /  ms</text>
+<text x="582" y="165" font-size="19" font-weight="700" fill="#08745f" text-anchor="start">Peak RSS  /  MB</text>
+<text x="32" y="213" font-size="20" font-weight="700" fill="#102f44" text-anchor="start">SQLite</text>
+<rect x="194" y="191" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="194" y="191" width="257.80" height="28" rx="4" fill="#305ca3"/>
+<text x="537" y="212" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">31,131</text>
+<rect x="582" y="191" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="582" y="191" width="242.21" height="28" rx="4" fill="#08745f"/>
+<text x="925" y="212" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">457</text>
+<text x="32" y="275" font-size="20" font-weight="700" fill="#102f44" text-anchor="start">DuckDB</text>
+<rect x="194" y="253" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="194" y="253" width="25.90" height="28" rx="4" fill="#305ca3"/>
+<text x="537" y="274" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">3,128</text>
+<rect x="582" y="253" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="582" y="253" width="179.14" height="28" rx="4" fill="#08745f"/>
+<text x="925" y="274" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">338</text>
+<text x="194" y="328" font-size="15" font-weight="400" fill="#435e71" text-anchor="start">0</text>
+<text x="459" y="328" font-size="15" font-weight="400" fill="#435e71" text-anchor="end">32,000</text>
+<text x="582" y="328" font-size="15" font-weight="400" fill="#435e71" text-anchor="start">0</text>
+<text x="847" y="328" font-size="15" font-weight="400" fill="#435e71" text-anchor="end">500</text>
+<text x="32" y="360" font-size="17" font-weight="400" fill="#102f44" text-anchor="start">Both receipts verified. Values rounded to whole milliseconds and megabytes.</text>
+<rect x="32" y="382" width="896.00" height="1" rx="0" fill="#ccd8e0"/>
+<text x="32" y="414" font-size="16" font-weight="400" fill="#435e71" text-anchor="start">Source: docs/benchmark-latest.json · DUCKDB.md   /   Repository snapshot 2026-12-30</text>
+</svg>

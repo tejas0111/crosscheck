@@ -296,6 +296,10 @@ join columns, numeric fields and ISO dates, and rejects duplicate dataset names 
 
 ## Architecture
 
+[Open the detailed system diagram (SVG)](web/assets/diagrams/system.svg) or
+[trace a claim from question to receipt](docs/DIAGRAMS.md). The gallery also covers
+workspace isolation, backend benchmarks and recorded online results.
+
 ```mermaid
 flowchart LR
   UI[Web console] --> API[FastAPI + SSE]

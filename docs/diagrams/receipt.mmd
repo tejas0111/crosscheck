@@ -1,0 +1,18 @@
+flowchart TB
+  accTitle: What a receipt proves with and without the original database
+  accDescr: Portable verification replays calculations. Database verification adds event and stored receipt checks.
+  A[SQL and recompute artifacts] -->|SHA-256| R[Receipt · steps, policy and answer]
+  S[(CSV snapshot)] -->|dataset hash| R
+  E[(Hash-chained events)] -->|substantive event digest| R
+  R --> H[Seal receipt checksum]
+  H -->|issuer key configured| K[Sign with Ed25519]
+  H -->|no key| U[Unsigned receipt]
+  K & U --> B[Bundle · receipt and snapshot]
+  B --> V[Offline verify · seal, data and signature if present]
+  V --> M[Replay calculations and check answer]
+  M -->|add --db| D[Check chain, digest, stored hash, mode and tolerance]
+  E -->|original database| D
+  classDef proof fill:#d9f6eb,stroke:#14745b,color:#084c3d
+  classDef core fill:#143348,stroke:#143348,color:#fff
+  class B core
+  class M,D proof

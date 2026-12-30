@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="498" viewBox="0 0 960 498" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">Three backends  ·  50,000 orders</title>
+<desc id="desc">SQLite: 18400 ms and 478 MB; PostgreSQL: 17467 ms and 264 MB; DuckDB: 2175 ms and 304 MB</desc>
+<rect x="0" y="0" width="960.00" height="498" rx="16" fill="#f8fafc"/>
+<rect x="32" y="26" width="6.00" height="19" rx="3" fill="#08745f"/>
+<text x="49" y="41" font-size="15" font-weight="700" fill="#08745f" text-anchor="start">CROSSCHECK    /    02    /    OFFLINE BENCHMARK</text>
+<text x="32" y="85" font-size="31" font-weight="700" fill="#102f44" text-anchor="start">Three backends  ·  50,000 orders</text>
+<text x="32" y="118" font-size="18" font-weight="400" fill="#435e71" text-anchor="start">Synthetic data  /  One disputed run per backend  /  Compare within this chart only</text>
+<text x="194" y="165" font-size="19" font-weight="700" fill="#305ca3" text-anchor="start">Run time  /  ms</text>
+<text x="582" y="165" font-size="19" font-weight="700" fill="#08745f" text-anchor="start">Peak RSS  /  MB</text>
+<text x="32" y="213" font-size="20" font-weight="700" fill="#102f44" text-anchor="start">SQLite</text>
+<rect x="194" y="191" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="194" y="191" width="243.80" height="28" rx="4" fill="#305ca3"/>
+<text x="537" y="212" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">18,400</text>
+<rect x="582" y="191" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="582" y="191" width="253.34" height="28" rx="4" fill="#08745f"/>
+<text x="925" y="212" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">478</text>
+<text x="32" y="275" font-size="20" font-weight="700" fill="#102f44" text-anchor="start">PostgreSQL</text>
+<rect x="194" y="253" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="194" y="253" width="231.44" height="28" rx="4" fill="#305ca3"/>
+<text x="537" y="274" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">17,467</text>
+<rect x="582" y="253" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="582" y="253" width="139.92" height="28" rx="4" fill="#08745f"/>
+<text x="925" y="274" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">264</text>
+<text x="32" y="337" font-size="20" font-weight="700" fill="#102f44" text-anchor="start">DuckDB</text>
+<rect x="194" y="315" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="194" y="315" width="28.82" height="28" rx="4" fill="#305ca3"/>
+<text x="537" y="336" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">2,175</text>
+<rect x="582" y="315" width="265.00" height="28" rx="4" fill="#e9eff3"/>
+<rect x="582" y="315" width="161.12" height="28" rx="4" fill="#08745f"/>
+<text x="925" y="336" font-size="20" font-weight="700" fill="#102f44" text-anchor="end">304</text>
+<text x="194" y="390" font-size="15" font-weight="400" fill="#435e71" text-anchor="start">0</text>
+<text x="459" y="390" font-size="15" font-weight="400" fill="#435e71" text-anchor="end">20,000</text>
+<text x="582" y="390" font-size="15" font-weight="400" fill="#435e71" text-anchor="start">0</text>
+<text x="847" y="390" font-size="15" font-weight="400" fill="#435e71" text-anchor="end">500</text>
+<text x="32" y="422" font-size="17" font-weight="400" fill="#102f44" text-anchor="start">RSS covers the benchmark process only. PostgreSQL server memory is separate.</text>
+<rect x="32" y="444" width="896.00" height="1" rx="0" fill="#ccd8e0"/>
+<text x="32" y="476" font-size="16" font-weight="400" fill="#435e71" text-anchor="start">Source: docs/POSTGRES.md   /   Repository snapshot 2026-12-30</text>
+</svg>
