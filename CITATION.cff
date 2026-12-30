@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: Crosscheck
+message: "Proof-carrying answers from a multi-agent protocol"
+authors:
+  - name: Crosscheck contributors
+    orcid: "0000-0000-0000-0000"
+affiliation: Zyrelyx Global AI Hackathon
+url: https://github.com/tejas0111/crosscheck
+version: 0.1.0
+date-released: 2026-12-22
+license: Apache-2.0
+description: >
+  Crosscheck is a verification layer for AI analytics agents. An analyst agent proposes a
+  number with the SQL that produced it; a verifier agent must re-derive the same number by a
+  different method; if they disagree, an adjudicator rules on the artifacts and the run
+  escalates or publishes an answer. Accepted answers ship with sealed, re-runnable receipts.

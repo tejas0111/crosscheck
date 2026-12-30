@@ -1,0 +1,6 @@
+# Issue Templates
+# See https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-customizations/configuring-issue-templates
+repository:
+  content: ".github/ISSUE_TEMPLATE"
+  subdirectory: "/bug_report.md"
+  subdirectory: "/feature_request.md"

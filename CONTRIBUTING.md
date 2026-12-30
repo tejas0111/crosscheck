@@ -7,7 +7,7 @@ behind them.
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python -e ".[dev]"
+uv pip install --python .venv/bin/python -e ".[dev,signing]"
 .venv/bin/python -m pytest
 ```
 
@@ -46,3 +46,10 @@ context, decision, consequences, alternatives.
 
 Use the issue template and include the run id if you have one. A run is reproducible if
 you include the question and the dataset hash (both are shown in the docket).
+
+## DCO & Apache-2.0 Contribution
+
+By contributing, you agree that your contributions are licensed under the project's
+Apache-2.0 license (see LICENSE). This project follows the [Apache Contributor
+Guidelines](https://www.apache.org/foundation/contributing.html). No separate DCO file
+is required; by opening a pull request, you agree to the license terms.

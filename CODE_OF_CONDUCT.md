@@ -28,8 +28,9 @@ Examples of unacceptable behaviour:
 
 Maintainers may remove, edit or reject contributions that do not follow this code, and may
 temporarily or permanently ban any contributor for behaviour they deem inappropriate.
-Report issues to the maintainer listed in `pyproject.toml`; reports are handled
-confidentially.
+Report issues via [GitHub Issues](https://github.com/tejas0111/crosscheck/issues) or
+[security advisories](https://github.com/tejas0111/crosscheck/security/advisories); reports
+are handled confidentially.
 
 ## Attribution
 
