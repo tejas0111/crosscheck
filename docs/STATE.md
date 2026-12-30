@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 17:44 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 17:52 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,9 +44,10 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest pushed commit: `066effa` (landing/demo recovery media; Pages build).
-  - Latest full `bash scripts/verify.sh` **6/6 PASS** on `cda285f`; 38 site/pages/deploy
-    tests pass on `066effa`.
+  - Latest code commit: `0c20ffc` model-evidence coverage fix (on top of pushed `24c8df4`);
+  full `bash scripts/verify.sh` **6/6 PASS** on the merged tree.
+  - Landing recovery media pushed as `066effa`; round-4 ledger `24c8df4`;
+    evidence/docs/count commit pushed alongside `0c20ffc`.
   - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
     `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
     report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
@@ -70,11 +71,11 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 4 | **Rules brief audit**: prizes, eligibility, disqualifiers, AI-use, prior work, judges | Execution 15% + eligibility | `ses_d38502ca5ffecPDJTDhIIYHDp3` | **Merged** `4319e7a`; no confirmed disqualifier |
 | 5 | **Third-party attribution audit**: versions, OFL files, notices | Rules compliance | `ses_d384c1e55ffem2eCF7WHuOsVx1` | **Merged** `ad9c13c` as `334ccb0`; site tests pass |
 | 6 | **QA sweep / docs fixes**: live/Pages/mobile/links/receipts/video/secret scan | Demo 15% + Utility 25% | QA + docs workers | **Verified PASS**; docs fixes merged; final live re-QA after restart pending |
-| 7 | **Docs clarity / stale counts**: test count 1,042, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged** `b5efead`; 38 site/deploy tests pass |
+| 7 | **Docs clarity / stale counts**: test count 1,047, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged**; updated to 1,047 after evidence tests; 38 site/deploy tests pass |
 | 8 | **Competitive landscape**: 6 comparators, strongest rival, fair advantage | Innovation 25% + Utility 25% | `ses_d38808b12ffeIxzFgYJ3bJ4rto` | **Merged** `459cc3b`; source URLs verified |
 | 9 | **Submission package**: `SUBMISSION.md`, `RELEASE_CHECKLIST.md`, `DEVPOST_FORM.md`, `BUSINESS_CASE.md` | Demo 15% | `ses_d385b10d9ffev73eROEl7iv4PZ` | Refreshed with rules/AI/attribution; final count refresh after push pending |
 | 10 | **Round-4 blind judges**: 3 new Astra judges on public repo/live after restart | All | sponsor `ses_d381adf3effetSMHY2Q8W7Sq7U`, veteran `ses_d381adf3dffeWz5B3yJtPsK2Nt`, skeptic `ses_d381adf3bffesdnyhLwrPe54UJ` | **Complete**: 8.10 / 8.10 / 7.35, mean **7.85**; reports in `panel-round-4/` |
-| 11 | **Model-evidence coverage fix**: include receiptless escalations, exclude offline/child runs, accurate denominators | Utility 25% + sponsor flaw | `ses_d380a7c21ffeKTTQTZbqsh7wiK` | In progress; first attempt rejected (included 9 offline top-level); correction under review |
+| 11 | **Model-evidence coverage fix**: include receiptless escalations, exclude offline/child runs, accurate denominators | Utility 25% + sponsor flaw | `ses_d37eedff1ffeEcOwFU7gY9iBJW` | **Verified PASS**: live script 25 top-level online = 23 completed + 2 escalated; 23/23 receipts; 9 offline + 24 children excluded; merged `0c20ffc`; 8 tests; full verify 6/6 PASS |
 | 12 | **Final release**: push, live re-QA, fresh-clone verify, final STATE/PROGRESS/submission refresh | All | orchestrator + QA | Live restarted & smoke passed; docs/favicon pushed; evidence fix pending |
 
 ## Decisions
@@ -117,12 +118,11 @@ records a first-pass narration — docs explicitly correct its scope.
 
 ## Next action
 
-Finish and independently verify the model-evidence coverage fix (expected: 25
-top-level online runs = 23 completed + 2 escalated, excluding 9 offline-policy and
-child runs); merge, rerun full `scripts/verify.sh`, push, and restart/smoke live if
-runtime changes. Refresh submission files with final counts and round-4 scores.
-Continue improvement loop until deadline or STOP file; keep structural limitations
-honest. The three round-4 reports are saved under `panel-round-4/`.
+Run final full `scripts/verify.sh` on merged tree, push, optionally refresh
+submission files with final counts/status (live runtime unchanged by script/docs),
+and continue collecting round-5 feedback / minor honest fixes until deadline or
+STOP file. Ensure final report lists repo, live URL, video, submission draft,
+scores, weaknesses, and user-only steps.
 
 ## User-only remaining steps
 

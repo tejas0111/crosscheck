@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,042 collected**; full `bash scripts/verify.sh` **6/6 PASS** on `cda285f` (lint, mypy, pytest, protocol run, oracle fixture, MCP); QA full suite 1,029 passed / 12 skipped + favicon regression test = 1,042; site/deploy tests pass |
+| Test suite | **1,047 collected**; full `bash scripts/verify.sh` **6/6 PASS** on merged evidence tree `0c20ffc`; 8 focused model-evidence tests pass |
 | CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -80,7 +80,8 @@ synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
 | 17 | Workspace isolation: DB/state namespacing, deterministic memory URIs, URI fragment/query scoping, CLI override/reset, benchmark flag, validation; fragment leak fixed + validation duplicate fix | `tests/test_workspace_isolation.py`; merged `6e2dd1c` + `fc92253` + `a63371c`; 36 workspace+tolerance tests, independent Astra PASS |
 | 18 | Stale-doc refresh: 1,041 test count, 26/26 sample, 18/18 live, badge anchors, workspace/tolerance docs, historical count qualifiers | merged `b5efead`; 38 site/deploy tests pass; full `scripts/verify.sh` 6/6 on `a63371c` |
 | 19 | Round-4 judge-fix docs + QA polish: flagship real recovery run `run_f937de1c17e2`; replay boundary, revenue definition, bundle privacy, evidence coverage 25 top-level; static verifier counts; report inline favicon + regression test (1,042 tests) | merged `dc8b151` + `0e7a8ca`; site tests pass; `tests/test_bundle_report.py` 3 pass |
-| 20 | Round-4 blind judges + QA + lint/push: 8.10/8.10/7.35 mean 7.85; QA full 1,029 pass/12 skip, live 58 runs/56 receipts verify; lint E501 favicon fix; pushed cda285f | `panel-round-4/`, `qa-round4.md`; full `scripts/verify.sh` 6/6 on `cda285f` |
+| 20 | Round-4 blind judges + QA + lint/push: 8.10/8.10/7.35 mean 7.85; QA full 1,029 pass/12 skip, live 58 runs/56 receipts verify; lint E501 favicon fix; pushed cda285f; landing recovery copy `066effa`; round-4 ledger `24c8df4` | `panel-round-4/`, `qa-round4.md`; full `scripts/verify.sh` 6/6 on `cda285f`; 38 site tests pass on `066effa` |
+| 21 | Model-evidence coverage fix: derive mode independently of receipt; include 25 top-level online runs (23 completed + 2 escalated with 4 model.called each, no receipt), exclude 9 offline-policy + 24 children; 23/23 receipts re-verified; 8 focused tests; 1,047 collected | `scripts/model_evidence.py`, `tests/test_model_evidence.py`, `docs/MODEL_EVIDENCE.md`; merged `0c20ffc`; live script check confirmed summary 25/23/2/23 |
 
 ## Next targets
 
