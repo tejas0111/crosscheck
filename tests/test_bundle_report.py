@@ -79,3 +79,15 @@ def test_bundle_contains_human_report_and_command_in_readme():
     assert "What was net revenue?" in report
     assert "report.html" in readme
     assert "crosscheck verify receipt.json --dataset data" in report
+
+
+def test_report_contains_inline_favicon():
+    """Assert the standalone report HTML contains a data-URI favicon and no absolute /favicon.ico."""
+    ds = demo_dataset(n_orders=20)
+    question = "<script>alert('x')</script> & \"quote\""
+    receipt = _receipt(ds.sha256(), question)
+    report = render_report_html(receipt, "crosscheck verify receipt.json --dataset data")
+    assert 'rel="icon" href="data:,' in report, "Report missing inline data-URI favicon"
+    assert "/favicon.ico" not in report, "Report contains absolute /favicon.ico reference"
+    assert "<script>" not in report
+    assert "&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;" in report

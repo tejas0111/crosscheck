@@ -155,6 +155,7 @@ pre {{ background:#fffaf0; border:1px solid var(--rule); border-radius:8px; padd
 footer {{ margin-top:34px; color:var(--muted); font-size:13px; }}
 @media print {{ body {{ background:#fff; }} main {{ padding:0; }} }}
 </style>
+<link rel="icon" href="data:,">
 </head>
 <body>
 <main>
