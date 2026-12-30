@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 19:17 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 19:22 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,12 +44,11 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest pushed commit: `11759b1` (semantics guardrail `33ff3c7` + docs `51fcfaa`);
-  latest full `bash scripts/verify.sh` **6/6 PASS** on `51fcfaa`.
-  - Local new code commit `d1720f2` (round-7 Unicode digit, cohort punctuation and
-    average-denominator guard); independent repro verified; full verify/push/live
-    restart pending. Test count **1,137 collected**.
-  - Live currently PID 3643114 (pre-`d1720f2`), public health 200, live_qa 0 failures.
+  - Latest pushed/verified commit: `3b0bf9e` (round-7 guardrails `d1720f2` + docs
+  counts/ledger); full `bash scripts/verify.sh` **6/6 PASS**.
+  - Test count **1,137 collected**; independent repro confirmed all round-7 bad
+    questions escalate with zero receipts and revenue/AOV/count controls verify.
+  - Live restarted on latest code (`PID 3702891`), public health 200, `live_qa` 0 failures.
   - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
     `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
     report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
@@ -86,7 +85,7 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 17 | **Question-semantics guardrails**: refuse customer-cohort questions, NFKC-normalize Unicode, implement one-sided date bounds | Architecture 35% + Utility 25% | `ses_d37c4d63cffeJbt1GKwlD3AIJE` | **Verified PASS**: cohort ESCALATED 0 receipt; full-width Q3 ２０２５ ESCALATED same as ASCII; from 2026-03-12 -> 516 verified; merged `33ff3c7`; full verify 6/6 on `51fcfaa`; 1,137 collected |
 | 18 | **Round-7 blind judges**: 3 new Astra judges on 11759b1 | All | sponsor `ses_d37b1f132ffeE3mLiXw2kFSqOz`, veteran `ses_d37b1f130ffeQQVqkD5Xw2Jwjc`, skeptic `ses_d37b1f12effe3WDVBjQQQNuiSd` | **Complete**: 7.75 / 7.85 / 7.70 (computed; report printed 7.60); mean **7.77**; reports `panel-round-7/` |
 | 19 | **Round-7 semantics fixes**: all Unicode decimal digits, cohort punctuation, average/aggregation denominator | Architecture 35% + Utility 25% | `ses_d37af9028ffesHYXZJb4BOdotG` | **Local reproduction verified**: Arabic-Indic/Devanagari Q3 ٢٠٢٥/२०२५ ESCALATED; cohort punctuation ESCALATED; average customer revenue/average net revenue ESCALATED; Q3 $97,653.58, AOV $1,775.52, Q3 2026 169, refunded Q3 18 verify; merged `d1720f2`; 1,137 collected; full verify pending |
-| 20 | **Final release**: full verify/push `d1720f2`, restart live, final QA, submission/ledger refresh | All | orchestrator + QA | Pending |
+| 20 | **Final release**: full verify/push `d1720f2`, restart live, final QA, submission/ledger refresh | All | orchestrator + QA | **Pushed `3b0bf9e`; full verify 6/6; live PID 3702891; live_qa 0 failures**; submission refresh pending |
 
 ## Decisions
 
@@ -130,9 +129,9 @@ and only one top-level online adjudication/retry in retained runs.
 
 ## Next action
 
-Commit/push `d1720f2` + counts/ledger, run full `scripts/verify.sh`, restart live
-on round-7 guardrails, final QA, refresh submission files to 1,137 tests. Continue
-adversarial testing / optional round-8 judges and low-risk fixes until deadline/STOP.
+Refresh submission files to 1,137 tests + round-7 guardrails/round-7 scores; run
+final live/Pages QA; continue adversarial testing / optional round-8 judges and
+low-risk fixes until deadline or STOP file.
 
 ## User-only remaining steps
 
