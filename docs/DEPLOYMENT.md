@@ -3,15 +3,19 @@
 Crosscheck is one stateless web process plus a SQLite file. There are no external
 services, queues or model dependencies required: with no model gateway configured, the
 deterministic offline policy runs everything, and the protocol checks are
-provider-independent. Online model-backed agents require an OpenAI-compatible endpoint
-via `CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and `CROSSCHECK_MODEL`;
-free-tier quotas can be exhausted (HTTP 429), and `CROSSCHECK_MODEL_FALLBACK=none`
-(default) fails closed while `policy` opts into the labelled `online-fallback` mode.
+provider-independent. Online model-backed agents are enabled by setting
+`CROSSCHECK_MODEL_BASE_URL` to an OpenAI-compatible endpoint; the only required model
+variable. `CROSSCHECK_MODEL` is optional (defaults to `gpt-4o-mini`), and
+`CROSSCHECK_MODEL_API_KEY` is optional (if empty, no `Authorization` header is sent; most
+hosted providers require one, keyless local endpoints can omit it). Free-tier quotas can
+be exhausted (HTTP 429), and `CROSSCHECK_MODEL_FALLBACK=none` (default) fails closed
+while `policy` opts into the labelled `online-fallback` mode.
 
 For evaluation, the hosted review sandbox (if one is running) is temporary and may be
-cold, slow, or unavailable; `docker compose up --build` locally and the static GitHub
-Pages replay are the fallback paths. Live-surface status is tracked in
-[`docs/STATE.md`](STATE.md); no uptime is promised.
+cold, slow, or unavailable; `docker compose up --build` locally provides the interactive
+console and `/verify` lab, and the static GitHub Pages replay is a backend-free view of
+the recorded live run/sample receipt only (it cannot run the API). Live-surface status is
+tracked in [`docs/STATE.md`](STATE.md); no uptime is promised.
 
 ## Requirements
 
@@ -93,9 +97,9 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_DUCKDB` | empty | Existing DuckDB warehouse to open read-only |
 | `CROSSCHECK_POSTGRES_DSN` | empty | Optional [PostgreSQL backend](POSTGRES.md) |
 | `CROSSCHECK_WEB` | `web` | Static console/docs directory |
-| `CROSSCHECK_MODEL_BASE_URL` | empty | Any OpenAI-compatible endpoint; empty = offline policy |
-| `CROSSCHECK_MODEL_API_KEY` | empty | Never logged |
-| `CROSSCHECK_MODEL` | `gpt-4o-mini` | Model name for the endpoint |
+| `CROSSCHECK_MODEL_BASE_URL` | empty | Any OpenAI-compatible endpoint; the only variable needed to enable the online gateway; empty = offline policy |
+| `CROSSCHECK_MODEL_API_KEY` | empty | Optional; never logged; if empty no `Authorization` header is sent (most hosted providers require a key; keyless local endpoints can omit it) |
+| `CROSSCHECK_MODEL` | `gpt-4o-mini` | Optional model name for the endpoint |
 | `CROSSCHECK_MODEL_FALLBACK` | `none` | `none` fails closed (aborts the run on model failure); `policy` explicitly opts into the labelled `online-fallback` mode |
 | `CROSSCHECK_API_TOKEN` | empty | When set, every `/api` route requires `Authorization: Bearer <token>` (health stays public; SSE may use `?token=`) |
 | `CROSSCHECK_RATE_LIMIT` | `120` | Mutations per client per minute |
@@ -257,5 +261,5 @@ git pull && docker compose up --build -d
 | Runs escalate immediately | Budgets: see the `budget.exhausted` event, or `CROSSCHECK_MAX_TOOL_CALLS` |
 | Model fallback events | The endpoint or key is wrong; the run degrades on purpose (`model.fallback`) |
 | Online model returns HTTP 429 | Free-tier quota exhausted or rate-limited; use your own key/model or leave the gateway unset for the zero-key offline policy |
-| Hosted review sandbox cold or unreachable | Temporary sandbox, not uptime-backed; use the static Pages replay or local `docker compose up --build` (see [`docs/STATE.md`](STATE.md)) |
+| Hosted review sandbox cold or unreachable | Temporary sandbox, not uptime-backed; run `docker compose up --build` locally for the interactive console/`/verify` lab, or use the static Pages replay for the recorded live run/sample receipt (see [`docs/STATE.md`](STATE.md)) |
 | Upload rejected | The 422 detail names the file, column and row |

@@ -14,17 +14,21 @@ online model, the zero-key paths are the fastest and most reliable for evaluatio
 - **External-oracle plumbing demo, no key:** `python scripts/oracle_demo.py` runs against
   a clearly labelled synthetic fixture.
 - **Static fallback if the temporary hosted sandbox is slow, cold or unavailable:** the
-  GitHub Pages replay needs no backend. Current live-surface status is tracked in the
-  project status ledger [`docs/STATE.md`](STATE.md); no uptime is promised.
+  GitHub Pages replay needs no backend but only displays the recorded live run/sample
+  receipt; run the local quickstart for the interactive console and `/verify` lab.
+  Current live-surface status is tracked in the project status ledger
+  [`docs/STATE.md`](STATE.md); no uptime is promised.
 
-**Online model runs require your own OpenAI-compatible gateway:** set
-`CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and `CROSSCHECK_MODEL`.
-Free-tier quotas can be exhausted: the originally configured OpenRouter free key returned
-HTTP 429 (daily free-model limit) when the recorded run was made, so the run used another
-free provider. Free-tier availability is not guaranteed; supply your own free model/key if
-needed. `CROSSCHECK_MODEL_FALLBACK=none` (the default) fails closed on model errors;
-`policy` opts into the labelled `online-fallback` mode. Either way, deterministic protocol
-checks do not depend on the provider.
+**Online model runs need an OpenAI-compatible gateway:** `CROSSCHECK_MODEL_BASE_URL` is
+the only variable required to turn it on. `CROSSCHECK_MODEL` is optional (defaults to
+`gpt-4o-mini`), and `CROSSCHECK_MODEL_API_KEY` is optional (if empty, no `Authorization`
+header is sent; most hosted providers require a key, while keyless local endpoints can
+omit it). Free-tier quotas can be exhausted: the originally configured OpenRouter free
+key returned HTTP 429 (daily free-model limit) when the recorded run was made, so the run
+used another free provider. Free-tier availability is not guaranteed; supply your own
+free model/key if needed. `CROSSCHECK_MODEL_FALLBACK=none` (the default) fails closed on
+model errors; `policy` opts into the labelled `online-fallback` mode. Either way,
+deterministic protocol checks do not depend on the provider.
 
 For the current per-run table of every recorded online-model run on the live service
 (with local bundle re-verification), see [`MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md) and

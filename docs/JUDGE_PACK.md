@@ -22,20 +22,26 @@ No-key paths worth trying first: the local console and `/verify` tamper lab abov
 `python scripts/online_demo.py` (a scripted loopback HTTP simulation that needs no
 provider account or key, and says so in its banner); and
 `python scripts/oracle_demo.py` (external-oracle flow against a clearly labelled
-synthetic fixture). The static GitHub Pages replay also works with no backend.
+synthetic fixture). The static GitHub Pages replay also works with no backend, but only
+displays the recorded live run and sample receipt (it cannot run the API or the
+interactive edit/re-seal/re-verify lab).
 
-**Live model-backed runs need your own gateway credentials:** set
-`CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and `CROSSCHECK_MODEL` to an
-OpenAI-compatible endpoint. Free-tier quotas can be exhausted (the original OpenRouter
+**Live model-backed runs:** `CROSSCHECK_MODEL_BASE_URL` is the only variable required to
+turn the OpenAI-compatible gateway on. `CROSSCHECK_MODEL` is optional (defaults to
+`gpt-4o-mini`), and `CROSSCHECK_MODEL_API_KEY` is optional (omitted from the
+`Authorization` header if empty; most hosted providers require a key, while keyless local
+endpoints can leave it empty). Free-tier quotas can be exhausted (the original OpenRouter
 free key hit HTTP 429, a daily free-model limit, when the recorded run was made), so
-free-tier availability is not guaranteed; bring your own free model/key. The default
-`CROSSCHECK_MODEL_FALLBACK=none` fails closed on a model error; `policy` opts into the
-labelled `online-fallback` mode. See [`docs/ONLINE_DEMO.md`](ONLINE_DEMO.md).
+free-tier availability is not guaranteed; bring your own free model/key where the
+provider needs one. The default `CROSSCHECK_MODEL_FALLBACK=none` fails closed on a model
+error; `policy` opts into the labelled `online-fallback` mode. See
+[`docs/ONLINE_DEMO.md`](ONLINE_DEMO.md).
 
 **Temporary live URL caveat:** the hosted review sandbox can be cold, slow, or
-unavailable during judging. If it does not respond, use the static Pages replay or the
-one-command local quickstart above; both show the same protocol and receipts. No uptime
-is promised; check [`docs/STATE.md`](STATE.md) for the current live-surface status.
+unavailable during judging. If it does not respond, use the one-command local quickstart
+above for the interactive console and `/verify` lab (the static Pages replay only shows
+the recorded live run/sample receipt). No uptime is promised; check
+[`docs/STATE.md`](STATE.md) for the current live-surface status.
 
 ## What it is
 
@@ -53,8 +59,10 @@ raw rows: accepted on attempt 1. In the offline-policy walkthrough and sample re
 same protocol catches a join fan-out that misses by $18,069.05.
 
 **The 20-second proof:** open `/verify` in the local or hosted deployment (or
-`/verify?run=run_31960e12fefa` for the live run's receipt; the static Pages replay and
-local quickstart work if the temporary hosted sandbox is unavailable). The default sample receipt
+`/verify?run=run_31960e12fefa` for the live run's receipt). The interactive
+edit/re-seal/re-verify lab requires the running service — use the local quickstart if the
+temporary hosted sandbox is unavailable; the static Pages replay only displays the
+recorded live run/sample receipt and cannot run the API. The default sample receipt
 passes 25/25 checks; the live run's receipt passes 17/17. Click **Edit the answer (+$1)**
 with re-seal on: the checksum recomputes, then `signature` and `answer` fail (23/25 on
 the sample, 15/17 on the live receipt). Hosted receipts are Ed25519-signed; the public
@@ -93,9 +101,11 @@ CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
 ```
 
 No API key is needed for this path (the default offline policy). For model-backed runs,
-configure the three `CROSSCHECK_MODEL_*` gateway variables; free tiers can rate-limit
-(HTTP 429), and the protocol checks are provider-independent either way. The live console
-is at `/console`, the tamper lab is at `/verify`;
+set `CROSSCHECK_MODEL_BASE_URL` (the on-switch); `CROSSCHECK_MODEL` defaults to
+`gpt-4o-mini` and `CROSSCHECK_MODEL_API_KEY` is optional/omitted if empty (most hosted
+providers require one). Free tiers can rate-limit (HTTP 429), and the protocol checks are
+provider-independent either way. The live console is at `/console`, the tamper lab is at
+`/verify`;
 [`docs/SCENARIOS.md`](SCENARIOS.md) gives the three scenes and expected outputs.
 `docs/demo/` has the narrated demo, the 2:07 technical walkthrough, and captions for both.
 For online-model evidence (44 recorded model runs, 44/44 bundled receipts re-verified),
@@ -160,18 +170,21 @@ see [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
   totals can veto unanimous agreement; they are optional by default.
 - Built-in packs cover warehouse metrics (net revenue, order count, AOV, refund rate)
   and SaaS MRR. Other schemas need declared metric contracts (see `data/tickets-demo`).
-  **Warehouse backend trade-off:** a plain install includes DuckDB and uses it by default
-  (a hash-keyed local cache file opened read-only); opt out with `--sqlite` or
-  `CROSSCHECK_AUTO_DUCKDB=0`, and automatic execution falls back to in-memory SQLite if
-  DuckDB cannot be imported. For 50,000 orders, [`docs/DUCKDB.md`](DUCKDB.md) measured
+  **Warehouse backend trade-off:** a plain install includes DuckDB, and the CLI and API
+  use it by default (a hash-keyed local cache file opened read-only); direct library
+  callers constructing `Settings()` keep the SQLite default unless they enable/bind
+  DuckDB themselves. Opt out with `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`; automatic
+  execution also falls back to in-memory SQLite if DuckDB cannot be imported. For
+  50,000 orders, [`docs/DUCKDB.md`](DUCKDB.md) measured
   **3,128 ms / 338 MB peak RSS** (DuckDB) vs **31,131 ms / 457 MB** (SQLite) for one
   disputed run; run time varies with machine load. Production/warehouse PostgreSQL is
   the optional path via the `postgres` extra and `CROSSCHECK_POSTGRES_DSN`; it takes
   precedence over automatic DuckDB and does not replace the SQLite event store (see
   [`docs/POSTGRES.md`](POSTGRES.md)). Neither Snowflake nor BigQuery is supported.
 - The hosted review URL is a temporary sandbox and may be cold, slow, or unavailable;
-  the static Pages replay and `docker compose up --build` are the fallback paths, with
-  no uptime guarantee. The ledger control total in scene two is a labelled synthetic
+  `docker compose up --build` locally gives the interactive paths (console and `/verify`
+  lab), and the static Pages replay shows the recorded live run/sample receipt. No uptime
+  guarantee. The ledger control total in scene two is a labelled synthetic
   fixture, not a real customer GL, and the shipped demo datasets are synthetic. The
   hosted review deployment allows anonymous mutations only while
   `CROSSCHECK_ALLOW_LOCAL_DATASETS=1` is set and shows a disposable-sandbox banner;

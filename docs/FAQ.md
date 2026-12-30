@@ -15,8 +15,11 @@ two independently computed numbers.
 ## 2. Where is the AI model?
 
 Behind a gateway (`src/crosscheck/llm/`). Any OpenAI-compatible endpoint can power the
-agents, but an online run requires **all three** of `CROSSCHECK_MODEL_BASE_URL`,
-`CROSSCHECK_MODEL_API_KEY` and `CROSSCHECK_MODEL`. Free-tier quotas can be exhausted
+agents: `CROSSCHECK_MODEL_BASE_URL` is the only variable required to switch the gateway
+on. `CROSSCHECK_MODEL` is optional and defaults to `gpt-4o-mini`;
+`CROSSCHECK_MODEL_API_KEY` is optional too (if empty, no `Authorization` header is sent;
+most hosted providers require a key, while keyless local OpenAI-compatible endpoints can
+leave it empty). Free-tier quotas can be exhausted
 (the originally configured OpenRouter free key returned HTTP 429, its daily free-model
 limit, when the recorded run was made, so that run used another free provider); free-tier
 availability is not guaranteed, so bring your own free model/key if needed. The default
@@ -42,8 +45,10 @@ provider account or key (it is not a real LLM), and `python scripts/oracle_demo.
 the external-oracle flow against a clearly labelled synthetic fixture.
 
 The hosted review URL is a temporary sandbox, not an uptime-backed service: it can be
-cold, slow, or unavailable during judging. If it does not respond, use the static GitHub
-Pages replay (backend-free) or the one-command local quickstart; no uptime is claimed.
+cold, slow, or unavailable during judging. If it does not respond, use the one-command
+local quickstart for the interactive console and `/verify` tamper lab (or the static
+GitHub Pages replay, which needs no backend but only displays the recorded live run and
+sample receipt — it cannot run the API or edit/re-seal/re-verify). No uptime is claimed.
 Current live-surface status is recorded in [`docs/STATE.md`](STATE.md).
 
 ## 3. What is genuinely new?
@@ -96,8 +101,10 @@ measures in-process work without HTTP or dataset generation: **11 ms median** pe
 (10/10 verified, offline policy) and **42.1 runs/s** for 8 parallel runs (0.19 s wall).
 Those are small-dataset protocol numbers, not the 50k-order warehouse numbers.
 
-**Warehouse backend default vs fallback:** a plain install includes DuckDB and uses it by
-default (a hash-keyed cache file under the data dir, opened read-only). For 50,000 orders,
+**Warehouse backend default vs fallback:** a plain install includes DuckDB, and the CLI
+and API use it by default (a hash-keyed cache file under the data dir, opened read-only).
+Direct library callers constructing `Settings()` default to SQLite unless they enable and
+bind DuckDB themselves (for example via `ensure_duckdb(dataset)`). For 50,000 orders,
 [`docs/DUCKDB.md`](DUCKDB.md) measured **3,128 ms / 338 MB peak RSS** for DuckDB vs
 **31,131 ms / 457 MB** for in-memory SQLite on one disputed run. Opt out with `--sqlite`
 or `CROSSCHECK_AUTO_DUCKDB=0`; if DuckDB cannot be imported, execution falls back to
@@ -158,7 +165,7 @@ operator-supplied control, the same-author limitation remains and is stated in R
 ## 11. Why should I believe the "independent" method is independent?
 
 For the revenue demo, the analyst runs SQL and the verifier groups raw rows per order in
-Python. On randomized challenge copies, DuckDB (the default) or optional PostgreSQL can
+Python. On randomized challenge copies, DuckDB (the default for the CLI/API) or optional PostgreSQL can
 compute both the query and a separately implemented reference value for built-in metrics.
 Independence is about the method: the same author wrote both, and both can agree on a
 wrong business definition. That is why an operator-supplied oracle / reconciliation
