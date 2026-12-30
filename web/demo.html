@@ -5,42 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Demo replay - Crosscheck</title>
     <meta name="description" content="See how a faulty join dropped $19,201 from March revenue. Replay the correction and watch the separate Q3 run in the film." />
-    <meta name="theme-color" content="#f7f3ec" />
+    <meta name="theme-color" content="#101c1b" />
     <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="stylesheet" href="/assets/edition.css" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="edition">
     <a class="skip" href="#main">Skip to the demo</a>
     <header class="topbar">
       <div class="wrap topbar-inner">
-        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <a class="brand" href="/"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
         <nav class="nav" aria-label="Main">
           <a href="/console" aria-current="page">Demo</a>
           <a href="/runs">Runs</a>
           <a href="/verify">Verify receipt</a>
           <a href="/guide">Docs</a>
+          <a class="live-link" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console">Open live console <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>
 
     <main class="wrap console-page" id="main">
-      <div class="section-head" style="margin-bottom: 24px">
+      <section class="section-head case-intro" aria-labelledby="demo-title">
         <div>
-          <p class="eyebrow">Static replay &middot; GitHub Pages</p>
-          <h1 style="font-size: clamp(2rem, 4vw, 3rem); margin: 0">The catch, on the record.</h1>
+          <p class="eyebrow">Recorded evidence &middot; March enterprise revenue</p>
+          <h1 id="demo-title">The catch, on the record.</h1>
+          <p>A live model&rsquo;s SQL dropped <strong>$19,201</strong>. Its inner join counted only orders with refunds.
+            Crosscheck independently recomputed revenue and verified the corrected retry.</p>
         </div>
-        <p>
-          A live model&rsquo;s SQL dropped <strong>$19,201</strong> from March enterprise revenue.
-          Its inner join counted only orders with refunds, returning <strong>$8,782.67</strong>.
-          Crosscheck independently calculated <strong>$27,983.67</strong>, identified the faulty
-          join and verified the corrected retry.
-          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report">Read the ruling</a>,
-          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json">compare the queries</a> or
-          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2">replay both attempts</a>.
-          <a href="/guide/getting-started">Try a separate offline dispute</a> if the service is down.
-        </p>
-      </div>
+        <div>
+          <dl class="comparison">
+            <div class="rejected"><dt>Rejected SQL</dt><dd>$8,782.67</dd></div>
+            <div><dt>Verified retry</dt><dd>$27,983.67</dd></div>
+          </dl>
+          <div class="case-links">
+            <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report">Read the ruling</a>
+            <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json">Compare SQL</a>
+            <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2">Replay both attempts</a>
+          </div>
+          <p class="small">Review service unavailable? <a href="/guide/getting-started">Try a separate offline dispute</a>.</p>
+        </div>
+      </section>
 
+      <p class="eyebrow">Q3 &nbsp;/&nbsp; Static replay &middot; No API key</p>
       <div class="split" style="margin-bottom: 36px">
         <div class="mini" data-replay="/assets/demo-run.json" aria-label="A real recorded run, replayed">
           <div class="mini-head">
@@ -127,19 +134,61 @@
           </p>
         </div>
         <div class="panel">
-          <div class="panel-body" style="overflow-x: auto">
-            <table class="runs">
+          <div class="panel-body" style="overflow-x: auto" tabindex="0" role="region" aria-label="Recorded evidence">
+            <table class="runs" aria-label="Recorded runs and supporting evidence">
               <thead>
-                <tr><th>Question</th><th>Dataset</th><th>Status</th><th>Answer</th><th>Proof</th></tr>
+                <tr><th scope="col">Question</th><th scope="col">Dataset</th><th scope="col">Status</th><th scope="col">Answer</th><th scope="col">Proof</th></tr>
               </thead>
               <tbody>
-                <tr><td>March enterprise net revenue (monthly trend, part 3)</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$27,983.67</td><td><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle">Download both attempts</a> &middot; 26/26 checks</td></tr>
-                <tr><td>Q3 enterprise average order value</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$1,775.52</td><td><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">Extraction error</a>: the model returned revenue, order count and the correct AOV. Crosscheck initially selected the revenue column ($97,653.58). Independent verification caught the mismatch; a single-column retry passed.</td></tr>
-                <tr><td>Q3 enterprise net revenue</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$97,653.58</td><td>live free model (beam-contributor) &middot; accepted first pass &middot; receipt verified</td></tr>
-                <tr><td>Q3 completed midmarket net revenue</td><td>demo</td><td><span class="tag dispute">ESCALATED</span></td><td>&mdash;</td><td>live free model &middot; both methods $93,097.63; ledger control $91,500.00; no receipt</td></tr>
-                <tr><td>Q3 enterprise refund rate</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>3.72%</td><td>verified receipt</td></tr>
-                <tr><td>Current enterprise MRR</td><td>demo-saas</td><td><span class="tag verdict">COMPLETED</span></td><td>$44,004.82</td><td>verified receipt</td></tr>
-                <tr><td>Q3 enterprise open tickets</td><td>tickets-demo</td><td><span class="tag verdict">COMPLETED</span></td><td>4 tickets</td><td>verified receipt (declared metrics)</td></tr>
+                <tr>
+                  <td data-label="Question">March enterprise net revenue (monthly trend, part 3)</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$27,983.67</td>
+                  <td data-label="Proof"><span><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle">Download both attempts</a> &middot; 26/26 checks</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise average order value</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$1,775.52</td>
+                  <td data-label="Proof"><span><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">Extraction error</a>: the model returned revenue, order count and the correct AOV. Crosscheck initially selected the revenue column ($97,653.58). Independent verification caught the mismatch; a single-column retry passed.</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise net revenue</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$97,653.58</td>
+                  <td data-label="Proof"><span>live free model (beam-contributor) &middot; accepted first pass &middot; receipt verified</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 completed midmarket net revenue</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag dispute">ESCALATED</span></td>
+                  <td data-label="Answer">&mdash;</td>
+                  <td data-label="Proof"><span>live free model &middot; both methods $93,097.63; ledger control $91,500.00; no receipt</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise refund rate</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">3.72%</td>
+                  <td data-label="Proof"><span>verified receipt</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Current enterprise MRR</td>
+                  <td data-label="Dataset">demo-saas</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$44,004.82</td>
+                  <td data-label="Proof"><span>verified receipt</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise open tickets</td>
+                  <td data-label="Dataset">tickets-demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">4 tickets</td>
+                  <td data-label="Proof"><span>verified receipt (declared metrics)</span></td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -156,7 +205,7 @@
     <footer class="footer">
       <div class="wrap footer-grid">
         <div>
-          <a class="brand" href="/" style="font-size: 16px"><span class="mark">X</span>Crosscheck</a>
+          <a class="brand" href="/" style="font-size: 16px"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
           <p class="small" style="margin-top: 8px">The verification layer for AI analytics.</p>
         </div>
         <div class="small">

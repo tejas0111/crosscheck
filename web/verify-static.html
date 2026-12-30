@@ -5,20 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Receipt verifier - Crosscheck</title>
     <meta name="description" content="How a Crosscheck receipt is verified, and how to try to forge it: edit the answer, recompute the seal, and watch re-execution fail on evidence." />
-    <meta name="theme-color" content="#f7f3ec" />
+    <meta name="theme-color" content="#101c1b" />
     <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="stylesheet" href="/assets/edition.css" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="edition">
     <a class="skip" href="#main">Skip to the verifier</a>
     <header class="topbar">
       <div class="wrap topbar-inner">
-        <a class="brand" href="/"><span class="mark">X</span>Crosscheck</a>
+        <a class="brand" href="/"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
         <nav class="nav" aria-label="Main">
           <a href="/console">Demo</a>
           <a href="/runs">Runs</a>
           <a href="/verify" aria-current="page">Verify receipt</a>
           <a href="/guide">Docs</a>
+          <a class="live-link" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console">Open live console <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>
@@ -30,12 +32,16 @@
           <h1>Try to forge a receipt.</h1>
         </div>
         <p>
-          A Crosscheck receipt is plain JSON: the question, the data hash, both methods, the
-          rejected attempt and the seal. On the interactive service (<code>docker compose up
-          --build</code>, then <code>/verify</code>) you can edit it, recompute the seal and
-          re-verify: re-execution against the dataset catches the forgery and names the
-          failing check.
+          This static preview shows a sealed sample receipt. In the live lab, add $1 to the
+          answer and recompute the seal. The checksum passes, but the signature and the
+          re-executed evidence expose the edit.
         </p>
+      </div>
+
+      <div class="hero-cta lab-actions">
+        <a class="btn small" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify">Open live tamper lab</a>
+        <a class="btn small ghost" href="/assets/sample-receipt.json">Download sample receipt JSON</a>
+        <a class="btn small ghost" href="/guide/getting-started">Run it locally</a>
       </div>
 
       <div class="split verify-grid">
@@ -80,12 +86,7 @@
               local service; the film on the <a href="/console">demo page</a> shows the lab
               in action. The live free-model run's receipt has 18 checks
               (<a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_31960e12fefa">open it in the live lab</a>);
-              the sample JSON below is an earlier offline-policy receipt with 26 checks (signature included).
-            </p>
-            <p style="margin-top: 14px">
-              <a class="btn small" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify">Open live tamper lab</a>
-              <a class="btn small ghost" href="/assets/sample-receipt.json">Download sample receipt JSON</a>
-              <a class="btn small ghost" href="/guide/getting-started">Run it locally</a>
+              the sample JSON is an earlier offline-policy receipt with 26 checks (signature included).
             </p>
           </div>
         </aside>
@@ -95,7 +96,7 @@
     <footer class="footer">
       <div class="wrap footer-grid">
         <div>
-          <a class="brand" href="/" style="font-size: 16px"><span class="mark">X</span>Crosscheck</a>
+          <a class="brand" href="/" style="font-size: 16px"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
           <p class="small" style="margin-top: 8px">The verification layer for AI analytics.</p>
         </div>
         <div class="small">
