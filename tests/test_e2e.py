@@ -80,6 +80,10 @@ QUESTION = "What was net revenue in Q3 for enterprise customers?"
     "net revenue for 東京 customers",
 ])
 def test_unbound_constraint_stops_before_publication(question):
+    _assert_refused_before_publication(question)
+
+
+def _assert_refused_before_publication(question):
     events, runs = EventStore(), RunStore()
     outcome, = Orchestrator(Settings(), events, runs).start_all(question, demo_dataset(), pace_ms=0)
     assert outcome.status is RunStatus.ESCALATED
@@ -90,7 +94,49 @@ def test_unbound_constraint_stops_before_publication(question):
     assert next(e for e in log if e.type == "run.escalated").payload["attempts"] == 0
 
 
+@pytest.mark.parametrize("separator", ["; ", ", ", " & ", " and ", ". "])
+@pytest.mark.parametrize("left,right", [
+    ("net revenue Q3", "net revenue 2026"),
+    ("net revenue Q3 enterprise", "all"),
+    ("net revenue Q3 for enterprise customers", "EMEA customers"),
+    ("net revenue Q3 EMEA", "enterprise"),
+    ("net revenue Q3", "sales Q3 enterprise"),
+])
+def test_unmapped_scope_has_no_receipt(left, separator, right):
+    _assert_refused_before_publication(left + separator + right)
+
+
+@pytest.mark.parametrize("question", [
+    "net revenue Q3 net revenue 2026",
+    "net revenue Q3 & AOV & revenue 2026",
+    "AOV Q3; average order value Q3 for enterprise",
+    "net revenue Q3 enterprise & any",
+    "net revenue Q3 enterprise & customers",
+    "net revenue Q3 enterprise: all",
+    "net revenue Q3 & all",
+    "net revenue Q3; EMEA",
+    "net revenue Q3 and enterprise",
+    "net revenue Q3 and enterprise customers",
+    "net revenue Q3 & all orders",
+    "net revenue Q3, 2026",
+    "net revenue Q3; 2026",
+    "net revenue Q3 all, enterprise",
+    "net revenue Q3 for enterprise customers or EMEA customers",
+    "net revenue Q3 for orders without refunds",
+    "net revenue Q3 for orders with refunds",
+])
+def test_ambiguous_request_has_no_receipt(question):
+    _assert_refused_before_publication(question)
+
+
 @pytest.mark.parametrize(("question", "value"), [
+    ("net revenue Q3 enterprise", 97653.58),
+    ("net revenue Q3 enterprise & enterprise", 97653.58),
+    ("net revenue Q3 2026", 293481.35),
+    ("net revenue 2026", 1012645.27),
+    ("net revenue Q3 EMEA", 110155.17),
+    ("AOV Q3 enterprise", 1775.52),
+    ("net revenue Q3 for enterprise customers in EMEA", 39032.46),
     ("net revenue for mid‑market customers", 413120.13),
     ("net revenue for mid–market customers", 413120.13),
     ("net revenue for mid  market customers", 413120.13),
@@ -108,6 +154,30 @@ def test_audit_controls_match_demo_csv(question, value):
     assert outcome.status is RunStatus.COMPLETED
     assert outcome.answer.value == value
     assert all(c.ok for c in verify_receipt(outcome.receipt, data, events=events))
+
+
+@pytest.mark.parametrize("question", [
+    "net revenue Q3 for refunded orders", "net revenue for refunded orders in Q3 2026",
+])
+def test_refunded_orders_bind_status(question):
+    data = demo_dataset()
+    outcome = Orchestrator(Settings(), EventStore(), RunStore()).start(question, data, pace_ms=0)
+    assert outcome.answer.value == 18000.86
+    assert outcome.receipt.filters["status"] == "refunded"
+    assert all(c.ok for c in verify_receipt(outcome.receipt, data))
+
+
+@pytest.mark.parametrize("question,unmapped", [
+    ("net revenue Q3", "net revenue Q3; net revenue 2026"),
+    ("net revenue Q3 enterprise", "net revenue Q3 enterprise & all"),
+    ("net revenue Q3 enterprise EMEA",
+     "net revenue Q3 for enterprise customers and EMEA customers"),
+])
+def test_replay_rejects_unmapped_scope(question, unmapped):
+    data = demo_dataset()
+    outcome = Orchestrator(Settings(), EventStore(), RunStore()).start(question, data, pace_ms=0)
+    bad = outcome.receipt.model_copy(update={"question": unmapped}).sealed()
+    assert any(c.name == "question.binds-metric" and not c.ok for c in verify_receipt(bad, data))
 
 
 @pytest.mark.parametrize("question", [

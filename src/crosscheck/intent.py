@@ -44,7 +44,7 @@ METRIC_PATTERNS = {
         r"mid[ -]market|small[ -]business|na|emea|apac) )?orders\b|\border count\b|\borders were\b"
     ),
     "revenue": (
-        r"\brevenue\b|\bsales\b|\bnet\b|\bsell\b|\bsold\b"
+        r"\b(?:net\s+)?(?:revenue|sales)\b|\bnet\b|\bsell\b|\bsold\b"
         r"|how much .*?\b(?:make|made)\b"
         r"|how much .*?\bbring(?:s)? in\b|how much .*?\bbrought in\b"
     ),
@@ -221,6 +221,24 @@ def _check_aggregations(text: str, named: list[str]) -> None:
         raise UnsupportedQuestion("Please specify a supported count, such as order count.")
 
 
+def _metric_mentions(q: str, named: list[str]) -> list[tuple[int, int]]:
+    """Keep occurrence boundaries before one-part-per-metric planning loses them."""
+    patterns = {name: METRIC_PATTERNS[name] for name in named if name in METRIC_PATTERNS}
+    for definition in custom_metrics():
+        if definition.name in named:
+            keywords = sorted(definition.keywords, key=len, reverse=True)
+            patterns[definition.name] = "|".join(rf"\b{re.escape(k)}" for k in keywords)
+    mentions: list[tuple[int, int]] = []
+    for pattern in patterns.values():
+        matches = list(re.finditer(pattern, q))
+        if len(matches) > 1:
+            raise UnsupportedQuestion(
+                "Please ask for each occurrence of the same metric separately, with its scope."
+            )
+        mentions.extend(match.span() for match in matches)
+    return sorted(mentions)
+
+
 def check_supported(
     question: str, metrics: tuple[str, ...], allow_relative: bool = False
 ) -> None:
@@ -264,7 +282,9 @@ def check_supported(
             reverse=True,
         ):
             lowered = lowered.replace(phrase.lower(), " ")
-    _check_aggregations(lowered, named_metrics(question, metrics))
+    named = named_metrics(question, metrics)
+    _metric_mentions(normalize_question(question).lower(), named)
+    _check_aggregations(lowered, named)
     # Recognised metric aliases (e.g. "monthly recurring" for MRR) are domain
     # vocabulary, not an unsupported temporal granularity.
     for metric in metrics:
@@ -512,26 +532,63 @@ _ISO_RANGE = re.compile(
 _SPELLED_QUARTER = re.compile(r"\b(" + "|".join(SPELLED_QUARTERS) + r")\s+quarter\b")
 
 
+_POPULATIONS = {
+    "segment": _SEGMENT_CUSTOMERS,
+    "region": "|".join(REGIONS).lower(),
+    "status": _ORDER_STATUS,
+}
+
+
+def _scope_clauses(q: str) -> list[str]:
+    # Keep a filter's colon and the 'and' inside an ISO range attached.
+    q = re.sub(r"\b(segment|region|status)\s*:", r"\1 =", q)
+    clauses = re.split(r"\band\b|[,;&.?:]", _ISO_RANGE.sub(r"from \1 to \2", q))
+    return [c.strip() for c in clauses if c.strip()]
+
+
 def _check_coordinated_scopes(q: str) -> None:
     """An unfiltered clause must not inherit its neighbour's narrower scope."""
-    clauses = re.split(r"\band\b|&", _ISO_RANGE.sub(" ", q))
+    clauses = _scope_clauses(q)
     if len(clauses) < 2:
         return
-    full_year = subperiod = full_population = subset = False
-    for clause in clauses:
+    full_year = subperiod = full_population = False
+    populations: set[frozenset[str]] = set()
+    explicit = True
+    for index, clause in enumerate(clauses):
         if _MONTH_TOKEN.search(clause) or re.search(r"\b(?:q[1-4]|quarter|month)\b", clause):
             subperiod = True
         elif re.search(r"\b(?:20\d\d|year)\b", clause):
             full_year = True
-        if re.search(r"\b(?:all|any)\s+(?:orders|customers|accounts|users|regions|segments)\b",
-                     clause):
+        dimensions = frozenset(
+            key for key, values in _POPULATIONS.items() if re.search(rf"\b(?:{values})\b", clause)
+        )
+        # A standalone population after a separator may be a second request,
+        # even if the first clause has no filter ("Q3; EMEA"). Repetition of
+        # the same population is harmless; conflicting values fail below.
+        noun = r"(?:customers?|accounts?|users?|orders?|regions?|segments?)"
+        bare = any(
+            re.fullmatch(rf"(?:{_POPULATIONS[key]})(?: {noun})?", clause) for key in dimensions
+        )
+        incomplete = re.fullmatch(rf"(?:for )?(?:(?:all|any)(?: {noun})?|{noun})", clause)
+        if index and (incomplete or (bare and dimensions not in populations)):
+            raise UnsupportedQuestion("Specify one population for the question.")
+        if dimensions:
+            populations.add(dimensions)
+            # Explicit predicates such as 'region = APAC and status = cancelled'
+            # specify an intersection. Two natural-language populations do not.
+            explicit &= all(
+                re.search(rf"\b{key}\s*(?:[=:]|\bis\b)", clause) is not None
+                for key in dimensions
+            )
+        if re.search(r"\b(?:all|any)\b", clause) and not dimensions:
             full_population = True
-        elif re.search(
-            rf"\b(?:{_ORDER_STATUS}|{_SEGMENT_CUSTOMERS}|{'|'.join(REGIONS).lower()})\b", clause
-        ):
-            subset = True
-    if (full_year and subperiod) or (full_population and subset):
+    if (full_year and subperiod) or (full_population and populations):
         raise UnsupportedQuestion("Ask for the full scope and the subset separately.")
+    # Conflicting values of the same dimension are rejected by parse_filters.
+    if len(populations) > 1 and not explicit:
+        raise UnsupportedQuestion(
+            "Ask for each population separately or specify one intersection with named filters."
+        )
 
 
 def _check_filter_syntax(q: str) -> None:
@@ -539,11 +596,7 @@ def _check_filter_syntax(q: str) -> None:
     # Bind a dimension to its own domain before stripping operators. Otherwise
     # 'region is completed' could silently turn into a status predicate.
     probe = q
-    for key, values in (
-        ("status", _ORDER_STATUS),
-        ("region", "|".join(REGIONS).lower()),
-        ("segment", _SEGMENT_CUSTOMERS),
-    ):
+    for key, values in _POPULATIONS.items():
         probe = re.sub(rf"\b{key}\s*(?:[=:]|\bis\b)?\s*\b(?:{values})\b", " ", probe)
         probe = re.sub(rf"\b(?:{values})\s+{key}\b", " ", probe)
     if re.search(r"\b(?:status|region|segment)\b", probe):
@@ -861,15 +914,7 @@ def shared_metric_filters(
     # metric match, invisible to prefix/interior/suffix scope checks below.
     if "order_count" in named and re.search(r"\b(?:how many|number of|count of) (?!orders\b)", q):
         raise UnsupportedQuestion(clarification)
-    patterns = {name: METRIC_PATTERNS[name] for name in named if name in METRIC_PATTERNS}
-    for definition in custom_metrics():
-        if definition.name in named:
-            patterns[definition.name] = "|".join(
-                rf"\b{re.escape(keyword)}" for keyword in definition.keywords
-            )
-    mentions = sorted(
-        match.span() for pattern in patterns.values() for match in re.finditer(pattern, q)
-    )
+    mentions = _metric_mentions(q, named)
     prefix = q[:mentions[0][0]]
     suffix = q[mentions[-1][1]:]
     # A year on one metric and a quarter on another can collapse to a single
@@ -901,7 +946,7 @@ def shared_metric_filters(
     ):
         raise UnsupportedQuestion(clarification)
     if local:
-        clauses = re.split(r"\band\b|[,;&]", q)
+        clauses = _scope_clauses(q)
         parts = [part for part in clauses if named_metrics(part, tuple(named))]
         if len(parts) != len(named):
             raise UnsupportedQuestion(clarification)
