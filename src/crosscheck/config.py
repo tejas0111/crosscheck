@@ -204,6 +204,10 @@ class Settings:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "workspace", validate_workspace(self.workspace))
+        if not math.isfinite(self.abs_tolerance) or self.abs_tolerance < 0:
+            raise ValueError("abs_tolerance must be a non-negative finite number")
+        if not math.isfinite(self.rel_tolerance_bps) or self.rel_tolerance_bps < 0:
+            raise ValueError("rel_tolerance_bps must be a non-negative finite number")
 
     @property
     def workspace_db_path(self) -> str:
@@ -214,12 +218,6 @@ class Settings:
     def workspace_data_dir(self) -> Path:
         """The effective state directory for this workspace."""
         return scope_data_dir(self.data_dir, self.workspace)
-
-    def __post_init__(self) -> None:
-        if not math.isfinite(self.abs_tolerance) or self.abs_tolerance < 0:
-            raise ValueError("abs_tolerance must be a non-negative finite number")
-        if not math.isfinite(self.rel_tolerance_bps) or self.rel_tolerance_bps < 0:
-            raise ValueError("rel_tolerance_bps must be a non-negative finite number")
 
     def tolerance_policy(self):
         from .tolerance import TolerancePolicy

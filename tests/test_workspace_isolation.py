@@ -659,7 +659,7 @@ def test_cli_benchmark_accepts_and_validates_workspace(tmp_path, monkeypatch, ca
 def test_scope_db_path_isolates_sqlite_uri_fragments(tmp_path):
     """SQLite URI fragments (#anchor) must be scoped to the path component only,
     so different workspaces open distinct databases."""
-    from src.crosscheck.config import scope_db_path
+    from crosscheck.config import scope_db_path
 
     alpha = scope_db_path("file:runs.db#anchor", "alpha")
     beta = scope_db_path("file:runs.db#anchor", "beta")
@@ -672,7 +672,7 @@ def test_scope_db_path_isolates_sqlite_uri_fragments(tmp_path):
 
 def test_event_store_uri_fragment_isolation(tmp_path, monkeypatch):
     """EventStore with fragment URIs and different workspaces isolates data."""
-    from src.crosscheck.events import EventStore
+    from crosscheck.events import EventStore
 
     monkeypatch.chdir(tmp_path)
     # Different workspaces with fragment URIs should produce distinct paths
