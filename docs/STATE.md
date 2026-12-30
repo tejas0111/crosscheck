@@ -69,7 +69,7 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 4 | **Rules brief audit**: prizes, eligibility, disqualifiers, AI-use, prior work, judges | Execution 15% + eligibility | `ses_d38502ca5ffecPDJTDhIIYHDp3` | **Merged** `4319e7a`; no confirmed disqualifier |
 | 5 | **Third-party attribution audit**: versions, OFL files, notices | Rules compliance | `ses_d384c1e55ffem2eCF7WHuOsVx1` | **Merged** `ad9c13c` as `334ccb0`; site tests pass |
 | 6 | **QA sweep / docs fixes**: live/Pages/mobile/links/receipts/video/secret scan | Demo 15% + Utility 25% | QA + docs workers | **Verified PASS**; docs fixes merged; final live re-QA after restart pending |
-| 7 | **Docs clarity / stale counts**: test count 1,041, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged** `b5efead`; 38 site/deploy tests pass |
+| 7 | **Docs clarity / stale counts**: test count 1,042, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged** `b5efead`; 38 site/deploy tests pass |
 | 8 | **Competitive landscape**: 6 comparators, strongest rival, fair advantage | Innovation 25% + Utility 25% | `ses_d38808b12ffeIxzFgYJ3bJ4rto` | **Merged** `459cc3b`; source URLs verified |
 | 9 | **Submission package**: `SUBMISSION.md`, `RELEASE_CHECKLIST.md`, `DEVPOST_FORM.md`, `BUSINESS_CASE.md` | Demo 15% | `ses_d385b10d9ffev73eROEl7iv4PZ` | Refreshed with rules/AI/attribution; final count refresh after push pending |
 | 10 | **Final release**: push, restart live, smoke test, fresh-clone verify, round-4 blind judges, final STATE/PROGRESS | All | orchestrator + Astra/freeai subagents | **In progress** |

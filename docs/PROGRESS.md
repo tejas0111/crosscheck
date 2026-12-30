@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,041 collected**; full `bash scripts/verify.sh` **6/6 PASS** on `a63371c` (lint, mypy, pytest, protocol run, oracle fixture, MCP); 38 site/pages/deploy tests pass on docs commit `b5efead` |
+| Test suite | **1,042 collected**; full `bash scripts/verify.sh` **6/6 PASS** on `a63371c` (lint, mypy, pytest, protocol run, oracle fixture, MCP); QA full suite 1,029 passed / 12 skipped + favicon regression test = 1,042; site/deploy tests pass |
 | CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -60,6 +60,7 @@ synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
 | 16 | Configurable absolute + relative tolerance policy (`CROSSCHECK_ABS_TOLERANCE`, `CROSSCHECK_REL_TOLERANCE_BPS`), fail-closed provenance/trust, bundle precision, resume; 19 tolerance tests | `src/crosscheck/tolerance.py`, `tests/test_tolerance.py`; merged `0b5b148`; full suite 1,012 passed / 12 skipped |
 | 17 | Workspace isolation: DB/state namespacing, deterministic memory URIs, URI fragment/query scoping, CLI override/reset, benchmark flag, validation; fragment leak fixed + validation duplicate fix | `tests/test_workspace_isolation.py`; merged `6e2dd1c` + `fc92253` + `a63371c`; 36 workspace+tolerance tests, independent Astra PASS |
 | 18 | Stale-doc refresh: 1,041 test count, 26/26 sample, 18/18 live, badge anchors, workspace/tolerance docs, historical count qualifiers | merged `b5efead`; 38 site/deploy tests pass; full `scripts/verify.sh` 6/6 on `a63371c` |
+| 19 | Round-4 judge-fix docs + QA polish: flagship real recovery run `run_f937de1c17e2`; replay boundary, revenue definition, bundle privacy, evidence coverage 25 top-level; static verifier counts; report inline favicon + regression test (1,042 tests) | merged `dc8b151` + `0e7a8ca`; site tests pass; `tests/test_bundle_report.py` 3 pass |
 
 ## Next targets
 
