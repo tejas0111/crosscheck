@@ -94,18 +94,18 @@ def test_receipt_labels_independent_source_assurance_with_oracle():
 
 
 def test_verify_receipt_external_truth_field():
-    """Verify that external_truth is set correctly and provenance check passes."""
+    """Verify external_truth is consistent with the sealed evidence."""
     events, runs = EventStore(), RunStore()
     outcome = Orchestrator(Settings(), events, runs).start(
         QUESTION, demo_dataset(), pace_ms=0
     )
     receipt = runs.get_receipt(outcome.run_id)
     checks = verify_receipt(receipt, demo_dataset())
-    # The provenance check should pass when external_truth matches assurance
-    provenance_checks = [c for c in checks if c.name == "provenance.fields"]
-    assert len(provenance_checks) > 0
-    # external_truth=False should be consistent with no oracle_sha256
-    assert provenance_checks[0].ok
+    external_checks = [c for c in checks if c.name == "external_truth.consistent"]
+    assert len(external_checks) == 1
+    assert external_checks[0].ok
+    assert receipt.external_truth is False
+    assert receipt.effective_external_truth is False
 
 
 def test_require_oracle_fails_closed_without_an_oracle():

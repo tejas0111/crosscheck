@@ -478,9 +478,9 @@ function issueReceipt(ev) {
   $("#r-hash").textContent = `${ev.payload.receipt_hash.slice(0, 16)}...`;
   $("#r-state").textContent = "issued";
   const external = ev.payload.external_truth
-    ? "independent oracle confirmed"
+    ? "external truth confirmed · oracle or control total"
     : ev.payload.assurance === "same-snapshot"
-      ? "same-snapshot · no independent oracle"
+      ? "same-snapshot · no external truth"
       : ev.payload.assurance;
   $("#r-seal").replaceChildren(
     el("span", { class: "stamp verdict thump", text: "Verified" }),

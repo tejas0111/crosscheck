@@ -109,6 +109,7 @@ class VerifyOut(BaseModel):
     ok: bool
     checks: list[CheckOut]
     provenance_checked: bool = False
+    external_truth: bool = False
 
 
 class VerifyReceiptIn(BaseModel, extra="forbid"):
@@ -137,7 +138,6 @@ class VerifyReceiptOut(VerifyOut):
     run_id: str
     assurance: str
     model_mode: str
-    external_truth: bool
 
 
 class VerifyBatchOut(BaseModel):

@@ -199,6 +199,7 @@ class MCPServer:
         )
         return {
             "ok": all(check.ok for check in checks),
+            "external_truth": receipt.effective_external_truth,
             "checks": [
                 {"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks
             ],

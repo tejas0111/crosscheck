@@ -55,7 +55,7 @@ def _backend_label(settings: Settings) -> str:
 
 def _print_assurance(receipt: Receipt | None) -> None:
     assurance = receipt.assurance if receipt else None
-    external = receipt.external_truth if receipt else None
+    external = receipt.effective_external_truth if receipt else False
     mode = receipt.model_mode if receipt else None
     print(
         f"assurance: {assurance or 'same-snapshot'} "
@@ -223,7 +223,7 @@ def _verification_json(receipt: Receipt, checks: list[Check], ok: bool) -> dict[
         "receipt_hash": receipt.receipt_hash,
         "run_id": receipt.run_id,
         "assurance": receipt.assurance,
-        "external_truth": receipt.external_truth,
+        "external_truth": receipt.effective_external_truth,
         "model_mode": receipt.model_mode,
         "checks": [asdict(check) for check in checks],
     }
@@ -486,8 +486,13 @@ def _verify_all(args: argparse.Namespace) -> int:
             failure = next((c for c in checks if not c.ok), None)
             verified += failure is None
             if args.json:
-                results.append({"run_id": run_id, "receipt_hash": receipt.receipt_hash,
-                                "ok": failure is None, "checks": [asdict(c) for c in checks]})
+                results.append({
+                    "run_id": run_id,
+                    "receipt_hash": receipt.receipt_hash,
+                    "external_truth": receipt.effective_external_truth,
+                    "ok": failure is None,
+                    "checks": [asdict(c) for c in checks],
+                })
             elif failure:
                 print(f"FAIL {run_id} {failure.name}: {failure.detail}")
             else:

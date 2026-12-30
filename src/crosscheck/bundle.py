@@ -81,10 +81,10 @@ def render_report_html(receipt: Receipt, verify_command: str) -> str:
     )
     external = (
         "<tr><th>External truth</th><td><code>{}</code></td></tr>".format(
-            "verified" if receipt.external_truth else "same-snapshot only"
+            "present (independent oracle or operator control total)"
+            if receipt.effective_external_truth
+            else "same-snapshot only"
         )
-        if receipt.external_truth is not None
-        else ""
     )
     control = (
         "<tr><th>Control total</th>"

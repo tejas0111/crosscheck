@@ -202,7 +202,10 @@ class Receipt(BaseModel):
     definition: str = ""
     oracle_sha256: str = ""
     assurance: str = ""  # same-snapshot | independent-source
-    external_truth: bool = False  # True when receipt binds independent oracle or control total
+    # Explicit bool for new receipts; None only on legacy receipts sealed before the
+    # field existed. True means the receipt binds an independent oracle dataset/db or
+    # an operator-supplied control total; false means same-snapshot evidence only.
+    external_truth: bool | None = None
     # The operator control total that applied when this answer was accepted. Sealed
     # with the receipt so changing the live control total later does not retroactively
     # invalidate evidence issued under the earlier total.
@@ -230,7 +233,7 @@ class Receipt(BaseModel):
             body.pop("oracle_sha256", None)
         if not self.assurance:
             body.pop("assurance", None)
-        if not self.external_truth:
+        if self.external_truth is None:
             body.pop("external_truth", None)
         if self.reconciliation_expected is None:
             body.pop("reconciliation_expected", None)
@@ -238,11 +241,33 @@ class Receipt(BaseModel):
             body.pop("model_derivation", None)
         return body
 
+    def has_external_truth_evidence(self) -> bool:
+        """Whether the sealed receipt carries independent external evidence."""
+        return bool(self.oracle_sha256) or self.reconciliation_expected is not None
+
+    @property
+    def effective_external_truth(self) -> bool:
+        """The guarantee implied by sealed evidence (also resolves legacy receipts).
+
+        Explicit new receipts must agree with this; verification rejects mismatches.
+        Legacy receipts without the field derive the value instead of defaulting false.
+        """
+        return self.has_external_truth_evidence()
+
     def sealed(self) -> Receipt:
         return self.model_copy(update={"receipt_hash": sha256_text(canonical_json(self._body()))})
 
     def verify_seal(self) -> bool:
-        return self.receipt_hash == sha256_text(canonical_json(self._body()))
+        if self.receipt_hash == sha256_text(canonical_json(self._body())):
+            return True
+        # Receipts issued before external_truth: false was included in the hash body
+        # omitted the field. Accept that exact legacy digest only for an explicit false;
+        # flipping false<->true still invalidates the seal or signature.
+        if self.external_truth is False:
+            legacy = self._body()
+            legacy.pop("external_truth", None)
+            return self.receipt_hash == sha256_text(canonical_json(legacy))
+        return False
 
     def signed(self, key: str) -> Receipt:
         """Sign the receipt hash.

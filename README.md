@@ -350,8 +350,14 @@ examples/           Python SDK and MCP examples
   checks decide publication. Live-model latency and availability depend on the provider.
 - **Default assurance is `same-snapshot`.** Without an independent oracle/control total
   configured, receipts prove internal consistency and re-execution, not external truth.
-  Receipts now carry `external_truth: false` (same-snapshot) or `external_truth: true`
-  (independent oracle/control total) so the guarantee level is machine-readable.
+  New receipts seal `external_truth: true` only when they bind an independent oracle
+  dataset/database (`oracle_sha256`) or an applied operator-supplied control total
+  (`reconciliation_expected`); otherwise they seal `external_truth: false`. Verification
+  rejects a receipt whose explicit `external_truth` disagrees with that sealed evidence
+  (`external_truth.consistent`). Legacy receipts without the field derive the guarantee
+  from their sealed oracle/control evidence. A control total is operator-supplied external
+  truth, not an independent audit; the bundled demo control fixture is synthetic and
+  labelled as such.
 - **Unsigned local receipts.** Hosted receipts are Ed25519-signed; local offline-policy
   receipts are checksum-sealed and prove data/methods only unless verified with `--db`
   or a signing key.

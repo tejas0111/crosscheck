@@ -275,6 +275,7 @@ def test_run_detail_exposes_assurance_and_model_mode(tmp_path):
             time.sleep(0.05)
         assert detail["assurance"] == "same-snapshot"
         assert detail["model_mode"] == "offline-policy"
+        assert detail["external_truth"] is False
 
 
 def test_health_reports_active_backend_and_oracle_policy(tmp_path):

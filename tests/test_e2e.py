@@ -65,6 +65,7 @@ def test_receipt_issued_event_carries_assurance_and_model_mode():
     )
     issued = next(e for e in events.read(outcome.run_id) if e.type == "receipt.issued")
     assert issued.payload["assurance"] == "same-snapshot"
+    assert issued.payload["external_truth"] is False
     assert issued.payload["model_mode"] == "offline-policy"
 
 

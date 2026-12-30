@@ -74,6 +74,9 @@ def test_ask_and_verify(live_url):
         assert cc.verify_receipt(receipt)["ok"] is True
         assert result.assurance == receipt["assurance"]
         assert result.model_mode == receipt["model_mode"]
+        assert result.external_truth is False
+        assert result.external_truth == receipt["external_truth"]
+        assert checks["external_truth"] is False
         report = cc.report(result.run_id)
         assert "Crosscheck audit report" in report and "$97,653.58" in report
         bundle = cc.bundle(result.run_id)

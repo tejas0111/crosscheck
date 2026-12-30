@@ -167,10 +167,14 @@ export CROSSCHECK_ORACLE_DATASET=/srv/ledger-extract
 export CROSSCHECK_REQUIRE_ORACLE=1   # optional: refuse any answer not bound to the oracle
 ```
 
-Accepted receipts then seal `assurance: independent-source` and `oracle_sha256`; when
-verifying, give the same extract (`CROSSCHECK_ORACLE_DATASET=... crosscheck verify ...`
-or `verify_receipt(..., oracle=ledger_dataset)`) so `oracle.present` and
-`oracle.source-agrees` are reported.
+Accepted receipts then seal `assurance: independent-source`, `external_truth: true`
+and `oracle_sha256`; when verifying, give the same extract
+(`CROSSCHECK_ORACLE_DATASET=... crosscheck verify ...` or
+`verify_receipt(..., oracle=ledger_dataset)`) so `oracle.present` and
+`oracle.source-agrees` are reported. Control totals supplied via
+`CROSSCHECK_RECONCILIATION` or `POST /api/reconciliation/totals` also produce
+`external_truth: true` when applied; they are operator-supplied external truth, not an
+independent audit, and the bundled demo fixture is synthetic and labelled.
 
 On a running service you can nominate an uploaded dataset as the oracle without a
 restart:

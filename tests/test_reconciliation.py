@@ -62,6 +62,7 @@ def test_matching_reconciliation_seals_a_verifiable_receipt(tmp_path):
     assert outcome.status is RunStatus.COMPLETED
     receipt = runs.get_receipt(outcome.run_id)
     assert receipt is not None
+    assert receipt.external_truth is True
     checks = verify_receipt(
         receipt, dataset, reconciliation=load_reconciliation(str(path))
     )
@@ -76,8 +77,11 @@ def test_matching_reconciliation_seals_a_verifiable_receipt(tmp_path):
     assert all(c.ok for c in checks), [c.line() for c in checks if not c.ok]
     sealed = next(c for c in checks if c.name == "reconciliation.external")
     assert "sealed labelled control total" in sealed.detail
-    # A legacy receipt with no sealed expectation is never checked against later config.
-    legacy = receipt.model_copy(update={"reconciliation_expected": None}).sealed()
+    # A legacy receipt with no field and no sealed expectation is never checked against
+    # later config.
+    legacy = receipt.model_copy(
+        update={"reconciliation_expected": None, "external_truth": None}
+    ).sealed()
     legacy_checks = verify_receipt(
         legacy, dataset, reconciliation=load_reconciliation(str(path))
     )

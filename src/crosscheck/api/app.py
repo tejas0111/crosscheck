@@ -900,6 +900,7 @@ def create_app(
             "receipt_hash": receipt.receipt_hash if receipt else None,
             "assurance": receipt.assurance if receipt else "",
             "model_mode": receipt.model_mode if receipt else "",
+            "external_truth": receipt.effective_external_truth if receipt else False,
             "claims": runs.claims_for(run_id),
             "chain_valid": events.verify_chain(run_id),
             "parts": runs.parts_for(run_id),
@@ -1051,12 +1052,15 @@ def create_app(
                 sql_sandbox.close()
 
     def _verification_result(
-        checks: list[Check], prove_events: bool = False
+        checks: list[Check],
+        prove_events: bool = False,
+        external_truth: bool = False,
     ) -> dict[str, Any]:
         return {
             "ok": all(c.ok for c in checks),
             "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks],
             "provenance_checked": prove_events,
+            "external_truth": external_truth,
         }
 
     @app.post("/api/verify", response_model=VerifyBatchOut)
@@ -1085,8 +1089,9 @@ def create_app(
                 "run_id": receipt.run_id,
                 "assurance": receipt.assurance,
                 "model_mode": receipt.model_mode,
-                "external_truth": receipt.external_truth,
-                **_verification_result(checks),
+                **_verification_result(
+                    checks, external_truth=receipt.effective_external_truth
+                ),
             })
         verified = sum(result["ok"] for result in results)
         return {
@@ -1176,7 +1181,11 @@ def create_app(
                 f"expected {receipt.events_hash[:16]}..., got {expected[:16]}...",
             )
         )
-        return _verification_result(checks, prove_events=True)
+        return _verification_result(
+            checks,
+            prove_events=True,
+            external_truth=receipt.effective_external_truth,
+        )
 
     if (web / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=web / "assets"), name="assets")

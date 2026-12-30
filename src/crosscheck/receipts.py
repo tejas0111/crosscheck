@@ -252,6 +252,26 @@ def verify_receipt(
             f"assurance={receipt.assurance!r}, oracle_sha256={bool(receipt.oracle_sha256)}",
         )
     )
+    evidence = receipt.has_external_truth_evidence()
+    if receipt.external_truth is None:
+        external_ok = True
+        external_detail = (
+            f"legacy receipt omits external_truth; derived {evidence} from sealed "
+            f"oracle_sha256={bool(receipt.oracle_sha256)}, "
+            f"control total={receipt.reconciliation_expected is not None}"
+        )
+    else:
+        external_ok = receipt.external_truth == evidence
+        external_detail = (
+            f"external_truth={receipt.external_truth} matches sealed external evidence "
+            f"(oracle={bool(receipt.oracle_sha256)}, "
+            f"control total={receipt.reconciliation_expected is not None})"
+            if external_ok
+            else f"external_truth={receipt.external_truth} disagrees with sealed external "
+            f"evidence (oracle={bool(receipt.oracle_sha256)}, "
+            f"control total={receipt.reconciliation_expected is not None})"
+        )
+    checks.append(Check("external_truth.consistent", external_ok, external_detail))
     if receipt.signature or require_signature:
         signed = receipt.verify_signature(key)
         checks.append(

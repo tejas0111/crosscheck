@@ -30,10 +30,10 @@ with Client("http://localhost:8000") as cc:
 | `wait(run_id, timeout=30, poll=0.1)` | `RunResult` once terminal |
 | `ask(question, dataset="demo", timeout=30)` | create + wait |
 | `receipt(run_id)` | the sealed receipt JSON |
-| `verify(run_id)` | `{ok, checks}` |
+| `verify(run_id)` | `{ok, checks, external_truth}` |
 | `report(run_id)` | self-contained HTML audit report string |
 | `bundle(run_id)` | verification bundle zip bytes (`receipt.json`, `data/`, `report.html`, ...) |
-| `verify_receipt(receipt)` | `{ok, count, verified, receipts}` for one receipt dict or a non-empty list |
+| `verify_receipt(receipt)` | `{ok, count, verified, receipts}` (each receipt includes `external_truth`) for one receipt dict or a non-empty list |
 | `verify_many(receipts)` | same verification report for a non-empty list |
 | `resume(run_id, timeout=30)` | request a resume and wait for the result |
 | `delete_dataset(name)` | remove an uploaded dataset |
@@ -41,8 +41,10 @@ with Client("http://localhost:8000") as cc:
 | `stats()` | process and run metrics |
 
 `RunResult` includes `run_id`, `status`, `answer`, `receipt_hash`, `claims`,
-`assurance`, `model_mode` and a `verified` convenience property. If the server
-publishes no answer, check `escalation` for a refusal or `failure` for an error.
+`assurance`, `model_mode`, `external_truth` and a `verified` convenience property.
+`external_truth` is true only when the receipt binds an independent oracle or an
+applied operator-supplied control total; same-snapshot receipts carry false. If the
+server publishes no answer, check `escalation` for a refusal or `failure` for an error.
 
 ## Compare quarters and verify both receipts
 

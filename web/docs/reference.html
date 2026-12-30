@@ -58,15 +58,33 @@
             <tr><td><code>GET /api/demo/dataset</code></td><td>Dataset name, hash, table row counts, sample question.</td></tr>
             <tr><td><code>POST /api/runs</code></td><td>Body <code>{"question": "...", "dataset": "demo", "pace_ms": 0}</code>. Starts a run off-thread; returns <code>run_id</code>. Send an <code>Idempotency-Key</code> header to make retries safe: the same key returns the same run with <code>replayed: true</code>.</td></tr>
             <tr><td><code>GET /api/runs?limit=20&amp;offset=0</code></td><td>Recent runs (newest first), paginated; <code>X-Total-Count</code> carries the total.</td></tr>
-            <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash, claims and <code>chain_valid</code> (the event hash chain re-checked).</td></tr>
+            <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash, claims, <code>assurance</code>, <code>model_mode</code>, <code>external_truth</code> and <code>chain_valid</code> (the event hash chain re-checked).</td></tr>
             <tr><td><code>GET /api/runs/{id}/events</code></td><td>Server-sent events. Frames carry <code>id: &lt;seq&gt;</code>, so reconnects resume via <code>Last-Event-ID</code>.</td></tr>
             <tr><td><code>GET /api/runs/{id}/events.json</code></td><td>The event log as JSON (used by the console replay).</td></tr>
             <tr><td><code>POST /api/runs/{id}/resume</code></td><td>Queue a resume and return 202; poll the run for the result. 409 if the run finished or is already resuming.</td></tr>
             <tr><td><code>GET /api/runs/{id}/receipt</code></td><td>The receipt as JSON (404 if the run escalated).</td></tr>
             <tr><td><code>GET /api/runs/{id}/training-example</code></td><td>The dispute as a provenance-carrying training row.</td></tr>
-            <tr><td><code>POST /api/runs/{id}/verify</code></td><td>Re-executes the receipt and returns every check.</td></tr>
+            <tr><td><code>POST /api/runs/{id}/verify</code></td><td>Re-executes the receipt, returns every check and the effective <code>external_truth</code> guarantee.</td></tr>
+<tr><td><code>POST /api/verify</code></td><td>Portable stateless verification of one receipt or a nonempty batch; returns per-receipt checks, <code>ok</code> and the effective <code>external_truth</code> guarantee.</td></tr>
           </tbody>
         </table>
+
+        <h2>Receipt guarantee fields</h2>
+        <p>
+          New receipts seal an explicit <code>external_truth</code> boolean.
+          <code>true</code> means the receipt binds independent external evidence: an
+          independent oracle dataset/database (<code>oracle_sha256</code>) or an applied
+          operator-supplied control total (<code>reconciliation_expected</code>).
+          <code>false</code> means <code>same-snapshot</code> evidence only: internal
+          consistency and re-execution, not external truth. Verification rejects an
+          explicit value that disagrees with the sealed evidence
+          (<code>external_truth.consistent</code>). The field is included in the sealed
+          hash body and signed receipts, so flipping it invalidates the checksum or
+          signature. Legacy receipts without the field derive the guarantee from their
+          sealed oracle/control evidence instead of defaulting to <code>false</code>.
+          A control total is operator-supplied external truth, not an independent audit;
+          the bundled demo control fixture is synthetic and labelled.
+        </p>
 
         <h2>Event types</h2>
         <table>
@@ -83,7 +101,7 @@
             <tr><td><code>adjudication.ruled</code></td><td>adjudicator</td><td>culprit, critique, actionable</td></tr>
             <tr><td><code>retry.requested</code></td><td>protocol</td><td>attempt, critique</td></tr>
             <tr><td><code>run.completed</code></td><td>system</td><td>answer {value, display, confidence, attempts}, outcome</td></tr>
-            <tr><td><code>receipt.issued</code></td><td>system</td><td>receipt_hash, answer</td></tr>
+            <tr><td><code>receipt.issued</code></td><td>system</td><td>receipt_hash, answer, assurance, model_mode, external_truth</td></tr>
             <tr><td><code>run.escalated</code></td><td>protocol</td><td>reason, attempts</td></tr>
             <tr><td><code>budget.exhausted</code></td><td>protocol</td><td>reason</td></tr>
             <tr><td><code>model.called</code></td><td>model</td><td>role, model, tokens, attempt</td></tr>

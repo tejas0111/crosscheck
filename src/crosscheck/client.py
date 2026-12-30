@@ -40,6 +40,7 @@ class RunResult:
     failure: dict[str, Any] | None = None
     assurance: str = ""
     model_mode: str = ""
+    external_truth: bool = False
     parts: list[dict[str, Any]] = field(default_factory=list)
 
     @property
@@ -61,6 +62,7 @@ class RunResult:
             failure=body.get("failure"),
             assurance=body.get("assurance", ""),
             model_mode=body.get("model_mode", ""),
+            external_truth=bool(body.get("external_truth", False)),
             parts=body.get("parts", []),
         )
 

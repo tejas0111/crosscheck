@@ -6,12 +6,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 ## [Unreleased]
 
 ### Added
-- **`external_truth` field on receipts**: every receipt now carries
-  `external_truth: false` (same-snapshot, internal consistency only) or
-  `external_truth: true` (independent oracle or control total sealed), providing a
-  machine-readable guarantee level alongside the human-readable `assurance` field.
-  Visible in receipt JSON, API /verify output, CLI, bundles, console, and reports.
-  Old receipts without the field default to `false` for backward compatibility.
+- **`external_truth` field on receipts**: new receipts seal an explicit
+  `external_truth: true` only when they bind independent external evidence — an
+  independent oracle dataset/database (`oracle_sha256`) or an applied operator-supplied
+  control total (`reconciliation_expected`) — and `external_truth: false` for
+  same-snapshot-only runs. The explicit value is part of the sealed/signed hash body, so
+  flipping it invalidates the seal or signature; verification also rejects an explicit
+  value that disagrees with the sealed evidence (`external_truth.consistent`). Legacy
+  receipts without the field derive the guarantee from their sealed oracle/control
+  evidence instead of defaulting to `false`. Surfaced consistently in receipt JSON,
+  `GET /api/runs/{id}`, both verification endpoints, CLI, console events
+  (`receipt.issued`), SDK `RunResult`, bundles/reports and docs. An operator control
+  total is operator-supplied external truth; the bundled synthetic demo fixture remains
+  labelled.
 - **One-command external-oracle demo**: `python scripts/oracle_demo.py` stages the
   clearly labelled synthetic oracle fixture, runs with `require_oracle=True`, prints
   `assurance: independent-source`, the sealed oracle hash and `RECEIPT VERIFIED`;

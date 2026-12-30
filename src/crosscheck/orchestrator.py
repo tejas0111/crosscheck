@@ -1440,7 +1440,9 @@ class Orchestrator:
                 if (self.oracle_dataset or self.oracle_db)
                 else "same-snapshot"
             ),
-            external_truth=bool(self.oracle_dataset or self.oracle_db),
+            external_truth=bool(
+                self.oracle_dataset or self.oracle_db or applied_control is not None
+            ),
             reconciliation_expected=(
                 float(applied_control["expected"]) if applied_control is not None else None
             ),
@@ -1460,6 +1462,7 @@ class Orchestrator:
                 "receipt_hash": receipt.receipt_hash,
                 "answer": answer.model_dump(),
                 "assurance": receipt.assurance,
+                "external_truth": receipt.effective_external_truth,
                 "model_mode": receipt.model_mode,
             },
         )
