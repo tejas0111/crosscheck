@@ -22,7 +22,10 @@ Date: 2026-12-30 · Deadline: 2026-12-31 15:15 UTC · Public repo:
   PostgreSQL numeric `*_id` columns remapped as keys.
 - **Routing/docs:** `/demo` + `/demo/` served by backend and in sitemap; public
   `JUDGE_PACK.md`, `FAQ.md`, `brief.md`, `PROGRESS.md`; refreshed console screenshot
-  showing auto-verified checks; test count synced to **993**.
+  showing auto-verified checks; test count synced to **994**.
+- **External-oracle path demo:** `scripts/oracle_demo.py` runs
+  `require_oracle=True` end-to-end against the labelled synthetic fixture and
+  re-verifies (`assurance: independent-source`, 27/27 checks, oracle agrees).
 
 ## Verification evidence
 

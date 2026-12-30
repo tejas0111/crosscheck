@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **993 collected**; full `bash scripts/verify.sh` **6/6 PASS** (lint, mypy, pytest, protocol run, oracle fixture, MCP) |
+| Test suite | **994 collected**; full `bash scripts/verify.sh` **6/6 PASS** (lint, mypy, pytest, protocol run, oracle fixture, MCP) |
 | CI | Python 3.11 ✅, Python 3.12 ✅, Docker smoke ✅ (GitHub Actions) |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -40,8 +40,9 @@ connector, synthetic-only data (no customer pilot), and the user-only YouTube/Vi
 | 4–6 | Five built-in metrics across warehouse + SaaS packs, declared metric contracts, group/ranking/comparison/trend, MCP server + Python SDK, Docker/CI/benchmarks | `tests/test_metric_contract*.py`, `test_mcp.py`, `test_client.py`, `docs/BENCHMARK.md` |
 | 7–9 | Online free-model path and model derivation, signed refusal records, self-contained verification bundles, runtime operator oracle, self-serve uploads/contracts/control totals | `docs/MODEL_EVIDENCE.md` (44/44 bundles), `test_refusal_record.py`, `test_runtime_oracle.py` |
 | 10 | Hardened derivation: ambiguous challenge-copy retry; finite/required numeric uploads; race-free snapshot staging; numeric-ID challenge remapping for DuckDB/PostgreSQL; public judge pack + FAQ; 985 tests | `test_challenge_coincidence.py`, `test_warehouse.py`, `test_snapshots.py`, `test_duckdb_backend.py`; 133/133 mutation catalogue applies |
-| 11 | Self-hosted CSP-safe `/api/docs`; bounded multipart reads; console auto-verifies issued receipts + replay identity fix; audit reports in bundle/API/CLI/SDK/console/runs; SSE `no-store`; event brief; `/demo` backend route; refreshed hero screenshot; 993 tests | `web/assets/api-docs.*`, `bundle.py`, `cli.py`, `client.py`, `test_bundle_report.py`, `test_cli_report.py`, headless Chromium DOM/mobile checks |
+| 11 | Self-hosted CSP-safe `/api/docs`; bounded multipart reads; console auto-verifies issued receipts + replay identity fix; audit reports in bundle/API/CLI/SDK/console/runs; SSE `no-store`; event brief; `/demo` backend route; refreshed hero screenshot; 994 tests | `web/assets/api-docs.*`, `bundle.py`, `cli.py`, `client.py`, `test_bundle_report.py`, `test_cli_report.py`, headless Chromium DOM/mobile checks |
 | 12 | Verification sweep: fresh-clone quickstart + full `scripts/verify.sh` 6/6 (caught and fixed missing `signing` extra in JUDGE_PACK/REPRODUCE install commands), mobile CDP checks on live/Pages, ffprobe/ffmpeg decode on all films, same-origin link crawls, this public progress log + checkpoint | `docs/checkpoint-11.md`, command outputs above |
+| 13 | Stronger external-oracle path: one-command `python scripts/oracle_demo.py` runs `require_oracle=True`, seals `assurance: independent-source` + `oracle_sha256`, and re-verifies (`27/27` checks); clearly labelled synthetic plumbing fixture; docs/JUDGE_PACK/SCENARIOS updated; 994 tests | `scripts/oracle_demo.py`, `tests/test_oracle_demo.py`, `docs/SCENARIOS.md` scene 4 |
 
 ## Next targets
 

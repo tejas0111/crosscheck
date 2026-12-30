@@ -70,6 +70,20 @@ The verifier takes JSON and the dataset hash; it does not consult a stored run. 
 endpoint exists only so the lab can demonstrate the distinction between a checksum
 (something anyone can recompute) and re-execution against the dataset.
 
+## 4. External oracle path (one command, labelled fixture)
+
+```bash
+python scripts/oracle_demo.py
+```
+
+This stages the synthetic plumbing fixture from `scripts/make_demo_oracle.py`, runs the
+enterprise Q3 question with `require_oracle=True`, and re-verifies the sealed receipt
+against the oracle. Expected lines include `assurance: independent-source`,
+`oracle agrees: True`, `checks: ... passed`, and `RECEIPT VERIFIED`. It demonstrates
+the exact `CROSSCHECK_ORACLE_DATASET` / `CROSSCHECK_REQUIRE_ORACLE=1` path a production
+deployment uses with its own separately produced ledger extract. The fixture is a
+reformatted copy of the seed data, not an externally certified ledger.
+
 ## What is intentionally not here
 
 - No real customer ledger, pilot or payment is claimed. The GL control is synthetic and

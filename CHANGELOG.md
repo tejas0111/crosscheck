@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **One-command external-oracle demo**: `python scripts/oracle_demo.py` stages the
+  clearly labelled synthetic oracle fixture, runs with `require_oracle=True`, prints
+  `assurance: independent-source`, the sealed oracle hash and `RECEIPT VERIFIED`;
+  covered by `tests/test_oracle_demo.py` and documented in README, JUDGE_PACK and
+  SCENARIOS scene 4. Production points `CROSSCHECK_ORACLE_DATASET` /
+  `CROSSCHECK_ORACLE_PG_DSN` / runtime `/api/oracle` at its own independent extract.
 - **SDK report/bundle helpers**: `Client.report(run_id)` returns the HTML audit report
   and `Client.bundle(run_id)` returns the verification-bundle zip bytes, tested against
   a real uvicorn server. (`tests/test_client.py`, `docs/sdk.md`)
