@@ -62,7 +62,10 @@ def test_robots_and_sitemap_use_the_request_host(client):
     sitemap = client.get("/sitemap.xml")
     assert sitemap.status_code == 200
     assert "<loc>http://testserver/console</loc>" in sitemap.text
+    assert "<loc>http://testserver/demo/</loc>" in sitemap.text
     assert "<loc>http://testserver/verify</loc>" in sitemap.text
+    assert client.get("/demo").status_code == 200
+    assert client.get("/demo/").status_code == 200
 
 
 def test_unknown_pages_return_the_designed_404(client):

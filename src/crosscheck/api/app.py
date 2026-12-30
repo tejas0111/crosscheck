@@ -310,6 +310,12 @@ def create_app(
     def verify_page() -> FileResponse:
         return FileResponse(web / "verify.html")
 
+    @app.get("/demo", include_in_schema=False)
+    @app.get("/demo/", include_in_schema=False)
+    def demo_page() -> FileResponse:
+        """The static replay/demo page, also served by the backend (footer link)."""
+        return FileResponse(web / "demo.html")
+
     @app.get("/robots.txt", include_in_schema=False)
     def robots(request: Request) -> PlainTextResponse:
         base = str(request.base_url).rstrip("/")
@@ -321,6 +327,7 @@ def create_app(
         pages = [
             "/",
             "/console",
+            "/demo/",
             "/runs",
             "/verify",
             "/guide",

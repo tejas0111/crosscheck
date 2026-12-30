@@ -130,6 +130,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **`/demo/` replay page on the backend**: the landing footer's Replay link (and the
+  sitemap) now resolve on the live service as well as GitHub Pages, serving
+  `web/demo.html` instead of a 404.
 - **Console replay actions fixed**: replaying a stored run now sets the console's run
   identity, so Verify, Copy JSON, Download bundle and the new Audit report link all act
   on that run (including automatic verification after `receipt.issued`). The runs page
