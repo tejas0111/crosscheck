@@ -95,7 +95,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "receipt-dataset",
         "src/crosscheck/receipts.py",
-        "dataset.sha256() == receipt.dataset_sha256,",
+        "digest == receipt.dataset_sha256,",
         "True,",
     ),
     (
@@ -347,9 +347,9 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     ),
     (
         "duplicate-ids-allowed",
-        "src/crosscheck/warehouse.py",
-        "        if duplicates:\n            raise DatasetError(\n                f\"{table}.csv has duplicate {column} values (e.g. {duplicates[0]!r}); \"\n                \"every row must be identifiable\"\n            )",
-        "        if False:\n            raise DatasetError(\n                f\"{table}.csv has duplicate {column} values (e.g. {duplicates[0]!r}); \"\n                \"every row must be identifiable\"\n            )"
+        "src/crosscheck/integrity.py",
+        "for k, n in counts.items() if n > 1",
+        "for k, n in counts.items() if False",
     ),
     (
         "constant-query-allowed",
@@ -707,8 +707,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "resume-after-acceptance-unhandled",
         "src/crosscheck/orchestrator.py",
-        "        if status is RunStatus.ACCEPTED:",
-        "        if False:",
+        "        if status is RunStatus.ACCEPTED:\n            # The process died",
+        "        if False:\n            # The process died",
     ),
     (
         "parts-not-exposed",

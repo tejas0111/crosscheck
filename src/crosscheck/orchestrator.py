@@ -22,6 +22,7 @@ from .budget import Budget, BudgetExceeded
 from .config import Settings
 from .dataset import Dataset, load_dataset_or_demo
 from .events import EventStore
+from .integrity import check_integrity
 from .intent import UnsupportedQuestion, normalize_question
 from .llm.base import ModelGateway
 from .llm.openai_compat import OpenAICompatGateway
@@ -286,7 +287,7 @@ class Orchestrator:
         part: str = "",
         actor: str | None = None,
         tolerance: TolerancePolicy | None = None,
-    ) -> _Ctx:
+    ) -> _Ctx | RunOutcome:
         self._refresh_runtime_oracle()
         question = normalize_question(question)
         if self.settings.postgres_dsn:
@@ -305,16 +306,9 @@ class Orchestrator:
         )
         if self.runs.get_run(ctx.run_id) is None:
             self.runs.create_run(ctx.run_id, question, dataset.name, self.config_for(dataset))
-        try:
-            from .snapshots import prune_snapshots, save_snapshot
-
-            save_snapshot(dataset, self.settings.workspace_data_dir)
-            # Never prune a snapshot referenced by a sealed receipt: the whole
-            # product promise is that historical receipts stay re-runnable.
-            protect = {dataset.sha256()} | self.runs.referenced_dataset_hashes()
-            prune_snapshots(self.settings.workspace_data_dir, keep=10, protect=protect)
-        except OSError:  # read-only data_dir must not break a run
-            pass
+        checks, error = check_integrity(dataset)
+        if not error:
+            self._archive_snapshot(dataset)
         self._emit(
             ctx,
             "run.created",
@@ -325,11 +319,28 @@ class Orchestrator:
                 "question": question,
                 "dataset": dataset.name,
                 "dataset_sha256": dataset.sha256(),
+                "integrity_checks": checks,
+                "integrity_error": error,
                 "model": "online" if self.settings.online_model else "offline-policy",
                 "tolerance": ctx.tolerance.to_dict(),
             },
         )
+        if error:
+            facts = RunFacts(max_retries=self.settings.max_retries, tolerance=ctx.tolerance)
+            self._transition(ctx, facts, RunStatus.PLANNING)
+            return self._refuse(ctx, facts, error)
         return ctx
+
+    def _archive_snapshot(self, dataset: Dataset) -> None:
+        from .snapshots import prune_snapshots, save_snapshot
+
+        try:
+            save_snapshot(dataset, self.settings.workspace_data_dir)
+            # Never prune a snapshot referenced by a sealed receipt.
+            protect = {dataset.sha256()} | self.runs.referenced_dataset_hashes()
+            prune_snapshots(self.settings.workspace_data_dir, keep=10, protect=protect)
+        except OSError:  # read-only data_dir must not break a run
+            pass
 
     def _open(self, ctx: _Ctx) -> _Deps:
         budget = Budget(
@@ -400,6 +411,8 @@ class Orchestrator:
         ctx = self._new_run(
             question, dataset, pace_ms, run_id, actor=actor, tolerance=_tolerance
         )
+        if isinstance(ctx, RunOutcome):
+            return ctx
         deps = self._open(ctx)
         facts = RunFacts(
             max_retries=self.settings.max_retries, tolerance=ctx.tolerance
@@ -440,6 +453,8 @@ class Orchestrator:
     ) -> RunOutcome:
         """Run one already-planned part of a larger question as its own verified run."""
         ctx = self._new_run(sub_question.question, dataset, pace_ms, run_id, part=part, actor=actor)
+        if isinstance(ctx, RunOutcome):
+            return ctx
         deps = self._open(ctx)
         facts = RunFacts(
             max_retries=self.settings.max_retries, tolerance=ctx.tolerance
@@ -725,6 +740,16 @@ class Orchestrator:
             )
             self.runs.set_status(run_id, RunStatus.FAILED)
             return RunOutcome(run_id=run_id, status=RunStatus.FAILED)
+        # Legacy interrupted runs may have bound an invalid snapshot before the gate existed.
+        _, error = check_integrity(dataset)
+        if error:
+            if status is RunStatus.ACCEPTED:  # No protocol edge back to escalation.
+                self._emit(ctx, "run.failed", "system", {"error": error})
+                self.runs.set_status(run_id, RunStatus.FAILED)
+                return RunOutcome(run_id=run_id, status=RunStatus.FAILED)
+            if status is RunStatus.CREATED:
+                self._transition(ctx, facts, RunStatus.PLANNING)
+            return self._refuse(ctx, facts, error)
         budget = Budget(
             max_model_calls=self.settings.max_model_calls,
             max_tool_calls=self.settings.max_tool_calls,

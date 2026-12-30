@@ -81,6 +81,10 @@ bash scripts/verify.sh
 
 ## How it works
 
+Before either method runs, Crosscheck checks [known snapshot keys](docs/ARCHITECTURE.md#5-trust-boundaries-and-guardrails).
+A duplicate refund ID or a child row pointing to a missing order stops publication
+with counts and example IDs. These checks cannot detect every missing transaction.
+
 1. **Propose.** The analyst writes one read-only SQL query, runs it in a sandbox, and
    claims the result. The SQL, rows and hash are stored as a content-addressed artifact.
    A stated number that does not match the artifact is corrected by the protocol.

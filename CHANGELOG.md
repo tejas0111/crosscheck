@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ## [Unreleased]
 
+### Snapshot integrity
+
+- Refuse duplicate known IDs and orphan references before execution, including
+  direct runs and resumed work. Record constraints and diagnostics in run events
+  and recheck the dataset on replay without changing the receipt format.
+
 ### Question interpretation
 
 - Refuse unsupported operators, refund-existence and item predicates, separated

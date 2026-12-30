@@ -203,6 +203,11 @@ see [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
 
 ## Honest limits
 
+Try `python -m pytest -q tests/test_snapshot_integrity.py` with the dev dependencies.
+Duplicating refund `R-0069` or dropping order `O-1257` while keeping its children
+escalates with zero attempts and no receipt. Clean March 2026 enterprise net revenue
+replays at **$27,983.67**. A valid key structure alone cannot establish source accuracy.
+
 - The hero film and Pages replay use a real live run of a free model
   (`cheaperinference/beam-contributor`, `run_31960e12fefa`, `model_mode: online`; see
   [`docs/ONLINE_DEMO.md`](ONLINE_DEMO.md)). The 2:07 technical walkthrough was recorded

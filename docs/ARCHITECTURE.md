@@ -251,6 +251,21 @@ confidence value.
 | Run -> truth | Acceptance requires an independent method and agreement under the configured absolute/relative tolerance policy (sealed in receipts); otherwise the run escalates without an answer |
 | Published answer | Hash-chained receipt, re-verified by `crosscheck verify` |
 
+`integrity.py` checks the bound rows on upload, run creation, active resume and
+receipt replay. `run.created.integrity_checks` lists applied constraints;
+`run.escalated` gives counts and up to three example IDs per violation. Replay
+includes integrity in the existing `dataset` check and stops on structural failure.
+
+- Unique, nonblank IDs when present: `orders.order_id`, `order_items.item_id`,
+  `refunds.refund_id`, `customers.customer_id`, `products.product_id`,
+  `accounts.account_id`, `subscriptions.subscription_id`, `users.user_id`,
+  `tickets.ticket_id` and `ticket_events.event_id`.
+- Same-name references: items and refunds to orders, orders to customers, items
+  to products, subscriptions and users to accounts, and ticket events to tickets.
+  Child references may repeat. Checks compare IDs as strings.
+- The gate skips absent tables and optional key columns. It does not infer arbitrary
+  custom relationships, prove source completeness or lock a live database.
+
 ## 6. Deployment
 
 ```mermaid

@@ -121,7 +121,13 @@ def test_runtime_oracle_mismatch_escalates_and_missing_dataset_fails_closed(tmp_
     client, warehouse = _client(tmp_path)
     other = copy.deepcopy(demo_dataset())
     other.tables["order_items"].append(
-        {"order_id": "O-9999", "qty": 2, "unit_price": 100.0, "product_id": "P"}
+        {
+            "item_id": "I-99999",
+            "order_id": "O-9999",
+            "qty": 2,
+            "unit_price": 100.0,
+            "product_id": "P",
+        }
     )
     other.tables["orders"].append(
         {

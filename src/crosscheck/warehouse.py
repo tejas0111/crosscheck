@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from .dataset import PARQUET_SUFFIXES, Dataset, _coerce, _parquet_value, load_dataset
+from .integrity import check_integrity
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_ROWS_PER_TABLE = 100_000
@@ -44,13 +45,6 @@ SAAS_REQUIRED: dict[str, list[str]] = {
 }
 SAAS_NUMERIC: dict[str, list[str]] = {"subscriptions": ["mrr"]}
 
-# A duplicated key makes the joined SQL and the row-level walk disagree.
-UNIQUE_IDS: dict[str, str] = {
-    "orders": "order_id",
-    "order_items": "item_id",
-    "accounts": "account_id",
-    "subscriptions": "subscription_id",
-}
 SAAS_DATE_COLUMNS: dict[str, list[str]] = {"subscriptions": ["effective_at"]}
 
 
@@ -126,22 +120,6 @@ def _validate_tables(
                         f"{table}.csv row {index + 2}: '{column}' must be YYYY-MM-DD, "
                         f"got {value!r}"
                     ) from None
-
-
-def _validate_unique(dataset: Dataset) -> None:
-    from collections import Counter
-
-    for table, column in UNIQUE_IDS.items():
-        rows = dataset.tables.get(table)
-        if not rows:
-            continue
-        counts = Counter(str(row.get(column)) for row in rows)
-        duplicates = sorted(value for value, count in counts.items() if count > 1)
-        if duplicates:
-            raise DatasetError(
-                f"{table}.csv has duplicate {column} values (e.g. {duplicates[0]!r}); "
-                "every row must be identifiable"
-            )
 
 
 _COLUMN_ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -260,21 +238,21 @@ def validate_dataset(dataset: Dataset) -> None:
     tables = set(dataset.tables)
     if tables & set(SAAS_REQUIRED) and not tables & set(REQUIRED):
         _validate_tables(dataset, SAAS_REQUIRED, SAAS_NUMERIC, SAAS_DATE_COLUMNS)
-        _validate_unique(dataset)
         if not dataset.tables["accounts"]:
             raise DatasetError("accounts.csv has no rows")
         if not dataset.tables["subscriptions"]:
             raise DatasetError("subscriptions.csv has no rows")
-        return
-    if tables & set(REQUIRED):
+    elif tables & set(REQUIRED):
         _validate_tables(dataset, REQUIRED, NUMERIC, DATE_COLUMNS)
-        _validate_unique(dataset)
         if not dataset.tables["orders"]:
             raise DatasetError("orders.csv has no rows")
         if not dataset.tables["order_items"]:
             raise DatasetError("order_items.csv has no rows")
-        return
-    validate_custom_dataset(dataset)
+    else:
+        validate_custom_dataset(dataset)
+    _, error = check_integrity(dataset)
+    if error:
+        raise DatasetError(error)
 
 
 def _parse_csv(raw: bytes, table: str) -> tuple[list[str], list[dict[str, Any]]]:

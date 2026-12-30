@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .dataset import Dataset
+from .integrity import check_integrity
 from .intent import dataset_reference_date, dataset_years, parse_intent
 from .metrics import BUILTIN_LABELS, custom_metric
 from .models import Receipt, canonical_json, sha256_text
@@ -211,14 +212,19 @@ def verify_receipt(
     require_signature: bool = False,
     tolerance: TolerancePolicy | None = None,
 ) -> list[Check]:
+    constraints, error = check_integrity(dataset)
+    digest = dataset.sha256()
     checks: list[Check] = [
         Check("seal", receipt.verify_seal(), f"receipt hash {receipt.receipt_hash[:16]}..."),
         Check(
             "dataset",
-            dataset.sha256() == receipt.dataset_sha256,
-            f"expected {receipt.dataset_sha256[:16]}..., got {dataset.sha256()[:16]}...",
+            not error and digest == receipt.dataset_sha256,
+            f"expected {receipt.dataset_sha256[:16]}..., got {digest[:16]}...; "
+            + (error or f"{len(constraints)} key constraints checked"),
         ),
     ]
+    if error:
+        return checks
     # Resolve the agreement policy before any numeric check. A receipt's sealed
     # tolerance is evidence, not authority: legacy/default receipts always verify
     # under the default rule, while a custom tolerance must be independently trusted

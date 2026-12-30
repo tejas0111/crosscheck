@@ -395,7 +395,7 @@ def _duplicate_first_row(files: dict[str, bytes], table: str) -> dict[str, bytes
     return {**files, f"{table}.csv": buffer.getvalue().encode()}
 
 
-@pytest.mark.parametrize("table", ["orders", "order_items"])
+@pytest.mark.parametrize("table", ["orders", "order_items", "refunds"])
 def test_a_warehouse_upload_with_duplicate_ids_is_rejected(warehouse, table):
     with pytest.raises(DatasetError, match="duplicate"):
         warehouse.save_upload("dup", _duplicate_first_row(csv_files(), table))

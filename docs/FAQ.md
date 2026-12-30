@@ -33,6 +33,15 @@ The model's SQL returned revenue, order count and the correct AOV. Crosscheck in
 selected the revenue column, producing a **$97,653.58** AOV claim. Independent
 verification caught the mismatch; a single-column retry verified **$1,775.52**.
 
+## Can both methods agree on bad data?
+
+Yes. For example, both could subtract the same refund twice. Crosscheck checks
+known keys before execution and again during receipt replay. If a run escalates
+for snapshot integrity, inspect the example IDs in `run.escalated`, correct the
+source and start a new run. Multiple refunds per order are fine when their refund
+IDs differ. A wrong amount or an entirely missing order and all its children can
+still pass; use an independent control total to catch those differences.
+
 ## Does “verified” mean finance approved the definition?
 
 **Check the definition before using the number.** On the synthetic Q3 enterprise data,
