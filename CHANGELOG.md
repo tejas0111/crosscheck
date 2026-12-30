@@ -125,6 +125,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **Console replay actions fixed**: replaying a stored run now sets the console's run
+  identity, so Verify, Copy JSON, Download bundle and the new Audit report link all act
+  on that run (including automatic verification after `receipt.issued`).
 - **SSE cache hardening**: event streams now send `Cache-Control: no-store` so
   `?token=` EventSource credentials are not stored in shared caches.
 - **Bounded upload reads**: `POST /api/datasets` reads multipart files with a strict

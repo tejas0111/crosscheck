@@ -9,7 +9,7 @@ MCP; when two methods disagree, an adjudicator rules on rows before anything is 
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 991](https://img.shields.io/badge/tests-991%20passing-1E5B45.svg)](#testing)
+[![Tests: 992](https://img.shields.io/badge/tests-992%20passing-1E5B45.svg)](#testing)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#testing)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 [![CI](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml)
@@ -121,8 +121,13 @@ This demonstrates the full protocol: the analyst proposes a number, the independ
   the question/metric/filter binding, and rejects edited or re-sealed receipts.
 - **Self-contained verification bundles.** `GET /api/runs/{id}/bundle` (console
   **Download bundle**) returns a zip with `receipt.json`, the sealed CSV snapshot,
-  `metric_contracts.json` for declared metrics, and the exact verify command.
-  `crosscheck verify receipt.json --dataset data` needs no network, model or database.
+  `metric_contracts.json` for declared metrics, a print-friendly `report.html`,
+  and the exact verify command. `crosscheck verify receipt.json --dataset data`
+  needs no network, model or database. The same report is served at
+  `GET /api/runs/{id}/report`, and the console **auto-verifies** a freshly issued
+  receipt, showing every PASS/FAIL check and `RECEIPT VERIFIED` next to the answer.
+- **Self-hosted API reference.** `GET /api/docs` renders the live OpenAPI schema from
+  `/api/openapi.json` with local assets (strict-CSP safe, filterable by path/method).
 - **Signed refusal records.** When a run refuses to publish (control-total mismatch,
   exhausted retries, no data), `GET /api/runs/{id}/refusal` returns a sealed,
   Ed25519-signed record of the question, dataset hash, reason, attempts and verdicts -
@@ -294,7 +299,7 @@ python scripts/mutate.py --check  # validate mutation catalogue
 python scripts/mutate.py --shard 0/10   # mutation testing (CI runs 10 shards)
 ```
 
-- **991 tests** collected; 93% line coverage on the complete environment (PostgreSQL and
+- **992 tests** collected; 93% line coverage on the complete environment (PostgreSQL and
   signing extras installed; plain installs skip optional tests and report ~90%).
 - CI runs lint, type checks, tests on Python 3.11 and 3.12, Docker build + smoke test,
   and 10 mutation shards that remove each promised rule and require the suite to fail.

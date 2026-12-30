@@ -932,6 +932,10 @@ async function startRun(question) {
 async function replay(runId, upto, still) {
   if (still) document.body.classList.add("still");
   if (params.get("bare") === "1") document.body.classList.add("bare");
+  // Replay must set the run identity too, so Verify / Copy / Bundle / Report
+  // and the automatic receipt verification operate on the replayed run.
+  state.runId = runId;
+  $("#d-run").textContent = runId;
   // Show the dataset this run actually used, not the default seed selection.
   try {
     const detailResponse = await fetch(`/api/runs/${encodeURIComponent(runId)}`);

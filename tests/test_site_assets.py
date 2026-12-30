@@ -284,6 +284,12 @@ def test_console_links_the_audit_report_after_receipt_issue():
     assert 'report.hidden = false' in js
 
 
+def test_console_replay_sets_run_id_for_verify_and_report_actions():
+    js = (ROOT / "web/assets/console.js").read_text()
+    replay = js.split("async function replay", 1)[1].split("async function boot", 1)[0]
+    assert "state.runId = runId;" in replay
+
+
 def test_runs_table_scroll_wrapper_contains_sr_only_header():
     """The absolutely-positioned sr-only header must not widen a 390px viewport."""
     html = (ROOT / "web/runs.html").read_text()
