@@ -1,6 +1,7 @@
 {
-  "captureDate": "2026-12-30T20:20:01.010125",
+  "captureDate": "2026-12-30T20:38:24+00:00",
   "baseUrl": "http://127.0.0.1:8000",
+  "staticBaseUrl": "http://127.0.0.1:18762",
   "screenshots": [
     {
       "name": "landing-hero",
@@ -10,16 +11,77 @@
       },
       "deviceScaleFactor": 1,
       "dimensions": {
-        "width": 1425,
-        "height": 7414
+        "width": 1440,
+        "height": 900
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/landing-hero.png",
-      "fileSize": 1084420,
-      "uniqueColors": 9320,
+      "file": "docs/screenshots/landing-hero.png",
+      "fileSize": 139458,
+      "uniqueColors": 2855,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000",
-      "timestamp": "2026-12-30T20:19:55.122923",
-      "fullPage": true
+      "url": "http://127.0.0.1:8000/",
+      "timestamp": "2026-12-30T20:37:27+00:00",
+      "fullPage": false,
+      "scrollY": 0
+    },
+    {
+      "name": "mobile-landing",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "docs/screenshots/mobile-landing.png",
+      "fileSize": 70554,
+      "uniqueColors": 2207,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/",
+      "timestamp": "2026-12-30T20:37:28+00:00",
+      "fullPage": false,
+      "scrollY": 0
+    },
+    {
+      "name": "landing-benchmarks",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "docs/screenshots/landing-benchmarks.png",
+      "fileSize": 104469,
+      "uniqueColors": 1914,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/#benchmarks",
+      "timestamp": "2026-12-30T20:37:29+00:00",
+      "fullPage": false,
+      "scrollY": 2881
+    },
+    {
+      "name": "mobile-benchmarks",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "dimensions": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "docs/screenshots/mobile-benchmarks.png",
+      "fileSize": 59872,
+      "uniqueColors": 1489,
+      "isBlank": false,
+      "url": "http://127.0.0.1:8000/#benchmarks",
+      "timestamp": "2026-12-30T20:38:24+00:00",
+      "fullPage": false,
+      "scrollY": 4772
     },
     {
       "name": "console-live",
@@ -32,13 +94,14 @@
         "width": 1440,
         "height": 900
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/console-live.png",
-      "fileSize": 51039,
-      "uniqueColors": 1480,
+      "file": "docs/screenshots/console-live.png",
+      "fileSize": 92337,
+      "uniqueColors": 1695,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/console/console",
-      "timestamp": "2026-12-30T20:19:55.870836",
-      "fullPage": false
+      "url": "http://127.0.0.1:8000/console",
+      "timestamp": "2026-12-30T20:37:31+00:00",
+      "fullPage": false,
+      "scrollY": 0
     },
     {
       "name": "console-live-mobile",
@@ -46,18 +109,19 @@
         "width": 390,
         "height": 844
       },
-      "deviceScaleFactor": 2,
+      "deviceScaleFactor": 1,
       "dimensions": {
         "width": 390,
         "height": 844
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/console-live-mobile.png",
-      "fileSize": 36617,
-      "uniqueColors": 1429,
+      "file": "docs/screenshots/console-live-mobile.png",
+      "fileSize": 47175,
+      "uniqueColors": 1246,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/console/console",
-      "timestamp": "2026-12-30T20:19:56.899627",
-      "fullPage": false
+      "url": "http://127.0.0.1:8000/console",
+      "timestamp": "2026-12-30T20:37:32+00:00",
+      "fullPage": false,
+      "scrollY": 0
     },
     {
       "name": "verify-lab",
@@ -70,13 +134,14 @@
         "width": 1440,
         "height": 900
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/verify-lab.png",
-      "fileSize": 51039,
-      "uniqueColors": 1480,
+      "file": "docs/screenshots/verify-lab.png",
+      "fileSize": 151280,
+      "uniqueColors": 1816,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/verify/verify",
-      "timestamp": "2026-12-30T20:19:57.569994",
-      "fullPage": false
+      "url": "http://127.0.0.1:8000/verify",
+      "timestamp": "2026-12-30T20:37:34+00:00",
+      "fullPage": false,
+      "scrollY": 0
     },
     {
       "name": "verify-lab-mobile",
@@ -84,18 +149,19 @@
         "width": 390,
         "height": 844
       },
-      "deviceScaleFactor": 2,
+      "deviceScaleFactor": 1,
       "dimensions": {
         "width": 390,
         "height": 844
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/verify-lab-mobile.png",
-      "fileSize": 36617,
-      "uniqueColors": 1429,
+      "file": "docs/screenshots/verify-lab-mobile.png",
+      "fileSize": 61368,
+      "uniqueColors": 1277,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/verify/verify",
-      "timestamp": "2026-12-30T20:19:58.182033",
-      "fullPage": false
+      "url": "http://127.0.0.1:8000/verify",
+      "timestamp": "2026-12-30T20:37:35+00:00",
+      "fullPage": false,
+      "scrollY": 0
     },
     {
       "name": "march-report",
@@ -108,13 +174,14 @@
         "width": 1440,
         "height": 900
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/march-report.png",
-      "fileSize": 9226,
-      "uniqueColors": 222,
+      "file": "docs/screenshots/march-report.png",
+      "fileSize": 89934,
+      "uniqueColors": 723,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/api/runs/run_9be9faf8b3f3-p2/report/api/runs/run_9be9faf8b3f3-p2/report",
-      "timestamp": "2026-12-30T20:19:58.809550",
-      "fullPage": false
+      "url": "http://127.0.0.1:8000/api/runs/run_9be9faf8b3f3-p2/report",
+      "timestamp": "2026-12-30T20:37:36+00:00",
+      "fullPage": false,
+      "scrollY": 0
     },
     {
       "name": "verify-static",
@@ -127,13 +194,14 @@
         "width": 1440,
         "height": 900
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/verify-static.png",
-      "fileSize": 51039,
-      "uniqueColors": 1480,
+      "file": "docs/screenshots/verify-static.png",
+      "fileSize": 129645,
+      "uniqueColors": 2052,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/verify-static.html/verify-static.html",
-      "timestamp": "2026-12-30T20:19:59.473953",
-      "fullPage": false
+      "url": "http://127.0.0.1:18762/verify-static.html",
+      "timestamp": "2026-12-30T20:37:37+00:00",
+      "fullPage": false,
+      "scrollY": 0
     },
     {
       "name": "demo-html",
@@ -146,13 +214,14 @@
         "width": 1440,
         "height": 900
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/demo-html.png",
-      "fileSize": 51039,
-      "uniqueColors": 1480,
+      "file": "docs/screenshots/demo-html.png",
+      "fileSize": 143184,
+      "uniqueColors": 2434,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/demo.html/demo.html",
-      "timestamp": "2026-12-30T20:20:00.155891",
-      "fullPage": false
+      "url": "http://127.0.0.1:18762/demo.html",
+      "timestamp": "2026-12-30T20:37:53+00:00",
+      "fullPage": false,
+      "scrollY": 0
     },
     {
       "name": "runs-html",
@@ -165,33 +234,15 @@
         "width": 1440,
         "height": 900
       },
-      "file": "/data/tmp/subagent-shots/docs/screenshots/runs-html.png",
-      "fileSize": 51039,
-      "uniqueColors": 1480,
+      "file": "docs/screenshots/runs-html.png",
+      "fileSize": 155319,
+      "uniqueColors": 1362,
       "isBlank": false,
-      "url": "http://127.0.0.1:8000/runs/runs",
-      "timestamp": "2026-12-30T20:20:00.840619",
-      "fullPage": false
-    },
-    {
-      "name": "mobile-landing",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "deviceScaleFactor": 2,
-      "dimensions": {
-        "width": 375,
-        "height": 12173
-      },
-      "file": "docs/screenshots/mobile-landing.png",
-      "fileSize": 889075,
-      "uniqueColors": 7851,
-      "isBlank": false,
-      "url": "http://127.0.0.1:8000",
-      "timestamp": "2026-12-30T20:21:12.082783",
-      "fullPage": true
+      "url": "http://127.0.0.1:8000/runs",
+      "timestamp": "2026-12-30T20:37:54+00:00",
+      "fullPage": false,
+      "scrollY": 0
     }
   ],
-  "notes": "Some screenshots capture live temporary service URLs; see individual entries for details."
+  "notes": "Repository-relative files. Static pages served from web/. Scroll offsets are in CSS pixels."
 }
