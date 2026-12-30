@@ -1,7 +1,17 @@
 # Deployment
 
 Crosscheck is one stateless web process plus a SQLite file. There are no external
-services, queues or model dependencies required.
+services, queues or model dependencies required: with no model gateway configured, the
+deterministic offline policy runs everything, and the protocol checks are
+provider-independent. Online model-backed agents require an OpenAI-compatible endpoint
+via `CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and `CROSSCHECK_MODEL`;
+free-tier quotas can be exhausted (HTTP 429), and `CROSSCHECK_MODEL_FALLBACK=none`
+(default) fails closed while `policy` opts into the labelled `online-fallback` mode.
+
+For evaluation, the hosted review sandbox (if one is running) is temporary and may be
+cold, slow, or unavailable; `docker compose up --build` locally and the static GitHub
+Pages replay are the fallback paths. Live-surface status is tracked in
+[`docs/STATE.md`](STATE.md); no uptime is promised.
 
 ## Requirements
 
@@ -86,7 +96,7 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_MODEL_BASE_URL` | empty | Any OpenAI-compatible endpoint; empty = offline policy |
 | `CROSSCHECK_MODEL_API_KEY` | empty | Never logged |
 | `CROSSCHECK_MODEL` | `gpt-4o-mini` | Model name for the endpoint |
-| `CROSSCHECK_MODEL_FALLBACK` | `none` | `none` fails closed (aborts the run on model failure); `policy` explicitly opts into the labelled offline-policy fallback |
+| `CROSSCHECK_MODEL_FALLBACK` | `none` | `none` fails closed (aborts the run on model failure); `policy` explicitly opts into the labelled `online-fallback` mode |
 | `CROSSCHECK_API_TOKEN` | empty | When set, every `/api` route requires `Authorization: Bearer <token>` (health stays public; SSE may use `?token=`) |
 | `CROSSCHECK_RATE_LIMIT` | `120` | Mutations per client per minute |
 | `CROSSCHECK_MAX_RETRIES` | `2` | Protocol retries before escalation |
@@ -99,7 +109,14 @@ DuckDB is a core dependency. By default, the CLI and API materialize each datase
 under `CROSSCHECK_DATA_DIR/duckdb/<dataset_sha256>.duckdb` and open the file
 read-only to run SQL and randomized challenge copies. Use `--sqlite` on the CLI
 or set `CROSSCHECK_AUTO_DUCKDB=0` to opt out. If DuckDB cannot be imported,
-automatic execution falls back to SQLite transparently.
+automatic execution falls back to SQLite transparently. For 50,000 orders,
+[`docs/DUCKDB.md`](DUCKDB.md) measured **3,128 ms / 338 MB peak RSS** with DuckDB vs
+**31,131 ms / 457 MB** with in-memory SQLite on one disputed run (run time varies with
+machine load). The production/warehouse PostgreSQL path requires the `postgres` extra
+(the Docker image includes it) and `CROSSCHECK_POSTGRES_DSN`; it takes precedence over
+automatic DuckDB and does not replace the SQLite event store. See
+[`docs/POSTGRES.md`](POSTGRES.md) for its separate measurements (SQLite 18,400 ms,
+PostgreSQL 17,467 ms, DuckDB 2,175 ms).
 
 ## Team access
 
@@ -239,4 +256,6 @@ git pull && docker compose up --build -d
 | `database is locked` | One process per database file; increase `busy_timeout` or stop the duplicate |
 | Runs escalate immediately | Budgets: see the `budget.exhausted` event, or `CROSSCHECK_MAX_TOOL_CALLS` |
 | Model fallback events | The endpoint or key is wrong; the run degrades on purpose (`model.fallback`) |
+| Online model returns HTTP 429 | Free-tier quota exhausted or rate-limited; use your own key/model or leave the gateway unset for the zero-key offline policy |
+| Hosted review sandbox cold or unreachable | Temporary sandbox, not uptime-backed; use the static Pages replay or local `docker compose up --build` (see [`docs/STATE.md`](STATE.md)) |
 | Upload rejected | The 422 detail names the file, column and row |

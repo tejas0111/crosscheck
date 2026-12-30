@@ -1,8 +1,14 @@
 # PostgreSQL pushdown backend
 
-`CROSSCHECK_POSTGRES_DSN=postgresql://...` switches run execution to a real,
-live PostgreSQL database. The SQL method, its randomized derivation challenge
-copies, and the independent recompute for the four built-in metrics all execute
+**This is the production/warehouse analytics path, not the default.** A plain install
+uses DuckDB by default (`--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0` opts out to in-memory
+SQLite); PostgreSQL requires the `postgres` extra and
+`CROSSCHECK_POSTGRES_DSN=postgresql://...`. When the DSN is set it takes precedence over
+automatic DuckDB materialization. The SQLite file used for runs/events/receipts is still
+the application store; PostgreSQL replaces the analytics query backend only.
+
+The SQL method, its randomized derivation challenge
+copies, and the independent recompute for the built-in metrics all execute
 inside PostgreSQL - challenge copies are `UNLOGGED` tables in a dedicated
 `_cc_challenge` schema with indexes and `ANALYZE`, dropped in `finally`.
 
@@ -41,11 +47,16 @@ Reproduce with `scripts/postgres_load.py --orders 50000` followed by
 
 | Mode | Run (ms) | Peak RSS (MB) |
 | --- | ---: | ---: |
-| In-memory SQLite (default) | 18,400 | 478 |
-| PostgreSQL pushdown | 17,467 | 264 |
-| DuckDB pushdown (opt-in, local file) | 2,175 | 304 |
+| In-memory SQLite (`--sqlite` / `CROSSCHECK_AUTO_DUCKDB=0`) | 18,400 | 478 |
+| PostgreSQL pushdown (`CROSSCHECK_POSTGRES_DSN`, this path) | 17,467 | 264 |
+| DuckDB pushdown (default local file) | 2,175 | 304 |
 
-PostgreSQL cuts peak Python RSS by ~45% versus the default path while keeping
+This table is a separate machine run from the 50k-order measurement in
+[`DUCKDB.md`](DUCKDB.md) (SQLite 31,131 ms / 457 MB, DuckDB 3,128 ms / 338 MB); run time
+varies with machine load, so compare within one table rather than across documents. The
+backend choice does not require a model key and works with the offline policy.
+
+PostgreSQL cuts peak Python RSS by ~45% versus the SQLite path in this run while keeping
 all challenge generation and independent recomputation server-side, at the cost
 of ~3 s per challenge-schema build (2-3 probes plus acceptance and receipt
 verification). `tests/test_postgres_backend.py` runs four integration tests

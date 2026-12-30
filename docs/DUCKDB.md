@@ -1,14 +1,25 @@
 # DuckDB pushdown backend
 
-**DuckDB is a core dependency.** A plain `pip install .` includes it. By
-default, the CLI and API materialize the dataset into a hash-keyed
-database under `var/duckdb/<dataset_sha256>.duckdb` and execute the SQL method,
-its table-read checks and challenge copies inside **read-only DuckDB** instead of
-loading every table into Python and copying it into in-memory SQLite. Opt out
-with `--sqlite` or `CROSSCHECK_AUTO_DUCKDB=0`. If DuckDB cannot be imported,
-automatic execution falls back to SQLite transparently. Set
-`CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` to point at an existing warehouse
-instead of materializing one.
+**DuckDB is a core dependency.** A plain `pip install .` includes it; no extra and no
+environment opt-in are needed. By default, the CLI and API materialize the dataset into
+a hash-keyed database under `<CROSSCHECK_DATA_DIR>/duckdb/<dataset_sha256>.duckdb` (by
+default `var/duckdb/...`) and execute the SQL method, its table-read checks and challenge
+copies inside **read-only DuckDB** instead of loading every table into Python and copying
+it into in-memory SQLite.
+
+**Default vs fallback trade-off:**
+
+| Path | How to select | Trade-off |
+| --- | --- | --- |
+| DuckDB auto-materialized cache (**default**) | plain install; no env needed | writes a hash-keyed cache file under the data dir, then reads it read-only; in the 50k-order measurement below, **3,128 ms / 338 MB** vs **31,131 ms / 457 MB** for in-memory SQLite |
+| In-memory SQLite (opt-out/fallback) | `--sqlite` on the CLI or `CROSSCHECK_AUTO_DUCKDB=0`; also automatic if DuckDB cannot be imported | no DuckDB cache file, but slower and higher peak RSS on the measured 50k run |
+| Existing DuckDB warehouse | `CROSSCHECK_DUCKDB=/path/to/warehouse.duckdb` | points at an existing warehouse instead of materializing one |
+| PostgreSQL (**production path**) | `CROSSCHECK_POSTGRES_DSN` plus the `postgres` extra | takes precedence over automatic DuckDB when set; see [`POSTGRES.md`](POSTGRES.md) |
+
+The backend choice is independent of the model path: these SQL/recompute checks work
+under the zero-key offline policy as well as with an online model gateway. Measured run
+times vary with machine load (see the earlier quiet-machine numbers below); do not compare
+absolute milliseconds across separate benchmark runs.
 
 ```bash
 # Build a typed DuckDB warehouse from any dataset the CLI can read
@@ -54,7 +65,13 @@ Reproduce with `scripts/duckdb_bench.py --mode prepare|duckdb|sqlite`:
 
 These are the measured results stored in `docs/benchmark-latest.json`, produced by
 `crosscheck benchmark --orders 50000` (each backend in its own subprocess, identical
-answer `7,012,448.57`, both receipts verified). Building the 50k warehouse with
+answer `7,012,448.57`, both receipts verified). A separate, smaller-dataset protocol
+benchmark in [`BENCHMARK.md`](BENCHMARK.md) measured **11 ms median** per metric
+(10/10 verified, offline policy, concurrency 8: **42.1 runs/s**, 0.19 s wall for 8
+runs); it measures the protocol without the 50k-order warehouse. The table in
+[`POSTGRES.md`](POSTGRES.md) comes from a different run and machine load
+(SQLite 18,400 ms, PostgreSQL 17,467 ms, DuckDB 2,175 ms), so compare within a table,
+not across runs. Building the 50k warehouse with
 `write_duckdb` measured **1.21 s** on 2026-12-26 after switching from per-row
 inserts to temporary CSV loading with explicit column types (previously
 minutes at 50k orders). Run time varies with machine load;
@@ -72,5 +89,6 @@ peak RSS and receipt verification for each backend):
 # add --postgres-dsn postgresql:///... to include a live PostgreSQL run
 ```
 
-The optional [PostgreSQL backend](POSTGRES.md) takes precedence over automatic
-DuckDB materialization when configured.
+The optional [PostgreSQL backend](POSTGRES.md) (production path, requires the `postgres`
+extra and `CROSSCHECK_POSTGRES_DSN`) takes precedence over automatic DuckDB
+materialization when configured.

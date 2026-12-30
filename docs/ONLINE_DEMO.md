@@ -1,5 +1,31 @@
 # Online model paths: a real live run, and a scripted simulation
 
+Given the choice between running Crosscheck with **zero API keys** and running it with an
+online model, the zero-key paths are the fastest and most reliable for evaluation:
+
+- **No model key / offline policy (default when `CROSSCHECK_MODEL_BASE_URL` is empty):**
+  `bash scripts/verify.sh`, the local console (`/console`) and tamper lab (`/verify`), and
+  `docker compose up --build`. The deterministic protocol — independent-method checks,
+  randomized challenge copies, artifact checks and receipt signature verification — works
+  with no provider and is provider-independent.
+- **Scripted loopback simulation, no provider account:** `python scripts/online_demo.py`
+  exercises the HTTP gateway transport and schema validation with scripted replies; it
+  uses no key and does not measure model reasoning (see below).
+- **External-oracle plumbing demo, no key:** `python scripts/oracle_demo.py` runs against
+  a clearly labelled synthetic fixture.
+- **Static fallback if the temporary hosted sandbox is slow, cold or unavailable:** the
+  GitHub Pages replay needs no backend. Current live-surface status is tracked in the
+  project status ledger [`docs/STATE.md`](STATE.md); no uptime is promised.
+
+**Online model runs require your own OpenAI-compatible gateway:** set
+`CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and `CROSSCHECK_MODEL`.
+Free-tier quotas can be exhausted: the originally configured OpenRouter free key returned
+HTTP 429 (daily free-model limit) when the recorded run was made, so the run used another
+free provider. Free-tier availability is not guaranteed; supply your own free model/key if
+needed. `CROSSCHECK_MODEL_FALLBACK=none` (the default) fails closed on model errors;
+`policy` opts into the labelled `online-fallback` mode. Either way, deterministic protocol
+checks do not depend on the provider.
+
 For the current per-run table of every recorded online-model run on the live service
 (with local bundle re-verification), see [`MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md) and
 [`model-evidence.json`](model-evidence.json); regenerate with
@@ -59,7 +85,8 @@ closed (no answer) instead of silently switching to the deterministic offline po
 Note: the free-model quota of the originally configured OpenRouter key was exhausted
 (HTTP 429, daily free-model limit) when this was recorded, so the live run used another
 free OpenAI-compatible provider. Free-tier availability is not guaranteed; use your own
-free model/key if needed. The protocol checks are provider-independent.
+free model/key if needed. The deterministic protocol checks are provider-independent, and
+the offline policy needs no key at all (see the top of this page for zero-key paths).
 
 ## Self-serve metric contract + uploaded CSV, verified live (26 Dec 2026)
 
@@ -121,7 +148,8 @@ the snapshot + contract in the bundle are sufficient.
 ## Scripted loopback simulation (not a real LLM)
 
 `scripts/online_demo.py` exercises the HTTP gateway without any provider account or API
-key. **`model_mode: online` there only means Crosscheck used its HTTP gateway**; the
+key, and is not the real-model path. **`model_mode: online` there only means Crosscheck
+used its HTTP gateway**; the
 replies are scripted for one question on the bundled dataset. In JSON mode the banner
 goes to stderr and stdout contains one object with `scripted_simulation: true`.
 

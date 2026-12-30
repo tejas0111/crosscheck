@@ -15,13 +15,36 @@ two independently computed numbers.
 ## 2. Where is the AI model?
 
 Behind a gateway (`src/crosscheck/llm/`). Any OpenAI-compatible endpoint can power the
-agents via `CROSSCHECK_MODEL_BASE_URL`, `CROSSCHECK_MODEL_API_KEY` and
-`CROSSCHECK_MODEL`. The 80.0-second hero film and the Pages replay come from a real live
-run of a free model (`cheaperinference/beam-contributor` via FreeAI),
+agents, but an online run requires **all three** of `CROSSCHECK_MODEL_BASE_URL`,
+`CROSSCHECK_MODEL_API_KEY` and `CROSSCHECK_MODEL`. Free-tier quotas can be exhausted
+(the originally configured OpenRouter free key returned HTTP 429, its daily free-model
+limit, when the recorded run was made, so that run used another free provider); free-tier
+availability is not guaranteed, so bring your own free model/key if needed. The default
+`CROSSCHECK_MODEL_FALLBACK=none` fails closed on a model error; `policy` opts into the
+labelled `online-fallback` mode. The 80.0-second hero film and the Pages replay come from
+a real live run of a free model (`cheaperinference/beam-contributor` via FreeAI),
 `run_31960e12fefa`, `model_mode: online` — four model calls, verified receipt. A
-deterministic *policy* remains available when no endpoint is configured and is used by
-the technical walkthrough, labelled as such everywhere. See
-[`docs/ONLINE_DEMO.md`](ONLINE_DEMO.md) and [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
+deterministic *policy* is the default when no endpoint is configured and is used by the
+technical walkthrough, labelled as such everywhere. The deterministic protocol checks
+(independent method, challenge copies, receipt verification/signature) are
+provider-independent and need no key. See [`docs/ONLINE_DEMO.md`](ONLINE_DEMO.md),
+[`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md) and [`docs/STATE.md`](STATE.md) for the live
+status ledger.
+
+## 2a. What can I evaluate with zero keys, and what if the live URL is slow or down?
+
+Everything needed to judge the protocol works without a provider:
+`docker compose up --build` (or the local quickstart), the console, the `/verify` tamper
+lab, and `bash scripts/verify.sh`. The default offline policy needs no model key; the
+provider-independent checks produce the same verdicts with or without an online model.
+`python scripts/online_demo.py` is a scripted loopback HTTP simulation that needs no
+provider account or key (it is not a real LLM), and `python scripts/oracle_demo.py` runs
+the external-oracle flow against a clearly labelled synthetic fixture.
+
+The hosted review URL is a temporary sandbox, not an uptime-backed service: it can be
+cold, slow, or unavailable during judging. If it does not respond, use the static GitHub
+Pages replay (backend-free) or the one-command local quickstart; no uptime is claimed.
+Current live-surface status is recorded in [`docs/STATE.md`](STATE.md).
 
 ## 3. What is genuinely new?
 
@@ -69,16 +92,27 @@ the comparison table in the README.
 The service uses SQLite for run and event storage, a bounded worker pool for runs and SSE
 for updates. The offline HTTP test measured a 622 ms median from POST to terminal status
 at concurrency 5 ([`docs/LOADTEST.md`](LOADTEST.md)). [`docs/BENCHMARK.md`](BENCHMARK.md)
-measures in-process work without HTTP or dataset generation. For warehouse size and
-memory, see [`docs/DUCKDB.md`](DUCKDB.md) and [`docs/SCALE.md`](SCALE.md). The optional
-PostgreSQL connector runs analytics queries; it does not replace the SQLite event store.
+measures in-process work without HTTP or dataset generation: **11 ms median** per metric
+(10/10 verified, offline policy) and **42.1 runs/s** for 8 parallel runs (0.19 s wall).
+Those are small-dataset protocol numbers, not the 50k-order warehouse numbers.
+
+**Warehouse backend default vs fallback:** a plain install includes DuckDB and uses it by
+default (a hash-keyed cache file under the data dir, opened read-only). For 50,000 orders,
+[`docs/DUCKDB.md`](DUCKDB.md) measured **3,128 ms / 338 MB peak RSS** for DuckDB vs
+**31,131 ms / 457 MB** for in-memory SQLite on one disputed run. Opt out with `--sqlite`
+or `CROSSCHECK_AUTO_DUCKDB=0`; if DuckDB cannot be imported, execution falls back to
+SQLite transparently. The production/warehouse path is PostgreSQL via the `postgres` extra
+and `CROSSCHECK_POSTGRES_DSN`; it takes precedence over automatic DuckDB and does not
+replace the SQLite event store. A separate run in [`docs/POSTGRES.md`](POSTGRES.md)
+measured SQLite 18,400 ms / 478 MB, PostgreSQL 17,467 ms / 264 MB, and DuckDB
+2,175 ms / 304 MB; run time varies with machine load, so compare within a table. For
+more, see [`docs/SCALE.md`](SCALE.md).
 
 ## 6. Who is the user?
 
 Maya, a data analyst who has to defend a number in a Slack thread or a board deck, and
 Priya, a platform engineer who owns internal agent tooling. See the README for the working
-workflow, and [`submission/BUSINESS_CASE.md`](../submission/BUSINESS_CASE.md) for the
-unvalidated business case.
+workflow, and Q9 below for the unvalidated business case.
 
 ## 7. What about security?
 
@@ -93,7 +127,10 @@ share a workspace. See [`SECURITY.md`](../SECURITY.md) for the threat model.
 Every number comes from the shipped seed data (`data/demo/`, generated with a fixed seed)
 and a real run. `crosscheck verify receipt.json --dataset data/demo` re-executes both
 methods and checks the hashes. Nothing in the README or the video is hand-entered. The
-datasets are synthetic and labelled as such.
+datasets are synthetic and labelled as such; the scene-two reconciliation control total
+($91,500.00) is also a labelled synthetic fixture, not a real customer ledger. Without an
+operator-supplied oracle or control total, the two methods remain same-author (see Q10b
+and Q11); external-truth assurance requires configuring that separate source.
 
 ## 9. What is the business model?
 
