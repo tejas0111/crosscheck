@@ -86,6 +86,14 @@ async function load() {
       verifyLink.textContent = "Verify";
       verifyLink.className = "small";
       open.append(verifyLink);
+      open.append(" · ");
+      const reportLink = document.createElement("a");
+      reportLink.href = `/api/runs/${encodeURIComponent(run.id)}/report`;
+      reportLink.target = "_blank";
+      reportLink.rel = "noopener";
+      reportLink.textContent = "Report";
+      reportLink.className = "small";
+      open.append(reportLink);
     } else if (run.status === "ESCALATED") {
       open.append(" · ");
       const refusalLink = document.createElement("a");

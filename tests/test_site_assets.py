@@ -395,3 +395,4 @@ def test_runs_page_fetches_more_than_the_default_twenty_and_reports_total():
     assert '/api/runs?limit=200' in js
     assert 'X-Total-Count' in js
     assert "showing newest" in js
+    assert "/report`" in js and 'reportLink.target = "_blank"' in js

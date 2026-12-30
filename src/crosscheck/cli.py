@@ -541,6 +541,24 @@ def _list_runs(args: argparse.Namespace) -> int:
     return 0
 
 
+def _report(args: argparse.Namespace) -> int:
+    """Render the self-contained audit report for a stored receipt."""
+    from .bundle import render_report_html, verification_command
+
+    runs = RunStore(args.db)
+    receipt = runs.get_receipt(args.run_id)
+    if receipt is None:
+        print(f"no receipt for run {args.run_id}", file=sys.stderr)
+        return 1
+    document = render_report_html(receipt, verification_command(receipt))
+    if args.out:
+        Path(args.out).write_text(document, encoding="utf-8")
+        print(f"wrote audit report for {args.run_id} to {args.out}")
+    else:
+        sys.stdout.write(document)
+    return 0
+
+
 def _show_run(args: argparse.Namespace) -> int:
     events = EventStore(args.db)
     runs = RunStore(args.db)
@@ -769,6 +787,12 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("run_id")
     show.add_argument("--db", default="crosscheck.db")
     show.set_defaults(func=_show_run)
+
+    report = sub.add_parser("report", help="render a run's HTML audit report")
+    report.add_argument("run_id")
+    report.add_argument("--db", default="crosscheck.db")
+    report.add_argument("--out", default="", help="write HTML here (default: stdout)")
+    report.set_defaults(func=_report)
 
     prune = sub.add_parser("prune", help="delete old runs (events, artifacts, receipts)")
     prune.add_argument("--db", default="crosscheck.db")

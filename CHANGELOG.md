@@ -8,8 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 ### Added
 
 - **Audit report endpoint + console link**: `GET /api/runs/{id}/report` serves the same
-  escaped audit report as HTML (with `Cache-Control: no-store`), and the console shows
-  an **Audit report** link as soon as a receipt is issued. (`tests/test_metric_contracts_api.py`)
+  escaped audit report as HTML (with `Cache-Control: no-store`), `crosscheck report
+  <run_id> --out report.html` renders it from the CLI, and the console shows an
+  **Audit report** link as soon as a receipt is issued.
+  (`tests/test_metric_contracts_api.py`, `tests/test_cli_report.py`)
 - **Self-contained audit report in bundles**: `GET /api/runs/{id}/bundle` now includes
   an escaped, print-friendly `report.html` summarizing the verified answer, sealed
   hashes, accepted/rejected methods, adjudicator ruling and the exact verify command,
@@ -127,7 +129,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 - **Console replay actions fixed**: replaying a stored run now sets the console's run
   identity, so Verify, Copy JSON, Download bundle and the new Audit report link all act
-  on that run (including automatic verification after `receipt.issued`).
+  on that run (including automatic verification after `receipt.issued`). The runs page
+  adds a direct **Report** link for every completed run.
 - **SSE cache hardening**: event streams now send `Cache-Control: no-store` so
   `?token=` EventSource credentials are not stored in shared caches.
 - **Bounded upload reads**: `POST /api/datasets` reads multipart files with a strict
