@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import io
 import socket
 import threading
 import time
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -72,6 +74,13 @@ def test_ask_and_verify(live_url):
         assert cc.verify_receipt(receipt)["ok"] is True
         assert result.assurance == receipt["assurance"]
         assert result.model_mode == receipt["model_mode"]
+        report = cc.report(result.run_id)
+        assert "Crosscheck audit report" in report and "$97,653.58" in report
+        bundle = cc.bundle(result.run_id)
+        with zipfile.ZipFile(io.BytesIO(bundle)) as archive:
+            assert {"receipt.json", "report.html", "data/orders.csv"} <= set(
+                archive.namelist()
+            )
 
 
 def test_comparison_and_batch_verification(live_url):

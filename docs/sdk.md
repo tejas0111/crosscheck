@@ -31,6 +31,8 @@ with Client("http://localhost:8000") as cc:
 | `ask(question, dataset="demo", timeout=30)` | create + wait |
 | `receipt(run_id)` | the sealed receipt JSON |
 | `verify(run_id)` | `{ok, checks}` |
+| `report(run_id)` | self-contained HTML audit report string |
+| `bundle(run_id)` | verification bundle zip bytes (`receipt.json`, `data/`, `report.html`, ...) |
 | `verify_receipt(receipt)` | `{ok, count, verified, receipts}` for one receipt dict or a non-empty list |
 | `verify_many(receipts)` | same verification report for a non-empty list |
 | `resume(run_id, timeout=30)` | request a resume and wait for the result |

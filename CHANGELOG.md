@@ -7,6 +7,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **SDK report/bundle helpers**: `Client.report(run_id)` returns the HTML audit report
+  and `Client.bundle(run_id)` returns the verification-bundle zip bytes, tested against
+  a real uvicorn server. (`tests/test_client.py`, `docs/sdk.md`)
 - **Audit report endpoint + console link**: `GET /api/runs/{id}/report` serves the same
   escaped audit report as HTML (with `Cache-Control: no-store`), `crosscheck report
   <run_id> --out report.html` renders it from the CLI, and the console shows an

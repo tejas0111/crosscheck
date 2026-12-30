@@ -126,6 +126,20 @@ class Client:
     def verify(self, run_id: str) -> dict[str, Any]:
         return self._json(self._http.post(f"/api/runs/{run_id}/verify"))
 
+    def report(self, run_id: str) -> str:
+        """Return the self-contained HTML audit report for a sealed run."""
+        response = self._http.get(f"/api/runs/{run_id}/report")
+        if response.status_code >= 400:
+            self._json(response)  # raises CrosscheckError with the server detail
+        return response.text
+
+    def bundle(self, run_id: str) -> bytes:
+        """Return the verification-bundle zip bytes for a sealed run."""
+        response = self._http.get(f"/api/runs/{run_id}/bundle")
+        if response.status_code >= 400:
+            self._json(response)
+        return response.content
+
     def verify_receipt(
         self, receipt: dict[str, Any] | list[dict[str, Any]]
     ) -> dict[str, Any]:
