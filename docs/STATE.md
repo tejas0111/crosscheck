@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 20:24 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 20:28 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~18.8 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -35,15 +35,13 @@ cross-examination + portable evidence, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - **Local HEAD `8703429` — 18 commits ahead of `origin/master` (`e782d30`)**; pending
-    final full verify + push. Includes all wave merges below.
-  - Test suite: **1,281 collected** (final full `scripts/verify.sh` pending on this tree).
+  - **Pushed and verified: `cd91563`** (all 19 wave commits included).
+  - Full `bash scripts/verify.sh` **6/6 PASS** on `cd91563`; **1,281 tests collected**.
 - Live console: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech> (temporary sandbox;
-  currently PID `3885324` from pre-wave runtime; **restart on integrity/scope fixes pending**).
-  Recorded live data: 4 datasets, 3 metrics, 58 runs (56 completed / 2 escalated), 56/56
-  stored receipts verified at last check.
-- Static replay: <https://tejas0111.github.io/crosscheck/> (latest pushed Pages deploy green).
-- Final verification/QA/CI status is refreshed after the pending push.
+  restarted on latest code PID `4010491`, local/public health 200, `live_qa` 0 failures;
+  4 datasets, 3 metrics, 58 runs / 56 completed / 2 escalated).
+- Static replay: <https://tejas0111.github.io/crosscheck/> (Pages deploy triggered for `cd91563`).
+- Final QA/CI status refreshing now.
 
 ## Wave deliverables already merged locally (all cloned/verified from `e782d30`)
 
@@ -95,10 +93,9 @@ documented; offline throughput vs online caveat explicit), walkthrough nuance.
 
 ## Next action
 
-Run final full `scripts/verify.sh` on `8703429`; fix any failures; push all 18 commits;
-restart live service on latest runtime (integrity + scope guards); run final live/Pages/
-browser QA and CI/Pages check; sync final test/receipt counts and submission files; then
-continue adversarial/low-risk improvements until deadline or STOP.
+Final QA on `cd91563`/live PID 4010491 and submission refresh are running; verify CI/Pages
+green, then monitor live/Pages, answer any new defect, and continue low-risk improvements
+until deadline or STOP file. Confirm user-only upload/submit steps in final handoff.
 
 ## User-only remaining steps
 

@@ -7,14 +7,14 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,281 collected**; final full `scripts/verify.sh` pending on local `8703429` (18 commits ahead of `origin/master` `e782d30`) |
-| Last verified full run | **6/6 PASS** on `cdef9ff` (fuzz guardrails); `2df0cab` etc merged after |
+| Test suite | **1,281 collected**; full `scripts/verify.sh` **6/6 PASS** on `cd91563` (pushed to `origin/master`); live restarted PID `4010491` (`live_qa` 0 failures) |
+| Last verified full run | **6/6 PASS** on `cd91563` (all wave merges); prior `cdef9ff` green |
 | Semantic audit | 664 questions/676 runs; pre-fix 404 completed/260 escalated, 8 critical/high false certifications; post-fix independent re-audit 292 completed/372 escalated, **8,212 checks pass**, no wrong completed in corpus; guardrails `2df0cab` + `383ba97`; integrity gate `8d43b27` |
 | Round-8 blind judges | Sponsor 7.75, Veteran 8.10 (weighted criteria; report printed 8.00), Skeptical 7.35; computed mean **7.73** |
 | Documentation & visuals | Mermaid diagrams + rendered SVGs (`4e2274e`, `c66f73e`), 5 real-data SVG charts, README 141-line rewrite (`50abd56`, `92da18c`, `8703429`), metric definitions, threat model, semantic audit, quick demo, API/CLI refs, repo map/community files, Makefile; launch film v2 78.25s 1080p60 + captions; 12 refreshed screenshots |
-| Live review service | PID `3885324` pre-wave; last QA 0 failures on `e782d30`: 4 datasets/3 metrics, 58 runs (56 completed/2 escalated), 56/56 stored receipts verify; final restart/QA pending after integrity+scope merge |
+| Live review service | Restarted on latest code PID `4010491`; health 200, `live_qa` 0 failures; 4 datasets/3 metrics, 58 runs (56 completed/2 escalated), 56/56 stored receipts verify; final QA running |
 | Videos | Walkthrough 126.93s 1080p; launch film v2 78.25s 1080p60 H.264/AAC 18.3MB + 26 captions; hero 80.03s; short 66.67s; decode pass |
-| Repository | Public repo + Pages green through `e782d30`; 18 local commits pending push after final verify; Apache-2.0 + third-party notices + font OFL files |
+| Repository | Public repo now at `cd91563` with all 19 wave commits pushed; Pages deploy triggered; Apache-2.0 + third-party notices + font OFL files |
 
 ## Blind judge panel (round 8, latest)
 
@@ -48,6 +48,6 @@ round-4 7.85. Reports in `/data/workspace/crosscheck-private/panel-round-8/`.
 
 ## Next targets
 
-1. **Ship gate:** full `scripts/verify.sh` on `8703429`; push 18 commits; restart live on latest runtime; final live/Pages/browser QA + CI check; update submission counts/files to 1,281 tests + wave features.
+1. **Ship gate:** `cd91563` pushed and full verify 6/6 PASS; live restarted PID 4010491; final live/Pages/browser QA + CI check + submission refresh running.
 2. **User-only:** upload video URL to YouTube/Vimeo Public/Unlisted (recommended walkthrough 2:07; optional launch film v2 78s), paste into Devpost, upload gallery, confirm eligibility/roster, click final Submit before deadline.
 3. **Ongoing loop:** fix any new concrete high-impact defect; keep structural limitations explicit; no final submit/publish by assistant.
