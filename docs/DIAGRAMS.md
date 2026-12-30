@@ -3,7 +3,7 @@
 A claim needs two calculations. Follow the [execution paths](#execution-paths),
 [decision rules](#decision-rules) and [receipt checks](#receipt-checks), or jump to
 [workspace paths](#workspace-paths), [online evidence](#online-evidence) or
-[benchmark charts](#benchmark-charts). The diagrams describe revision `e782d30`.
+[benchmark charts](#benchmark-charts). The diagrams describe revision `50abd56`.
 
 ## Execution paths
 
@@ -23,8 +23,10 @@ flowchart TB
   accDescr: CLI, API and MCP share an orchestrator. Two methods produce evidence; the protocol controls receipt issuance.
   UI[Web console] --> API[FastAPI / SSE]
   CLI[CLI] & API & MCP[MCP / stdio] --> O([Orchestrator · budgets and protocol])
-  O --> P[Planner] --> A[Analyst]
-  O --> V[Verifier]
+  O --> G{Snapshot integrity}
+  G -->|invalid| F([Escalate before calculations])
+  G -->|pass| P[Planner] --> A[Analyst]
+  G -->|pass| V[Verifier]
   O -->|dispute| J[Adjudicator]
   J -. retry guidance .-> A
   A --> S[Read-only SQL sandbox]
@@ -39,6 +41,7 @@ flowchart TB
   classDef core fill:#143348,stroke:#143348,color:#fff
   classDef proof fill:#d9f6eb,stroke:#14745b,color:#084c3d
   class O core
+  style F fill:#fff0d9,stroke:#a45316,color:#763707
   class H,T proof
 ```
 
@@ -120,17 +123,20 @@ Each API process has one [configured workspace](../src/crosscheck/config.py).
 below are relative to the configured SQLite location and runtime root. Namespacing
 local files does not partition an external PostgreSQL database.
 
-The east branch expands one run. [Snapshot storage](../src/crosscheck/snapshots.py)
-stages new CSVs in a unique directory before renaming it. Existing directories
-with CSVs can be reused without rehashing their contents at save time. The receipt
-verifier checks the selected dataset against the recorded hash.
+The east branch expands one run. The [integrity gate](../src/crosscheck/integrity.py)
+checks known primary keys and parent references, skipping absent optional ID columns.
+The orchestrator records the checks and any error in `run.created`. A duplicate
+order ID or an item referencing a missing order escalates the run before either
+method executes. Only passing datasets are eligible for [archiving](../src/crosscheck/snapshots.py).
+[Receipt replay](../src/crosscheck/receipts.py) repeats the structural checks in
+addition to checking the dataset hash.
 
 [Open rendered SVG](../web/assets/diagrams/workspace.svg) · [Mermaid source](diagrams/workspace.mmd)
 
 ```mermaid
 flowchart TB
   accTitle: Workspace paths and historical data
-  accDescr: A workspace name scopes local SQLite and runtime paths. A receipt refers to a saved CSV snapshot by dataset hash.
+  accDescr: Workspace names scope SQLite and runtime paths. Invalid keys or orphan references stop the run before calculation. Replay checks the saved data again.
   C[CLI --workspace or CROSSCHECK_WORKSPACE] --> W{Validated name}
   W -->|empty| L[Original DB and data paths]
   W -->|example: east| A[Workspace east]
@@ -141,12 +147,15 @@ flowchart TB
   B --> BD[workspaces/west/]
   AD --> F[duckdb/ · local auto-cache]
   AD --> S[snapshots/ · CSV sets by hash]
-  X[Dataset at run start] -->|stage new CSVs then rename| S
+  X[Dataset at run start] --> G{Known keys and references valid?}
+  G -->|pass · archive if writable| S
+  G -->|duplicate, missing or orphan ID| F([ESCALATED · no calculation])
   AE --> R[Stored receipt · dataset SHA-256]
-  R -->|select version| V[Historical verification]
+  R -->|select version| V[Replay · verify hash and integrity]
   S -->|saved CSVs| V
   classDef proof fill:#d9f6eb,stroke:#14745b,color:#084c3d
   class S,R,V proof
+  style F fill:#fff0d9,stroke:#a45316,color:#763707
 ```
 
 ## Online evidence
@@ -222,7 +231,7 @@ The benchmark used a local test cluster with `fsync=off` and unlogged challenge 
 
 ### Test and protocol counts
 
-![1,209 tests collected, 133 mutations apply and compile, 12 run states, 10 explicit transition checks.](assets/charts/protocol-counts.svg)
+![1,281 tests collected, 133 mutations apply and compile, 12 run states, 10 explicit transition checks.](assets/charts/protocol-counts.svg)
 
 The [test count](../README.md#testing-and-quality) is collection, not a pass rate.
 [`scripts/mutate.py --check`](../scripts/mutate.py) checks application and compilation,

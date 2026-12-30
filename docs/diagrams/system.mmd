@@ -3,8 +3,10 @@ flowchart TB
   accDescr: CLI, API and MCP share an orchestrator. Two methods produce evidence; the protocol controls receipt issuance.
   UI[Web console] --> API[FastAPI / SSE]
   CLI[CLI] & API & MCP[MCP / stdio] --> O([Orchestrator · budgets and protocol])
-  O --> P[Planner] --> A[Analyst]
-  O --> V[Verifier]
+  O --> G{Snapshot integrity}
+  G -->|invalid| F([Escalate before calculations])
+  G -->|pass| P[Planner] --> A[Analyst]
+  G -->|pass| V[Verifier]
   O -->|dispute| J[Adjudicator]
   J -. retry guidance .-> A
   A --> S[Read-only SQL sandbox]
@@ -19,4 +21,5 @@ flowchart TB
   classDef core fill:#143348,stroke:#143348,color:#fff
   classDef proof fill:#d9f6eb,stroke:#14745b,color:#084c3d
   class O core
+  style F fill:#fff0d9,stroke:#a45316,color:#763707
   class H,T proof
