@@ -130,6 +130,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **Quickstart install commands**: `docs/JUDGE_PACK.md` and `docs/REPRODUCE.md` now
+  install `.[dev,signing]` like the README, so signed-receipt tests pass on a fresh
+  clone (discovered during fresh-clone QA: `.[dev]` alone failed seven signature tests).
 - **`/demo/` replay page on the backend**: the landing footer's Replay link (and the
   sitemap) now resolve on the live service as well as GitHub Pages, serving
   `web/demo.html` instead of a 404.

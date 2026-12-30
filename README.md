@@ -327,7 +327,7 @@ examples/           Python SDK and MCP examples
 
 ## Documentation
 
-- [Judge pack](docs/JUDGE_PACK.md) · [FAQ](docs/FAQ.md) · [Event brief](docs/brief.md) · [Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](SECURITY.md)
+- [Judge pack](docs/JUDGE_PACK.md) · [FAQ](docs/FAQ.md) · [Event brief](docs/brief.md) · [Progress log](docs/PROGRESS.md) · [Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](SECURITY.md)
 - [Metric contracts](docs/METRIC_CONTRACTS.md) · [Online model runs](docs/ONLINE_DEMO.md) · [Real-model evidence](docs/MODEL_EVIDENCE.md) · [Scenarios](docs/SCENARIOS.md)
 - [Reproduce the results](docs/REPRODUCE.md) · [Benchmark](docs/BENCHMARK.md) · [Load test](docs/LOADTEST.md)
 - [DuckDB](docs/DUCKDB.md) · [PostgreSQL](docs/POSTGRES.md) · [Scale](docs/SCALE.md) · [Evaluation](docs/EVALUATION.md)

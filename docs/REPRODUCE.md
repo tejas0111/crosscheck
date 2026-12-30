@@ -8,11 +8,13 @@ data. This page is how to get the same results yourself.
 ```bash
 git clone <repo> crosscheck && cd crosscheck
 uv venv .venv
-uv pip install --python .venv/bin/python -e ".[dev]"
+uv pip install --python .venv/bin/python -e ".[dev,signing]"
 ```
 
 Dependencies are pinned by `uv.lock` (generated with `uv lock`). Python 3.11 or 3.12.
-No API key, GPU, database or network access is needed after installation.
+The `signing` extra supplies Ed25519 verification for the signed sample receipts (the
+full CI matrix also installs `duckdb` and `postgres` extras). No API key, GPU, database
+or network access is needed after installation.
 
 ## 2. One command that proves it
 

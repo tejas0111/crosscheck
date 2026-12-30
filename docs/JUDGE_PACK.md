@@ -49,7 +49,7 @@ $91,500.00 disagrees, so the run escalates with **no receipt**. Scene three is t
 ```bash
 docker compose up --build      # http://localhost:8000 (demo packs + ledger scene loaded)
 # or
-uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev,signing]"
 bash scripts/verify.sh         # lint, types, 993 tests, a real run + receipt, MCP
 CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
 CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
