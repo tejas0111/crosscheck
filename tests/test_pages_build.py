@@ -38,6 +38,11 @@ def test_pages_build_rewrites_routes_and_ships_assets(tmp_path):
     assert "The catch, on the record." in demo
     assert 'data-replay="/crosscheck/assets/demo-run.json"' in demo
     assert 'src="/crosscheck/assets/demo.mp4"' in demo
+    for page in (index, demo):
+        before_replay = page.split('data-replay=', 1)[0]
+        assert '/api/runs/run_f937de1c17e2/report"' in before_replay
+        assert "$97,653.58" in before_replay and "$1,775.52" in before_replay
+        assert 'href="/crosscheck/guide/getting-started/"' in page
     assert (out / "verify" / "index.html").exists()
     assert "Try to forge a receipt." in (out / "verify" / "index.html").read_text()
     assert (out / "guide" / "index.html").exists()

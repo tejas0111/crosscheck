@@ -30,17 +30,18 @@
           <h1 style="font-size: clamp(2rem, 4vw, 3rem); margin: 0">The catch, on the record.</h1>
         </div>
         <p>
-          This Pages site is a static replay of real Crosscheck runs. The interactive
-          console, API and <code>/verify</code> tamper lab run on the
-          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console">live review service</a> or when you start the service
-          (<code>docker compose up --build</code>). Every figure below comes from those runs.
+          A live model reported <strong>$97,653.58</strong> as average order value.
+          That was revenue across 55 orders. After the adjudicator ruled against the
+          claim, the retry matched the verifier at <strong>$1,775.52</strong> per order.
+          <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">Read the rejected attempt and ruling</a>
+          on the temporary review service or <a href="/guide/getting-started">try a separate offline dispute</a>.
         </p>
       </div>
 
       <div class="split" style="margin-bottom: 36px">
         <div class="mini" data-replay="/assets/demo-run.json" aria-label="A real recorded run, replayed">
           <div class="mini-head">
-            <span class="tag">Run &middot; live free model</span>
+            <span class="tag">Revenue &middot; first pass</span>
             <span class="tag verdict" data-field="status">live model &middot; verified</span>
           </div>
           <div class="mini-q" data-field="question">What was net revenue in Q3 for enterprise customers?</div>
@@ -58,7 +59,7 @@
           </div>
         </div>
         <div>
-          <p class="eyebrow">Scene two</p>
+          <p class="eyebrow">Ledger check</p>
           <h2 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin-top: 0">Both methods agree. The ledger says no.</h2>
           <p>
             Q3 completed-midmarket revenue is re-derived as <strong>$93,097.63</strong> by
@@ -66,7 +67,7 @@
             disagrees, so the run escalates with <strong>no receipt</strong>.
           </p>
           <p class="small muted">
-            Scene three: on a real receipt, editing the answer by $1 and re-sealing it passes
+            On the revenue receipt, editing the answer by $1 and re-sealing it passes
             the checksum but fails re-execution (<code>answer 97,654.58 vs evidence
             97,653.58</code>). The film and the local <code>/verify</code> lab show it; the
             interactive lab needs the API/Docker service.
@@ -129,6 +130,7 @@
                 <tr><th>Question</th><th>Dataset</th><th>Status</th><th>Answer</th><th>Proof</th></tr>
               </thead>
               <tbody>
+                <tr><td>Q3 enterprise average order value</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$1,775.52</td><td><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">2 attempts &middot; 2 rejected steps &middot; 1 ruling</a></td></tr>
                 <tr><td>Q3 enterprise net revenue</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>$97,653.58</td><td>live free model (beam-contributor) &middot; accepted first pass &middot; receipt verified</td></tr>
                 <tr><td>Q3 completed midmarket net revenue</td><td>demo</td><td><span class="tag dispute">ESCALATED</span></td><td>&mdash;</td><td>live free model &middot; both methods $93,097.63; ledger control $91,500.00; no receipt</td></tr>
                 <tr><td>Q3 enterprise refund rate</td><td>demo</td><td><span class="tag verdict">COMPLETED</span></td><td>3.72%</td><td>verified receipt</td></tr>

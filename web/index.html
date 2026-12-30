@@ -47,24 +47,21 @@
             <p class="eyebrow">Verification layer for AI analytics &middot; open source</p>
             <h1>A second method, or <em>no answer</em>.</h1>
             <p class="lede">
-              Crosscheck is the verification layer your analytics agent calls. No answer is
-              published until a second agent re-derives it by a
-              <strong>different method</strong> - and when the two disagree, a third agent
-              adjudicates on rows before anything is published. In a real live run of a free
-              model, the model wrote the SQL and the verifier reproduced
-              <strong>$97,653.58</strong> from 131 raw rows: accepted on attempt one, with a
-              receipt anyone can re-run.
+              Asked for average order value, a live model gave total revenue:
+              <strong>$97,653.58</strong>. Crosscheck&rsquo;s verifier counted 55 orders
+              and got <strong>$1,775.52</strong> per order. The adjudicator rejected the
+              claim. Only the corrected retry matched the independent calculation.
+              The receipt lets you check both attempts.
             </p>
             <div class="hero-cta">
-              <a class="btn" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console">Open live console</a>
+              <a class="btn" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">See the dispute and correction</a>
+              <a class="btn ghost" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console">Open live console</a>
               <a class="btn ghost" href="/assets/walkthrough.mp4">Watch the 2:07 walkthrough</a>
-              <a class="btn ghost" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify">Try to forge a receipt</a>
-              <a class="btn ghost" href="/guide/architecture">Read the architecture</a>
+              <a class="btn ghost" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_f937de1c17e2">Test this receipt</a>
             </div>
             <p class="small muted" style="margin-top: 10px">
-              Live console runs on a temporary review sandbox. This Pages site keeps the
-              replay, film, docs and verifier notes without one; <code>docker compose up
-              --build</code> is the durable path.
+              Scroll to <strong>Rejected attempt</strong> in the report to see the ruling.
+              If the temporary review service is down, <a href="/guide/getting-started">run the offline revenue dispute</a> locally.
             </p>
             <div class="hero-proof">
               <div><strong>2 methods</strong>SQL + row-level recompute</div>
@@ -80,7 +77,7 @@
           <div>
             <div class="mini" data-replay="/assets/demo-run.json" aria-label="A real recorded run, replayed">
               <div class="mini-head">
-                <span class="tag">Run &middot; live free model</span>
+                <span class="tag">Revenue &middot; first pass</span>
                 <span class="tag verdict" data-field="status">live model &middot; verified</span>
               </div>
               <div class="mini-q" data-field="question">What was net revenue in Q3 for enterprise customers?</div>
@@ -98,9 +95,8 @@
               </div>
             </div>
             <p class="small muted" style="margin: 10px 4px 0">
-              A real run, replayed from its event log - recorded on the live service with a
-              free AI model (beam-contributor via FreeAI, model_mode online), no backend
-              needed. <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console?run=run_31960e12fefa&amp;still=1">Open it in the live console</a>.
+              Same number, different question. This separate replay shows why $97,653.58
+              is correct for total revenue. <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console?run=run_31960e12fefa&amp;still=1">Inspect the revenue run</a>.
             </p>
           </div>
         </div>
@@ -201,26 +197,23 @@
             <h2>Don&rsquo;t watch a slide. Try to break it.</h2>
           </div>
           <p>
-            Each scene opens in the live review service (or run it yourself with one Docker
-            command). With a live model the model proposes the plan and SQL and the
-            protocol verifies it; the deterministic offline-policy walkthrough shows the
-            scripted fan-out catch. The ledger control total in scene two is a labelled
+            Run the scripted first scene locally with the offline policy. The next two
+            open in the live review service. The ledger control total in scene two is a labelled
             synthetic fixture in <code>config/reconciliation.example.json</code>.
           </p>
         </div>
         <div class="steps">
           <div class="step">
             <span class="n">01 / catch the fan-out (offline policy)</span>
-            <h3>Two methods disagree. Nothing is published.</h3>
+            <h3>Two methods disagree. The retry fixes the join.</h3>
             <p>
               In the offline-policy walkthrough the analyst joins refunds before
               aggregating and reports $115,722.63; the independent recompute gets
               $97,653.58, the adjudicator names the join, and the retry lands on the
-              verified answer. In the live free-model run the same question was accepted
-              on attempt one at $97,653.58 - either way a second method has to reproduce it.
+              verified answer.
             </p>
             <p style="margin-top: 14px">
-              <a class="btn small" href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console?q=What%20was%20net%20revenue%20in%20Q3%20for%20enterprise%20customers%3F">Open in live console</a>
+              <a class="btn small" href="/guide/getting-started">Run the offline dispute</a>
             </p>
           </div>
           <div class="step">
