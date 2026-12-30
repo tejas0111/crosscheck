@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 18:49 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 18:54 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,10 +44,10 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest local code commit: `33ff3c7` question-semantics guardrail (cohort refusal,
-  NFKC Unicode normalization, one-sided date bounds) + `5cebd0f`; full verify pending.
-  - Pushed through `8731096` (latency docs `cc54246`, mixed-scope `21945c4`, flagship
-    `a969076`, evidence `0c20ffc`); test count now **1,088 collected**.
+  - Latest pushed/verified commit: `51fcfaa` (docs counts/round-6 ledger on top of
+  `33ff3c7` question-semantics guardrail); full `bash scripts/verify.sh` **6/6 PASS**.
+  - Test count **1,088 collected**; live restarted on latest code (`PID 3643114`),
+    public health 200, `live_qa.py` 0 failures.
   - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
     `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
     report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
@@ -81,8 +81,8 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 14 | **Flagship attribution correction**: switch hero/docs to genuine March SQL join error; label AOV as extraction error | Demo 15% + honesty | `ses_d37ddc575ffeNnWOfDxF8Jy6Cd` | **Merged** `a969076`; 49 site/docs/evidence tests pass; live URLs 200 |
 | 15 | **Observed online latency evidence**: recorded durations for 25 top-level online runs (parent/full parts) with caveats | Utility 25% + Demo | `ses_d37d139cfffeUqEWcCQ6kj4yjJ` | **Merged** `cc54246`; 23 completed median 69.518s/p95 255.138s incl parts; AOV 172.941s; March 83.750s |
 | 16 | **Round-6 blind judges**: 3 new Astra judges on 8731096 | All | sponsor `ses_d37c75267ffev28Gks3yYSI6QT`, veteran `ses_d37c7525fffeM75qYg7x4nl4Qe`, skeptic `ses_d37c7525bffeF8r45mSLrHixVO` | **Complete**: 7.50 / 7.85 / 7.80, computed mean **7.72** (up from 7.48; reports `panel-round-6/`; sponsor found 3 semantics counterexamples) |
-| 17 | **Question-semantics guardrails**: refuse customer-cohort questions, NFKC-normalize Unicode, implement one-sided date bounds | Architecture 35% + Utility 25% | `ses_d37c4d63cffeJbt1GKwlD3AIJE` | **Fixed + local independent repro verified**: cohort ESCALATED 0 receipt; full-width Q3 ２０２５ ESCALATED same as ASCII; from 2026-03-12 -> 516 verified; merged `33ff3c7`; 1,088 collected; full verify pending |
-| 18 | **Final release**: push, restart live on semantics fix, final full verify/QA, submission/ledger refresh | All | orchestrator + QA | Push `33ff3c7` + docs/ledger pending; live restart pending |
+| 17 | **Question-semantics guardrails**: refuse customer-cohort questions, NFKC-normalize Unicode, implement one-sided date bounds | Architecture 35% + Utility 25% | `ses_d37c4d63cffeJbt1GKwlD3AIJE` | **Verified PASS**: cohort ESCALATED 0 receipt; full-width Q3 ２０２５ ESCALATED same as ASCII; from 2026-03-12 -> 516 verified; merged `33ff3c7`; full verify 6/6 on `51fcfaa`; 1,088 collected |
+| 18 | **Final release**: push, restart live on semantics fix, final full verify/QA, submission/ledger refresh | All | orchestrator + QA | **Pushed `51fcfaa`; full verify 6/6; live restarted PID 3643114; live_qa 0 failures**; submission refresh pending |
 
 ## Decisions
 
@@ -125,10 +125,9 @@ still flags metric-definition approval/independent ledger gap.
 
 ## Next action
 
-Commit docs counts/ledger, run full `scripts/verify.sh` on `33ff3c7`, push, restart
-live on the semantics guardrails, smoke/QA, and refresh submission files to 1,088
-tests. Continue adversarial testing / optional round-7 judges until deadline or STOP;
-keep structural limitations explicit.
+Refresh submission files to 1,088 tests + semantics guardrails; run final live/Pages
+QA and optional round-7 judges; continue adversarial testing and low-risk fixes
+until deadline or STOP file; keep structural limitations explicit.
 
 ## User-only remaining steps
 

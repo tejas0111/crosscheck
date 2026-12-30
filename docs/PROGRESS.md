@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,088 collected**; full `scripts/verify.sh` **6/6 PASS** on `e10e6c4`; semantics fix merged `33ff3c7` (1,076 passed/12 skipped before docs); final full verify pending |
+| Test suite | **1,088 collected**; full `scripts/verify.sh` **6/6 PASS** on `51fcfaa`; semantics fix `33ff3c7` merged (worker full suite 1,076 passed / 12 skipped) |
 | CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -118,12 +118,12 @@ synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
 | 21 | Model-evidence coverage fix: derive mode independently of receipt; include 25 top-level online runs (23 completed + 2 escalated with 4 model.called each, no receipt), exclude 9 offline-policy + 24 children; 23/23 receipts re-verified; 8 focused tests; 1,047 collected | `scripts/model_evidence.py`, `tests/test_model_evidence.py`, `docs/MODEL_EVIDENCE.md`; merged `0c20ffc`; live script check confirmed summary 25/23/2/23 |
 | 22 | Round-5 adversarial fixes: mixed-scope compound guardrail (intent `shared_metric_filters`; 16 tests; mixed scope ESCALATED 0 receipt; shared scope reverified) `21945c4`; flagship corrected to genuine March model SQL join error and AOV extraction error labelled `a969076`; 1,063 tests collected; full verify 6/6 `e10e6c4` | `src/crosscheck/intent.py`, `agents/planner.py`, `tests/test_e2e.py`, web/docs copy; targeted scope/site tests pass |
 | 23 | Observed online latency evidence added: 23 completed median 69.518s / p95 255.138s incl multipart; all 25 median 56.000s; AOV 172.941s; March child 83.750s; full trend 655.946s; caveats vs offline 42.1 runs/s | `docs/MODEL_EVIDENCE.md`, `docs/BENCHMARK.md`; commit `cc54246`; 41 doc/model tests pass |
-| 24 | Question-semantics guardrails: customer-cohort refusal, NFKC Unicode normalization, one-sided date bounds; sponsor counterexamples fixed; 16 semantics/CLI tests; full suite 1,076 passed/12 skipped; 1,088 collected | `src/crosscheck/intent.py`, `cli.py`, tests; merged `33ff3c7`; independent repro: cohort ESCALATED, fullwidth Q3 ２０２５ ESCALATED, from 2026-03-12 -> 516 verified |
+| 24 | Question-semantics guardrails: customer-cohort refusal, NFKC Unicode normalization, one-sided date bounds; sponsor counterexamples fixed; 16 semantics/CLI tests; full suite 1,076 passed/12 skipped; 1,088 collected; final full verify 6/6 `51fcfaa`; pushed; live restarted PID 3643114 live_qa 0 failures | `src/crosscheck/intent.py`, `cli.py`, tests; merged `33ff3c7`; independent repro: cohort ESCALATED, fullwidth Q3 ２０２５ ESCALATED, from 2026-03-12 -> 516 verified |
 
 ## Next targets
 
-1. **Final release checks:** commit/push `33ff3c7` + counts/ledger, run full `scripts/verify.sh`, restart live service on semantics guardrails, smoke/QA, CI/Pages check.
-2. **Round-6 follow-up:** refresh submission files to 1,088 tests/semantics behavior; continue adversarial testing and optional round-7 judges until deadline/STOP.
+1. **Final release checks:** refresh submission files to 1,088 tests/semantics behavior; check CI/Pages; final live QA.
+2. **Round-6 follow-up:** continue adversarial testing / optional round-7 judges and low-risk fixes until deadline/STOP.
 3. **User-only publication:** upload `docs/demo/crosscheck-walkthrough.mp4` (2:07) to
    YouTube/Vimeo Public or Unlisted, paste URL into Devpost and `submission/SUBMISSION.md`,
    then click final Submit. Never auto-submitted.
