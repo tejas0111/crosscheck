@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-143348.svg)](pyproject.toml)
-[![1,263 tests collected](https://img.shields.io/badge/tests-1%2C263%20collected-14745B.svg)](#testing-and-quality)
+[![1,281 tests collected](https://img.shields.io/badge/tests-1%2C281%20collected-14745B.svg)](#testing-and-quality)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-14745B.svg)](LICENSE)
 
 **[30-second demo](docs/QUICK_DEMO.md)** · [Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console) · [Static replay](https://tejas0111.github.io/crosscheck/) · [Run locally](#run-locally-without-a-model-key) · [Documentation](#documentation) · [Judge pack](docs/JUDGE_PACK.md)
@@ -61,6 +61,8 @@ Look for **26/26** portable checks on the sample and `RECEIPT VERIFIED` on both 
 
 [![The CLI, API and MCP share an orchestrator. Read-only SQL and independent recomputation produce separate artifacts for the receipt.](web/assets/diagrams/system.svg)](docs/DIAGRAMS.md)
 
+**Snapshot integrity gate.** Before executing SQL, Crosscheck checks known primary keys for uniqueness and verifies that child rows reference existing parents. Duplicate refund IDs or orphaned child rows trigger escalation with the offending IDs and no receipt. The gate cannot validate arbitrary relationships in custom schemas. See the [threat model](docs/THREAT_MODEL.md).
+
 1. **Plan.** Resolve the metric, filters and time period. The Analyst proposes read-only SQL. Crosscheck uses the executed result as evidence for the claim.
 2. **Challenge.** The Verifier uses a separate implementation: a Python row walk or, for supported built-ins, a database-side recomputation. The [protocol](web/assets/diagrams/protocol.svg) requires distinct methods and agreement within tolerance. An adjudicator can guide a retry but cannot approve a number directly.
 3. **Replay.** The [receipt](web/assets/diagrams/receipt.svg) binds the definition, data hash, calculation artifacts, policy and event digest. Portable verification reruns accepted and recorded rejected calculations. It checks ruling structure, not the quality of the reasoning.
@@ -114,7 +116,7 @@ See the [Mermaid diagrams and chart sources](docs/DIAGRAMS.md), [benchmark metho
 
 ## Testing and quality
 
-**1,263 tests collected** is a suite size, not a pass rate. [CI](.github/workflows/ci.yml) runs Python 3.11 and 3.12 with PostgreSQL fixtures, ten mutation shards, and a Docker build and health smoke test. Optional backends require their extras and fixtures.
+**1,281 tests collected** is a suite size, not a pass rate. [CI](.github/workflows/ci.yml) runs Python 3.11 and 3.12 with PostgreSQL fixtures, ten mutation shards, and a Docker build and health smoke test. Optional backends require their extras and fixtures.
 
 ```bash
 bash scripts/verify.sh           # lint, types, tests, protocol, oracle fixture and MCP
