@@ -5,6 +5,44 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ## [Unreleased]
 
+### Workspace namespacing (single-process isolation)
+
+- Add `CROSSCHECK_WORKSPACE` (environment), `Settings(workspace=...)` and CLI
+  `--workspace` / `-w` to partition SQLite state and the runtime state directory by a
+  validated workspace name (`[A-Za-z0-9_-]{1,64}`; empty remains the backward-compatible
+  default). Invalid names (path separators, `..`, whitespace, control characters, >64
+  chars) are rejected by `Settings`, the stores and the CLI.
+- SQLite paths are namespaced as `<db_path>_<workspace>` (for example
+  `crosscheck.db -> crosscheck.db_team`). A workspace with `:memory:` (or an in-memory
+  `file:` URI) resolves deterministically to one shared-cache in-memory URI per
+  workspace, so EventStore/RunStore and repeated `Settings.workspace_db_path` access
+  share it without creating cwd files; file-backed `file:` URIs scope only the path
+  component and preserve the query. `compact_database` honours SQLite URI connections
+  and creates no files for in-memory workspaces.
+- State under `CROSSCHECK_DATA_DIR` is namespaced under
+  `<data_dir>/workspaces/<workspace>/`: uploaded datasets (`datasets/`), immutable
+  snapshots (`snapshots/`), DuckDB cache (`duckdb/`), saved metric contracts
+  (`metric_contracts.json`), runtime control totals (`reconciliation.json`) and runtime
+  oracle selection (`oracle.json`). With an empty workspace the historical flat layout is
+  unchanged.
+- API (`create_app`), CLI (`run`, `verify`, `verify-all`, `verify-chain`, `report`,
+  `list`, `show`, `prune`, `export-training`, `resume`, `compact`, `serve`, `mcp`,
+  `benchmark`) and MCP use the workspace-scoped database and state directory.
+  `--workspace`/`-w` overrides `CROSSCHECK_WORKSPACE` per invocation, including
+  `-w ""` to reset to the default layout and overriding an invalid env value; `--db`
+  is namespaced once with the workspace.
+- Boundary: this is storage namespacing for one configured workspace per API server
+  process, not enterprise multi-tenant RBAC. Optional `CROSSCHECK_API_TOKEN` /
+  `CROSSCHECK_TOKENS` dataset scopes still authorize requests within that configured
+  workspace; tokens are not per-workspace credentials. Seed datasets
+  (`CROSSCHECK_DATASET`), env-configured contract/reconciliation files and the
+  process-global custom metric registry are shared by the process. Health, stats and
+  Prometheus metrics report the configured workspace only.
+- Added workspace isolation tests covering validation/traversal rejection, in-memory
+  behavior, direct store isolation, API runs/uploads/control totals/oracle/contracts,
+  CLI run/list/verify/verify-all/verify-chain/show/report/export/prune/resume, and default
+  workspace backward compatibility (`tests/test_workspace_isolation.py`).
+
 ### Added
 - **`external_truth` field on receipts**: new receipts seal an explicit
   `external_truth: true` only when they bind independent external evidence — an

@@ -195,7 +195,7 @@ def default_warehouse(settings: Settings) -> Warehouse:
     seed = Path(settings.dataset_path)
     return Warehouse(
         seed_dir=seed,
-        runtime_dir=Path(settings.data_dir) / "datasets",
+        runtime_dir=settings.workspace_data_dir / "datasets",
         # Dataset.load_csvs names a CSV directory by its stem; the warehouse must
         # register that same name so /api/runs/{id}/verify can find the seed later.
         seed_name=seed.stem,
@@ -210,15 +210,15 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings()
     tokens = settings.parsed_tokens()
-    contracts_path = Path(settings.data_dir) / "metric_contracts.json"
+    contracts_path = settings.workspace_data_dir / "metric_contracts.json"
     if contracts_path.is_file():
         try:
             load_contracts(contracts_path)
         except ContractError as exc:
             raise RuntimeError(f"saved metric contracts are invalid: {exc}") from exc
     contract_lock = threading.Lock()
-    events = events or EventStore(settings.db_path)
-    runs = runs or RunStore(settings.db_path)
+    events = events or EventStore(settings.workspace_db_path)
+    runs = runs or RunStore(settings.workspace_db_path)
     warehouse = warehouse or default_warehouse(settings)
     # Auto DuckDB is resolved per dataset at run/verify time; pinning the
     # default dataset's file here made every other dataset query demo tables.
@@ -372,7 +372,7 @@ def create_app(
         """The persisted runtime oracle selection and its dataset, if available."""
         from ..oracle_config import load_oracle_config
 
-        config = load_oracle_config(settings.data_dir)
+        config = load_oracle_config(settings.workspace_data_dir)
         if config is None:
             return None, None
         dataset = None
@@ -470,7 +470,7 @@ def create_app(
             "expected": float(payload.expected),
             "label": payload.label,
         }
-        runtime_path = Path(settings.data_dir) / "reconciliation.json"
+        runtime_path = settings.workspace_data_dir / "reconciliation.json"
         with contract_lock:
             stored: dict[str, Any] = {}
             if runtime_path.is_file():
@@ -642,7 +642,7 @@ def create_app(
         from ..oracle_config import save_oracle_config
 
         config = save_oracle_config(
-            settings.data_dir, name, required=bool(payload.get("required", True))
+            settings.workspace_data_dir, name, required=bool(payload.get("required", True))
         )
         dataset = warehouse.get(name)
         return {
@@ -662,7 +662,7 @@ def create_app(
             )
         from ..oracle_config import clear_oracle_config
 
-        cleared = clear_oracle_config(settings.data_dir)
+        cleared = clear_oracle_config(settings.workspace_data_dir)
         env_set = bool(settings.oracle_dataset or settings.oracle_pg_dsn)
         return {"cleared": cleared, "source": "env" if env_set else "none"}
 
@@ -1117,14 +1117,14 @@ def create_app(
         try:
             dataset = warehouse.get(dataset_name)
         except DatasetError as exc:
-            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
+            snapshot = load_snapshot(settings.workspace_data_dir, receipt.dataset_sha256)
             if snapshot is None:
                 raise HTTPException(
                     status_code=409, detail=f"dataset for this run is unavailable: {exc}"
                 ) from exc
             return snapshot
         if dataset.sha256() != receipt.dataset_sha256:
-            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)
+            snapshot = load_snapshot(settings.workspace_data_dir, receipt.dataset_sha256)
             if snapshot is not None:
                 return snapshot
         return dataset

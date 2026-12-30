@@ -91,6 +91,7 @@ All settings are environment variables (see `.env.example`).
 | `CROSSCHECK_DB` | `crosscheck.db` | SQLite file for runs, events, artifacts, receipts |
 | `CROSSCHECK_DATASET` | `data/demo` | Seed dataset directory (CSV) |
 | `CROSSCHECK_DATA_DIR` | `var` | Runtime state root: uploaded datasets (`datasets/`), snapshots (`snapshots/`), DuckDB cache (`duckdb/`), saved contracts (`metric_contracts.json`), runtime control totals (`reconciliation.json`). Docker Compose sets `/data` on the persistent volume |
+| `CROSSCHECK_WORKSPACE` | empty | Optional workspace name (`[A-Za-z0-9_-]{1,64}`). Namespaces the SQLite file as `<db_path>_<workspace>` and state under `<CROSSCHECK_DATA_DIR>/workspaces/<workspace>/`; CLI `--workspace`/`-w` overrides it per invocation. Empty keeps the historical flat paths |
 | `CROSSCHECK_AUTO_DUCKDB` | `1` | Set to `0` to disable automatic DuckDB materialization |
 | `CROSSCHECK_METRIC_CONTRACTS` | empty | JSON metric contracts to register (demo sets `config/metrics.example.json` for tickets-demo) |
 | `CROSSCHECK_RECONCILIATION` | empty | JSON operator-supplied reconciliation/GL control totals; a mismatch vetoes publication, accepted receipts seal the applied `reconciliation_expected` total and verification re-checks it (the demo fixture in `config/reconciliation.example.json` is synthetic and labelled); runtime totals via `POST /api/reconciliation/totals` override per slice |
@@ -133,7 +134,7 @@ Set `CROSSCHECK_TOKENS` to comma- or semicolon-separated `label:role:token` or
 export CROSSCHECK_TOKENS="alice:admin:${ADMIN_TOKEN},bob:analyst:${ANALYST_TOKEN}@demo,carol:reader:${READER_TOKEN}@demo|demo-saas"
 ```
 
-| Role | Permissions in the shared workspace |
+| Role | Permissions in the configured workspace |
 | --- | --- |
 | `reader` | Read all runs and datasets, verify receipts |
 | `analyst` | Reader permissions plus start and resume runs |
@@ -145,8 +146,28 @@ allowed datasets and runs, and direct access to other datasets or runs returns 4
 Only unrestricted admins can create or delete datasets. `POST /api/verify` reports
 a failed `dataset.scope` check for each out-of-scope receipt and continues the batch.
 
-This is API access control within a shared workspace. Storage and the run database
-are shared; health, stats and metrics still report workspace-wide information.
+This is optional API access control (token roles plus dataset scopes) inside one
+configured workspace, not enterprise multi-tenant RBAC. Tokens are not workspace
+credentials. Health, stats and metrics report only the configured workspace.
+
+## Workspace namespacing
+
+Set `CROSSCHECK_WORKSPACE` (or pass `--workspace`/`-w` to CLI commands) to separate
+state by project or team:
+
+- SQLite database: `<CROSSCHECK_DB>_<workspace>` (for example `crosscheck.db_team`).
+- State directory: `<CROSSCHECK_DATA_DIR>/workspaces/<workspace>/` containing uploaded
+  datasets, snapshots, DuckDB cache, `metric_contracts.json`, `reconciliation.json` and
+  `oracle.json`.
+- Allowed names match `[A-Za-z0-9_-]{1,64}`; empty is the default and keeps the
+  historical flat paths exactly. A CLI `--workspace`/`-w` flag overrides
+  `CROSSCHECK_WORKSPACE` for that invocation (including `-w ""` to reset, and a valid
+  flag bypasses an invalid env value).
+- One API server process serves one configured workspace. Seed datasets
+  (`CROSSCHECK_DATASET`), env-configured contract/control-total files and the
+  in-process custom metric registry are shared by that process. Runtime uploaded
+  datasets, snapshots, control totals, oracle selection, saved contracts, runs, events
+  and receipts are isolated per workspace on disk.
 
 Use labels matching `[A-Za-z0-9_.-]{1,40}` and unique, nonempty bearer tokens
 without whitespace or any of `:`, `@`, `|`, `,`, `;`. A nonempty list
@@ -207,12 +228,17 @@ verification algorithm is derived from the trusted key, never from the file.
 `POST /api/datasets` accepts CSV and Parquet (`.parquet` or `.pq`) together, one
 file per table name. The warehouse stores validated tables as CSV in either case.
 
-Everything that matters is in the SQLite file (`CROSSCHECK_DB`) plus uploaded datasets
-under `CROSSCHECK_DATA_DIR/datasets`. Back up both:
+Everything that matters is in the SQLite file (`CROSSCHECK_DB`, or
+`<db>_<workspace>` when `CROSSCHECK_WORKSPACE` is set) plus uploaded datasets
+under `CROSSCHECK_DATA_DIR/datasets` (or
+`CROSSCHECK_DATA_DIR/workspaces/<workspace>/datasets` for a workspace). Back up both:
 
 ```bash
 sqlite3 crosscheck.db ".backup 'crosscheck-backup.db'"   # or stop the app and copy
 tar czf datasets.tgz var/datasets
+# workspace example:
+sqlite3 crosscheck.db_team ".backup 'crosscheck-team-backup.db'"
+tar czf team-state.tgz var/workspaces/team
 ```
 
 ## Health, metrics and logs

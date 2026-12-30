@@ -20,7 +20,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .agents.planner import is_comparison_question
-from .config import Settings
+from .config import Settings, scope_db_path
 from .dataset import Dataset, load_dataset, load_dataset_or_demo
 from .events import EventStore
 from .models import Receipt
@@ -83,13 +83,21 @@ def _fmt_delta(value: float, unit: str) -> str:
     return _fmt_amount(value, unit)
 
 
+def _effective_db(args: argparse.Namespace, settings: Settings) -> str:
+    """Resolve --db (or CROSSCHECK_DB) and apply the workspace namespace once."""
+    explicit = str(getattr(args, "db", "") or "")
+    if explicit:
+        return scope_db_path(explicit, settings.workspace)
+    return settings.workspace_db_path
+
+
 def _run(args: argparse.Namespace) -> int:
     base = _settings_with_flags(args)
     dataset = _dataset(args.dataset, base)
     settings = base.ensure_duckdb(dataset)
-    if args.db != "crosscheck.db":
-        settings = replace(settings, db_path=args.db)
-    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
+    db_path = _effective_db(args, base)
+    events = EventStore(db_path)
+    runs = RunStore(db_path)
     orchestrator = Orchestrator(settings, events, runs)
     if not args.json:
         print(f"backend: {_backend_label(settings)}", file=sys.stderr)
@@ -263,10 +271,11 @@ def _verify_refusal_record(payload: dict[str, object], args: argparse.Namespace)
         from .models import sha256_text
         from .store import substantive_events
 
-        log = EventStore(args.db).read(record.run_id)
+        db_path = _effective_db(args, base)
+        log = EventStore(db_path).read(record.run_id)
         if not log:
             checks.append(
-                Check("events_hash", False, f"no events for run {record.run_id} in {args.db}")
+                Check("events_hash", False, f"no events for run {record.run_id} in {db_path}")
             )
         else:
             expected = sha256_text("".join(e.hash for e in substantive_events(log)))
@@ -334,8 +343,9 @@ def _verify(args: argparse.Namespace) -> int:
         return 1
     dataset = _dataset(args.dataset, base)
     total = len(receipts)
-    events = EventStore(args.db) if args.db else None
-    runs = RunStore(args.db) if args.db else None
+    db_path = _effective_db(args, base) if getattr(args, "db", "") else ""
+    events = EventStore(db_path) if db_path else None
+    runs = RunStore(db_path) if db_path else None
     verified = 0
     results = []
     for index, receipt in enumerate(receipts, 1):
@@ -384,7 +394,7 @@ def _verify_one(
     from .snapshots import load_snapshot
 
     if dataset.sha256() != receipt.dataset_sha256:
-        snapshot = load_snapshot(base.data_dir, receipt.dataset_sha256)
+        snapshot = load_snapshot(base.workspace_data_dir, receipt.dataset_sha256)
         if snapshot is not None:
             dataset = snapshot
     settings = base.ensure_duckdb(dataset)
@@ -449,14 +459,17 @@ def _verify_all(args: argparse.Namespace) -> int:
     base = _verification_settings(args)
     if base is None:
         return 1
-    base = replace(base, data_dir=args.data_dir or base.data_dir, db_path=args.db or base.db_path)
-    runs, events = RunStore(base.db_path), EventStore(base.db_path)
+    if args.data_dir:
+        base = replace(base, data_dir=args.data_dir)
+    db_path = _effective_db(args, base)
+    runs = RunStore(db_path)
+    events = EventStore(db_path)
     total = verified = skipped = offset = 0
     results = []
 
     @lru_cache(maxsize=1)
     def resolve_dataset(sha: str) -> Dataset | None:
-        snapshot = load_snapshot(base.data_dir, sha)
+        snapshot = load_snapshot(base.workspace_data_dir, sha)
         if snapshot is not None:
             return snapshot
         if args.dataset:
@@ -513,8 +526,12 @@ def _verify_all(args: argparse.Namespace) -> int:
 
 
 def _verify_chain(args: argparse.Namespace) -> int:
-    events = EventStore(args.db)
-    runs = RunStore(args.db)
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    db_path = _effective_db(args, base)
+    events = EventStore(db_path)
+    runs = RunStore(db_path)
     run_ids = [args.run_id] if args.run_id else [r["id"] for r in runs.list_runs(limit=args.limit)]
     if not run_ids:
         print("no runs")
@@ -530,19 +547,25 @@ def _verify_chain(args: argparse.Namespace) -> int:
 def _compact(args: argparse.Namespace) -> int:
     from .store import compact_database
 
-    result = compact_database(args.db)
+    base = _settings_with_flags(args)
+    db_path = _effective_db(args, base)
+    result = compact_database(db_path)
     print(
-        f"compacted {args.db}: {result['before']:,} -> {result['after']:,} bytes "
+        f"compacted {db_path}: {result['before']:,} -> {result['after']:,} bytes "
         f"({result['reclaimed']:,} reclaimed)"
     )
     return 0
 
 
 def _list_runs(args: argparse.Namespace) -> int:
-    runs = RunStore(args.db)
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    db_path = _effective_db(args, base)
+    runs = RunStore(db_path)
     records = runs.list_runs(limit=args.limit)
     if not records:
-        print("no runs in", args.db)
+        print("no runs in", db_path)
         return 0
     print(f"{'run':<18} {'status':<11} {'dataset':<12} question")
     for record in records:
@@ -557,7 +580,11 @@ def _report(args: argparse.Namespace) -> int:
     """Render the self-contained audit report for a stored receipt."""
     from .bundle import render_report_html, verification_command
 
-    runs = RunStore(args.db)
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    db_path = _effective_db(args, base)
+    runs = RunStore(db_path)
     receipt = runs.get_receipt(args.run_id)
     if receipt is None:
         print(f"no receipt for run {args.run_id}", file=sys.stderr)
@@ -572,8 +599,12 @@ def _report(args: argparse.Namespace) -> int:
 
 
 def _show_run(args: argparse.Namespace) -> int:
-    events = EventStore(args.db)
-    runs = RunStore(args.db)
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    db_path = _effective_db(args, base)
+    events = EventStore(db_path)
+    runs = RunStore(db_path)
     record = runs.get_run(args.run_id)
     if record is None:
         print(f"unknown run {args.run_id}", file=sys.stderr)
@@ -605,7 +636,11 @@ def _show_run(args: argparse.Namespace) -> int:
 
 
 def _prune(args: argparse.Namespace) -> int:
-    events, runs = EventStore(args.db), RunStore(args.db)
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    db_path = _effective_db(args, base)
+    events, runs = EventStore(db_path), RunStore(db_path)
     records = runs.list_runs(limit=args.limit)
     keep, drop = records[: args.keep], records[args.keep :]
     if args.dry_run:
@@ -618,7 +653,9 @@ def _prune(args: argparse.Namespace) -> int:
         events.delete_run(record["id"])
     from .snapshots import prune_snapshots
 
-    snapshots_removed = 0 if args.dry_run else prune_snapshots(Settings().data_dir, keep=10)
+    snapshots_removed = (
+        0 if args.dry_run else prune_snapshots(base.workspace_data_dir, keep=10)
+    )
     print(
         f"deleted {len(drop)} run(s), kept {len(keep)}; "
         f"{'would prune' if args.dry_run else 'pruned'} {snapshots_removed} old snapshot(s)"
@@ -631,8 +668,12 @@ def _export_training(args: argparse.Namespace) -> int:
 
     from .training import dispute_example
 
-    events = EventStore(args.db)
-    runs = RunStore(args.db)
+    base = _verification_settings(args)
+    if base is None:
+        return 1
+    db_path = _effective_db(args, base)
+    events = EventStore(db_path)
+    runs = RunStore(db_path)
     written = 0
     with open(args.out, "w", encoding="utf-8") as fh:
         for record in runs.list_runs(limit=args.limit):
@@ -651,12 +692,14 @@ def _export_training(args: argparse.Namespace) -> int:
 def _resume(args: argparse.Namespace) -> int:
     from .warehouse import Warehouse
 
-    settings = Settings(db_path=args.db, dataset_path=args.dataset)
-    seed = Path(args.dataset)
+    base = _settings_with_flags(args)
+    settings = replace(base, dataset_path=args.dataset)
+    db_path = _effective_db(args, settings)
+    seed = Path(settings.dataset_path)
     warehouse = Warehouse(
-        seed if seed.is_dir() else seed.parent, Path(settings.data_dir) / "datasets"
+        seed if seed.is_dir() else seed.parent, settings.workspace_data_dir / "datasets"
     )
-    events, runs = EventStore(args.db), RunStore(args.db)
+    events, runs = EventStore(db_path), RunStore(db_path)
     outcome = Orchestrator(settings, events, runs, warehouse=warehouse).resume(args.run_id)
     if outcome.answer is not None:
         print(f"Resumed and verified: {outcome.answer.display}")
@@ -668,22 +711,34 @@ def _resume(args: argparse.Namespace) -> int:
 def _benchmark(args: argparse.Namespace) -> int:
     from .benchmark import main as benchmark_main
 
-    return benchmark_main(
-        [
-            "--orders", str(args.orders),
-            "--out", args.out,
-            "--postgres-dsn", args.postgres_dsn,
-            "--only", args.only,
-            "--child", args.child,
-            "--duckdb-path", args.duckdb_path,
-        ]
-    )
+    settings = _settings_with_flags(args)
+    saved_workspace = os.environ.get("CROSSCHECK_WORKSPACE")
+    if settings.workspace:
+        os.environ["CROSSCHECK_WORKSPACE"] = settings.workspace
+    else:
+        os.environ.pop("CROSSCHECK_WORKSPACE", None)
+    try:
+        return benchmark_main(
+            [
+                "--orders", str(args.orders),
+                "--out", args.out,
+                "--postgres-dsn", args.postgres_dsn,
+                "--only", args.only,
+                "--child", args.child,
+                "--duckdb-path", args.duckdb_path,
+            ]
+        )
+    finally:
+        if saved_workspace is None:
+            os.environ.pop("CROSSCHECK_WORKSPACE", None)
+        else:
+            os.environ["CROSSCHECK_WORKSPACE"] = saved_workspace
 
 
 def _mcp(args: argparse.Namespace) -> int:
     from .mcp import serve
 
-    return serve(Settings())
+    return serve(_settings_with_flags(args))
 
 
 def _serve(args: argparse.Namespace) -> int:
@@ -694,13 +749,25 @@ def _serve(args: argparse.Namespace) -> int:
 
     configure("INFO", args.log_format)
     uvicorn.run(
-        create_app(Settings()),
+        create_app(_settings_with_flags(args)),
         host=args.host,
         port=args.port,
         log_level="info",
         log_config=None,  # keep our handler instead of uvicorn replacing it
     )
     return 0
+
+
+def _add_workspace_flag(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--workspace",
+        "-w",
+        default=None,
+        help=(
+            "workspace namespace for SQLite and state files (overrides "
+            "CROSSCHECK_WORKSPACE; pass -w \"\" to reset to the default layout)"
+        ),
+    )
 
 
 def _add_backend_flags(parser: argparse.ArgumentParser) -> None:
@@ -716,7 +783,20 @@ def _add_backend_flags(parser: argparse.ArgumentParser) -> None:
 def _settings_with_flags(args: argparse.Namespace) -> Settings:
     if getattr(args, "sqlite", False):
         os.environ["CROSSCHECK_AUTO_DUCKDB"] = "0"
-    settings = Settings()
+    # An explicit CLI --workspace (including empty to reset the default) must be
+    # applied before Settings validates CROSSCHECK_WORKSPACE, so a bad env value
+    # cannot block a valid flag override.
+    workspace_override = getattr(args, "workspace", None)
+    saved_workspace: str | None = None
+    popped_workspace = False
+    if workspace_override is not None and "CROSSCHECK_WORKSPACE" in os.environ:
+        saved_workspace = os.environ.pop("CROSSCHECK_WORKSPACE")
+        popped_workspace = True
+    try:
+        settings = Settings()
+    finally:
+        if popped_workspace and saved_workspace is not None:
+            os.environ["CROSSCHECK_WORKSPACE"] = saved_workspace
     if getattr(args, "postgres_dsn", ""):
         settings = replace(settings, postgres_dsn=args.postgres_dsn)
     if getattr(args, "duckdb", ""):
@@ -727,6 +807,8 @@ def _settings_with_flags(args: argparse.Namespace) -> Settings:
         settings = replace(settings, oracle_pg_dsn=args.oracle_pg_dsn)
     if getattr(args, "require_oracle", False):
         settings = replace(settings, require_oracle=True)
+    if workspace_override is not None:
+        settings = replace(settings, workspace=workspace_override)
     return settings
 
 
@@ -745,7 +827,12 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--dataset")
     run.add_argument("--pace-ms", type=int, default=0)
     run.add_argument("--json", action="store_true", help="print the receipt as JSON")
-    run.add_argument("--db", default="crosscheck.db", help="run/event SQLite database")
+    run.add_argument(
+        "--db",
+        default="",
+        help="run/event SQLite database (default: CROSSCHECK_DB or crosscheck.db)",
+    )
+    _add_workspace_flag(run)
     _add_backend_flags(run)
     run.set_defaults(func=_run)
 
@@ -756,6 +843,7 @@ def main(argv: list[str] | None = None) -> int:
     verify.add_argument(
         "--db", default="", help="also check the event digest against this run database"
     )
+    _add_workspace_flag(verify)
     _add_backend_flags(verify)
     verify.set_defaults(func=_verify)
 
@@ -765,52 +853,61 @@ def main(argv: list[str] | None = None) -> int:
     audit.add_argument("--dataset", help="fallback dataset if its hash matches a missing snapshot")
     audit.add_argument("--limit", type=int, default=1000, help="max recent runs (default: 1000)")
     audit.add_argument("--json", action="store_true", help="print verification results as JSON")
+    _add_workspace_flag(audit)
     _add_backend_flags(audit)
     audit.set_defaults(func=_verify_all)
 
     export = sub.add_parser("export-training", help="export adjudicated disputes as JSONL")
-    export.add_argument("--db", default="crosscheck.db")
+    export.add_argument("--db", default="")
     export.add_argument("--out", default="training.jsonl")
     export.add_argument("--limit", type=int, default=100)
+    _add_workspace_flag(export)
     export.set_defaults(func=_export_training)
 
     resume = sub.add_parser("resume", help="continue a crashed run from its event log")
     resume.add_argument("run_id")
-    resume.add_argument("--db", default="crosscheck.db")
+    resume.add_argument("--db", default="")
     resume.add_argument("--dataset", default="data/demo")
+    _add_workspace_flag(resume)
     resume.set_defaults(func=_resume)
 
     chain = sub.add_parser("verify-chain", help="check the event log's hash chain")
     chain.add_argument("run_id", nargs="?", default="", help="one run (default: every stored run)")
-    chain.add_argument("--db", default="crosscheck.db")
+    chain.add_argument("--db", default="")
     chain.add_argument("--limit", type=int, default=1000)
+    _add_workspace_flag(chain)
     chain.set_defaults(func=_verify_chain)
 
     compact = sub.add_parser("compact", help="checkpoint the WAL and vacuum the database")
-    compact.add_argument("--db", default="crosscheck.db")
+    compact.add_argument("--db", default="")
+    _add_workspace_flag(compact)
     compact.set_defaults(func=_compact)
 
     listing = sub.add_parser("list", help="list stored runs")
-    listing.add_argument("--db", default="crosscheck.db")
+    listing.add_argument("--db", default="")
     listing.add_argument("--limit", type=int, default=20)
+    _add_workspace_flag(listing)
     listing.set_defaults(func=_list_runs)
 
     show = sub.add_parser("show", help="show one run and its transcript")
     show.add_argument("run_id")
-    show.add_argument("--db", default="crosscheck.db")
+    show.add_argument("--db", default="")
+    _add_workspace_flag(show)
     show.set_defaults(func=_show_run)
 
     report = sub.add_parser("report", help="render a run's HTML audit report")
     report.add_argument("run_id")
-    report.add_argument("--db", default="crosscheck.db")
+    report.add_argument("--db", default="")
     report.add_argument("--out", default="", help="write HTML here (default: stdout)")
+    _add_workspace_flag(report)
     report.set_defaults(func=_report)
 
     prune = sub.add_parser("prune", help="delete old runs (events, artifacts, receipts)")
-    prune.add_argument("--db", default="crosscheck.db")
+    prune.add_argument("--db", default="")
     prune.add_argument("--keep", type=int, default=20, help="how many of the newest runs to keep")
     prune.add_argument("--limit", type=int, default=1000, help="how many runs to consider")
     prune.add_argument("--dry-run", action="store_true")
+    _add_workspace_flag(prune)
     prune.set_defaults(func=_prune)
 
     bench = sub.add_parser("benchmark", help="measure SQLite vs DuckDB (and Postgres)")
@@ -820,15 +917,21 @@ def main(argv: list[str] | None = None) -> int:
     bench.add_argument("--only", choices=["sqlite", "duckdb", "postgres"], default="")
     bench.add_argument("--child", choices=["sqlite", "duckdb", "postgres"], default="")
     bench.add_argument("--duckdb-path", default="")
+    _add_workspace_flag(bench)
     bench.set_defaults(func=_benchmark)
 
     mcp = sub.add_parser("mcp", help="run the MCP server on stdio")
+    _add_workspace_flag(mcp)
     mcp.set_defaults(func=_mcp)
 
     serve = sub.add_parser("serve", help="serve the web app and API")
     serve.add_argument("--port", type=int, default=_default_serve_port())
     serve.add_argument("--host", default="0.0.0.0")
-    serve.add_argument("--log-format", choices=["text", "json"], default=Settings().log_format)
+    serve.add_argument(
+        "--log-format", choices=["text", "json"],
+        default=os.environ.get("CROSSCHECK_LOG_FORMAT", "text"),
+    )
+    _add_workspace_flag(serve)
     serve.set_defaults(func=_serve)
 
     args = parser.parse_args(argv)

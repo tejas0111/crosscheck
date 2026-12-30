@@ -410,10 +410,14 @@ examples/           Python SDK and MCP examples
 - **Unsigned local receipts.** Hosted receipts are Ed25519-signed; local offline-policy
   receipts are checksum-sealed and prove data/methods only unless verified with `--db`
   or a signing key.
-- **Single workspace.** Auth/RBAC and dataset scopes are supported, but storage is one
-  SQLite workspace, not multi-tenant isolation. The hosted demo instance is disposable
-  and allows anonymous dataset/contract/control writes; run Docker with a token for any
-  real deployment.
+- **Workspace namespacing, not enterprise RBAC.** `CROSSCHECK_WORKSPACE` (or
+  `--workspace`) namespaces the SQLite file and runtime state directory per workspace,
+  with optional token auth and dataset scopes inside the configured workspace. It is
+  one configured workspace per API process, not per-token tenants or enterprise RBAC;
+  seed datasets, env-configured contract/control-total files and the process-global
+  custom metric registry are shared. The hosted
+  demo instance is disposable and allows anonymous dataset/contract/control writes; run
+  Docker with a token for any real deployment.
 
 ## License
 

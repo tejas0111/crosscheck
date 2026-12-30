@@ -261,7 +261,7 @@ class Orchestrator:
         """
         from .oracle_config import load_oracle_config
 
-        config = load_oracle_config(self.settings.data_dir)
+        config = load_oracle_config(self.settings.workspace_data_dir)
         if config is None:
             self.oracle_dataset = self._env_oracle_dataset
             self.oracle_db = self._env_oracle_db
@@ -308,11 +308,11 @@ class Orchestrator:
         try:
             from .snapshots import prune_snapshots, save_snapshot
 
-            save_snapshot(dataset, self.settings.data_dir)
+            save_snapshot(dataset, self.settings.workspace_data_dir)
             # Never prune a snapshot referenced by a sealed receipt: the whole
             # product promise is that historical receipts stay re-runnable.
             protect = {dataset.sha256()} | self.runs.referenced_dataset_hashes()
-            prune_snapshots(self.settings.data_dir, keep=10, protect=protect)
+            prune_snapshots(self.settings.workspace_data_dir, keep=10, protect=protect)
         except OSError:  # read-only data_dir must not break a run
             pass
         self._emit(

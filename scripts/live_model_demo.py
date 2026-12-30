@@ -66,7 +66,7 @@ def main() -> int:
         model_name=model,
         model_fallback="none",
     )
-    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)
+    events, runs = EventStore(settings.workspace_db_path), RunStore(settings.workspace_db_path)
     try:
         outcome = Orchestrator(settings, events, runs).start(
             args.question, demo_dataset(), pace_ms=0

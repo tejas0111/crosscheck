@@ -36,6 +36,67 @@ def _float(name: str, default: float) -> float:
     return float(raw) if raw else default
 
 
+# Workspace names appear in SQLite file names and state-directory paths, so they
+# are restricted to a conservative identifier alphabet with a bounded length.
+WORKSPACE_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+def validate_workspace(workspace: str) -> str:
+    """Validate and return a workspace name (the empty string means default).
+
+    Empty is the backward-compatible single-tenant default. Non-empty workspace
+    names must match ``[A-Za-z0-9_-]{1,64}`` so they can never contain path
+    separators, ``..``, whitespace or control characters.
+    """
+    if not isinstance(workspace, str):
+        raise ValueError("invalid workspace: must be a string")
+    if workspace == "":
+        return ""
+    if not WORKSPACE_RE.fullmatch(workspace):
+        raise ValueError(
+            f"invalid workspace {workspace!r}: expected 1-64 characters from "
+            "[A-Za-z0-9_-] (no spaces, separators, '..' or control characters)"
+        )
+    return workspace
+
+
+def scope_db_path(path: str, workspace: str) -> str:
+    """Return the SQLite path for *workspace*, namespaced deterministically.
+
+    The empty workspace returns *path* unchanged. Non-URI paths append
+    ``_<workspace>``. ``:memory:`` and SQLite in-memory URIs resolve to one
+    deterministic shared-cache in-memory URI per workspace so separate stores
+    (and repeated Settings property access) share the same in-memory database
+    without creating a file in the current directory. File-backed ``file:``
+    URIs scope only the path component and preserve the query string.
+    """
+    ws = validate_workspace(workspace)
+    if not ws:
+        return path
+    if path in (":memory:", ""):
+        return f"file:crosscheck-mem-{ws}?mode=memory&cache=shared"
+    if path.startswith("file:"):
+        location, sep, query = path[len("file:"):].partition("?")
+        if location == ":memory:" or (
+            location == "" and "mode=memory" in query
+        ):
+            return f"file:crosscheck-mem-{ws}?mode=memory&cache=shared"
+        scoped = f"file:{location}_{ws}"
+        return scoped + (sep + query if sep else "")
+    return f"{path}_{ws}"
+
+
+def scope_data_dir(data_dir: str | os.PathLike[str], workspace: str) -> Path:
+    """Return the state directory for *workspace* (``<data_dir>/workspaces/<ws>``).
+
+    With an empty workspace this is exactly ``Path(data_dir)`` so existing
+    deployments and tests keep the historical shared layout.
+    """
+    root = Path(data_dir)
+    ws = validate_workspace(workspace)
+    return root / "workspaces" / ws if ws else root
+
+
 # API worker threads can ask for the same dataset's DuckDB cache at the same moment
 # (for example the first two runs on a fresh checkout). Serialise those builds with a
 # thread lock plus a per-target OS file lock so separate processes sharing data_dir
@@ -118,6 +179,20 @@ class Settings:
     pace_ms: int = _int("CROSSCHECK_PACE_MS", 0)
     web_dir: Path = field(default_factory=lambda: Path(os.environ.get("CROSSCHECK_WEB", "web")))
     tokens: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_TOKENS", ""), repr=False)
+    workspace: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_WORKSPACE", ""))
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "workspace", validate_workspace(self.workspace))
+
+    @property
+    def workspace_db_path(self) -> str:
+        """The effective SQLite database path for this workspace."""
+        return scope_db_path(self.db_path, self.workspace)
+
+    @property
+    def workspace_data_dir(self) -> Path:
+        """The effective state directory for this workspace."""
+        return scope_data_dir(self.data_dir, self.workspace)
 
     def __post_init__(self) -> None:
         if not math.isfinite(self.abs_tolerance) or self.abs_tolerance < 0:
@@ -172,7 +247,7 @@ class Settings:
         """Operator-supplied control totals: runtime/console entries first, then env file."""
         from .reconciliation import load_reconciliation, merge_totals
 
-        runtime_path = Path(self.data_dir) / "reconciliation.json"
+        runtime_path = self.workspace_data_dir / "reconciliation.json"
         runtime = load_reconciliation(str(runtime_path)) if runtime_path.is_file() else {}
         configured = load_reconciliation(self.reconciliation_path)
         return merge_totals(runtime, configured)
@@ -243,7 +318,7 @@ class Settings:
             return self
         from .duckdb_export import write_duckdb
 
-        target = Path(self.data_dir) / "duckdb" / f"{dataset.sha256()}.duckdb"
+        target = self.workspace_data_dir / "duckdb" / f"{dataset.sha256()}.duckdb"
         if not target.is_file():
             with _duckdb_cache_lock(target):
                 if not target.is_file():

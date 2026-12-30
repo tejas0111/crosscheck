@@ -14,6 +14,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from .config import scope_db_path, validate_workspace
 from .models import Event, canonical_json, sha256_text, utcnow
 
 GENESIS = "0" * 64
@@ -81,9 +82,10 @@ def _transient_append_error(exc: sqlite3.Error) -> bool:
 
 
 class EventStore:
-    def __init__(self, path: str = ":memory:") -> None:
-        self.path = path
-        self._conn = connect_store(path)
+    def __init__(self, path: str = ":memory:", workspace: str = "") -> None:
+        self._workspace = validate_workspace(workspace)
+        self.path = scope_db_path(path, self._workspace)
+        self._conn = connect_store(self.path)
         self._conn.row_factory = sqlite3.Row
         self._lock = threading.RLock()
         # In-process wakeups for SSE: an append bumps the run's version and notifies.

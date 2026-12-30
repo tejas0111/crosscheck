@@ -11,6 +11,7 @@ import sqlite3
 import threading
 from typing import Any
 
+from .config import scope_db_path, validate_workspace
 from .events import connect_store
 from .models import Artifact, Event, FinalAnswer, Receipt, RunStatus, utcnow
 
@@ -58,8 +59,19 @@ CREATE TABLE IF NOT EXISTS receipts (
 
 
 class RunStore:
-    def __init__(self, path: str = ":memory:") -> None:
-        self._conn = connect_store(path)
+    """Persistent store for run state, artifacts, claims and receipts.
+
+    The database file path is namespaced by *workspace* when set (appended
+    with ``_<workspace>``) so multiple workspaces can coexist in the same
+    directory without interfering with each other.  When *workspace* is empty
+    the default single-tenant behaviour is preserved exactly.  ``:memory:``
+    workspaces use an isolated shared-cache in-memory URI rather than a file.
+    """
+
+    def __init__(self, path: str = ":memory:", workspace: str = "") -> None:
+        self._workspace = validate_workspace(workspace)
+        self.path = scope_db_path(path, self._workspace)
+        self._conn = connect_store(self.path)
         self._conn.row_factory = sqlite3.Row
         self._lock = threading.RLock()
         with self._lock, self._conn:
@@ -314,9 +326,12 @@ def compact_database(path: str) -> dict[str, int]:
     server first: VACUUM needs an exclusive moment.
     """
     import os
-    import sqlite3
+
+    is_file_path = path not in (":memory:", "") and not path.startswith("file:")
 
     def size() -> int:
+        if not is_file_path:
+            return 0
         return sum(
             os.path.getsize(name)
             for name in (path, f"{path}-wal", f"{path}-shm")
@@ -324,7 +339,7 @@ def compact_database(path: str) -> dict[str, int]:
         )
 
     before = size()
-    conn = sqlite3.connect(path)
+    conn = connect_store(path)
     try:
         conn.execute("PRAGMA temp_store=MEMORY")
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")

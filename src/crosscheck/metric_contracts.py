@@ -358,7 +358,15 @@ def load_configured_contracts(settings: Any) -> list[str]:
     configured = str(getattr(settings, "metric_contracts", "") or "")
     if configured:
         sources.append(Path(configured))
-    runtime = Path(str(getattr(settings, "data_dir", "var"))) / "metric_contracts.json"
+    from .config import scope_data_dir
+
+    runtime = (
+        scope_data_dir(
+            str(getattr(settings, "data_dir", "var")),
+            str(getattr(settings, "workspace", "")),
+        )
+        / "metric_contracts.json"
+    )
     if runtime.is_file() and all(runtime.resolve() != source.resolve() for source in sources):
         sources.append(runtime)
     for source in sources:

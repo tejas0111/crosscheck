@@ -126,8 +126,12 @@ workflow, and Q9 below for the unvalidated business case.
 Read-only SQL with a statement allowlist, row and time limits; schema-validated agent
 output; per-run budgets; CSP and security headers; rate limits; and optional bearer auth.
 `CROSSCHECK_TOKENS` accepts `label:role:token` entries for `admin`, `analyst` and
-`reader`. `GET /api/whoami` reports the principal; `run.created` records the actor. Roles
-share a workspace. See [`SECURITY.md`](../SECURITY.md) for the threat model.
+`reader`. `GET /api/whoami` reports the principal; `run.created` records the actor.
+`CROSSCHECK_WORKSPACE` (or CLI `--workspace`) namespaces the SQLite file and state
+directory per workspace for one configured process; this is storage isolation plus
+optional token auth, not enterprise multi-tenant RBAC. The custom metric registry is
+process-global, and seed/env-configured inputs remain shared. See
+[`SECURITY.md`](../SECURITY.md) for the threat model.
 
 ## 8. Can I trust the numbers in the demo?
 

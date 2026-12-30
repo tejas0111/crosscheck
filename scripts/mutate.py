@@ -635,7 +635,7 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "snapshot-prune-not-called",
         "src/crosscheck/orchestrator.py",
-        "            prune_snapshots(self.settings.data_dir, keep=10, protect=protect)",
+        "            prune_snapshots(self.settings.workspace_data_dir, keep=10, protect=protect)",
         "            pass",
     ),
     (
@@ -671,14 +671,14 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "cli-run-in-memory-store",
         "src/crosscheck/cli.py",
-        "    events, runs = EventStore(settings.db_path), RunStore(settings.db_path)",
-        "    events, runs = EventStore(), RunStore()",
+        "    db_path = _effective_db(args, base)\n    events = EventStore(db_path)\n    runs = RunStore(db_path)\n    orchestrator = Orchestrator(settings, events, runs)",
+        "    db_path = _effective_db(args, base)\n    events = EventStore()\n    runs = RunStore()\n    orchestrator = Orchestrator(settings, events, runs)",
     ),
     (
         "api-snapshot-fallback-disabled",
         "src/crosscheck/api/app.py",
-        "        except DatasetError as exc:\n            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)\n            if snapshot is None:",
-        "        except DatasetError as exc:\n            snapshot = load_snapshot(settings.data_dir, receipt.dataset_sha256)\n            if True:",
+        "        except DatasetError as exc:\n            snapshot = load_snapshot(settings.workspace_data_dir, receipt.dataset_sha256)\n            if snapshot is None:",
+        "        except DatasetError as exc:\n            snapshot = load_snapshot(settings.workspace_data_dir, receipt.dataset_sha256)\n            if True:",
     ),
     (
         "snapshot-fallback-disabled",

@@ -76,12 +76,12 @@ TOOLS: list[dict[str, Any]] = [
 class MCPServer:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or Settings()
-        self.events = EventStore(self.settings.db_path)
-        self.runs = RunStore(self.settings.db_path)
+        self.events = EventStore(self.settings.workspace_db_path)
+        self.runs = RunStore(self.settings.workspace_db_path)
         seed = Path(self.settings.dataset_path)
         self.warehouse = Warehouse(
             seed,
-            Path(self.settings.data_dir) / "datasets",
+            self.settings.workspace_data_dir / "datasets",
             seed_name=seed.stem if seed.is_file() else "demo",
         )
         self.orchestrator = Orchestrator(
