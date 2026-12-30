@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 19:22 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 19:51 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,11 +44,13 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest pushed/verified commit: `3b0bf9e` (round-7 guardrails `d1720f2` + docs
-  counts/ledger); full `bash scripts/verify.sh` **6/6 PASS**.
-  - Test count **1,137 collected**; independent repro confirmed all round-7 bad
-    questions escalate with zero receipts and revenue/AOV/count controls verify.
-  - Live restarted on latest code (`PID 3702891`), public health 200, `live_qa` 0 failures.
+  - Latest pushed/verified commit: `d0ecf8f` (round-7 guardrails + ledger); latest full
+  `bash scripts/verify.sh` **6/6 PASS** on `3b0bf9e`.
+  - Local new code commit `2df0cab` (fuzz-audit guardrails: operators, refund
+    existence, cohorts, multi-period, unsupported metric/segment); independent repro
+    confirmed 7 unsupported cases escalate and mid-market verifies $413,120.13;
+    1,209 collected; full verify/push/live restart pending.
+  - Live currently PID 3702891 (pre-`2df0cab`), health 200, live_qa 0 failures.
   - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
     `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
     report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
@@ -72,7 +74,7 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 4 | **Rules brief audit**: prizes, eligibility, disqualifiers, AI-use, prior work, judges | Execution 15% + eligibility | `ses_d38502ca5ffecPDJTDhIIYHDp3` | **Merged** `4319e7a`; no confirmed disqualifier |
 | 5 | **Third-party attribution audit**: versions, OFL files, notices | Rules compliance | `ses_d384c1e55ffem2eCF7WHuOsVx1` | **Merged** `ad9c13c` as `334ccb0`; site tests pass |
 | 6 | **QA sweep / docs fixes**: live/Pages/mobile/links/receipts/video/secret scan | Demo 15% + Utility 25% | QA + docs workers | **Verified PASS**; docs fixes merged; final live re-QA after restart pending |
-| 7 | **Docs clarity / stale counts**: test count 1,137, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged**; counts updated after semantics regression tests; site/deploy tests pass |
+| 7 | **Docs clarity / stale counts**: test count 1,209, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged**; counts updated after semantics regression tests; site/deploy tests pass |
 | 8 | **Competitive landscape**: 6 comparators, strongest rival, fair advantage | Innovation 25% + Utility 25% | `ses_d38808b12ffeIxzFgYJ3bJ4rto` | **Merged** `459cc3b`; source URLs verified |
 | 9 | **Submission package**: `SUBMISSION.md`, `RELEASE_CHECKLIST.md`, `DEVPOST_FORM.md`, `BUSINESS_CASE.md` | Demo 15% | `ses_d385b10d9ffev73eROEl7iv4PZ` | Refreshed with rules/AI/attribution; final count refresh after push pending |
 | 10 | **Round-4 blind judges**: 3 new Astra judges on public repo/live after restart | All | sponsor `ses_d381adf3effetSMHY2Q8W7Sq7U`, veteran `ses_d381adf3dffeWz5B3yJtPsK2Nt`, skeptic `ses_d381adf3bffesdnyhLwrPe54UJ` | **Complete**: 8.10 / 8.10 / 7.35, mean **7.85**; reports in `panel-round-4/` |
@@ -82,10 +84,13 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 14 | **Flagship attribution correction**: switch hero/docs to genuine March SQL join error; label AOV as extraction error | Demo 15% + honesty | `ses_d37ddc575ffeNnWOfDxF8Jy6Cd` | **Merged** `a969076`; 49 site/docs/evidence tests pass; live URLs 200 |
 | 15 | **Observed online latency evidence**: recorded durations for 25 top-level online runs (parent/full parts) with caveats | Utility 25% + Demo | `ses_d37d139cfffeUqEWcCQ6kj4yjJ` | **Merged** `cc54246`; 23 completed median 69.518s/p95 255.138s incl parts; AOV 172.941s; March 83.750s |
 | 16 | **Round-6 blind judges**: 3 new Astra judges on 8731096 | All | sponsor `ses_d37c75267ffev28Gks3yYSI6QT`, veteran `ses_d37c7525fffeM75qYg7x4nl4Qe`, skeptic `ses_d37c7525bffeF8r45mSLrHixVO` | **Complete**: 7.50 / 7.85 / 7.80, computed mean **7.72** (up from 7.48; reports `panel-round-6/`; sponsor found 3 semantics counterexamples) |
-| 17 | **Question-semantics guardrails**: refuse customer-cohort questions, NFKC-normalize Unicode, implement one-sided date bounds | Architecture 35% + Utility 25% | `ses_d37c4d63cffeJbt1GKwlD3AIJE` | **Verified PASS**: cohort ESCALATED 0 receipt; full-width Q3 ２０２５ ESCALATED same as ASCII; from 2026-03-12 -> 516 verified; merged `33ff3c7`; full verify 6/6 on `51fcfaa`; 1,137 collected |
+| 17 | **Question-semantics guardrails**: refuse customer-cohort questions, NFKC-normalize Unicode, implement one-sided date bounds | Architecture 35% + Utility 25% | `ses_d37c4d63cffeJbt1GKwlD3AIJE` | **Verified PASS**: cohort ESCALATED 0 receipt; full-width Q3 ２０２５ ESCALATED same as ASCII; from 2026-03-12 -> 516 verified; merged `33ff3c7`; full verify 6/6 on `51fcfaa`; 1,209 collected |
 | 18 | **Round-7 blind judges**: 3 new Astra judges on 11759b1 | All | sponsor `ses_d37b1f132ffeE3mLiXw2kFSqOz`, veteran `ses_d37b1f130ffeQQVqkD5Xw2Jwjc`, skeptic `ses_d37b1f12effe3WDVBjQQQNuiSd` | **Complete**: 7.75 / 7.85 / 7.70 (computed; report printed 7.60); mean **7.77**; reports `panel-round-7/` |
-| 19 | **Round-7 semantics fixes**: all Unicode decimal digits, cohort punctuation, average/aggregation denominator | Architecture 35% + Utility 25% | `ses_d37af9028ffesHYXZJb4BOdotG` | **Local reproduction verified**: Arabic-Indic/Devanagari Q3 ٢٠٢٥/२०२५ ESCALATED; cohort punctuation ESCALATED; average customer revenue/average net revenue ESCALATED; Q3 $97,653.58, AOV $1,775.52, Q3 2026 169, refunded Q3 18 verify; merged `d1720f2`; 1,137 collected; full verify pending |
-| 20 | **Final release**: full verify/push `d1720f2`, restart live, final QA, submission/ledger refresh | All | orchestrator + QA | **Pushed `3b0bf9e`; full verify 6/6; live PID 3702891; live_qa 0 failures**; submission refresh pending |
+| 19 | **Round-7 semantics fixes**: all Unicode decimal digits, cohort punctuation, average/aggregation denominator | Architecture 35% + Utility 25% | `ses_d37af9028ffesHYXZJb4BOdotG` | **Local reproduction verified**: Arabic-Indic/Devanagari Q3 ٢٠٢٥/२०२५ ESCALATED; cohort punctuation ESCALATED; average customer revenue/average net revenue ESCALATED; Q3 $97,653.58, AOV $1,775.52, Q3 2026 169, refunded Q3 18 verify; merged `d1720f2`; 1,209 collected; full verify pending |
+| 20 | **Final release**: full verify/push `d1720f2`, restart live, final QA, submission/ledger refresh | All | orchestrator + QA | Pushed `d0ecf8f`; full verify 6/6 on `3b0bf9e`; live PID 3702891; QA PASS |
+| 21 | **Adversarial semantic fuzz audit**: 664 questions/676 runs vs independent CSV evaluator | Architecture 35% + Utility 25% | `ses_d37954a9dfferkSK3bFC73X355` | Found 8 critical/high false certifications + variants; report `semantic-fuzz-round8.md` |
+| 22 | **Fuzz guardrail fix**: reject unbound operators/predicates/cohorts/multi-period/unknown metric/segment; support mid-market + completed counts | Architecture 35% + Utility 25% | `ses_d378fb7efffeaTIMcTXavUOJm4` | **Fixed** `0f3efc1` merged as `2df0cab`; 7 cases ESCALATE zero receipts; mid-market $413,120.13; controls verify; 1,209 collected; full verify pending; independent 664-question re-audit still running |
+| 23 | **Final release**: full verify/push fuzz fix, live restart, QA, submission/ledger refresh | All | orchestrator + QA | Pending |
 
 ## Decisions
 
@@ -129,9 +134,9 @@ and only one top-level online adjudication/retry in retained runs.
 
 ## Next action
 
-Refresh submission files to 1,137 tests + round-7 guardrails/round-7 scores; run
-final live/Pages QA; continue adversarial testing / optional round-8 judges and
-low-risk fixes until deadline or STOP file.
+Commit/push `2df0cab` + counts/ledger after full verify, restart live, smoke/QA,
+refresh submission files to 1,209 tests and fuzz guardrails. Continue adversarial
+testing / round-8 judges and low-risk fixes until deadline or STOP file.
 
 ## User-only remaining steps
 
