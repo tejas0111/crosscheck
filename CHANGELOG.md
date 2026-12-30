@@ -7,6 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Added
 
+- **Self-hosted API reference**: `GET /api/docs` now renders the live OpenAPI schema
+  from `/assets/api-docs.js` and `/assets/api-docs.css` (same-origin, no CDN), because
+  the strict CSP blocked FastAPI's default externally-hosted Swagger UI assets. The
+  page has a path/method filter, request/response summaries and is mobile-friendly;
+  `/api/openapi.json` is unchanged. (`tests/test_robustness_audit.py`)
 - **Public judge pack and FAQ**: [`docs/JUDGE_PACK.md`](docs/JUDGE_PACK.md) (two-minute
   orientation, rubric map, honest limits) and [`docs/FAQ.md`](docs/FAQ.md) are now in the
   repository and linked from the README documentation index.
@@ -104,6 +109,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ### Fixed
 
+- **Bounded upload reads**: `POST /api/datasets` reads multipart files with a strict
+  remaining byte budget instead of loading an arbitrarily large upload into memory before
+  the warehouse size check; the cap applies across all files in one request.
+  (`tests/test_robustness_audit.py`)
 - **Numeric upload validation**: empty/non-finite numeric cells (`""`, `nan`, `inf`) are
   rejected with a clear 422 instead of being coerced to zero or IEEE values; CSV
   coercion keeps non-finite tokens as text for validation to catch.

@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import (
     FileResponse,
+    HTMLResponse,
     JSONResponse,
     PlainTextResponse,
     Response,
@@ -40,7 +41,7 @@ from ..orchestrator import Orchestrator, RunOutcome
 from ..receipts import Check, verify_receipt
 from ..refusals import build_refusal
 from ..store import RunStore, substantive_events
-from ..warehouse import DatasetError, Warehouse
+from ..warehouse import MAX_UPLOAD_BYTES, DatasetError, Warehouse
 from .middleware import GovernanceMiddleware, Metrics, RateLimiter
 from .schemas import (
     ControlTotalIn,
@@ -71,6 +72,36 @@ MUTATION_ERRORS: dict = {
     404: {"model": ErrorOut, "description": "Unknown dataset"},
     429: {"model": ErrorOut, "description": "Rate limit exceeded"},
 }
+
+_API_DOCS_HTML = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosscheck - API reference</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/api-docs.css">
+</head>
+<body>
+<main class="api-page" id="main">
+<p class="eyebrow">Crosscheck · API reference</p>
+<h1>Every operation in the OpenAPI schema.</h1>
+<p class="lede small muted">Rendered locally from <code>/api/openapi.json</code>.
+The same JSON works with any OpenAPI client; the Python SDK and MCP server are described
+in <code>docs/sdk.md</code> and <code>docs/mcp.md</code>.</p>
+<div class="api-toolbar">
+<label class="sr-only" for="api-filter">Filter endpoints</label>
+<input id="api-filter" type="search" autocomplete="off"
+placeholder="Filter by path, method or summary...">
+<span id="api-count" class="small muted" role="status"></span>
+</div>
+<div id="api-list"><p class="muted">Loading the OpenAPI schema...</p></div>
+</main>
+<script src="/assets/api-docs.js" defer></script>
+</body>
+</html>
+"""
 
 TERMINAL = {
     RunStatus.COMPLETED.value,
@@ -217,7 +248,9 @@ def create_app(
         lifespan=lifespan,
         title="Crosscheck",
         version="0.1.0",
-        docs_url="/api/docs",
+        # Served locally from web/assets (no CDN): the strict CSP blocks
+        # Swagger UI's external scripts/styles, so /api/docs is our own page.
+        docs_url=None,
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
@@ -659,13 +692,23 @@ def create_app(
                 ),
             )
         contents: dict[str, bytes] = {}
+        remaining = MAX_UPLOAD_BYTES
         for upload in files:
             filename = Path(upload.filename or "upload.csv").name
             if filename in contents:
                 raise HTTPException(
                     status_code=422, detail=f"duplicate table {Path(filename).stem!r}"
                 )
-            contents[filename] = await upload.read()
+            # Read with a strict remaining budget so an oversized upload cannot
+            # allocate the whole file in memory before the warehouse rejects it.
+            chunk = await upload.read(remaining + 1)
+            if len(chunk) > remaining:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"upload exceeds the {MAX_UPLOAD_BYTES:,}-byte limit",
+                )
+            remaining -= len(chunk)
+            contents[filename] = chunk
         try:
             info = warehouse.save_upload(name, contents)
         except DatasetError as exc:
@@ -691,6 +734,11 @@ def create_app(
             "actor": getattr(request.state, "actor", ""),
             "role": getattr(request.state, "role", ""),
         }
+
+    @app.get("/api/docs", include_in_schema=False)
+    def api_docs() -> HTMLResponse:
+        """Self-hosted API reference built from /api/openapi.json (CSP-safe)."""
+        return HTMLResponse(_API_DOCS_HTML)
 
     def _warehouse_backend() -> str:
         if settings.postgres_dsn:

@@ -9,7 +9,7 @@ MCP; when two methods disagree, an adjudicator rules on rows before anything is 
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1E5B45.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-16570F.svg)](pyproject.toml)
-[![Tests: 985](https://img.shields.io/badge/tests-985%20passing-1E5B45.svg)](#testing)
+[![Tests: 987](https://img.shields.io/badge/tests-987%20passing-1E5B45.svg)](#testing)
 [![Coverage: 93%](https://img.shields.io/badge/coverage-93%25-A67C2E.svg)](#testing)
 [![Protocol: v1](https://img.shields.io/badge/protocol-v1-A67C2E.svg)](docs/ARCHITECTURE.md)
 [![CI](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml)
@@ -294,7 +294,7 @@ python scripts/mutate.py --check  # validate mutation catalogue
 python scripts/mutate.py --shard 0/10   # mutation testing (CI runs 10 shards)
 ```
 
-- **985 tests** collected; 93% line coverage on the complete environment (PostgreSQL and
+- **987 tests** collected; 93% line coverage on the complete environment (PostgreSQL and
   signing extras installed; plain installs skip optional tests and report ~90%).
 - CI runs lint, type checks, tests on Python 3.11 and 3.12, Docker build + smoke test,
   and 10 mutation shards that remove each promised rule and require the suite to fail.
@@ -324,7 +324,7 @@ examples/           Python SDK and MCP examples
 - [Metric contracts](docs/METRIC_CONTRACTS.md) · [Online model runs](docs/ONLINE_DEMO.md) · [Real-model evidence](docs/MODEL_EVIDENCE.md) · [Scenarios](docs/SCENARIOS.md)
 - [Reproduce the results](docs/REPRODUCE.md) · [Benchmark](docs/BENCHMARK.md) · [Load test](docs/LOADTEST.md)
 - [DuckDB](docs/DUCKDB.md) · [PostgreSQL](docs/POSTGRES.md) · [Scale](docs/SCALE.md) · [Evaluation](docs/EVALUATION.md)
-- [Python SDK](docs/sdk.md) · [MCP server](docs/mcp.md) · [Demo notes](docs/demo/NOTES.md) · [Demo script](docs/DEMO_SCRIPT.md)
+- [Python SDK](docs/sdk.md) · [MCP server](docs/mcp.md) · [API reference](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/docs) (`/api/openapi.json`) · [Demo notes](docs/demo/NOTES.md) · [Demo script](docs/DEMO_SCRIPT.md)
 - Rendered docs: [Guide](https://tejas0111.github.io/crosscheck/guide/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Limitations

@@ -156,10 +156,30 @@ def test_bad_upload(client, files):
     assert client.get("/api/datasets/broken").status_code == 404
 
 
+def test_api_docs_is_self_hosted_and_not_a_blocked_cdn_page(client):
+    response = client.get("/api/docs")
+    assert response.status_code == 200
+    assert 'lang="en"' in response.text and "viewport" in response.text
+    assert "/assets/api-docs.js" in response.text
+    assert "cdn.jsdelivr" not in response.text
+    assert client.get("/api/openapi.json").status_code == 200
+
+
 def test_upload_limit(client):
     response = client.post("/api/datasets", data={"name": "large"},
                            files={"files": ("orders.csv", b"x" * (MAX_UPLOAD_BYTES + 1))})
     assert response.status_code == 422 and "limit" in response.json()["detail"]
+
+
+def test_upload_limit_applies_across_multiple_files(client):
+    half = b"x" * (MAX_UPLOAD_BYTES // 2 + 1)
+    response = client.post(
+        "/api/datasets",
+        data={"name": "large-multi"},
+        files=[("files", ("a.csv", half)), ("files", ("b.csv", half))],
+    )
+    assert response.status_code == 422 and "limit" in response.json()["detail"]
+    assert client.get("/api/datasets/large-multi").status_code == 404
 
 
 @pytest.mark.parametrize("command", ["run", "verify"])
