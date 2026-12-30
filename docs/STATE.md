@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 18:20 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 18:28 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -44,10 +44,11 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
-  - Latest code commit: `0c20ffc` model-evidence coverage fix (on top of pushed `24c8df4`);
-  full `bash scripts/verify.sh` **6/6 PASS** on the merged tree.
-  - Landing recovery media pushed as `066effa`; round-4 ledger `24c8df4`;
-    evidence/docs/count commit pushed alongside `0c20ffc`.
+  - Latest local commits: `cc54246` observed online latency docs, `e10e6c4` counts/round-5
+  ledger, `21945c4` mixed-scope guardrail, `a969076` flagship correction; full
+  `bash scripts/verify.sh` **6/6 PASS** on `e10e6c4` before latency docs; 41 docs/model
+  tests pass on `cc54246`.
+  - Public origin was at `a969076`; push of `e10e6c4`/`cc54246` + ledger update pending.
   - Includes workspace `a63371c`, tolerance `0b5b148`, brief `4319e7a`, licenses
     `334ccb0`, external truth `523ca65`, docs/QA/competitors, round-4 docs `dc8b151`,
     report favicon `0e7a8ca`, counts `9ced026`, lint `cda285f`, landing `066effa`.
@@ -77,9 +78,10 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 10 | **Round-4 blind judges**: 3 new Astra judges on public repo/live after restart | All | sponsor `ses_d381adf3effetSMHY2Q8W7Sq7U`, veteran `ses_d381adf3dffeWz5B3yJtPsK2Nt`, skeptic `ses_d381adf3bffesdnyhLwrPe54UJ` | **Complete**: 8.10 / 8.10 / 7.35, mean **7.85**; reports in `panel-round-4/` |
 | 11 | **Model-evidence coverage fix**: include receiptless escalations, exclude offline/child runs, accurate denominators | Utility 25% + sponsor flaw | `ses_d37eedff1ffeEcOwFU7gY9iBJW` | **Verified PASS**: live script 25 top-level online = 23 completed + 2 escalated; 23/23 receipts; 9 offline + 24 children excluded; merged `0c20ffc`; 8 tests; full verify 6/6 PASS |
 | 12 | **Round-5 blind judges**: 3 new Astra judges after landing/evidence updates | All | sponsor `ses_d37e24bb9ffeIQCywrdX88BKxK`, veteran `ses_d37e24bb7ffeWY2YJpBN7wpTvl`, skeptic `ses_d37e24bb6ffeA2iXX4oscgm01D` | **Complete**: 7.40 / 7.55 (judge arithmetic typo 7.65) / 7.50; computed mean **7.48**; reports `panel-round-5/` |
-| 13 | **Mixed-scope compound guardrail**: refuse mixed population/status/period compound questions before receipt; preserve shared scope | Architecture 35% + Utility 25% | `ses_d37dfeb1fffei5zFVTxrUtOv1H` | **Fixed** block `d3d6787` merged as `21945c4`; 16 scope tests pass; mixed-scope ESCALATED 0 attempts/receipts; shared-scope values verified; full verify pending |
+| 13 | **Mixed-scope compound guardrail**: refuse mixed population/status/period compound questions before receipt; preserve shared scope | Architecture 35% + Utility 25% | `ses_d37dfeb1fffei5zFVTxrUtOv1H` | **Verified PASS**: `21945c4`; 16 scope tests; live/worker tests 1,051/12 skip pre-rebase; full verify 6/6 on merged tree |
 | 14 | **Flagship attribution correction**: switch hero/docs to genuine March SQL join error; label AOV as extraction error | Demo 15% + honesty | `ses_d37ddc575ffeNnWOfDxF8Jy6Cd` | **Merged** `a969076`; 49 site/docs/evidence tests pass; live URLs 200 |
-| 15 | **Final release**: final verify/push, fresh-clone re-run, live re-QA, final STATE/PROGRESS/submission refresh | All | orchestrator + QA | Live restarted & QA pass earlier; fresh-clone QA PASS on 94cc903; final verify on 21945c4 pending |
+| 15 | **Observed online latency evidence**: recorded durations for 25 top-level online runs (parent/full parts) with caveats | Utility 25% + Demo | `ses_d37d139cfffeUqEWcCQ6kj4yjJ` | **Merged** `cc54246`; 23 completed median 69.518s/p95 255.138s incl parts; AOV 172.941s; March child 83.750s; 41 doc/model tests pass |
+| 16 | **Final release**: push, restart live on scope fix, smoke test, fresh-clone/site checks, submission refresh | All | orchestrator + QA | Full verify 6/6 on `e10e6c4`; push + live restart pending |
 
 ## Decisions
 
@@ -123,10 +125,10 @@ on operator controls/documentation.
 
 ## Next action
 
-Run final full `scripts/verify.sh` on merged tree (`21945c4` + docs counts), push,
-update live/public smoke checks and submission files with 1,063-test count and
-scope-guardrail behavior, then continue adversarial testing / round-6 judging as
-time permits until deadline or STOP file. Keep structural limitations explicit.
+Push `e10e6c4` + `cc54246` and this ledger, restart live on the mixed-scope guardrail
+and run smoke/QA; refresh submission files to 1,063 tests/observed latency/scope
+behavior. Continue adversarial testing / optional round-6 judges until deadline or
+STOP file; keep structural limitations explicit.
 
 ## User-only remaining steps
 

@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,063 collected**; full `scripts/verify.sh` **6/6 PASS** on merged evidence tree `0c20ffc`; 16 mixed/shared scope tests pass on `21945c4`; final full verify pending |
+| Test suite | **1,063 collected**; full `scripts/verify.sh` **6/6 PASS** on merged tree `e10e6c4`; 16 mixed/shared scope tests pass; 41 docs/model tests after latency docs |
 | CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
 | Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
@@ -100,12 +100,13 @@ synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
 | 19 | Round-4 judge-fix docs + QA polish: flagship real recovery run `run_f937de1c17e2`; replay boundary, revenue definition, bundle privacy, evidence coverage 25 top-level; static verifier counts; report inline favicon + regression test (1,042 tests) | merged `dc8b151` + `0e7a8ca`; site tests pass; `tests/test_bundle_report.py` 3 pass |
 | 20 | Round-4 blind judges + QA + lint/push: 8.10/8.10/7.35 mean 7.85; QA full 1,029 pass/12 skip, live 58 runs/56 receipts verify; lint E501 favicon fix; pushed cda285f; landing recovery copy `066effa`; round-4 ledger `24c8df4` | `panel-round-4/`, `qa-round4.md`; full `scripts/verify.sh` 6/6 on `cda285f`; 38 site tests pass on `066effa` |
 | 21 | Model-evidence coverage fix: derive mode independently of receipt; include 25 top-level online runs (23 completed + 2 escalated with 4 model.called each, no receipt), exclude 9 offline-policy + 24 children; 23/23 receipts re-verified; 8 focused tests; 1,047 collected | `scripts/model_evidence.py`, `tests/test_model_evidence.py`, `docs/MODEL_EVIDENCE.md`; merged `0c20ffc`; live script check confirmed summary 25/23/2/23 |
-| 22 | Round-5 adversarial fixes: mixed-scope compound guardrail (intent `shared_metric_filters`; 16 tests; mixed scope ESCALATED 0 receipt; shared scope reverified) `21945c4`; flagship corrected to genuine March model SQL join error and AOV extraction error labelled `a969076`; 1,063 tests collected | `src/crosscheck/intent.py`, `agents/planner.py`, `tests/test_e2e.py`, web/docs copy; targeted scope/site tests pass |
+| 22 | Round-5 adversarial fixes: mixed-scope compound guardrail (intent `shared_metric_filters`; 16 tests; mixed scope ESCALATED 0 receipt; shared scope reverified) `21945c4`; flagship corrected to genuine March model SQL join error and AOV extraction error labelled `a969076`; 1,063 tests collected; full verify 6/6 `e10e6c4` | `src/crosscheck/intent.py`, `agents/planner.py`, `tests/test_e2e.py`, web/docs copy; targeted scope/site tests pass |
+| 23 | Observed online latency evidence added: 23 completed median 69.518s / p95 255.138s incl multipart; all 25 median 56.000s; AOV 172.941s; March child 83.750s; full trend 655.946s; caveats vs offline 42.1 runs/s | `docs/MODEL_EVIDENCE.md`, `docs/BENCHMARK.md`; commit `cc54246`; 41 doc/model tests pass |
 
 ## Next targets
 
-1. **Final release checks:** push `21945c4` + docs counts, rerun full `scripts/verify.sh`, fresh-clone/site smoke, live check, CI/Pages.
-2. **Round-5 follow-up:** refresh submission files to 1,063 tests/mixed-scope guardrail; continue adversarial testing and optional round-6 judges until deadline/STOP.
+1. **Final release checks:** push `e10e6c4` + `cc54246` + ledger, restart live service on scope fix, smoke/QA, CI/Pages check.
+2. **Round-5 follow-up:** refresh submission files to 1,063 tests/latency/scope behavior; continue adversarial testing and optional round-6 judges until deadline/STOP.
 3. **User-only publication:** upload `docs/demo/crosscheck-walkthrough.mp4` (2:07) to
    YouTube/Vimeo Public or Unlisted, paste URL into Devpost and `submission/SUBMISSION.md`,
    then click final Submit. Never auto-submitted.
