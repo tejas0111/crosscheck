@@ -125,7 +125,7 @@ CROSSCHECK_MAX_TOKENS           60000
 CROSSCHECK_MAX_WALL_SECONDS     120
 CROSSCHECK_PACE_MS             0
 CROSSCHECK_DATA_DIR            var
-CROSSCHECK_MODEL_FALLBACK      policy   (policy | fail)
+CROSSCHECK_MODEL_FALLBACK      none     (none | policy; policy labels runs online-fallback)
 CROSSCHECK_RATE_LIMIT          120      (mutations per client per minute)
 CROSSCHECK_RUN_WORKERS        2        (background run threads)
 CROSSCHECK_LOG_FORMAT         text     (text | json)

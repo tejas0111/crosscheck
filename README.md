@@ -93,7 +93,9 @@ A judge can personally verify the core claim in under 5 minutes. Here is the sho
 2. **Download a verification bundle** from any run's API: `GET /api/runs/run_31960e12fefa/bundle` (or click **Download bundle** in the console). It includes `report.html`, a print-friendly audit report.
 3. **Verify locally** (no network, model key, or run database needed):
    ```bash
-   crosscheck verify receipt.json --dataset data
+   curl -s -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_31960e12fefa/bundle"
+   unzip -q bundle.zip -d bundle
+   cd bundle && crosscheck verify receipt.json --dataset data
    ```
    Expected output:
    ```
@@ -333,6 +335,7 @@ examples/           Python SDK and MCP examples
 - [Reproduce the results](docs/REPRODUCE.md) · [Benchmark](docs/BENCHMARK.md) · [Load test](docs/LOADTEST.md)
 - [DuckDB](docs/DUCKDB.md) · [PostgreSQL](docs/POSTGRES.md) · [Scale](docs/SCALE.md) · [Evaluation](docs/EVALUATION.md)
 - [Python SDK](docs/sdk.md) · [MCP server](docs/mcp.md) · [API reference](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/docs) (`/api/openapi.json`) · [Demo notes](docs/demo/NOTES.md) · [Demo script](docs/DEMO_SCRIPT.md)
+- [Competitors](docs/COMPETITORS.md) · [Live state](docs/STATE.md)
 - Rendered docs: [Guide](https://tejas0111.github.io/crosscheck/guide/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Limitations

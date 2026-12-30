@@ -41,17 +41,17 @@
 
         <h2>Option 2 - local</h2>
         <pre><code>uv venv .venv
-uv pip install --python .venv/bin/python -e ".[dev]"
+uv pip install --python .venv/bin/python -e ".[dev,signing]"
 .venv/bin/crosscheck serve --port 8000
 # open http://localhost:8000</code></pre>
 
         <h2>Your first run</h2>
         <p>Open <a href="/console">the console</a>, keep the sample question and press <strong>Run the protocol</strong>. You will see the analyst propose a number, the verifier disagree, the adjudicator rule, and the retry come back verified.</p>
         <p>Or do it from the terminal:</p>
-        <pre><code>crosscheck run "What was net revenue in Q3 for enterprise customers?"</code></pre>
+        <pre><code>.venv/bin/crosscheck run "What was net revenue in Q3 for enterprise customers?"</code></pre>
         <p>To get the sealed receipt as JSON:</p>
-        <pre><code>crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
-crosscheck verify receipt.json --dataset data/demo</code></pre>
+        <pre><code>.venv/bin/crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
+.venv/bin/crosscheck verify receipt.json --dataset data/demo</code></pre>
 
         <h2>Verify a hosted receipt in five minutes</h2>
         <p>Every accepted answer on the review deployment ships with a downloadable verification bundle - the signed receipt, the sealed CSV snapshot, any declared metric contract, and a README with the exact command:</p>

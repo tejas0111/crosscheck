@@ -53,7 +53,7 @@
 export CROSSCHECK_MODEL_API_KEY="..."        # never logged, never stored in events
 export CROSSCHECK_MODEL="your-model-name"
 export CROSSCHECK_MODEL_TIMEOUT=30
-export CROSSCHECK_MODEL_FALLBACK=policy      # or "fail"
+export CROSSCHECK_MODEL_FALLBACK=policy      # or "none" (fail closed)
 crosscheck serve --port 8000</code></pre>
 
         <h2>When the model fails</h2>
@@ -62,7 +62,7 @@ crosscheck serve --port 8000</code></pre>
           backoff. If it still fails, the agent degrades to the offline policy when
           <code>CROSSCHECK_MODEL_FALLBACK=policy</code> and the run records a
           <code>model.fallback</code> event with the reason - visible in the console, never
-          silent. With <code>fail</code>, the run fails loudly instead.
+          silent. With <code>none</code> (the default), the run fails loudly instead.
         </p>
         <div class="callout">
           Degrading never weakens the acceptance rule: a fallback run still needs two
