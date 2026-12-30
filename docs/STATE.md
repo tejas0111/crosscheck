@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 14:43 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 16:05 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~24.5 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -33,24 +33,26 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 ## Repository and live surfaces
 
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`, latest
-  pushed commit `860022e`).
+  pushed commit `523ca65`; full `bash scripts/verify.sh` 6/6 PASS before push).
 - Live console: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech>
   (temporary review sandbox; local health `200` and public health `200`
   rechecked 2026-12-30 14:42 UTC).
 - Static replay site: <https://tejas0111.github.io/crosscheck/> (Pages deploy
-  for `860022e` succeeded).
-- CI: GitHub Actions `CI` for `860022e` in progress; prior key jobs green,
-  Pages green.
+  for `5aaa247` succeeded; `523ca65` deploy triggered by push).
+- CI: GitHub Actions running for `523ca65`; prior `860022e`/`5aaa247` checks green.
 
 ## Backlog (ranked by weighted impact / effort)
 
 | Rank | Item | Criterion served | Owner | State |
 | --- | --- | --- | --- | --- |
-| 1 | **Workspace/tenant scoping** for persisted runs, datasets, receipts and config, backward compatible, tested | Utility/Scale (25%) + Architecture (35%) | subagent `ses_d38a03df2ffe94GhqQsaTP9KS0` (clone `/data/tmp/subagent-workspace`) | running |
-| 2 | **External-truth assurance hardening**: make `same-snapshot` vs independent-source explicit in receipt/verify/console/report/docs | Architecture (35%) + Utility (25%) | subagent `ses_d38a03debffc9hVmDT85WHm4Zj` (clone `/data/tmp/subagent-oracle`) | running |
-| 3 | **Tolerance policy**: relative + absolute tolerance, consistent in adjudication and receipt verification | Architecture (35%) | queued — launch in isolated clone once a subagent slot frees | blocked on subagent quota |
-| 4 | **Prominent model-gateway / free-tier / DuckDB-SQLite trade-off docs** and judge-facing demo clarity | Demo (15%) + Utility (25%) | queued | pending |
-| 5 | **Final integration, fresh-clone verify, live restart/smoke, re-judge round 4, STATE/PROGRESS update** | All | orchestrator + QA subagent | pending |
+| 1 | **Workspace/tenant scoping** for persisted runs, datasets, receipts and config, backward compatible, tested | Utility/Scale (25%) + Architecture (35%) | subagent `ses_d38871bfeffeZ16OIrAwmu0nFA` (clone `/data/tmp/subagent-workspace`) | independent verifier FAIL on edge cases (memory URI determinism, compact/file URI, CLI override); fixer addressing + rebasing |
+| 2 | **External-truth assurance hardening**: make `same-snapshot` vs independent-source explicit in receipt/verify/console/report/docs | Architecture (35%) + Utility (25%) | subagent `ses_d38a03debffc9hVmDT85WHm4Zj` (clone `/data/tmp/subagent-oracle`) | independent verification PASS; rebased and merged as `91f9803` + `523ca65`; targeted 66 tests pass |
+| 3 | **Tolerance policy**: relative + absolute tolerance, consistent in adjudication and receipt verification | Architecture (35%) | subagent `ses_d388cbe68ffeQyBJq0g2NBpx6S` (clone `/data/tmp/subagent-tolerance`) | verifier FAIL (provenance skip, env-change break, self-declared trust, precision); fixer addressing + running full tests |
+| 4 | **Independent QA sweep**: live/Pages availability, mobile browser, links, sample receipt, video decode, secret scan | Demo (15%) + Utility (25%) | subagent `ses_d3889f5b0ffeKTI6V1tVZlO4IQ` | PASS on live/Pages/mobile/links/receipts/videos/secrets; docs defects fixed in `d3b8e27`, merged as `41a393b` |
+| 5 | **Prominent model-gateway / free-tier / DuckDB-SQLite trade-off docs** and judge-facing demo clarity | Demo (15%) + Utility (25%) | subagent `ses_d3886e3b8ffe45D0H2P5jJJbLa` (clone `/data/tmp/subagent-docs`) | review-fixed `b9087d6`; merged as `e536b05` + `9ceb046` |
+| 6 | **Competitive research**: dated `docs/COMPETITORS.md` with verified comparators, strongest rival, fair advantage, honest limits | Innovation (25%) + Utility (25%) | subagent `ses_d38808b12ffeIxzFgYJ3bJ4rto` (clone `/data/tmp/subagent-competitors`) | review-fixed `071bc88`; merged as `459cc3b` |
+| 7 | **Submission package audit**: local `submission/SUBMISSION.md`, `RELEASE_CHECKLIST.md`, new `DEVPOST_FORM.md`, `BUSINESS_CASE.md`; user-only actions clear | Demo (15%) | subagent `ses_d385b10d9ffev73eROEl7iv4PZ` | complete; refresh after final merge/push |
+| 8 | **Final integration, fresh-clone verify, live restart/smoke, re-judge round 4, STATE/PROGRESS update** | All | orchestrator + QA subagent | current `523ca65` pushed and `scripts/verify.sh` 6/6 PASS; integrations pending |
 
 ## Decisions
 
