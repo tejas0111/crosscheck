@@ -22,7 +22,7 @@ or network access is needed after installation.
 bash scripts/verify.sh
 ```
 
-It runs, in order: `ruff`, `mypy`, the 1,047-test suite, a real protocol run whose receipt
+It runs, in order: `ruff`, `mypy`, the 1,063-test suite, a real protocol run whose receipt
 is re-verified, the independent-oracle demo fixture, and an MCP server smoke test.
 Success looks like:
 

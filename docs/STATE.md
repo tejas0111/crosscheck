@@ -1,6 +1,6 @@
 # State — Zyrelyx Global AI Hackathon
 
-Last updated: **2026-12-30 17:52 UTC**. Deadline: **2026-12-31 15:15 UTC**
+Last updated: **2026-12-30 18:20 UTC**. Deadline: **2026-12-31 15:15 UTC**
 (~22.3 hours remaining). No `STOP` file present.
 
 ## Event and rules summary
@@ -71,12 +71,15 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 | 4 | **Rules brief audit**: prizes, eligibility, disqualifiers, AI-use, prior work, judges | Execution 15% + eligibility | `ses_d38502ca5ffecPDJTDhIIYHDp3` | **Merged** `4319e7a`; no confirmed disqualifier |
 | 5 | **Third-party attribution audit**: versions, OFL files, notices | Rules compliance | `ses_d384c1e55ffem2eCF7WHuOsVx1` | **Merged** `ad9c13c` as `334ccb0`; site tests pass |
 | 6 | **QA sweep / docs fixes**: live/Pages/mobile/links/receipts/video/secret scan | Demo 15% + Utility 25% | QA + docs workers | **Verified PASS**; docs fixes merged; final live re-QA after restart pending |
-| 7 | **Docs clarity / stale counts**: test count 1,047, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged**; updated to 1,047 after evidence tests; 38 site/deploy tests pass |
+| 7 | **Docs clarity / stale counts**: test count 1,063, sample 26/26, live 18/18, links, rebase conflicts | Demo 15% | `ses_d38212217ffex2RuMtpMD8nUTm` | **Merged**; updated to 1,063 after scope regression tests; site/deploy tests pass |
 | 8 | **Competitive landscape**: 6 comparators, strongest rival, fair advantage | Innovation 25% + Utility 25% | `ses_d38808b12ffeIxzFgYJ3bJ4rto` | **Merged** `459cc3b`; source URLs verified |
 | 9 | **Submission package**: `SUBMISSION.md`, `RELEASE_CHECKLIST.md`, `DEVPOST_FORM.md`, `BUSINESS_CASE.md` | Demo 15% | `ses_d385b10d9ffev73eROEl7iv4PZ` | Refreshed with rules/AI/attribution; final count refresh after push pending |
 | 10 | **Round-4 blind judges**: 3 new Astra judges on public repo/live after restart | All | sponsor `ses_d381adf3effetSMHY2Q8W7Sq7U`, veteran `ses_d381adf3dffeWz5B3yJtPsK2Nt`, skeptic `ses_d381adf3bffesdnyhLwrPe54UJ` | **Complete**: 8.10 / 8.10 / 7.35, mean **7.85**; reports in `panel-round-4/` |
 | 11 | **Model-evidence coverage fix**: include receiptless escalations, exclude offline/child runs, accurate denominators | Utility 25% + sponsor flaw | `ses_d37eedff1ffeEcOwFU7gY9iBJW` | **Verified PASS**: live script 25 top-level online = 23 completed + 2 escalated; 23/23 receipts; 9 offline + 24 children excluded; merged `0c20ffc`; 8 tests; full verify 6/6 PASS |
-| 12 | **Final release**: push, live re-QA, fresh-clone verify, final STATE/PROGRESS/submission refresh | All | orchestrator + QA | Live restarted & smoke passed; docs/favicon pushed; evidence fix pending |
+| 12 | **Round-5 blind judges**: 3 new Astra judges after landing/evidence updates | All | sponsor `ses_d37e24bb9ffeIQCywrdX88BKxK`, veteran `ses_d37e24bb7ffeWY2YJpBN7wpTvl`, skeptic `ses_d37e24bb6ffeA2iXX4oscgm01D` | **Complete**: 7.40 / 7.55 (judge arithmetic typo 7.65) / 7.50; computed mean **7.48**; reports `panel-round-5/` |
+| 13 | **Mixed-scope compound guardrail**: refuse mixed population/status/period compound questions before receipt; preserve shared scope | Architecture 35% + Utility 25% | `ses_d37dfeb1fffei5zFVTxrUtOv1H` | **Fixed** block `d3d6787` merged as `21945c4`; 16 scope tests pass; mixed-scope ESCALATED 0 attempts/receipts; shared-scope values verified; full verify pending |
+| 14 | **Flagship attribution correction**: switch hero/docs to genuine March SQL join error; label AOV as extraction error | Demo 15% + honesty | `ses_d37ddc575ffeNnWOfDxF8Jy6Cd` | **Merged** `a969076`; 49 site/docs/evidence tests pass; live URLs 200 |
+| 15 | **Final release**: final verify/push, fresh-clone re-run, live re-QA, final STATE/PROGRESS/submission refresh | All | orchestrator + QA | Live restarted & QA pass earlier; fresh-clone QA PASS on 94cc903; final verify on 21945c4 pending |
 
 ## Decisions
 
@@ -97,32 +100,33 @@ plus externally re-verifiable receipts, not prompt voting or LLM-judge prose.
 - Mandatory YouTube/Vimeo upload and final Devpost submit remain user-only; assistant
   never clicks final submit or publish.
 
-## Blind judge scores (round 4, latest)
+## Blind judge scores (round 5, latest)
 
 Weights: Architecture 35%, Innovation 25%, Utility/Scale 25%, Demo 15%.
 
 | Judge | Architecture | Innovation | Utility/Scale | Demo | Weighted | Report |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Sponsor engineer | 9 | 8 | 7 | 8 | **8.10** | `/data/workspace/crosscheck-private/panel-round-4/sponsor.md` |
-| Veteran judge | 9 | 8 | 7 | 8 | **8.10** | `/data/workspace/crosscheck-private/panel-round-4/veteran.md` |
-| Skeptical user | 8 | 8 | 6 | 7 | **7.35** | `/data/workspace/crosscheck-private/panel-round-4/skeptic.md` |
-| **Mean** | **8.67** | **8.00** | **6.67** | **7.67** | **7.85** | |
+| Sponsor engineer | 7 | 9 | 6 | 8 | **7.40** | `/data/workspace/crosscheck-private/panel-round-5/sponsor.md` |
+| Veteran judge | 9 | 8 | 6 | 6 | **7.55** | `/data/workspace/crosscheck-private/panel-round-5/veteran.md` (report prints 7.65 in error) |
+| Skeptical user | 8 | 8 | 6 | 8 | **7.50** | `/data/workspace/crosscheck-private/panel-round-5/skeptic.md` |
+| **Mean** | **8.00** | **8.33** | **6.00** | **7.33** | **7.48** | |
 
-Round-3 mean was **6.925** (range 6.15–7.925); round-2 mean 8.17.
-Round-4 flaws and responses: revenue/same-author definition risk (documented booked
-vs completed definition and contract/control-total controls); demo first-pass issue
-(README now leads with real AOV recovery run `run_f937de1c17e2`); replay overclaim
-(verify vs `--db` boundaries documented); bundle raw-data privacy warning added;
-online evidence excludes receiptless escalations (fix in progress); walkthrough still
-records a first-pass narration — docs explicitly correct its scope.
+Round-4 mean was **7.85**; round-3 6.925; round-2 8.17. Round-5 dropped because
+fresh adversarial testing found two real issues, both now fixed: (1) mixed-scope
+compound questions shared one filter map across metrics and published wrong answers
+(fixed fail-closed in `21945c4`); (2) the AOV hero misattributed a Crosscheck column-
+extraction error to the model (fixed: hero now uses genuine March SQL join error
+$8,782.67→$27,983.67, AOV labelled extraction error). Other remaining flaws: only
+one adjudication/retry across 25 documented online runs; online latency (~173s) not
+benchmarked; metric-definition approval/independent-ledger distinction still relies
+on operator controls/documentation.
 
 ## Next action
 
-Run final full `scripts/verify.sh` on merged tree, push, optionally refresh
-submission files with final counts/status (live runtime unchanged by script/docs),
-and continue collecting round-5 feedback / minor honest fixes until deadline or
-STOP file. Ensure final report lists repo, live URL, video, submission draft,
-scores, weaknesses, and user-only steps.
+Run final full `scripts/verify.sh` on merged tree (`21945c4` + docs counts), push,
+update live/public smoke checks and submission files with 1,063-test count and
+scope-guardrail behavior, then continue adversarial testing / round-6 judging as
+time permits until deadline or STOP file. Keep structural limitations explicit.
 
 ## User-only remaining steps
 
