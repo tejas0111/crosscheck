@@ -7,30 +7,42 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **994 collected**; full `bash scripts/verify.sh` **6/6 PASS** (lint, mypy, pytest, protocol run, oracle fixture, MCP) |
-| CI | Python 3.11 ✅, Python 3.12 ✅, Docker smoke ✅ (GitHub Actions) |
-| Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 |
+| Test suite | **1,041 collected**; full `bash scripts/verify.sh` **6/6 PASS** on `a63371c` (lint, mypy, pytest, protocol run, oracle fixture, MCP); 38 site/pages/deploy tests pass on docs commit `b5efead` |
+| CI / Pages | GitHub Actions Pages deploy success for pushed commits; CI for `334ccb0` in progress; final push/CI check pending |
+| Live review service | 4 datasets, 3 declared metrics, 58 runs (56 completed / 2 escalated), **56/56 stored receipts verify**, `report`/`bundle`/`refusal`/`docs` endpoints 200 (older deployed build; restart pending) |
 | Online model evidence | 44 receipts (43 `online`, 1 labelled `online-fallback`), **44/44** bundle re-verifications |
-| Link checks | live same-origin crawl 22 links / 0 broken; Pages 20 links / 0 broken |
-| Mobile/browser check | 390×844 Chromium CDP pass on 10 live/Pages pages: no horizontal overflow, no JS/network errors; console replay auto-verified (`RECEIPT VERIFIED`) |
-| Videos | Walkthrough 126.9 s / 1920×1080 / H.264+AAC+subtitle tracks; hero 80.0 s; decode exit 0, zero ffmpeg errors |
-| Fresh clone | Latest public commit cloned; README quickstart (`.[dev,signing]`) install → CLI run `RECEIPT VERIFIED` → `crosscheck report` pass; full fresh-clone `scripts/verify.sh` **6/6 PASS** |
+| Receipt checks (current verifier) | Signed sample **26/26** (tampered 24/26); live `run_31960e12fefa` **18/18** (tampered 16/18); disputed `run_f937de1c17e2` **26/26** |
+| Link checks | QA sweep: live 43/43 links/assets 200, Pages 29/29 200; docs relative links verified |
+| Mobile/browser check | 390×844 + 1440×900 Chromium checks: 20/20 views, 0 JS/network errors, 0 broken images, no horizontal overflow |
+| Videos | Walkthrough 126.93 s / 1920×1080 / H.264+AAC + subtitles; hero 80.03 s; short 66.67 s; all 5 MP4s full-decode exit 0 |
+| Security/secrets | 320 tracked files scanned: no real credentials; third-party notices + font OFL files added (`334ccb0`) |
+| Fresh clone | Previous public baseline verified; final fresh-clone run pending after last push |
 
-## Blind judge panel (round 2)
+## Blind judge panel (round 3, latest)
 
-Three new blind reviewers (sponsor engineer, veteran judge, skeptical product judge) scored only
-the submitted repo, live URL and official criteria:
+Three new blind reviewers (sponsor engineer, veteran judge, skeptical user) scored only
+the submitted repo, live URL and official criteria. Weighted by 35/25/25/15:
 
 | Judge | Architecture 35% | Innovation 25% | Utility/Scale 25% | Demo 15% | Weighted | Rank view |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Sponsor engineer | 9 | 9 | 8 | 9 | **8.75** | top 2–5% overall; top 1% engineering depth |
-| Veteran judge | 9 | 8 | 7 | 8 | **8.10** | top quartile |
-| Skeptical product judge | 8 | 7 | 7 | 9 | **7.65** | 80–85th percentile |
-| **Mean** | 8.67 | 8.00 | 7.33 | 8.67 | **8.17** | |
+| Sponsor engineer | 8 | 8 | 8 | 7.5 | **7.925** | top 15–20% |
+| Veteran judge | 7 | 8 | 6 | 5 | **6.700** | mid-pack (reported transient live timeout) |
+| Skeptical user | 7 | 6.5 | 5 | 5.5 | **6.150** | ~50th percentile |
+| **Mean** | **7.33** | **7.50** | **6.33** | **6.00** | **6.925** | |
 
-Recurring flaws named: same-author method definitions (needs operator oracle/control total
-for external truth), single SQLite workspace / no multi-tenant isolation, no Snowflake/BigQuery
-connector, synthetic-only data (no customer pilot), and the user-only YouTube/Vimeo upload.
+Recurring flaws named: same-author method definitions without operator oracle/control
+total, default `same-snapshot` assurance (now explicit via `external_truth`), single
+SQLite workspace (now storage-namespaced, not enterprise RBAC), no Snowflake/BigQuery,
+synthetic-only data/no customer pilot, and the user-only YouTube/Vimeo upload.
+
+## Blind judge panel (round 2, prior)
+
+| Judge | Architecture | Innovation | Utility/Scale | Demo | Weighted |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sponsor engineer | 9 | 9 | 8 | 9 | **8.75** |
+| Veteran judge | 9 | 8 | 7 | 8 | **8.10** |
+| Skeptical product judge | 8 | 7 | 7 | 9 | **7.65** |
+| **Mean** | 8.67 | 8.00 | 7.33 | 8.67 | **8.17** |
 
 ## Cycle log (concise)
 
@@ -39,17 +51,21 @@ connector, synthetic-only data (no customer pilot), and the user-only YouTube/Vi
 | 1–3 | Protocol state machine + invariants, hash-chained event log, read-only SQL sandbox vs independent Python recompute, adjudicator/retry/escalation, signed re-runnable receipts, CLI/API/console | `tests/test_protocol.py`, `test_e2e.py`, `test_verifier.py`; `docs/ARCHITECTURE.md` |
 | 4–6 | Five built-in metrics across warehouse + SaaS packs, declared metric contracts, group/ranking/comparison/trend, MCP server + Python SDK, Docker/CI/benchmarks | `tests/test_metric_contract*.py`, `test_mcp.py`, `test_client.py`, `docs/BENCHMARK.md` |
 | 7–9 | Online free-model path and model derivation, signed refusal records, self-contained verification bundles, runtime operator oracle, self-serve uploads/contracts/control totals | `docs/MODEL_EVIDENCE.md` (44/44 bundles), `test_refusal_record.py`, `test_runtime_oracle.py` |
-| 10 | Hardened derivation: ambiguous challenge-copy retry; finite/required numeric uploads; race-free snapshot staging; numeric-ID challenge remapping for DuckDB/PostgreSQL; public judge pack + FAQ; 985 tests | `test_challenge_coincidence.py`, `test_warehouse.py`, `test_snapshots.py`, `test_duckdb_backend.py`; 133/133 mutation catalogue applies |
-| 11 | Self-hosted CSP-safe `/api/docs`; bounded multipart reads; console auto-verifies issued receipts + replay identity fix; audit reports in bundle/API/CLI/SDK/console/runs; SSE `no-store`; event brief; `/demo` backend route; refreshed hero screenshot; 994 tests | `web/assets/api-docs.*`, `bundle.py`, `cli.py`, `client.py`, `test_bundle_report.py`, `test_cli_report.py`, headless Chromium DOM/mobile checks |
-| 12 | Verification sweep: fresh-clone quickstart + full `scripts/verify.sh` 6/6 (caught and fixed missing `signing` extra in JUDGE_PACK/REPRODUCE install commands), mobile CDP checks on live/Pages, ffprobe/ffmpeg decode on all films, same-origin link crawls, this public progress log + checkpoint | `docs/checkpoint-11.md`, command outputs above |
-| 13 | Stronger external-oracle path: one-command `python scripts/oracle_demo.py` runs `require_oracle=True`, seals `assurance: independent-source` + `oracle_sha256`, and re-verifies (`27/27` checks); clearly labelled synthetic plumbing fixture; docs/JUDGE_PACK/SCENARIOS updated; 994 tests | `scripts/oracle_demo.py`, `tests/test_oracle_demo.py`, `docs/SCENARIOS.md` scene 4 |
+| 10 | Hardened derivation: ambiguous challenge-copy retry; finite/required numeric uploads; race-free snapshot staging; DuckDB/PostgreSQL numeric-ID remap; judge pack + FAQ; 985 tests | `test_challenge_coincidence.py`, `test_warehouse.py`, `test_snapshots.py`; 133/133 mutation catalogue |
+| 11 | Self-hosted CSP-safe `/api/docs`; bounded multipart reads; console auto-verify + replay identity fix; audit reports; SSE `no-store`; `/demo` route; refreshed screenshot; 994 tests | `web/assets/api-docs.*`, `bundle.py`, `cli.py`, `client.py`, tests + headless Chromium checks |
+| 12 | Verification sweep: fresh clone + full verify 6/6 (fixed `.[dev,signing]` docs), mobile CDP on live/Pages, ffmpeg decode all films, same-origin link crawls, PROGRESS + checkpoint 11 | `docs/checkpoint-11.md` |
+| 13 | External-oracle one-command demo: `python scripts/oracle_demo.py` runs `require_oracle=True`, seals `assurance: independent-source` + `oracle_sha256`, re-verifies 27/27 checks; labelled synthetic fixture | `scripts/oracle_demo.py`, `tests/test_oracle_demo.py`, `docs/SCENARIOS.md` scene 4 |
+| 14 | External-truth hardening: sealed/derived `external_truth` field with tamper-evidence, control-total/oracle semantics, API/CLI/console/report/SDK/MCP surfaces; docs clarity & QA fixes; competitive landscape; rules brief | `tests/test_external_truth.py`; merged `91f9803`/`523ca65`, `e536b05`/`9ceb046`, `459cc3b`, `4319e7a` |
+| 15 | Third-party attribution + font OFL files; `THIRD_PARTY_NOTICES.md` dependency categories | merged `334ccb0` |
+| 16 | Configurable absolute + relative tolerance policy (`CROSSCHECK_ABS_TOLERANCE`, `CROSSCHECK_REL_TOLERANCE_BPS`), fail-closed provenance/trust, bundle precision, resume; 19 tolerance tests | `src/crosscheck/tolerance.py`, `tests/test_tolerance.py`; merged `0b5b148`; full suite 1,012 passed / 12 skipped |
+| 17 | Workspace isolation: DB/state namespacing, deterministic memory URIs, URI fragment/query scoping, CLI override/reset, benchmark flag, validation; fragment leak fixed + validation duplicate fix | `tests/test_workspace_isolation.py`; merged `6e2dd1c` + `fc92253` + `a63371c`; 36 workspace+tolerance tests, independent Astra PASS |
+| 18 | Stale-doc refresh: 1,041 test count, 26/26 sample, 18/18 live, badge anchors, workspace/tolerance docs, historical count qualifiers | merged `b5efead`; 38 site/deploy tests pass; full `scripts/verify.sh` 6/6 on `a63371c` |
 
 ## Next targets
 
-1. **User-only publication:** upload `docs/demo/crosscheck-walkthrough.mp4` (2:07) to
+1. **Final release checks:** commit/push merged tree, restart live service on latest code, smoke-test endpoints + replay + report/bundle, fresh-clone verify, CI check.
+2. **Round-4 blind judges:** three new reviewers (sponsor engineer, veteran judge, skeptical user) using only the public submission and official criteria; fix largest weighted gap if concrete.
+3. **User-only publication:** upload `docs/demo/crosscheck-walkthrough.mp4` (2:07) to
    YouTube/Vimeo Public or Unlisted, paste URL into Devpost and `submission/SUBMISSION.md`,
-   then submit. Never auto-submitted.
-2. **External truth defaults:** document/encourage operator oracle or control-total binding
-   in production deployments; keep the synthetic fixture clearly labelled.
-3. **Scale/enterprise roadmap:** workspace isolation and warehouse connectors remain
-   explicitly listed limitations; no unverified claims.
+   then click final Submit. Never auto-submitted.
+4. **Structural limits disclosed:** same-author definitions (operator oracle/control total available), storage-level workspace namespacing not enterprise RBAC, no Snowflake/BigQuery connector, synthetic data/no customer pilot, temporary sandbox hosting.
