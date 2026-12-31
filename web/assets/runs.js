@@ -75,7 +75,7 @@ async function load() {
     tr.append(cell(timeAgo(run.created_at), "small muted"));
     const open = document.createElement("td");
     const link = document.createElement("a");
-    link.href = `/console?run=${encodeURIComponent(run.id)}`;
+    link.href = `console.html?run=${encodeURIComponent(run.id)}`;
     link.textContent = "Replay";
     link.className = "small";
     open.append(link);
