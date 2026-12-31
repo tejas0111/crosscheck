@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import (
     FileResponse,
     HTMLResponse,
@@ -43,7 +44,6 @@ from ..refusals import build_refusal
 from ..store import RunStore, substantive_events
 from ..warehouse import MAX_UPLOAD_BYTES, DatasetError, Warehouse
 from .middleware import GovernanceMiddleware, Metrics, RateLimiter
-from fastapi.middleware.cors import CORSMiddleware
 from .schemas import (
     ControlTotalIn,
     ControlTotalListOut,

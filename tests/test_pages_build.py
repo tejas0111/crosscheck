@@ -45,7 +45,7 @@ def test_pages_build_rewrites_routes_and_ships_assets(tmp_path):
         for detail in ("March", "$19,201", "orders with refunds", "$8,782.67", "$27,983.67"):
             assert detail in before_replay
         assert 'href="/crosscheck/guide/getting-started/"' in page
-    assert '/verify?run=run_9be9faf8b3f3-p2"' in index
+    assert '/verify.html?run=run_9be9faf8b3f3-p2"' in index
     assert '/api/runs/run_f937de1c17e2/report"' in demo
     assert "Crosscheck initially selected the revenue column" in demo
     assert (out / "verify" / "index.html").exists()
