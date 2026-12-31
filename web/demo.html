@@ -25,11 +25,11 @@
       <div class="wrap topbar-inner">
         <a class="brand" href="/"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
         <nav class="nav" aria-label="Main">
-          <a href="console.html" aria-current="page">Demo</a>
-          <a href="runs.html">Runs</a>
-          <a href="verify.html">Verify receipt</a>
+          <a href="/console" aria-current="page">Demo</a>
+          <a href="/runs">Runs</a>
+          <a href="/verify">Verify receipt</a>
           <a href="/guide">Docs</a>
-          <a class="live-link" href="https://tejas0111.github.io/crosscheckconsole.html.html">Open live console <span aria-hidden="true">↗</span></a>
+          <a class="live-link" href="https://tejas0111.github.io/crosscheck/console.html">Open live console <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>
@@ -48,9 +48,9 @@
             <div><dt>Verified retry</dt><dd>$27,983.67</dd></div>
           </dl>
           <div class="case-links">
-            <a href="https://tejas0111.github.io/crosscheck/apiruns.html/run_9be9faf8b3f3-p2/report">Read the ruling</a>
-            <a href="https://tejas0111.github.io/crosscheck/apiruns.html/run_9be9faf8b3f3-p2/events.json">Compare SQL</a>
-            <a href="https://tejas0111.github.io/crosscheckverify.html?run=run_9be9faf8b3f3-p2">Replay both attempts</a>
+            <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report">Read the ruling</a>
+            <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json">Compare SQL</a>
+            <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2">Replay both attempts</a>
           </div>
           <p class="small">Review service unavailable? <a href="/guide/getting-started">Try a separate offline dispute</a>.</p>
         </div>
@@ -88,15 +88,15 @@
           <p class="small muted">
             On the Q3 enterprise receipt, editing the answer by $1 and re-sealing it passes
             the checksum but fails re-execution (<code>answer 97,654.58 vs evidence
-            97,653.58</code>). The film and the local <code>verify.html</code> lab show it; the
+            97,653.58</code>). The film and the local <code>/verify</code> lab show it; the
             interactive lab needs the API/Docker service.
           </p>
         </div>
       </div>
 
       <p class="small muted" style="margin: -8px 0 28px">
-        <a class="btn small" href="https://tejas0111.github.io/crosscheckconsole.html.html">Open live console</a>
-        <a class="btn small ghost" href="https://tejas0111.github.io/crosscheckverify.html.html">Try to forge a live receipt</a>
+        <a class="btn small" href="https://tejas0111.github.io/crosscheck/console.html">Open live console</a>
+        <a class="btn small ghost" href="https://tejas0111.github.io/crosscheck/verify.html">Try to forge a live receipt</a>
       </p>
 
       <section class="section" id="watch" style="padding-top: 0; border-top: 0">
@@ -155,14 +155,14 @@
                   <td data-label="Dataset">demo</td>
                   <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
                   <td data-label="Answer">$27,983.67</td>
-                  <td data-label="Proof"><span><a href="https://tejas0111.github.io/crosscheck/apiruns.html/run_9be9faf8b3f3-p2/bundle">Download both attempts</a> &middot; 26/26 checks</span></td>
+                  <td data-label="Proof"><span><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle">Download both attempts</a> &middot; 26/26 checks</span></td>
                 </tr>
                 <tr>
                   <td data-label="Question">Q3 enterprise average order value</td>
                   <td data-label="Dataset">demo</td>
                   <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
                   <td data-label="Answer">$1,775.52</td>
-                  <td data-label="Proof"><span><a href="https://tejas0111.github.io/crosscheck/apiruns.html/run_f937de1c17e2/report">Extraction error</a>: the model returned revenue, order count and the correct AOV. Crosscheck initially selected the revenue column ($97,653.58). Independent verification caught the mismatch; a single-column retry passed.</span></td>
+                  <td data-label="Proof"><span><a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report">Extraction error</a>: the model returned revenue, order count and the correct AOV. Crosscheck initially selected the revenue column ($97,653.58). Independent verification caught the mismatch; a single-column retry passed.</span></td>
                 </tr>
                 <tr>
                   <td data-label="Question">Q3 enterprise net revenue</td>
@@ -204,8 +204,8 @@
           </div>
         </div>
         <p class="small muted" style="margin-top: 18px">
-          <a class="btn small" href="https://tejas0111.github.io/crosscheckconsole.html.html">Open live console</a>
-          <a class="btn small ghost" href="https://tejas0111.github.io/crosscheckverify.html.html">Open live tamper lab</a>
+          <a class="btn small" href="https://tejas0111.github.io/crosscheck/console.html">Open live console</a>
+          <a class="btn small ghost" href="https://tejas0111.github.io/crosscheck/verify.html">Open live tamper lab</a>
           <a class="btn small ghost" href="/guide/getting-started">Run it locally</a>
           <a class="btn small ghost" href="/guide">Read the docs</a>
         </p>
@@ -220,7 +220,7 @@
         </div>
         <div class="small">
           <a href="/guide">Documentation</a> &middot; <a href="/guide/architecture">Architecture</a> &middot;
-          <a href="verify.html">Verifier</a> &middot; Apache-2.0
+          <a href="/verify">Verifier</a> &middot; Apache-2.0
         </div>
       </div>
     </footer>

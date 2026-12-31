@@ -75,14 +75,14 @@ async function load() {
     tr.append(cell(timeAgo(run.created_at), "small muted"));
     const open = document.createElement("td");
     const link = document.createElement("a");
-    link.href = `console.html?run=${encodeURIComponent(run.id)}`;
+    link.href = `/console?run=${encodeURIComponent(run.id)}`;
     link.textContent = "Replay";
     link.className = "small";
     open.append(link);
     if (run.status === "COMPLETED") {
       open.append(" · ");
       const verifyLink = document.createElement("a");
-      verifyLink.href = `verify.html?run=${encodeURIComponent(run.id)}`;
+      verifyLink.href = window.crosscheckApiUrl(`/verify?run=${encodeURIComponent(run.id)}`);
       verifyLink.textContent = "Verify";
       verifyLink.className = "small";
       open.append(verifyLink);
