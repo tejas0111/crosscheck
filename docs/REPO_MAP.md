@@ -21,7 +21,7 @@
 
 ## Tests
 
-- [`tests/`](../tests/) — full test suite (1,281 tests collected)
+- [`tests/`](../tests/) — full test suite (1,288 tests collected)
 - [`tests/test_protocol.py`](../tests/test_protocol.py) — protocol invariants and disputed runs
 - [`tests/test_e2e.py`](../tests/test_e2e.py) — end-to-end disputed run, crash-resume, receipt proof
 - [`tests/test_tolerance.py`](../tests/test_tolerance.py) — tolerance policy tests

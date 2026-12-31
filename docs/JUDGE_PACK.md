@@ -127,7 +127,7 @@ $91,500.00 disagrees, so the run escalates with **no receipt**. Scene three is t
 docker compose up --build      # http://localhost:8000 (demo packs + ledger scene loaded)
 # or
 uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev,signing]"
-bash scripts/verify.sh         # lint, types, 1,281 tests, a real run + receipt, MCP
+bash scripts/verify.sh         # lint, types, 1,288 tests, a real run + receipt, MCP
 CROSSCHECK_METRIC_CONTRACTS=config/metrics.example.json \
 CROSSCHECK_RECONCILIATION=config/reconciliation.example.json \
   .venv/bin/crosscheck serve --port 8000
@@ -187,7 +187,7 @@ see [`docs/MODEL_EVIDENCE.md`](MODEL_EVIDENCE.md).
 
 | Criterion (weight) | Where the evidence is |
 | --- | --- |
-| **Technical Architecture & Engineering Depth (35%)** | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) (protocol, event sourcing, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` · 1,281 tests collected, ruff + mypy clean |
+| **Technical Architecture & Engineering Depth (35%)** | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) (protocol, event sourcing, trust boundaries) · `src/crosscheck/protocol.py` (invariants) · `orchestrator.py` (budgets, retries, adjudication, resume) · `tools/sql.py` + `tools/recompute.py` (two real methods) · `agents/` (typed contracts, repair loop) · `docs/adr/` · 1,288 tests collected, ruff + mypy clean |
 | **Innovation & Originality (25%)** | The cross-examination protocol: independent method enforced by the protocol, artifact-grounded adjudication, targeted retry, and a receipt that re-executes the *rejected* attempt too (`docs/adr/0001`, `0003`). See the README "How this differs" table. |
 | **Real-World Utility & Scalability (25%)** | Five built-in metrics across two packs; validated CSV/Parquet uploads; declared metric contracts; external oracle/control totals; audit-receipt framing (explicitly not a compliance claim); dispute-to-training-data export (`training.py`); MCP server + Python SDK; measured performance in [`docs/BENCHMARK.md`](BENCHMARK.md) and [`docs/DUCKDB.md`](DUCKDB.md). |
 | **Execution & Demo Clarity (15%)** | Landing page with backend-free replay, console, runs and tamper-lab pages, docs, an 80-second live-model film plus a 2:07 technical walkthrough (`docs/demo/`), a Docker one-liner, and [`docs/REPRODUCE.md`](REPRODUCE.md). |

@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tejas0111/crosscheck/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-143348.svg)](pyproject.toml)
-[![1,281 tests collected](https://img.shields.io/badge/tests-1%2C281%20collected-14745B.svg)](#testing-and-quality)
+[![1,288 tests collected](https://img.shields.io/badge/tests-1%2C288%20collected-14745B.svg)](#testing-and-quality)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-14745B.svg)](LICENSE)
 
 **[30-second demo](docs/QUICK_DEMO.md)** · [Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console) · [Static replay](https://tejas0111.github.io/crosscheck/) · [Run locally](#run-locally-without-a-model-key) · [Documentation](#documentation) · [Judge pack](docs/JUDGE_PACK.md)
@@ -122,7 +122,7 @@ See the [Mermaid diagrams and chart sources](docs/DIAGRAMS.md), [benchmark metho
 
 ## Testing and quality
 
-**1,281 tests collected** is a suite size, not a pass rate. [CI](.github/workflows/ci.yml) runs Python 3.11 and 3.12 with PostgreSQL fixtures, ten mutation shards, and a Docker build and health smoke test. Optional backends require their extras and fixtures.
+**1,288 tests collected** is a suite size, not a pass rate. [CI](.github/workflows/ci.yml) runs Python 3.11 and 3.12 with PostgreSQL fixtures, ten mutation shards, and a Docker build and health smoke test. Optional backends require their extras and fixtures.
 
 ```bash
 bash scripts/verify.sh           # lint, types, tests, protocol, oracle fixture and MCP
@@ -140,7 +140,7 @@ Round 7 added guards for Unicode digits, punctuated cohort questions and ambiguo
 | Understand the design | [Repository map](docs/REPO_MAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Diagrams](docs/DIAGRAMS.md) · [Design decisions](docs/adr) |
 | Review assurance | [Metric definitions](docs/METRIC_DEFINITIONS.md) · [Threat model](docs/THREAT_MODEL.md) · [Semantic audit](docs/SEMANTIC_AUDIT.md) · [Evaluation](docs/EVALUATION.md) |
 | Compare workloads | [DuckDB](docs/DUCKDB.md) · [PostgreSQL](docs/POSTGRES.md) · [Scale study](docs/SCALE.md) · [Load test](docs/LOADTEST.md) · [Alternative tools](docs/COMPETITORS.md) |
-| Review the hackathon entry | [Event brief](docs/brief.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Demo notes](docs/demo/NOTES.md) · [Project snapshot](docs/STATE.md) · [Progress log](docs/PROGRESS.md) |
+| Review the hackathon entry | [Event brief](docs/brief.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Demo notes](docs/demo/NOTES.md) · [Project snapshot](docs/STATE.md) · [Progress log](docs/PROGRESS.md) · [Case study](docs/CASE_STUDY.md) · [Examples](examples/README.md) |
 
 ## Community and license
 

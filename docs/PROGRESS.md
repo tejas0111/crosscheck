@@ -7,7 +7,7 @@ Working log of the submission cycles. Event source links and assumptions:
 
 | Evidence | Result |
 | --- | --- |
-| Test suite | **1,281 collected**; full `scripts/verify.sh` **6/6 PASS** on `cd91563` (pushed to `origin/master`); live restarted PID `4010491` (`live_qa` 0 failures) |
+| Test suite | **1,288 collected**; full `scripts/verify.sh` **6/6 PASS** on `cd91563` (pushed to `origin/master`); live restarted PID `4010491` (`live_qa` 0 failures) |
 | Last verified full run | **6/6 PASS** on `cd91563` (all wave merges); prior `cdef9ff` green |
 | Semantic audit | 664 questions/676 runs; pre-fix 404 completed/260 escalated, 8 critical/high false certifications; post-fix independent re-audit 292 completed/372 escalated, **8,212 checks pass**, no wrong completed in corpus; guardrails `2df0cab` + `383ba97`; integrity gate `8d43b27` |
 | Round-8 blind judges | Sponsor 7.75, Veteran 8.10 (weighted criteria; report printed 8.00), Skeptical 7.35; computed mean **7.73** |

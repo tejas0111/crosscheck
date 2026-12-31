@@ -231,7 +231,7 @@ The benchmark used a local test cluster with `fsync=off` and unlogged challenge 
 
 ### Test and protocol counts
 
-![1,281 tests collected, 133 mutations apply and compile, 12 run states, 10 explicit transition checks.](assets/charts/protocol-counts.svg)
+![1,288 tests collected, 133 mutations apply and compile, 12 run states, 10 explicit transition checks.](assets/charts/protocol-counts.svg)
 
 The [test count](../README.md#testing-and-quality) is collection, not a pass rate.
 [`scripts/mutate.py --check`](../scripts/mutate.py) checks application and compilation,
