@@ -10,12 +10,27 @@ const stamp = $("#v-stamp");
 const verdict = $("#v-verdict");
 const summary = $("#v-summary");
 const checksBox = $("#v-checks");
-const runButton = $("#v-run");
-const latestButton = $("#v-latest");
+const runButton = $("#v-run`);
+const latestButton = $("#v-latest`);
 const resealBox = $("#v-reseal");
 let original = null;
 let originalText = "";
 let sourceName = "sample receipt";
+
+// Static mode detection: if /api/health fails, we're on GitHub Pages without a backend.
+let staticMode = false;
+async function detectStaticMode() {
+  try {
+    const health = await (await fetch("/api/health")).json();
+    if (health && health.model !== undefined) return false;
+  } catch {
+    // Health probe failed → static host, no backend → enable static mode.
+  }
+  staticMode = true;
+}
+detectStaticMode().then(() => {
+  // continue after detection
+});
 
 function pretty(value) {
   return JSON.stringify(value, null, 2);
@@ -90,6 +105,15 @@ function renderChecks(result) {
 }
 
 async function verifyNow() {
+  if (staticMode) {
+    setStamp("STATIC", "dispute");
+    verdict.textContent = "Static mode: no backend API available.";
+    summary.textContent = "";
+    checksBox.replaceChildren();
+    showError("Verification not available in static mode. See the live lab or demo film.", true);
+    setBusy(false);
+    return;
+  }
   const text = textarea.value.trim();
   try {
     JSON.parse(text);
@@ -134,6 +158,10 @@ async function verifyNow() {
 }
 
 async function sealCurrent() {
+  if (staticMode) {
+    showError("Seal recomputation not supported in static mode.", true);
+    return false;
+  }
   const text = textarea.value.trim();
   try {
     JSON.parse(text);
@@ -170,12 +198,23 @@ async function loadReceiptText(text, label) {
 }
 
 async function loadSample() {
+  if (staticMode) {
+    showError("Sample receipt not available in static mode.", true);
+    setStamp("unavailable", "dispute");
+    verdict.textContent = "No receipt loaded.";
+    return;
+  }
   const response = await fetch("/assets/sample-receipt.json");
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   await loadReceiptText(await response.text(), "sample receipt");
 }
 
 async function loadLatest() {
+  if (staticMode) {
+    showError("Latest run not available in static mode.", true);
+    setBusy(false);
+    return;
+  }
   showError("");
   setBusy(true);
   try {
@@ -254,12 +293,20 @@ async function boot() {
       if (!response.ok) throw new Error(await readError(response));
       await loadReceiptText(await response.text(), `run ${runId}`);
     } else {
-      await loadSample();
+      if (staticMode) {
+        showError("Receipt lab not available in static mode.", true);
+        setStamp("unavailable", "dispute");
+        verdict.textContent = "No receipt loaded.";
+      } else {
+        await loadSample();
+      }
     }
   } catch (error) {
-    showError(`Could not load a receipt: ${error.message}`);
-    setStamp("unavailable", "dispute");
-    verdict.textContent = "No receipt loaded.";
+    if (!staticMode) {
+      showError(`Could not load a receipt: ${error.message}`);
+      setStamp("unavailable", "dispute");
+      verdict.textContent = "No receipt loaded.";
+    }
   }
   runButton.addEventListener("click", runVerify);
   latestButton.addEventListener("click", loadLatest);

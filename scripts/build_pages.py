@@ -45,12 +45,15 @@ def build(out: Path, base_path: str = "/crosscheck", site_url: str = DEFAULT_SIT
     out.mkdir(parents=True)
     base = "/" + base_path.strip("/") if base_path.strip("/") else ""
 
-    def page(source: Path, dest: Path) -> None:
+    def page(source: Path, dest: Path, base: str = base, site_url: str = site_url) -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(rewrite_html(source.read_text(encoding="utf-8"), base, site_url))
 
     page(web / "index.html", out / "index.html")
     page(web / "demo.html", out / "demo" / "index.html")
+    page(web / "console.html", out / "console.html")
+    page(web / "runs.html", out / "runs.html")
+    page(web / "verify.html", out / "verify.html")
     page(web / "verify-static.html", out / "verify" / "index.html")
     page(web / "404.html", out / "404.html")
     docs = web / "docs"

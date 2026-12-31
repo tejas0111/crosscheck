@@ -6,6 +6,24 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const plain = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
+// Static mode detection: if /api/health fails, we're on GitHub Pages without a backend.
+let staticMode = false;
+async function detectStaticMode() {
+  try {
+    const health = await (await fetch("/api/health")).json();
+    // If health check succeeds, we have a live backend; keep staticMode false.
+    if (health && health.model !== undefined) return false;
+  } catch {
+    // Health probe failed → static host, no backend → enable static mode.
+  }
+  staticMode = true;
+}
+
+// When boot runs, detect static mode before any API calls.
+detectStaticMode().then(() => {
+  // continue boot after detection
+});
+
 function formatValue(value, unit, display) {
   if (display) return display;
   if (!Number.isFinite(value)) return "—";
@@ -657,6 +675,22 @@ async function loadModelMode() {
 }
 
 async function loadDatasets(selected) {
+        metrics: ["mrr"],
+      }
+        .map((d) => {
+          const rows = Object.values(d.tables || {}).reduce((a, b) => a + b, 0);
+          const option = document.createElement("option");
+          option.value = d.name;
+          option.textContent = `${d.name} · ${rows.toLocaleString()} rows`;
+          return option;
+        }),
+    );
+    if (selected) select.value = selected;
+    datasetIndex = { "demo-saas": { name: "demo-saas", tables: { saas: 100 }, metrics: ["mrr"] } };
+    showDatasetInfo(datasetIndex[select.value]);
+    await refreshOracle();
+    return;
+  }
   const response = await fetch("/api/datasets");
   if (!response.ok) {
     showError(`Could not load datasets (HTTP ${response.status}).`);
@@ -931,6 +965,11 @@ async function startRun(question) {
 }
 
 async function replay(runId, upto, still) {
+  if (staticMode) {
+    showError("Run replay not available in static mode.", true);
+    document.body.dataset.replayDone = "1";
+    return;
+  }
   if (still) document.body.classList.add("still");
   if (params.get("bare") === "1") document.body.classList.add("bare");
   // Replay must set the run identity too, so Verify / Copy / Bundle / Report
