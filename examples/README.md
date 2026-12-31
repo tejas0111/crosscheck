@@ -1,58 +1,98 @@
-# Examples
+# Crosscheck Python Examples
 
-Small, runnable programs against the Crosscheck API, MCP server and SDK. Start the
-server first:
+Small, runnable programs demonstrating the Crosscheck proof-carrying answers protocol.
+All examples run from the repository root with the project's venv Python.
 
-```bash
-crosscheck serve --port 8000
-```
-
-## `sdk_quickstart.py`
-
-Ask one question, print only the verified answer, and re-check the receipt.
+## Setup
 
 ```bash
-python examples/sdk_quickstart.py
+# From the repo root
+export PYTHONPATH=$PWD/src
+# Then run any example:
+python3 examples/offline_run_and_report.py
 ```
 
-Real output (run ids vary):
+## Available Examples
+
+### `examples/offline_run_and_report.py`
+
+Run a verification protocol question offline using the Orchestrator, Settings,
+EventStore, RunStore and the demo dataset — no signing key required. Outputs the
+answer, status, and receipt verification result, and writes a temporary audit
+report.
+
+```bash
+python3 examples/offline_run_and_report.py
+```
+
+**Output example:**
 
 ```
 dataset: demo
 run:     run_98b015481c11
 status:  COMPLETED
 answer:  $97,653.58 (2 attempts)
-receipt: 99b7dc01b781da64 verified
+verified: True
+report written to: /tmp/crosscheck_report_12345.html
 ```
 
-## `upload_dataset.py`
+### `examples/verify_sample_receipt.py`
 
-Generate the demo CSVs in memory, upload them as a new dataset through the SDK, run
-an order-count question against it, then delete it.
+Verify the bundled `web/assets/sample-receipt.json` against the demo dataset
+using the shipped ed25519 signing key. Prints whether the signature and data
+verification passes, and the detailed check results.
 
 ```bash
-python examples/upload_dataset.py
+python3 examples/verify_sample_receipt.py
 ```
 
+**Output example:**
+
 ```
-uploaded sdk-example: {'orders': 620, 'order_items': 1518, 'refunds': 160} sha 1c0eb393dea4
-answer: 55 orders
-deleted sdk-example
+receipt verified: True
+signature verified: True
+answer: $97,653.58
+checks: 7 all passed
 ```
 
-## `mcp_config.json`
+### `examples/client_smoke.py`
 
-Client configuration for the MCP server (`crosscheck mcp`). Merge the
-`mcpServers.crosscheck` entry into your MCP client's config; it exposes
-`ask_data`, `verify_receipt` and `list_datasets` to any agent that supports MCP.
-
-## Command line equivalents
+Lightweight smoke test: starts a local Crosscheck MCP server in-process and
+issues a simple `ask` query, then verifies the receipt. Uses the TestClient
+pattern from the SDK tests.
 
 ```bash
-crosscheck run "What was net revenue in Q3 for enterprise customers?"
-crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
-crosscheck verify receipt.json --dataset data/demo
-crosscheck list
-crosscheck show <run_id>
-crosscheck mcp
+python3 examples/client_smoke.py
+```
+
+**Output example:**
+
+```
+dataset: demo
+run:     run_abc123
+status:  COMPLETED
+answer:  $97,653.58
+receipt verified: True
+```
+
+### `examples/payload.json`
+
+A sample JSON payload matching the Crosscheck receipt schema, generated from
+the demo dataset. Can be used with `verify_sample_receipt.py` or the CLI.
+
+```bash
+python3 examples/payload.json
+```
+
+Generates `examples/payload.json` with a verified receipt for the demo question.
+
+---
+
+## Running All Examples
+
+```bash
+cd /data/tmp/subagent-examples
+PYTHONPATH=/data/tmp/subagent-examples/src python3 examples/offline_run_and_report.py
+PYTHONPATH=/data/tmp/subagent-examples/src python3 examples/verify_sample_receipt.py
+PYTHONPATH=/data/tmp/subagent-examples/src python3 examples/client_smoke.py
 ```

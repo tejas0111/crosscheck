@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "run_id": "run_example_demo",
+  "question": "What was net revenue in Q3 for enterprise customers?",
+  "dataset": "demo",
+  "dataset_sha256": "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a",
+  "answer": {
+    "value": 97653.58,
+    "unit": "USD",
+    "display": "$97,653.58",
+    "confidence": "verified",
+    "attempts": 2
+  },
+  "steps": [
+    {
+      "claim": "Net revenue is $97,653.58",
+      "method": "sql",
+      "value": 97653.58,
+      "artifact_sha256": "4exampleartifactsha2561234567890abcdef",
+      "filters": {
+        "region": "enterprise",
+        "quarter": "Q3"
+      }
+    }
+  ],
+  "rejected_steps": [],
+  "rulings": [],
+  "events_hash": "d4e2f3a1b0c9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3",
+  "metric": "revenue",
+  "filters": {
+    "region": "enterprise",
+    "quarter": "Q3"
+  },
+  "model_mode": "offline-policy",
+  "definition": "",
+  "oracle_sha256": "",
+  "assurance": "same-snapshot",
+  "external_truth": False,
+  "receipt_hash": "4868a21ddaea5a9b1202c8aee4d50fb4bc2ca0849e5db1090b967d05926b061f",
+  "signature": "JrWzhu4jgbsDg6uQ/FpRKOVCi/oO2mmxBj+wpwSScz56dvcpkDUeEjiKjX/vmeJCay8FDIfselwYyQ23jJWOCw==",
+  "signature_algorithm": "ed25519"
+}
