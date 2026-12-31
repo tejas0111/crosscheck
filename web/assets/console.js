@@ -600,6 +600,74 @@ const handlers = {
           "Fell back to the offline policy: ", ev.payload.reason),
       ),
     ),
+  "model.retry": (ev) => {
+    const attempt = ev.payload.attempt || 1;
+    const maxAttempts = ev.payload.max_attempts || 5;
+    const wait_s = ev.payload.wait_s || 0;
+    const reason = ev.payload.reason || "";
+    const tag = wait_s > 0 ? `in ${wait_s.toFixed(1)}s` : "";
+    const label = `Model busy — ${ev.payload.role} retrying (${attempt}/${maxAttempts}) ${tag}`;
+    appendEvent(
+      ev,
+      "notice",
+      el(
+        "div",
+        { class: "event-card" },
+        el("p", { class: "small" }, label),
+      ),
+    );
+    // Update run status tag
+    const statusNode = $("#run-status");
+    if (statusNode) {
+      statusNode.textContent = "retrying";
+      statusNode.className = "tag retrying";
+    }
+  },
+  "model.waiting": (ev) => {
+    const role = ev.payload.role || "model";
+    appendEvent(
+      ev,
+      "notice",
+      el(
+        "div",
+        { class: "event-card" },
+        el("p", { class: "small" }, `Waiting for ${role}…`),
+      ),
+    );
+    const statusNode = $("#run-status");
+    if (statusNode) {
+      statusNode.textContent = "waiting";
+      statusNode.className = "tag waiting";
+    }
+  },
+  "policy.refusal": (ev) => {
+    const reason = ev.payload.reason || "Semantic refusal";
+    appendEvent(
+      ev,
+      "dispute",
+      el(
+        "div",
+        { class: "event-card" },
+        el("p", { class: "small" }, "Semantic refusal: ", reason),
+      ),
+    );
+    // Also show a notice in the docket
+    const notice = el("div", { class: "notice" }, "Question outside dataset scope — answered via policy");
+    $("#d-question").textContent = `(Refused: ${reason})`;
+  },
+  "dataset.fallback": (ev) => {
+    const note = `Selected dataset ${ev.payload.from} does not support this metric; verified on ${ev.payload.to}.`;
+    showError(note, true);
+    appendEvent(
+      ev,
+      "notice",
+      el(
+        "div",
+        { class: "event-card" },
+        el("p", { class: "small" }, "Dataset switched: ", ev.payload.from, " → ", ev.payload.to, " (", ev.payload.reason, ")"),
+      ),
+    );
+  },
   "model.called": () => {
     state.models += 1;
     updateBudget();
@@ -636,6 +704,23 @@ function subscribe(runId) {
   source.onerror = () => {
     if (state.ended) source.close();
   };
+}
+
+function detectMetric(question) {
+  const q = question.toLowerCase();
+  // refund_rate
+  if (/\brefund\s+rate\b/.test(q)) return "refund_rate";
+  // aov
+  if (/\baverage\s+order\s+value\b/.test(q) || /\baov\b/.test(q)) return "aov";
+  // mrr
+  if (/\bmrr\b/.test(q) || /recurring/.test(q) || /saas/.test(q)) return "mrr";
+  // live_deals
+  if (/live.?deal/.test(q) || /deal.?count/.test(q)) return "live_deals";
+  // order_count
+  if (/\b(?:how many|number of|count of)\s+orders\b/.test(q) || /\border count\b/.test(q) || /\border were\b/.test(q)) return "order_count";
+  // revenue
+  if (/\b(?:net\s+)?(?:revenue|sales)\b/.test(q) || /\bnet\b/.test(q) || /\bsell\b/.test(q) || /\bsold\b/.test(q) || /how much.*?(?:make|made)\b/.test(q) || /how much.*?\bbring(?:s)? in\b/.test(q) || /how much.*?\bbrought in\b/.test(q)) return "revenue";
+  return null;
 }
 
 function showError(message, ok = false) {
@@ -910,10 +995,37 @@ async function startRun(question) {
   $("#d-question").textContent = question;
   updateBudget();
 
+  // Automatic dataset fallback: if the selected dataset doesn't support
+  // the metric implied by the question, switch to a compatible dataset.
+  const impliedMetric = detectMetric(question);
+  let selectedDataset = $("#dataset").value || "demo";
+  let datasetFallback = null;
+  if (impliedMetric) {
+    const datasets = await (await fetch("/api/datasets")).json();
+    const datasetMap = {};
+    datasets.forEach((d) => { datasetMap[d.name] = d.metrics || []; });
+    const selectedMetrics = datasetMap[selectedDataset] || [];
+    if (!selectedMetrics.includes(impliedMetric)) {
+      // Find another dataset that supports this metric
+      let alternate = null;
+      for (const d of datasets) {
+        if (d.metrics && d.metrics.includes(impliedMetric) && d.name !== selectedDataset) {
+          alternate = d.name;
+          break;
+        }
+      }
+      if (alternate) {
+        selectedDataset = alternate;
+        datasetFallback = { from: $("#dataset").value || "demo", to: alternate, reason: `selected dataset does not support ${impliedMetric}` };
+        // Show notice
+        showError(`Selected dataset does not support ${impliedMetric}; verified on ${alternate}.`, true);
+      }
+    }
+  }
   const response = await fetch("/api/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, pace_ms: PACE, dataset: $("#dataset").value || "demo" }),
+    body: JSON.stringify({ question, pace_ms: PACE, dataset: selectedDataset }),
   });
   if (!response.ok) {
     $("#run").disabled = false;
@@ -1014,6 +1126,9 @@ document.querySelectorAll(".chip").forEach((chip) => {
       if ([...select.options].some((option) => option.value === chip.dataset.dataset)) {
         select.value = chip.dataset.dataset;
       }
+      // Dispatch change event so dataset info/UI refreshes
+      const changeEvent = new Event("change", { bubbles: true });
+      select.dispatchEvent(changeEvent);
     }
     $("#q").focus();
   });

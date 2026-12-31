@@ -15,6 +15,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from ..budget import Budget
+from ..intent import UnsupportedQuestion
 from ..llm.base import ModelError, ModelGateway
 from ..tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 from ..tools.registry import Toolbox
@@ -79,9 +80,24 @@ class Agent:
         return self.gateway is not None
 
     def _can_fallback(self, exc: Exception) -> bool:
-        """Degrade to the offline policy, loudly, when a model call fails."""
+        """Degrade to the offline policy, loudly, when a model call fails.
+
+        Does NOT emit model.fallback for UnsupportedQuestion (semantic refusal);
+        those are preserved and handled by the caller (e.g. escalation, not model failure).
+        """
         if not self.fallback:
             return False
+        # Do not emit model.fallback for semantic refusal (UnsupportedQuestion)
+        if isinstance(exc, UnsupportedQuestion):
+            self.audit(
+                {
+                    "event": "policy.refusal",
+                    "role": self.role,
+                    "reason": f"UnsupportedQuestion: {exc}"[:300],
+                    "to": "offline-policy",
+                }
+            )
+            return True
         self.audit(
             {
                 "event": "fallback",
@@ -105,10 +121,13 @@ class Agent:
         - Does NOT retry valid UnsupportedQuestion: that is a semantic refusal, not
           model failure; preserved and fallback to offline policy.
         - Spends budget/records model.called per actual call; emits model.retry audit
-          event with attempt/reason (never key/secret).
+          event with attempt/max_attempts/wait_s/reason for UI display.
+        - Emits model.waiting before first call so UI can show "Waiting for model…"
         """
         if self.gateway is None:
             raise AgentError(f"{self.role}: no model gateway configured")
+        # Emit waiting event so UI shows "Waiting for model…" immediately
+        self.audit({"event": "model.waiting", "role": self.role})
         last_model_error: Exception | None = None
         prompt = user
         for attempt in range(max_retries):
@@ -116,8 +135,22 @@ class Agent:
             try:
                 response = self.gateway.complete(system, prompt)
             except ModelError as exc:
+                # Check if this is an UnsupportedQuestion (semantic refusal)
+                if isinstance(exc, UnsupportedQuestion):
+                    # Preserve the refusal; do NOT retry, do NOT emit model.retry/model.fallback
+                    # so the caller can route to offline policy or escalate clearly.
+                    raise exc from None
                 last_model_error = exc
-                self._emit_retry(attempt, exc, "ModelError from gateway.complete")
+                # Calculate exponential backoff + jitter: wait_s = 0.5 * 2^attempt + jitter
+                # Cap at reasonable value (< 5s per attempt)
+                base_delay = 0.5
+                jitter = 0.1 * (attempt + 1)
+                wait_s = base_delay * (2 ** attempt) + jitter
+                wait_s = min(wait_s, 5.0)
+                self._emit_retry(
+                    attempt, exc, "ModelError from gateway.complete",
+                    max_attempts=max_retries, wait_s=wait_s,
+                )
                 # If this was an UnsupportedQuestion, do NOT retry; preserve it
                 # so _can_fallback can route to offline policy.
                 if isinstance(exc.__cause__, httpx.HTTPStatusError):
@@ -144,7 +177,10 @@ class Agent:
                     f"{user}\n\nYour previous reply was invalid: {exc}\n"
                     "Reply again with ONLY a valid JSON object."
                 )
-                self._emit_retry(attempt, exc, "ValidationError after model call")
+                self._emit_retry(
+                    attempt, exc, "ValidationError after model call",
+                    max_attempts=max_retries,
+                )
                 # Continue retry loop; validation errors are also retried up to max_retries
                 continue
         # All retries exhausted - raise ModelError so _can_fallback catches it
@@ -155,14 +191,16 @@ class Agent:
             ) from last_model_error
         raise AgentError(f"{self.role}: no model response") from last_model_error
 
-    def _emit_retry(self, attempt: int, exc: Exception, reason: str) -> None:
+    def _emit_retry(self, attempt: int, exc: Exception, reason: str, max_attempts: int | None = None, wait_s: float | None = None) -> None:
         """Emit a model.retry audit event with attempt/reason (no key/secret)."""
-        self.audit(
-            {
-                "event": "model.retry",
-                "role": self.role,
-                "attempt": attempt + 1,
-                "reason": reason,
-                # NOTE: no key/secret included - only reason and attempt number
-            }
-        )
+        payload: dict[str, Any] = {
+            "event": "model.retry",
+            "role": self.role,
+            "attempt": attempt + 1,
+            "reason": reason,
+        }
+        if max_attempts is not None:
+            payload["max_attempts"] = max_attempts
+        if wait_s is not None:
+            payload["wait_s"] = round(wait_s, 2)
+        self.audit(payload)

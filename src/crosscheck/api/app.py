@@ -910,7 +910,9 @@ def create_app(
         def latest(event_type: str) -> dict[str, Any] | None:
             return next((e.payload for e in reversed(history) if e.type == event_type), None)
 
-        return {
+        # Include dataset_fallback from run config if present
+        dataset_fallback = record.get("config", {}).get("dataset_fallback")
+        base = {
             "run": record,
             "answer": receipt.answer.model_dump() if receipt else None,
             "receipt_hash": receipt.receipt_hash if receipt else None,
@@ -926,6 +928,9 @@ def create_app(
             "escalation": latest("run.escalated"),
             "failure": latest("run.failed"),
         }
+        if dataset_fallback is not None:
+            base["dataset_fallback"] = dataset_fallback
+        return base
 
     @app.get(
         "/api/runs/{run_id}/refusal",

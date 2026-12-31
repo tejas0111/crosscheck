@@ -186,8 +186,14 @@ class Orchestrator:
         )
 
         def audit(payload: dict[str, Any]) -> None:
-            event = "model.fallback" if payload.get("event") == "fallback" else "model.called"
-            self._emit(ctx, event, "model", payload)
+            if payload.get("event") == "policy.refusal":
+                self._emit(ctx, "policy.refusal", "model", payload)
+            elif payload.get("event") == "fallback":
+                self._emit(ctx, "model.fallback", "model", payload)
+            elif payload.get("event") == "model.retry":
+                self._emit(ctx, "model.retry", "model", payload)
+            else:
+                self._emit(ctx, "model.called", "model", payload)
 
         def make(cls: type[Agent]) -> Any:
             return cls(
@@ -399,6 +405,66 @@ class Orchestrator:
         dataset = self._dataset_for_run({"dataset": dataset_name})
         return self.start(question, dataset, pace_ms=pace_ms, run_id=run_id)
 
+    def _detect_metric(self, question: str) -> str | None:
+        """Detect the metric implied by a question using keyword matching."""
+        q = question.lower()
+        import re as _re
+        # refund_rate
+        if _re.search(r"\brefund\s+rate\b", q): return "refund_rate"
+        # aov
+        if _re.search(r"\baverage\s+order\s+value\b", q) or _re.search(r"\baov\b", q): return "aov"
+        # mrr
+        if _re.search(r"\bmrr\b", q) or _re.search(r"recurring", q) or _re.search(r"saas", q): return "mrr"
+        # live_deals
+        if _re.search(r"live.?deal", q) or _re.search(r"deal.?count", q): return "live_deals"
+        # order_count
+        if _re.search(r"\b(?:how many|number of|count of)\s+orders\b", q) or _re.search(r"\border count\b", q) or _re.search(r"\border were\b", q): return "order_count"
+        # revenue
+        if _re.search(r"\b(?:net\s+)?(?:revenue|sales)\b", q) or _re.search(r"\bnet\b", q) or _re.search(r"\bsell\b", q) or _re.search(r"\bsold\b", q) or _re.search(r"how much.*?(?:make|made)\b", q) or _re.search(r"how much.*?\bbring(?:s)? in\b", q) or _re.search(r"how much.*?\bbrought in\b", q): return "revenue"
+        return None
+
+    def _auto_select_dataset(self, question: str, requested_dataset: str, warehouse) -> tuple[str, dict | None]:
+        """Auto-switch dataset if the requested one doesn't support the implied metric.
+
+        Returns (actual_dataset, fallback_info) where fallback_info is None or
+        {from, to, reason}.
+        """
+        implied = self._detect_metric(question)
+        if not implied:
+            return requested_dataset, None
+
+        # Get all loaded datasets and their metrics
+        if warehouse is None:
+            # No warehouse available; cannot resolve fallback, keep requested dataset
+            return requested_dataset, None
+        all_datasets = list(warehouse.list())
+        # Build metric -> dataset names map
+        metric_to_datasets: dict[str, list[str]] = {}
+        for ds in all_datasets:
+            metrics = ds.metrics or []
+            for m in metrics:
+                if m not in metric_to_datasets:
+                    metric_to_datasets[m] = []
+                metric_to_datasets[m].append(ds.name)
+
+        # If requested dataset supports the metric, keep it
+        requested_metrics = []
+        for ds in all_datasets:
+            if ds.name == requested_dataset:
+                requested_metrics = ds.metrics or []
+                break
+
+        if implied in requested_metrics:
+            return requested_dataset, None
+
+        # Find exactly one alternate dataset that supports this metric
+        alternates = [name for name in metric_to_datasets.get(implied, []) if name != requested_dataset]
+        if len(alternates) == 1:
+            return alternates[0], {"from": requested_dataset, "to": alternates[0], "reason": f"selected dataset does not support {implied}"}
+
+        # Either zero or multiple alternates - keep requested dataset and let escalation handle it
+        return requested_dataset, None
+
     def start(
         self,
         question: str,
@@ -421,6 +487,30 @@ class Orchestrator:
 
         def body() -> RunOutcome:
             self._transition(ctx, facts, RunStatus.PLANNING)
+            # Automatic dataset fallback: if the selected dataset doesn't support
+            # the metric implied by the question, switch to a compatible dataset.
+            # Use the dataset passed to start() via closure
+            requested_dataset = dataset.name
+            # We need warehouse access; get it from config
+            warehouse = self.warehouse
+            actual_dataset, fallback_info = self._auto_select_dataset(question, requested_dataset, warehouse)
+            if fallback_info:
+                # Record the fallback as a run-level fact
+                self._emit(
+                    ctx,
+                    "dataset.fallback",
+                    "system",
+                    fallback_info,
+                )
+                # Store fallback info in run config for API visibility
+                ctx.config["dataset_fallback"] = fallback_info
+                # Use the actual dataset for the run
+                ds = self._dataset_for_run({"dataset": actual_dataset})
+                if ds is None:
+                    # Fallback failed, keep original and escalate
+                    return self._refuse(ctx, facts, f"Could not resolve dataset fallback for {requested_dataset}")
+                # Replace dataset in ctx for the rest of the run
+                ctx.dataset = ds
             try:
                 plan = deps.planner.plan(question)
             except (UnsupportedQuestion, UnsupportedDataset) as exc:

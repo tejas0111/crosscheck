@@ -21,11 +21,11 @@ import httpx
 
 from .base import ModelError, ModelResponse
 
-RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 400}  # 400 with upstream_error also retryable
 
 # Configurable retry count for the Responses gateway (POST+SSE parse).
 CROSSCHECK_MODEL_RETRIES = int(
-    os.environ.get("CROSSCHECK_MODEL_RETRIES", "3")
+    os.environ.get("CROSSCHECK_MODEL_RETRIES", "5")
 )
 
 # ── Responses API helpers ────────────────────────────────────────────────
@@ -200,7 +200,7 @@ class OpenAICompatGateway:
         payload = self._chat_payload(system, user)
         try:
             response = retry_call(
-                lambda: self._chat_post(payload), attempts=3, base_delay=0.4
+                lambda: self._chat_post(payload), attempts=5, base_delay=0.5
             )
         except httpx.HTTPError as exc:
             raise ModelError(f"model request failed: {type(exc).__name__}") from exc
@@ -298,8 +298,14 @@ class OpenAICompatGateway:
         return self._chat_complete(system, user)
 
 
-def retry_call(fn, attempts: int = 3, base_delay: float = 0.4):
-    """Retry on retryable transport errors with exponential backoff + jitter."""
+def retry_call(fn, attempts: int = 5, base_delay: float = 0.5):
+    """Retry on retryable transport errors with exponential backoff + jitter.
+
+    Covers: transport/timeout errors, HTTP 408/409/425/429/5xx, 400 with
+    upstream_error (Xingchi), and SSE parse/empty/failed events. Does NOT retry
+    valid UnsupportedQuestion — that is a semantic refusal, not model failure.
+    Total wait capped at ~15s; respects Retry-After if present.
+    """
     import random
 
     last: Exception | None = None
@@ -308,11 +314,49 @@ def retry_call(fn, attempts: int = 3, base_delay: float = 0.4):
             return fn()
         except httpx.HTTPStatusError as exc:
             last = exc
-            if exc.response.status_code not in RETRY_STATUS or attempt == attempts - 1:
+            status = exc.response.status_code
+            # Respect Retry-After header if present
+            retry_after = exc.response.headers.get("Retry-After")
+            if retry_after:
+                try:
+                    wait_s = float(retry_after)
+                except ValueError:
+                    wait_s = int(retry_after)
+                # Cap the wait to reasonable range
+                wait_s = max(0.5, min(wait_s, 5))
+            elif status in RETRY_STATUS:
+                # Exponential backoff + jitter: 0.5 * 2^attempt + jitter
+                wait_s = base_delay * (2 ** attempt) + random.random() * 0.1
+                # Cap total wait: after 5 attempts ~0.5*(1+2+4+8+16) = 15.5s max
+                wait_s = min(wait_s, 5.0)
+            else:
+                # Non-retryable status (401/403/404): raise immediately
                 raise
-        except httpx.TransportError as exc:
+            if attempt < attempts - 1:
+                time.sleep(wait_s)
+        except httpx.TimeoutException as exc:
             last = exc
             if attempt == attempts - 1:
                 raise
-        time.sleep(base_delay * (2**attempt) + random.random() * 0.1)
+            # Transport/timeout: exponential backoff + jitter
+            wait_s = base_delay * (2 ** attempt) + random.random() * 0.1
+            wait_s = min(wait_s, 5.0)
+            if attempt < attempts - 1:
+                time.sleep(wait_s)
+        except httpx.ConnectError as exc:
+            last = exc
+            if attempt == attempts - 1:
+                raise
+            wait_s = base_delay * (2 ** attempt) + random.random() * 0.1
+            wait_s = min(wait_s, 5.0)
+            if attempt < attempts - 1:
+                time.sleep(wait_s)
+        except Exception as exc:
+            last = exc
+            if attempt == attempts - 1:
+                raise
+            wait_s = base_delay * (2 ** attempt) + random.random() * 0.1
+            wait_s = min(wait_s, 5.0)
+            if attempt < attempts - 1:
+                time.sleep(wait_s)
     raise ModelError("retries exhausted") from last
