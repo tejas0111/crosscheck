@@ -11,6 +11,7 @@ Two modes:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import time
@@ -29,53 +30,102 @@ _RESPONSES_SSE_PATTERN = re.compile(r"^data: (.*)$")
 def _parse_sse_stream(response: httpx.Response):
     """Yield accumulated text deltas and the final ``usage`` / ``response`` from an SSE stream.
 
-    Returns a list of (delta_text, accumulated_text) tuples, the final text,
-    and a dict of {input_tokens, output_tokens} or None.
+    Xingchi Responses API sends separate ``event:`` header lines and payload ``type`` fields.
+    We track the most recent event name from payload.type as fallback, and handle:
+      - response.output_text.delta   → payload["delta"] (not "text")
+      - response.output_text.done    → payload["text"]
+      - response.output_text         → payload["text"] (some providers)
+      - response.completed           → final output text + usage {input_tokens, output_tokens}
+      - response.failed / error      → raise ModelError
+      - metadata / ping                → ignore
+    Prefer final done/completed text if non-empty, otherwise joined deltas.
     """
     accumulated = ""
-    events: list[tuple[str, str]] = []  # (event_name, json_payload)
     usage = None
+    last_event: str | None = None  # track payload.type when event: header absent
 
     for line in response.iter_lines():
+        if line.startswith("event: "):
+            last_event = line[len("event: "):]
+            continue
         if line.startswith("data: "):
             payload_text = line[6:]
             try:
                 payload = json.loads(payload_text)
             except json.JSONDecodeError:
                 continue
-            # SSE may send raw event names or wrapped JSON; normalize:
-            event_name = payload.get("event", "")
+            # Normalise: some providers wrap in {"event": "...", "data": {...}};
+            # others send raw JSON or use "type" instead of "event".
+            event_name = payload.get("event") or payload.get("type") or last_event or ""
             data_val = payload.get("data", payload)
             if isinstance(data_val, str):
-                try:
+                with contextlib.suppress(json.JSONDecodeError):
                     data_val = json.loads(data_val)
-                except json.JSONDecodeError:
-                    pass
-            events.append((event_name, data_val))
+            # If data_val is still not a dict, skip
+            if not isinstance(data_val, dict):
+                last_event = event_name
+                continue
 
-    # Now process events in order
-    for event_name, data in events:
-        if event_name == "response.completed":
-            # usage and final output
-            comp = data.get("response", {}) or {}
-            usage = comp.get("usage", {}) or {}
-            output = comp.get("output", [])
-            for item in (output or []):
-                content = item.get("content", [])
-                for txt in (content or []):
-                    if isinstance(txt, str):
-                        accumulated = txt
-                    elif isinstance(txt, dict) and txt.get("text"):
-                        accumulated = txt["text"]
-        elif event_name == "response.output_text.done":
-            accumulated = data.get("text", accumulated) or accumulated
-        elif event_name == "response.output_text.delta":
-            delta = data.get("text", "") or ""
-            accumulated = (accumulated + delta) if accumulated else delta
-        elif event_name == "response.output_text":
-            # some providers emit this instead of delta/done
-            txt = data.get("text", "") or ""
-            accumulated = txt or accumulated
+            ev = event_name.strip().lower()
+            # Track usage/completed/failed from the final completed event
+            if ev == "response.completed":
+                comp = data_val.get("response", {}) or {}
+                usage = comp.get("usage", {}) or {}
+                output = comp.get("output", [])
+                # If there's no output text, raise ModelError
+                has_text = False
+                for item in (output or []):
+                    content = item.get("content", [])
+                    for txt in (content or []):
+                        if isinstance(txt, str) and txt or isinstance(txt, dict) and txt.get("text"):
+                            has_text = True
+                if not has_text:
+                    raise ModelError("model returned no text output")
+                for item in (output or []):
+                    content = item.get("content", [])
+                    for txt in (content or []):
+                        if isinstance(txt, str):
+                            accumulated = txt
+                        elif isinstance(txt, dict) and txt.get("text"):
+                            accumulated = txt["text"]
+                last_event = ev
+                continue
+            if ev in ("response.failed", "response.error"):
+                raise ModelError("model request failed on server")
+            # Delta events: text is in payload["delta"], not "text"
+            if ev == "response.output_text.delta":
+                delta = data_val.get("delta", "") or ""
+                accumulated = (accumulated + delta) if accumulated else delta
+                last_event = ev
+                continue
+            # done event: text field
+            if ev == "response.output_text.done":
+                txt = data_val.get("text", "") or ""
+                if txt:
+                    accumulated = txt
+                last_event = ev
+                continue
+            # fallback output_text event
+            if ev == "response.output_text":
+                txt = data_val.get("text", "") or ""
+                accumulated = txt or accumulated
+                last_event = ev
+                continue
+            # ignore metadata/ping/other
+            last_event = ev
+
+    # If we never saw completed but have deltas-only, that's fine — accumulated
+    # already reflects joined deltas. If usage is still missing, try the raw
+    # JSON body as a fallback (kept from original code).
+    if not usage:
+        try:
+            body = response.json()
+        except Exception:
+            body = {}
+        comp = body.get("response", {}) or {}
+        comp_usage = comp.get("usage", {}) or {}
+        if comp_usage:
+            usage = comp_usage
 
     return accumulated, usage
 
@@ -184,37 +234,8 @@ class OpenAICompatGateway:
         except httpx.HTTPError as exc:
             raise ModelError(f"model request failed: {type(exc).__name__}") from exc
 
-        # Parse SSE robustly
+        # Parse SSE robustly; parser includes JSON-body fallback if usage is missing.
         accumulated, usage = _parse_sse_stream(response)
-
-        # Fallback: try JSON body if usage is missing, regardless of whether
-        # we already have accumulated text from SSE events.
-        if not usage:
-            try:
-                body = response.json()
-            except Exception:
-                body = {}
-            # response.completed path
-            comp = body.get("response", {}) or {}
-            comp_usage = comp.get("usage", {}) or {}
-            comp_output = comp.get("output", [])
-            texts: list[str] = []
-            for item in (comp_output or []):
-                content = item.get("content", [])
-                for txt in (content or []):
-                    if isinstance(txt, str):
-                        texts.append(txt)
-                    elif isinstance(txt, dict) and txt.get("text"):
-                        texts.append(txt["text"])
-            if texts:
-                accumulated = texts[0]
-            # Also try top-level output_text.done / delta
-            if not accumulated:
-                accumulated = body.get("output_text", {}).get("done", {}).get(
-                    "text", ""
-                ) or body.get("output_text", {}).get("delta", {}).get("text", "") or ""
-            if comp_usage:
-                usage = comp_usage
 
         return ModelResponse(
             text=accumulated or "",
