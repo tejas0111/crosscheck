@@ -170,7 +170,8 @@ async function loadReceiptText(text, label) {
 }
 
 async function loadSample() {
-  const response = await fetch("/assets/sample-receipt.json");
+  const assetBase = location.hostname === "tejas0111.github.io" ? "/crosscheck" : "";
+  const response = await fetch(`${assetBase}/assets/sample-receipt.json`);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   await loadReceiptText(await response.text(), "sample receipt");
 }
