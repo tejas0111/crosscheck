@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import math
 import os
 import re
@@ -10,8 +11,6 @@ from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
-
-TokenEntry = tuple[str, str, str, frozenset[str] | None]
 
 
 # Packaged copy of config/receipt-public-key.pem: verification must work from any
@@ -35,6 +34,43 @@ def _float(name: str, default: float) -> float:
     raw = os.environ.get(name)
     return float(raw) if raw else default
 
+
+def _resolve_web_dir() -> Path:
+    """Resolve web_dir: prefer CWD `web`, else package resource, else fallback to `web` env.
+
+    Priority:
+      1. CROSSCHECK_WEB environment variable (if set, even to empty string)
+      2. CWD `web/` directory (exists in repo source or installed when extracted)
+      3. Package resource `crosscheck/web/` from installed wheel (importlib.resources)
+      4. Fallback to `web/` relative to CWD
+    """
+    # Honor CROSSCHECK_WEB env override (must be respected even if empty/whitespace)
+    web_env = os.environ.get("CROSSCHECK_WEB")
+    if web_env is not None and web_env.strip() != "":
+        return Path(web_env.strip())
+
+    # Prefer CWD `web` if it exists (editable/dev/live repo source)
+    cwd_web = Path("web")
+    if cwd_web.is_dir():
+        return cwd_web
+
+    # Fall back to package resource (installed wheel)
+    try:
+        pkg_web = importlib.resources.files("crosscheck") / "web"
+        if pkg_web.is_dir():
+            # Convert Traversable to Path; os.fspath may not be tracked by mypy
+            # but works at runtime in Python 3.13
+            try:
+                return Path(os.fspath(pkg_web))
+            except TypeError:
+                # Fall back: construct Path from parts
+                return Path(pkg_web.name) if hasattr(pkg_web, 'name') else Path("web")
+    except (ModuleNotFoundError, ImportError, TypeError):
+        # importlib.resources may fail outside of a package; ignore and continue
+        pass
+
+    # Last resort: default to `web` relative to CWD
+    return Path("web")
 
 # Workspace names appear in SQLite file names and state-directory paths, so they
 # are restricted to a conservative identifier alphabet with a bounded length.
@@ -198,7 +234,7 @@ class Settings:
     sql_time_limit_s: float = _float("CROSSCHECK_SQL_TIME_LIMIT", 5.0)
     # Presentation pacing for recorded demos (0 = real speed).
     pace_ms: int = _int("CROSSCHECK_PACE_MS", 0)
-    web_dir: Path = field(default_factory=lambda: Path(os.environ.get("CROSSCHECK_WEB", "web")))
+    web_dir: Path = field(default_factory=lambda: _resolve_web_dir())
     tokens: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_TOKENS", ""), repr=False)
     workspace: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_WORKSPACE", ""))
 

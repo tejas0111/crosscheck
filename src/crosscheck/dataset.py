@@ -198,11 +198,61 @@ def _parquet_files(directory: Path) -> list[Path]:
     return [p for p in directory.iterdir() if p.suffix.lower() in PARQUET_SUFFIXES and p.is_file()]
 
 
-def load_dataset_or_demo(path: Path) -> Dataset:
-    """Use the demo only when no local dataset is present."""
-    if path.is_file() or (path.is_dir() and (any(path.glob("*.csv")) or _parquet_files(path))):
-        return load_dataset(path)
-    return demo_dataset()
+def _dataset_from_package() -> Dataset | None:
+    """Try to load the demo dataset from the crosscheck package resources.
+
+    Works both from the repo source (data/ at CWD) and from an installed wheel
+    where data files are inside the wheel under crosscheck/data/.
+    Returns None if neither location is available.
+    """
+    import crosscheck
+    # Check multiple possible locations
+    candidates = [
+        # Installed wheel: .../site-packages/crosscheck/data/demo/
+        Path(crosscheck.__path__[0]) / "data" / "demo",
+        # Repo source (editable): .../src/crosscheck/../data/demo
+        Path(crosscheck.__path__[0]).parent.parent / "data" / "demo",
+    ]
+    for pkg_data in candidates:
+        if pkg_data.is_dir():
+            # Verify it has CSV files or parquet files
+            has_csv = any(pkg_data.glob("*.csv"))
+            has_parquet = any(_parquet_files(pkg_data))
+            if has_csv or has_parquet:
+                return load_dataset(pkg_data)
+    return None
+
+
+def load_dataset_or_demo(path: Path | None = None) -> Dataset:
+    """Use the demo only when no local dataset is present.
+
+    When *path* is None (no --dataset CLI arg), fall back to the package data
+    directory if the CWD path is not found, so the function works both from the
+    repo source and from an installed wheel.
+
+    When *path* is given (explicit --dataset CLI arg):
+      - If the exact path is Path("data/demo") and it does not exist at CWD,
+        fall back to the packaged crosscheck/data/demo (wheel/non-repo mode).
+      - For any other explicit path that does not exist, raise FileNotFoundError
+        (strict behavior, no silent fallback).
+    """
+    if path is None:
+        # No explicit --dataset: try package fallback then generated demo
+        pkg_data = _dataset_from_package()
+        if pkg_data is not None:
+            return pkg_data
+        return demo_dataset()
+
+    # Explicit --dataset path was provided
+    if path == Path("data/demo"):
+        # Special case: default data/demo missing from CWD → fall back to package
+        pkg_data = _dataset_from_package()
+        if pkg_data is not None:
+            return pkg_data
+        # Package also missing → raise error (no demo data available)
+        raise FileNotFoundError(f"no dataset at {path}")
+    # Arbitrary explicit path: strict error if missing
+    return load_dataset(path)
 
 
 def load_dataset(path: Path, name: str | None = None) -> Dataset:

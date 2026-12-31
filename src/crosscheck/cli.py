@@ -41,8 +41,8 @@ def _dataset(path: str | None, settings: Settings | None = None) -> Dataset:
         with DuckDBBackend(settings.duckdb_path) as backend:
             return backend.snapshot()
     if path is not None:
-        return load_dataset(Path(path))
-    return load_dataset_or_demo(Path("data/demo"))
+        return load_dataset_or_demo(Path(path))
+    return load_dataset_or_demo()
 
 
 def _backend_label(settings: Settings) -> str:
