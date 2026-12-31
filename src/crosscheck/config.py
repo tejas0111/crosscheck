@@ -196,6 +196,7 @@ class Settings:
     model_api_key: str = os.environ.get("CROSSCHECK_MODEL_API_KEY", "")
     model_name: str = os.environ.get("CROSSCHECK_MODEL", "gpt-4o-mini")
     model_timeout_s: float = _float("CROSSCHECK_MODEL_TIMEOUT", 30.0)
+    model_api: str = os.environ.get("CROSSCHECK_MODEL_API", "chat")
     # Budgets are per run.
     max_model_calls: int = _int("CROSSCHECK_MAX_MODEL_CALLS", 24)
     max_tool_calls: int = _int("CROSSCHECK_MAX_TOOL_CALLS", 24)

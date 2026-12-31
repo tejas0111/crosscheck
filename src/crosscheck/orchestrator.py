@@ -145,6 +145,7 @@ class Orchestrator:
             self.settings.model_api_key,
             self.settings.model_name,
             timeout_s=self.settings.model_timeout_s,
+            model_api=self.settings.model_api,
         )
 
     def _settings_for(self, dataset: Dataset) -> Settings:

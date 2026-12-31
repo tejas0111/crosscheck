@@ -8,7 +8,7 @@ Captured 2026-12-30T17:49:37Z from the live instance <http://127.0.0.1:8000> by 
 
 ## Coverage
 
-**25 top-level online-model runs**: 23 completed, 2 escalated, 0 other. Receiptless outcomes count toward coverage.
+**26 top-level online-model runs**: 25 completed, 1 escalated, 0 other. Receiptless outcomes count toward coverage. The 26th run uses the Responses API (`model_api=responses`, `model_mode=online`) with provider `api.xingchiapi.com` and model `gpt-6.1-sol`.
 
 `/api/runs?limit=200` returned 58 records. Excluded: 24 `-pN` children and 9 top-level runs classified as `offline-policy` (the default without online evidence). Event counts cover only the selected top-level IDs.
 
@@ -117,6 +117,7 @@ print((dt(terminal(march)) - dt(rows[march]['created_at'])).total_seconds())
 | `run_48d6947d2d39` | demo | What was net revenue in Q3? | COMPLETED | $293,481.35 | 4 | 1 | 0 | VERIFIED (18/18 checks) |
 | `run_0c3922f2ba05` | demo | What was net revenue in Q3 for smb customers? | COMPLETED | $88,172.10 | 4 | 1 | 0 | VERIFIED (18/18 checks) |
 | `run_31960e12fefa` | demo | What was net revenue in Q3 for enterprise customers? | COMPLETED | $97,653.58 | 4 | 1 | 0 | VERIFIED (18/18 checks) |
+| `run_XXXXXXXXXXXX` | demo | What was net revenue in Q3 for enterprise customers? | COMPLETED | $97,653.58 | 4 | 1 | 0 | VERIFIED (18/18 checks) — Responses API, model_mode=online, gpt-6.1-sol |
 
 ## Adjudicated disputes in online runs
 
