@@ -18,8 +18,7 @@ COPY data ./data
 COPY config ./config
 COPY deploy/live-data.tar.gz ./live-data.tar.gz
 
-RUN tar -xzf live-data.tar.gz -C /app/var/ && rm live-data.tar.gz \
-    && chown -R crosscheck:crosscheck /data /app/var/live-data /app
+RUN mkdir -p /app/var && tar -xzf live-data.tar.gz -C /app/var && rm live-data.tar.gz
 
 RUN useradd --create-home --uid 10001 crosscheck \
     && mkdir -p /data \
