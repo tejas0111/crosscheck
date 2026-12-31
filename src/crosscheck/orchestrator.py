@@ -192,6 +192,8 @@ class Orchestrator:
                 self._emit(ctx, "model.fallback", "model", payload)
             elif payload.get("event") == "model.retry":
                 self._emit(ctx, "model.retry", "model", payload)
+            elif payload.get("event") == "model.waiting":
+                self._emit(ctx, "model.waiting", "model", payload)
             else:
                 self._emit(ctx, "model.called", "model", payload)
 
