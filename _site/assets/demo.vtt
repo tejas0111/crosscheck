@@ -1,0 +1,105 @@
+WEBVTT
+
+1
+00:00:00.150 --> 00:00:02.663
+This number is going into a board deck.
+
+2
+00:00:02.743 --> 00:00:06.652
+A live, free AI model ran the query, and Crosscheck verified
+
+3
+00:00:06.732 --> 00:00:10.840
+the answer before it shipped, with a receipt anyone can re-run.
+
+4
+00:00:11.270 --> 00:00:13.819
+The question: Q3 enterprise net revenue.
+
+5
+00:00:13.899 --> 00:00:18.289
+The free model, beam-contributor, plans the work and writes the SQL.
+
+6
+00:00:18.369 --> 00:00:23.088
+Its stated value is corrected to the artifact: ninety-seven thousand, six
+
+7
+00:00:23.168 --> 00:00:26.375
+hundred fifty-three dollars and fifty-eight cents.
+
+8
+00:00:26.455 --> 00:00:28.610
+Every model call is on the record.
+
+9
+00:00:29.040 --> 00:00:32.067
+Then the verifier re-derives it from raw rows.
+
+10
+00:00:32.147 --> 00:00:36.862
+No joins: one hundred thirty-one item rows, twenty refunds, grouped per
+
+11
+00:00:36.942 --> 00:00:37.672
+order.
+
+12
+00:00:37.752 --> 00:00:39.293
+Exactly the same number.
+
+13
+00:00:39.373 --> 00:00:42.130
+Accepted on the first attempt, delta zero.
+
+14
+00:00:42.560 --> 00:00:47.119
+The receipt records model mode online, both artifact hashes, and a
+
+15
+00:00:47.199 --> 00:00:48.243
+verified answer.
+
+16
+00:00:48.323 --> 00:00:52.460
+Verification re-executes both methods and checks every hash.
+
+17
+00:00:52.890 --> 00:00:54.113
+Then the harder case.
+
+18
+00:00:54.193 --> 00:00:58.767
+Both methods agree on ninety-three thousand and ninety-seven dollars for Q3
+
+19
+00:00:58.847 --> 00:01:00.504
+completed midmarket revenue.
+
+20
+00:01:00.584 --> 00:01:05.840
+A labelled synthetic control total disagrees, so Crosscheck blocks publication anyway.
+
+21
+00:01:06.270 --> 00:01:09.843
+Or try to forge the receipt: edit the answer, recompute the
+
+22
+00:01:09.923 --> 00:01:11.143
+seal, and re-seal it.
+
+23
+00:01:11.223 --> 00:01:14.920
+Re-execution catches the forgery and names the failing check.
+
+24
+00:01:15.350 --> 00:01:16.272
+Crosscheck.
+
+25
+00:01:16.352 --> 00:01:18.193
+Don't trust the agents.
+
+26
+00:01:18.273 --> 00:01:19.780
+Trust the protocol.

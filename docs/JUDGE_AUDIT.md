@@ -4,7 +4,7 @@ Generated: 2026-12-31T16:xx:xx
 ## INSTABOX LINKS (14 found across all live pages)
 
 All 14 instabox links point to the same external service:
-`https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech`
+`https://tejas0111.github.io/crosscheck`
 
 **Landing page (/):**
 - See the March dispute → `.../api/runs/run_9be9faf8b3f3-p2/report`
@@ -63,11 +63,11 @@ All 14 instabox links point to the same external service:
   - Console: https://tejas0111.github.io/crosscheck/console.html
   - Verify: https://tejas0111.github.io/crosscheck/verify.html
   - Demo: https://tejas0111.github.io/crosscheck/demo/
-  - Instabox service: https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech
+  - Instabox service: https://tejas0111.github.io/crosscheck
   - Railway backend: https://crosscheck-production-0a59deea.up.railway.app
 
 ## GAPS - Unexplored / Cheapest Next Test
-- **Test instabox service health**: `curl -fsS https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report` - is the service up?
+- **Test instabox service health**: `curl -fsS https://tejas0111.github.io/crosscheck/api/runs/run_9be9faf8b3f3-p2/report` - is the service up?
 - **Test Railway run API**: Already confirmed 1 run exists (`run_bcd4d058b61b`). Can we list all runs?
 - **Test console with actual run**: Open the console with a `?run=` query parameter, e.g., `console.html?run=run_31960e12fefa`
 - **Test verify.html with a known receipt**: Try loading the sample receipt JSON from `/assets/sample-receipt.json`

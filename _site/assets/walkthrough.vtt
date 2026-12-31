@@ -1,0 +1,161 @@
+WEBVTT
+
+1
+00:00:00.150 --> 00:00:04.172
+This is Crosscheck, a multi-agent protocol for answers that can be
+
+2
+00:00:04.252 --> 00:00:04.918
+checked.
+
+3
+00:00:04.998 --> 00:00:08.150
+A model can be wrong; the protocol is what is right.
+
+4
+00:00:08.580 --> 00:00:10.616
+A run is a protocol, not a chat.
+
+5
+00:00:10.696 --> 00:00:12.997
+The planner decomposes the question.
+
+6
+00:00:13.077 --> 00:00:16.304
+The analyst proposes a number with executable SQL.
+
+7
+00:00:16.384 --> 00:00:19.809
+The verifier must re-derive it by a different method.
+
+8
+00:00:19.889 --> 00:00:22.520
+The adjudicator rules when they disagree.
+
+9
+00:00:22.950 --> 00:00:26.554
+The analyst writes one read-only query, runs it in a sandbox,
+
+10
+00:00:26.634 --> 00:00:27.883
+and claims the result.
+
+11
+00:00:27.963 --> 00:00:31.265
+The claim is bound to the artifact: if the stated number
+
+12
+00:00:31.345 --> 00:00:35.190
+does not match what the query returned, the protocol corrects it.
+
+13
+00:00:35.620 --> 00:00:38.821
+The verifier is forbidden from repeating that method.
+
+14
+00:00:38.901 --> 00:00:42.225
+It walks the raw rows in Python, groups them per order,
+
+15
+00:00:42.305 --> 00:00:45.320
+and reports what a naive join would have produced.
+
+16
+00:00:45.750 --> 00:00:49.492
+Here the two methods disagree by eighteen thousand dollars.
+
+17
+00:00:49.572 --> 00:00:51.047
+The verdict is disputed.
+
+18
+00:00:51.127 --> 00:00:53.250
+Nothing is published as an answer.
+
+19
+00:00:53.680 --> 00:00:57.765
+The adjudicator compares each number with the evidence, names the join
+
+20
+00:00:57.845 --> 00:01:02.050
+as the culprit, and writes a targeted critique: pre-aggregate per order.
+
+21
+00:01:02.480 --> 00:01:07.440
+The analyst retries with that critique, and the verifier agrees exactly.
+
+22
+00:01:07.520 --> 00:01:08.280
+Accepted.
+
+23
+00:01:08.710 --> 00:01:10.868
+The answer is sealed in a receipt.
+
+24
+00:01:10.948 --> 00:01:15.936
+Anyone can re-run it: verify re-executes both methods, including the rejected
+
+25
+00:01:16.016 --> 00:01:17.450
+attempt and the ruling.
+
+26
+00:01:17.880 --> 00:01:21.740
+Tamper with one value in the receipt and verification fails: the
+
+27
+00:01:21.820 --> 00:01:25.250
+seal, the event chain and both methods are checked again.
+
+28
+00:01:25.680 --> 00:01:29.449
+On four hundred plan-built runs the first method was wrong every
+
+29
+00:01:29.529 --> 00:01:33.298
+time, the protocol caught every dispute, and no wrong answer was
+
+30
+00:01:33.378 --> 00:01:34.020
+accepted.
+
+31
+00:01:34.450 --> 00:01:38.466
+Point it at CSV, an existing SQLite database or DuckDB.
+
+32
+00:01:38.546 --> 00:01:42.190
+Declare a metric once and both methods pick it up.
+
+33
+00:01:42.620 --> 00:01:46.237
+It is also a tool for other agents: an MCP server
+
+34
+00:01:46.317 --> 00:01:50.160
+exposing ask data, verify receipt and list datasets.
+
+35
+00:01:50.590 --> 00:01:54.890
+And the engineering is checkable: a test suite for every protocol
+
+36
+00:01:54.970 --> 00:01:59.270
+invariant, a CI matrix, Docker, per-run budgets and crash-resume.
+
+37
+00:01:59.350 --> 00:02:01.830
+One command runs exactly what CI runs.
+
+38
+00:02:02.260 --> 00:02:03.176
+Crosscheck.
+
+39
+00:02:03.256 --> 00:02:05.084
+Don't trust the agents.
+
+40
+00:02:05.164 --> 00:02:06.660
+Trust the protocol.

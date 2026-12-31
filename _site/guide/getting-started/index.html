@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Getting started - Crosscheck</title>
+    <meta name="description" content="Run Crosscheck with Docker or a local virtualenv, then run your first verified question." />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="console.html">Console</a><a href="/crosscheck/guide/" aria-current="page">Docs</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/crosscheck/guide/">Overview</a>
+          <a href="/crosscheck/guide/getting-started/" aria-current="page">Getting started</a>
+          <a href="/crosscheck/guide/concepts/">Concepts</a>
+          <a href="/crosscheck/guide/architecture/">Architecture</a>
+          <a href="/crosscheck/guide/reference/">Reference</a>
+          <a href="/crosscheck/guide/models/">Models</a>
+          <a href="/crosscheck/guide/integrations/">Integrations</a>
+          <a href="/crosscheck/guide/tutorial/">Tutorial</a>
+        </nav>
+
+        <h1>Getting started</h1>
+        <p>You need either Docker, or Python 3.11+ with <code>uv</code>. Nothing else - the demo dataset ships with the repository.</p>
+
+        <h2>Option 1 - Docker (recommended)</h2>
+        <pre><code>docker compose up --build
+# open http://localhost:8000</code></pre>
+        <p>The image runs the API, the console and the docs on one port, with the run database on a named volume.</p>
+
+        <h2>Option 2 - local</h2>
+        <pre><code>uv venv .venv
+uv pip install --python .venv/bin/python -e ".[dev,signing]"
+.venv/bin/crosscheck serve --port 8000
+# open http://localhost:8000</code></pre>
+
+        <h2>Your first run</h2>
+        <p>With the offline policy, open <a href="console.html">the console</a>, keep the sample question and press <strong>Run the protocol</strong>. You will see the analyst propose a number, the verifier disagree, the adjudicator rule, and the retry come back verified.</p>
+        <p>Or do it from the terminal:</p>
+        <pre><code>.venv/bin/crosscheck run "What was net revenue in Q3 for enterprise customers?"</code></pre>
+        <p>To get the sealed receipt as JSON:</p>
+        <pre><code>.venv/bin/crosscheck run "What was net revenue in Q3 for enterprise customers?" --json > receipt.json
+.venv/bin/crosscheck verify receipt.json --dataset data/demo</code></pre>
+
+        <h2>Verify a hosted receipt in five minutes</h2>
+        <p>Start with the <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report">recorded online dispute</a>. Under <strong>Rejected attempt</strong>, the model&rsquo;s inner join omitted March orders without refunds, returning $8,782.67. The left join retry matched the independent calculation of $27,983.67, restoring $19,201. Compare the <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_31960e12fefa/bundle">first-pass revenue bundle</a> from the film.</p>
+        <p><strong>Share bundles only with authorized reviewers.</strong> They contain the full snapshot, including customer IDs. These examples use synthetic data. Run the commands below from the checkout after the Python install.</p>
+        <p>Every accepted answer on the review deployment ships with a downloadable verification bundle - the signed receipt, the sealed CSV snapshot, any declared metric contract, and a README with the exact command:</p>
+        <pre><code>curl -fsS -o bundle.zip "https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle"
+unzip -q bundle.zip -d bundle
+.venv/bin/crosscheck verify bundle/receipt.json --dataset bundle/data
+# RECEIPT VERIFIED (26 passing checks)</code></pre>
+        <p>The bundle is self-contained: no network, model key or run database is needed. For a bundle that carries <code>metric_contracts.json</code> (declared metrics such as open tickets or live deals), from the extracted directory with the CLI on PATH run <code>CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json crosscheck verify receipt.json --dataset data</code>, exactly as its <code>README.txt</code> says.</p>
+        <p>Then open <a href="https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2">the tamper lab for that run</a>, edit the answer and re-seal it: the signature and re-execution checks fail. Download bundles for more runs (including declared-metric and multi-part runs) from <a href="https://tejas0111.github.io/crosscheck/runs.html">the runs page</a>.</p>
+
+        <h2>Configuration</h2>
+        <table>
+          <thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>CROSSCHECK_DB</code></td><td><code>crosscheck.db</code></td><td>SQLite file for runs, events and receipts.</td></tr>
+            <tr><td><code>CROSSCHECK_WORKSPACE</code></td><td><em>empty</em></td><td>Namespace SQLite and runtime state. Empty keeps the original paths.</td></tr>
+            <tr><td><code>CROSSCHECK_ABS_TOLERANCE</code></td><td><code>0.01</code></td><td>Absolute agreement floor.</td></tr>
+            <tr><td><code>CROSSCHECK_REL_TOLERANCE_BPS</code></td><td><code>0</code></td><td>Relative tolerance in basis points (1 bp = 0.01%).</td></tr>
+            <tr><td><code>CROSSCHECK_DATASET</code></td><td><code>data/demo</code></td><td>A directory of CSVs (or a CSV file).</td></tr>
+            <tr><td><code>CROSSCHECK_MODEL_BASE_URL</code></td><td><em>empty</em></td><td>OpenAI-compatible endpoint. Empty = offline policy.</td></tr>
+            <tr><td><code>CROSSCHECK_MODEL_API_KEY</code></td><td><em>empty</em></td><td>Bearer token for that endpoint. Never logged.</td></tr>
+            <tr><td><code>CROSSCHECK_MODEL</code></td><td><code>gpt-4o-mini</code></td><td>Model name passed to the endpoint.</td></tr>
+            <tr><td><code>CROSSCHECK_MAX_RETRIES</code></td><td><code>2</code></td><td>Protocol retries before escalation.</td></tr>
+            <tr><td><code>CROSSCHECK_MAX_TOOL_CALLS</code></td><td><code>24</code></td><td>Per-run tool budget.</td></tr>
+            <tr><td><code>CROSSCHECK_PACE_MS</code></td><td><code>0</code></td><td>Presentation delay between events (for recording).</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>No model configured?</strong> That is fine. The agents fall back to a
+          documented deterministic policy so the protocol, the tools and the demo are fully
+          reproducible. Configure an endpoint and the same agents switch to model calls.
+        </div>
+
+        <h2>Tests</h2>
+        <pre><code>.venv/bin/python -m pytest     # unit + API + end-to-end
+.venv/bin/ruff check src tests
+.venv/bin/mypy src</code></pre>
+      </article>
+    </main>
+  </body>
+</html>

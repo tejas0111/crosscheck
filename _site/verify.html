@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verify a receipt - Crosscheck</title>
+    <meta
+      name="description"
+      content="Tamper with a real Crosscheck receipt and re-verify it statelessly. Even a recomputed seal fails when the evidence no longer re-executes."
+    />
+    <meta name="theme-color" content="#f7f3ec" />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#verifier-main">Skip to the verifier</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="console.html">Console</a>
+          <a href="/crosscheck/demo/#runs">Runs</a>
+          <a href="/crosscheck/verify/" aria-current="page">Verify receipt</a>
+          <a href="/crosscheck/guide/">Docs</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap verify-page" id="verifier-main">
+      <div class="section-head verify-head">
+        <div>
+          <p class="eyebrow">Receipt verifier &middot; tamper lab</p>
+          <h1>Try to forge a receipt.</h1>
+        </div>
+        <p>
+          A Crosscheck receipt is plain JSON: the question, the data hash, both methods,
+          the rejected attempt and the seal. Edit it here. Even if you recompute the seal,
+          the verifier re-executes every recorded method against the dataset - so a
+          forgery fails on evidence, not on trust.
+        </p>
+      </div>
+
+      <div class="split verify-grid">
+        <section class="panel" aria-label="Receipt JSON">
+          <div class="panel-head">
+            <span>Receipt JSON</span>
+            <span class="tag" id="v-source">loading...</span>
+          </div>
+          <div class="panel-body">
+            <textarea
+              id="v-json"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Receipt JSON"
+              rows="22"
+            ></textarea>
+            <p class="error" id="v-error" role="alert" hidden></p>
+            <div class="verify-actions">
+              <button class="btn small" type="button" id="v-run">Verify receipt</button>
+              <button class="btn small ghost" type="button" id="v-latest">
+                Load latest verified run
+              </button>
+              <label class="small verify-reseal">
+                <input type="checkbox" id="v-reseal" aria-label="Re-seal after tampering" checked />
+                Re-seal after tampering
+              </label>
+            </div>
+            <div class="chips" aria-label="Tamper actions">
+              <button class="chip" type="button" data-tamper="answer">
+                Edit the answer (+$1)
+              </button>
+              <button class="chip" type="button" data-tamper="step">
+                Edit a re-executed step
+              </button>
+              <button class="chip" type="button" data-tamper="question">
+                Change the question
+              </button>
+              <button class="chip" type="button" data-tamper="dataset">
+                Point at another dataset
+              </button>
+              <button class="chip" type="button" data-tamper="reset">
+                Restore the real receipt
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel" aria-label="Verification result" aria-live="polite">
+          <div class="panel-head">
+            <span>The verdict</span>
+            <span class="tag" id="v-stamp">unchecked</span>
+          </div>
+          <div class="panel-body">
+            <div class="v-verdict" id="v-verdict">Loading a real receipt...</div>
+            <p class="small muted" id="v-summary"></p>
+            <div class="checks" id="v-checks"></div>
+            <div class="v-explainer">
+              <p class="eyebrow">Why the forgery fails</p>
+              <ul class="problem-list">
+                <li>
+                  <span class="y">&check;</span>
+                  <span
+                    ><strong>The seal is a checksum.</strong> It catches an accidental edit,
+                    and anyone can recompute it.</span
+                  >
+                </li>
+                <li>
+                  <span class="y">&check;</span>
+                  <span
+                    ><strong>Re-execution is the lock.</strong> Verification runs the SQL and
+                    the independent recompute again on the dataset hash.</span
+                  >
+                </li>
+                <li>
+                  <span class="y">&check;</span>
+                  <span
+                    ><strong>Stateless.</strong> No stored run is consulted; the receipt and
+                    the data are the whole proof.</span
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="/crosscheck/" style="font-size: 16px"
+            ><span class="mark">X</span>Crosscheck</a
+          >
+          <p class="small" style="margin-top: 8px">
+            Proof-carrying answers from a multi-agent protocol.
+          </p>
+        </div>
+        <div class="small">
+          <a href="console.html">Console</a> &middot; <a href="/crosscheck/demo/#runs">Runs</a> &middot;
+          <a href="/crosscheck/verify/">Verifier</a> &middot; <a href="/crosscheck/guide/">Documentation</a> &middot;
+          Apache-2.0
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="/crosscheck/assets/api-base.js"></script>
+    <script type="module" src="/crosscheck/assets/verifier.js"></script>
+  </body>
+</html>

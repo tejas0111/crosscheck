@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Concepts - Crosscheck</title>
+    <meta name="description" content="Claims, artifacts, methods, verdicts, adjudication, escalation and receipts: the vocabulary of the Crosscheck protocol." />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main"><a href="console.html">Console</a><a href="/crosscheck/guide/" aria-current="page">Docs</a></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/crosscheck/guide/">Overview</a><a href="/crosscheck/guide/getting-started/">Getting started</a>
+          <a href="/crosscheck/guide/concepts/" aria-current="page">Concepts</a><a href="/crosscheck/guide/architecture/">Architecture</a>
+          <a href="/crosscheck/guide/reference/">Reference</a><a href="/crosscheck/guide/models/">Models</a>
+          <a href="/crosscheck/guide/integrations/">Integrations</a>
+          <a href="/crosscheck/guide/tutorial/">Tutorial</a>
+        </nav>
+
+        <h1>Concepts</h1>
+        <p>Eight words carry the whole system.</p>
+
+        <h2>Claim</h2>
+        <p>
+          An agent's statement of a result: <em>net revenue is $97,653.58</em>. A claim is
+          not free text. It is a typed object with a value, a unit, a method and a pointer
+          to the artifact that supports it. A claim without an artifact is inadmissible.
+        </p>
+
+        <h2>Artifact</h2>
+        <p>
+          The recorded output of a tool: the SQL that ran, the columns, the rows, the row
+          count - or the row-level recompute evidence. Artifacts are content-addressed
+          (<code>sha256</code> of canonical JSON), so the same work always produces the
+          same id and any change produces a different one.
+        </p>
+
+        <h2>Method</h2>
+        <p>
+          How a number was obtained. The analyst uses <code>sql</code>; the verifier uses
+          <code>recompute</code>. The protocol enforces that they differ - a verifier that
+          repeats the analyst's method is a protocol violation, not a second opinion.
+        </p>
+        <blockquote>Agreement between two copies of the same mistake is not agreement.</blockquote>
+
+        <h2>Metric pack</h2>
+        <p>
+          A dataset is routed to a pack by the tables it contains: the warehouse pack
+          (orders, order_items, refunds) verifies net revenue, order count and average order
+          value; the SaaS pack (accounts, subscriptions) verifies MRR from a subscription
+          history. The protocol does not change - only the methods behind the two artifacts.
+        </p>
+
+        <h2>Verdict</h2>
+        <p>
+          <code>ACCEPTED</code> when the two methods agree under the tolerance policy
+          (the larger of the absolute floor and the relative allowance on the larger magnitude;
+          defaults: 0.01 absolute, 0 basis points), and <code>DISPUTED</code> when they do not. The verdict is computed from
+          the artifacts, never from prose.
+        </p>
+
+        <h2>Adjudication</h2>
+        <p>
+          A ruling on a dispute. The adjudicator sees both artifacts and must answer:
+          which side is at fault, and what should change? It can decline to be actionable,
+          which is the honest answer when the evidence is not decisive.
+        </p>
+
+        <h2>Escalation</h2>
+        <p>
+          A first-class terminal outcome. When retries or budget are exhausted, or the
+          adjudicator cannot be decisive, the run ends <code>ESCALATED</code> - with no
+          published answer. The protocol would rather show you nothing than show you a
+          guess.
+        </p>
+
+        <h2>Receipt</h2>
+        <p>
+          A sealed record of an accepted answer: the question, the dataset hash, both
+          methods, both artifact hashes, the final answer and an event digest. Verification
+          re-executes each method against the dataset and compares the hashes - so a
+          receipt for changed data fails loudly.
+        </p>
+
+        <h2>The states</h2>
+        <pre><code>CREATED -> PLANNING -> PROPOSING -> EXECUTING -> CHALLENGING
+                                   ├── ACCEPTED  -> COMPLETED
+                                   └── DISPUTED -> ADJUDICATING
+                                          ├── RETRYING -> PROPOSING
+                                          └── ESCALATED
+(any active state can ESCALATE on budget or failure)</code></pre>
+
+        <h2>Invariants</h2>
+        <ol>
+          <li>No claim is accepted unless a challenge artifact exists.</li>
+          <li>The verifier's method must differ from the analyst's.</li>
+          <li>An escalated run never publishes a numeric answer.</li>
+          <li>Retries never exceed the budget.</li>
+          <li>Every event hash-chains to its predecessor; a broken chain invalidates the run.</li>
+        </ol>
+      </article>
+    </main>
+  </body>
+</html>

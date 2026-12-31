@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reference - Crosscheck</title>
+    <meta name="description" content="CLI commands, HTTP endpoints, event types, protocol states and environment variables." />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#doc">Skip to the document</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main"><a href="console.html">Console</a><a href="/crosscheck/guide/" aria-current="page">Docs</a></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="doc" id="doc">
+        <nav class="docnav" aria-label="Documentation">
+          <a href="/crosscheck/guide/">Overview</a><a href="/crosscheck/guide/getting-started/">Getting started</a>
+          <a href="/crosscheck/guide/concepts/">Concepts</a><a href="/crosscheck/guide/architecture/">Architecture</a>
+          <a href="/crosscheck/guide/reference/" aria-current="page">Reference</a><a href="/crosscheck/guide/models/">Models</a>
+          <a href="/crosscheck/guide/integrations/">Integrations</a>
+          <a href="/crosscheck/guide/tutorial/">Tutorial</a>
+        </nav>
+
+        <h1>Reference</h1>
+
+        <h2>CLI</h2>
+        <table>
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>crosscheck run &lt;question&gt; [--dataset PATH] [--pace-ms N] [--json]</code></td><td>Run the protocol once. <code>--json</code> prints the sealed receipt. Exit 0 verified; 2 when a run ends without an answer (escalated or failed); 1 with <code>--json</code> when no receipt was produced.</td></tr>
+            <tr><td><code>crosscheck verify &lt;receipt.json&gt; [--dataset PATH]</code></td><td>Re-execute both methods and check hashes and values. Exit 1 if any check fails.</td></tr>
+            <tr><td><code>crosscheck serve [--port 8000] [--host 0.0.0.0]</code></td><td>Serve the console, docs and API.</td></tr>
+            <tr><td><code>crosscheck verify-chain [RUN_ID] [--db PATH]</code></td><td>Re-check the event log's hash chain for one run or all stored runs. Exit 1 if any chain is broken.</td></tr>
+            <tr><td><code>crosscheck list [--db PATH]</code></td><td>List stored runs.</td></tr>
+            <tr><td><code>crosscheck compact [--db PATH]</code></td><td>Checkpoint the WAL and vacuum the database (stop the server first).</td></tr>
+            <tr><td><code>crosscheck prune [--keep N] [--dry-run]</code></td><td>Delete all but the newest N runs, including their events, artifacts and receipts.</td></tr>
+            <tr><td><code>crosscheck show &lt;run_id&gt; [--db PATH]</code></td><td>One run with its transcript.</td></tr>
+            <tr><td><code>crosscheck resume &lt;run_id&gt; [--db PATH]</code></td><td>Continue a crashed run from its event log.</td></tr>
+            <tr><td><code>crosscheck export-training --db PATH --out FILE</code></td><td>Export adjudicated disputes as JSONL with provenance.</td></tr>
+            <tr><td><code>crosscheck mcp</code></td><td>Run the MCP server on stdio (<code>ask_data</code>, <code>verify_receipt</code>, <code>list_datasets</code>).</td></tr>
+          </tbody>
+        </table>
+
+        <h2>HTTP API</h2>
+        <table>
+          <thead><tr><th>Method and path</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/health</code></td><td>Service, dataset hash and model mode.</td></tr>
+            <tr><td><code>GET /api/datasets</code></td><td>The dataset registry.</td></tr>
+            <tr><td><code>POST /api/datasets</code></td><td>Multipart upload: <code>name</code> + one or more <code>files</code> (CSV). Validated, then stored.</td></tr>
+            <tr><td><code>GET/DELETE /api/datasets/{name}</code></td><td>Inspect or remove an uploaded dataset.</td></tr>
+            <tr><td><code>GET /api/metrics</code> / <code>GET /api/stats</code></td><td>Prometheus text and JSON metrics.</td></tr>
+            <tr><td><code>GET /api/demo/dataset</code></td><td>Dataset name, hash, table row counts, sample question.</td></tr>
+            <tr><td><code>POST /api/runs</code></td><td>Body <code>{"question": "...", "dataset": "demo", "pace_ms": 0}</code>. Starts a run off-thread; returns <code>run_id</code>. Send an <code>Idempotency-Key</code> header to make retries safe: the same key returns the same run with <code>replayed: true</code>.</td></tr>
+            <tr><td><code>GET /api/runs?limit=20&amp;offset=0</code></td><td>Recent runs (newest first), paginated; <code>X-Total-Count</code> carries the total.</td></tr>
+            <tr><td><code>GET /api/runs/{id}</code></td><td>Run record, answer, receipt hash, claims, <code>assurance</code>, <code>model_mode</code>, <code>external_truth</code> and <code>chain_valid</code> (the event hash chain re-checked).</td></tr>
+            <tr><td><code>GET /api/runs/{id}/events</code></td><td>Server-sent events. Frames carry <code>id: &lt;seq&gt;</code>, so reconnects resume via <code>Last-Event-ID</code>.</td></tr>
+            <tr><td><code>GET /api/runs/{id}/events.json</code></td><td>The event log as JSON (used by the console replay).</td></tr>
+            <tr><td><code>POST /api/runs/{id}/resume</code></td><td>Queue a resume and return 202; poll the run for the result. 409 if the run finished or is already resuming.</td></tr>
+            <tr><td><code>GET /api/runs/{id}/receipt</code></td><td>The receipt as JSON (404 if the run escalated).</td></tr>
+            <tr><td><code>GET /api/runs/{id}/training-example</code></td><td>The dispute as a provenance-carrying training row.</td></tr>
+            <tr><td><code>POST /api/runs/{id}/verify</code></td><td>Re-executes the receipt, returns every check and the effective <code>external_truth</code> guarantee.</td></tr>
+<tr><td><code>POST /api/verify</code></td><td>Portable stateless verification of one receipt or a nonempty batch; returns per-receipt checks, <code>ok</code> and the effective <code>external_truth</code> guarantee.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Receipt guarantee fields</h2>
+        <p>
+          New receipts seal an explicit <code>external_truth</code> boolean.
+          <code>true</code> means the receipt binds independent external evidence: an
+          independent oracle dataset/database (<code>oracle_sha256</code>) or an applied
+          operator-supplied control total (<code>reconciliation_expected</code>).
+          <code>false</code> means <code>same-snapshot</code> evidence only: internal
+          consistency and re-execution, not external truth. Verification rejects an
+          explicit value that disagrees with the sealed evidence
+          (<code>external_truth.consistent</code>). The field is included in the sealed
+          hash body and signed receipts, so flipping it invalidates the checksum or
+          signature. Legacy receipts without the field derive the guarantee from their
+          sealed oracle/control evidence instead of defaulting to <code>false</code>.
+          A control total is operator-supplied external truth, not an independent audit;
+          the bundled demo control fixture is synthetic and labelled.
+        </p>
+
+        <h2>Event types</h2>
+        <table>
+          <thead><tr><th>Event</th><th>Actor</th><th>Payload highlights</th></tr></thead>
+          <tbody>
+            <tr><td><code>run.created</code></td><td>system</td><td>question, dataset, dataset_sha256, model, tolerance</td></tr>
+            <tr><td><code>run.status</code></td><td>protocol</td><td>status</td></tr>
+            <tr><td><code>plan.created</code></td><td>planner</td><td>plan {sub_questions, success_criteria}</td></tr>
+            <tr><td><code>claim.proposed</code></td><td>analyst</td><td>claim, value, unit, method, sql, reasoning, attempt</td></tr>
+            <tr><td><code>claim.corrected</code></td><td>protocol</td><td>stated, artifact</td></tr>
+            <tr><td><code>artifact.created</code></td><td>tool:*</td><td>artifact_id, kind, sha256, row_count, elapsed_ms</td></tr>
+            <tr><td><code>challenge.issued</code></td><td>verifier</td><td>agrees, value, method, reasoning, detail, attempt</td></tr>
+            <tr><td><code>verdict.rendered</code></td><td>protocol</td><td>kind (ACCEPTED/DISPUTED), proposal_value, challenge_value, delta, rationale</td></tr>
+            <tr><td><code>adjudication.ruled</code></td><td>adjudicator</td><td>culprit, critique, actionable</td></tr>
+            <tr><td><code>retry.requested</code></td><td>protocol</td><td>attempt, critique</td></tr>
+            <tr><td><code>run.completed</code></td><td>system</td><td>answer {value, display, confidence, attempts}, outcome</td></tr>
+            <tr><td><code>receipt.issued</code></td><td>system</td><td>receipt_hash, answer, assurance, model_mode, external_truth</td></tr>
+            <tr><td><code>run.escalated</code></td><td>protocol</td><td>reason, attempts</td></tr>
+            <tr><td><code>budget.exhausted</code></td><td>protocol</td><td>reason</td></tr>
+            <tr><td><code>model.called</code></td><td>model</td><td>role, model, tokens, attempt</td></tr>
+            <tr><td><code>run.failed</code></td><td>system</td><td>error</td></tr>
+          </tbody>
+        </table>
+
+        <h2>MCP tools</h2>
+        <p>Run <code>crosscheck mcp</code> to expose Crosscheck to another agent over stdio.</p>
+        <table>
+          <thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>ask_data</code></td><td>question, dataset?</td><td>The verified answer and receipt hash, or an escalation with no answer.</td></tr>
+            <tr><td><code>verify_receipt</code></td><td>receipt</td><td>Every check, including the rejected attempt.</td></tr>
+            <tr><td><code>list_datasets</code></td><td>-</td><td>The registry.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Protocol states</h2>
+        <p>
+          <code>CREATED</code>, <code>PLANNING</code>, <code>PROPOSING</code>,
+          <code>EXECUTING</code>, <code>CHALLENGING</code>, <code>ACCEPTED</code>,
+          <code>DISPUTED</code>, <code>ADJUDICATING</code>, <code>RETRYING</code>,
+          <code>ESCALATED</code>, <code>COMPLETED</code>, <code>FAILED</code>.
+          <code>COMPLETED</code>, <code>ESCALATED</code> and <code>FAILED</code> are terminal.
+        </p>
+
+        <h2>Environment</h2>
+        <p>See <a href="/crosscheck/guide/getting-started/">Getting started</a> for the full table. The important ones:</p>
+        <pre><code>CROSSCHECK_DB                   crosscheck.db
+CROSSCHECK_WORKSPACE            ""      (optional workspace; namespaces SQLite + state dir)
+CROSSCHECK_ABS_TOLERANCE        0.01
+CROSSCHECK_REL_TOLERANCE_BPS    0       (1 bp = 0.01%)
+CROSSCHECK_DATASET              data/demo
+CROSSCHECK_MODEL_BASE_URL       ""      (offline policy when empty)
+CROSSCHECK_MODEL_API_KEY        ""      (never logged)
+CROSSCHECK_MODEL                gpt-4o-mini
+CROSSCHECK_MAX_RETRIES          2
+CROSSCHECK_MAX_MODEL_CALLS      24
+CROSSCHECK_MAX_TOOL_CALLS       24
+CROSSCHECK_MAX_TOKENS           60000
+CROSSCHECK_MAX_WALL_SECONDS     120
+CROSSCHECK_PACE_MS             0
+CROSSCHECK_DATA_DIR            var
+CROSSCHECK_MODEL_FALLBACK      none     (none | policy; policy labels runs online-fallback)
+CROSSCHECK_RATE_LIMIT          120      (mutations per client per minute)
+CROSSCHECK_RUN_WORKERS        2        (background run threads)
+CROSSCHECK_LOG_FORMAT         text     (text | json)
+CROSSCHECK_API_TOKEN          ""       (set to require a bearer token on /api; health is public)</code></pre>
+
+        <p>Each API process serves one workspace. An empty workspace keeps the original paths.
+          Named workspaces separate storage, not user permissions: the custom metric registry
+          is process-global, and tokens apply within the configured workspace.</p>
+
+        <h2>Receipt format</h2>
+        <p>New receipts seal the tolerance policy. Legacy receipts without it and receipts
+          sealing the defaults always use 0.01 absolute and 0 relative, even if settings change.
+          For custom policies, use the matching settings in the bundle’s verify command.</p>
+        <pre><code>{
+  "version": 1,
+  "run_id": "run_...",
+  "question": "...",
+  "dataset": "demo",
+  "dataset_sha256": "...",
+  "external_truth": false,
+  "tolerance": {"abs_tolerance": 0.01, "rel_tolerance_bps": 0},
+  "answer": {"value": 97653.58, "unit": "USD", "display": "$97,653.58",
+             "confidence": "verified", "attempts": 2},
+  "steps": [
+    {"claim": "...", "method": "sql", "value": 97653.58,
+     "artifact_sha256": "...", "inputs": {"sql": "..."}},
+    {"claim": "...", "method": "recompute", "value": 97653.58,
+     "artifact_sha256": "...", "inputs": {"segment": "enterprise", "...": "..."}}
+  ],
+  "events_hash": "...",
+  "receipt_hash": "..."
+}</code></pre>
+      </article>
+    </main>
+  </body>
+</html>

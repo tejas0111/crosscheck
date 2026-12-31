@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Console - Crosscheck</title>
+    <meta
+      name="description"
+      content="Watch a multi-agent run where every number is independently verified before it is shown."
+    />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#transcript">Skip to the transcript</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark">X</span>Crosscheck</a>
+        <span class="tag mono" id="model-mode" aria-live="polite"></span>
+        <nav class="nav" aria-label="Main">
+          <a href="console.html" aria-current="page">Console</a>
+          <a href="/crosscheck/demo/#runs">Runs</a>
+          <a href="/crosscheck/verify/">Verify receipt</a>
+          <a href="/crosscheck/guide/">Docs</a>
+          <a class="hide-sm" href="/crosscheck/#how">How it works</a>
+        </nav>
+      </div>
+    </header>
+
+    <!--SANDBOX_NOTE-->
+    <main class="wrap console-page">
+      <h1 class="sr-only">Crosscheck console - a live verification run</h1>
+      <div class="console">
+        <aside class="panel docket" aria-label="Run docket">
+          <div class="panel-head"><span>The Docket</span><span class="tag" id="run-status">idle</span></div>
+          <div class="panel-body">
+            <dl>
+              <div>
+                <dt>Question</dt>
+                <dd id="d-question">Nothing on the docket yet.</dd>
+              </div>
+              <div>
+                <dt>Dataset</dt>
+                <dd id="d-dataset">loading...</dd>
+              </div>
+              <div>
+                <dt>Run</dt>
+                <dd class="mono small" id="d-run">-</dd>
+              </div>
+              <div>
+                <dt>Budget</dt>
+                <dd class="small">
+                  model <span class="mono" id="b-model">0 / 24</span> &middot; tool
+                  <span class="mono" id="b-tool">0 / 24</span>
+                  <div class="meter" aria-hidden="true"><i id="b-meter"></i></div>
+                </dd>
+              </div>
+            </dl>
+            <div class="actors" aria-label="Actors">
+              <div class="actor" data-actor="planner"><span class="dot"></span>Planner</div>
+              <div class="actor" data-actor="analyst"><span class="dot"></span>Analyst &middot; SQL</div>
+              <div class="actor" data-actor="verifier"><span class="dot"></span>Verifier &middot; recompute</div>
+              <div class="actor" data-actor="adjudicator"><span class="dot"></span>Adjudicator</div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="transcript" id="transcript" aria-label="Run transcript">
+          <div class="empty" id="empty">
+            <div class="big">No run on the docket.</div>
+            <p>
+              Ask a question below. Every number will be re-derived by a second method
+              before it is shown.
+            </p>
+          </div>
+        </section>
+
+        <aside class="panel receipt" id="receipt" aria-label="Receipt" aria-live="polite">
+          <div class="kicker"><span>Receipt</span><span id="r-state">unissued</span></div>
+          <div class="eyebrow">Verified answer</div>
+          <div class="answer pending" id="r-answer">&mdash;</div>
+          <div class="confidence" id="r-confidence">awaiting a verified claim</div>
+          <div class="lines">
+            <div><span>method A</span><b>sql sandbox</b></div>
+            <div><span>method B</span><b>row recompute</b></div>
+            <div><span>attempts</span><b id="r-attempts">&mdash;</b></div>
+            <div><span>receipt</span><b id="r-hash">&mdash;</b></div>
+          </div>
+          <div class="seal" id="r-seal"></div>
+          <div class="actions">
+            <button class="btn small ghost" id="verify" disabled>Verify receipt</button>
+            <button class="btn small ghost" id="copy" disabled>Copy JSON</button>
+            <button class="btn small ghost" id="bundle" disabled>Download bundle</button>
+            <a class="btn small ghost" id="report" target="_blank" rel="noopener" hidden>Audit report</a>
+            <button class="btn small ghost" id="training" disabled>Training example</button>
+          </div>
+          <div class="parts" id="parts" hidden></div>
+          <div class="checks" id="checks"></div>
+        </aside>
+      </div>
+
+      <form class="askbar" id="ask">
+        <div style="flex: 1 1 320px">
+          <div class="ds-row">
+            <label for="dataset" class="inline">Dataset</label>
+            <select id="dataset" aria-label="Dataset"></select>
+            <details class="upload">
+              <summary>Upload CSVs</summary>
+              <div class="upload-body">
+                <input id="ds-name" type="text" placeholder="dataset-name" aria-label="Dataset name" />
+                <input id="ds-files" type="file" accept=".csv" multiple aria-label="CSV files" />
+                <label class="small muted" style="display: inline-flex; gap: 4px; align-items: center">
+                  <input id="ds-overwrite" type="checkbox" aria-label="Overwrite existing dataset" /> overwrite
+                </label>
+                <button type="button" class="btn small ghost" id="ds-upload">Upload</button>
+              </div>
+            </details>
+            <details class="upload" id="contract-upload">
+              <summary>Define a metric</summary>
+              <div class="upload-body">
+                <p class="small muted" style="flex-basis: 100%; margin: 0">
+                  No built-in metric for your tables? Register a JSON metric contract
+                  (SQL template + independent row walk), then upload matching CSVs.
+                  <a href="/crosscheck/assets/metrics.example.json" download>Example contract</a> &middot;
+                  <a href="https://github.com/tejas0111/crosscheck/blob/master/docs/METRIC_CONTRACTS.md">Schema</a>
+                </p>
+                <input id="dc-file" type="file" accept=".json,application/json" aria-label="Metric contract JSON" />
+                <button type="button" class="btn small ghost" id="dc-register">Register contract</button>
+                <span id="dc-status" class="small muted" role="status"></span>
+              </div>
+            </details>
+            <details class="upload" id="control-upload">
+              <summary>Set control total</summary>
+              <div class="upload-body">
+                <p class="small muted" style="flex-basis: 100%; margin: 0">
+                  Bind the selected dataset's metric slice to an operator-supplied control
+                  total (e.g. your GL extract). A disagreement blocks publication with no
+                  receipt; the shipped demo ledger fixture is labelled synthetic.
+                </p>
+                <input id="ct-metric" type="text" placeholder="metric (e.g. revenue)" aria-label="Control total metric" />
+                <input id="ct-expected" type="number" step="0.01" placeholder="expected total" aria-label="Expected total" />
+                <input id="ct-filters" class="wide" type="text" placeholder='filters JSON, e.g. {"segment":"enterprise","start":"2026-07-01","end":"2026-09-30"}' aria-label="Control total filters JSON" />
+                <button type="button" class="btn small ghost" id="ct-save">Set control total</button>
+                <span id="ct-status" class="small muted" role="status"></span>
+              </div>
+            </details>
+            <details class="upload" id="oracle-upload">
+              <summary>Set oracle</summary>
+              <div class="upload-body">
+                <p class="small muted" style="flex-basis: 100%; margin: 0">
+                  Nominate an uploaded dataset (for example your GL or ledger extract) as
+                  the independent oracle. New receipts seal
+                  <code>assurance: independent-source</code> and the oracle hash;
+                  verification checks <code>oracle.source-agrees</code>.
+                </p>
+                <select id="or-dataset" aria-label="Oracle dataset"></select>
+                <label class="small muted" style="display: inline-flex; gap: 4px; align-items: center">
+                  <input id="or-required" type="checkbox" checked aria-label="Require the oracle" /> required
+                </label>
+                <button type="button" class="btn small ghost" id="or-set">Set oracle</button>
+                <button type="button" class="btn small ghost" id="or-clear">Clear</button>
+                <span id="or-status" class="small muted" role="status"></span>
+              </div>
+            </details>
+          </div>
+          <p class="error" id="ask-error" role="alert" hidden></p>
+          <label for="q">Ask the data</label>
+          <input
+            id="q"
+            name="q"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            value="What was net revenue in Q3 for enterprise customers?"
+          />
+          <div class="chips" aria-label="Example questions">
+            <button type="button" class="chip" data-q="What was net revenue in Q3 for enterprise customers?">
+              revenue &middot; Q3 &middot; enterprise
+            </button>
+            <button type="button" class="chip" data-q="What was net revenue in Q2 for midmarket customers?">
+              revenue &middot; Q2 &middot; midmarket
+            </button>
+            <button type="button" class="chip" data-q="What was net revenue in Q4 for smb customers?">
+              revenue &middot; Q4 &middot; smb
+            </button>
+            <button type="button" class="chip" data-q="How many orders were there in Q3 for enterprise customers?">
+              orders &middot; Q3 &middot; enterprise
+            </button>
+            <button type="button" class="chip" data-q="What was the average order value in Q3 for enterprise customers?">
+              AOV &middot; Q3 &middot; enterprise
+            </button>
+            <button type="button" class="chip" data-q="What was the refund rate in Q3 for enterprise customers?">
+              refund rate &middot; Q3 &middot; enterprise
+            </button>
+            <button type="button" class="chip" data-q="Which segment had the highest net revenue in Q3?">
+              ranking &middot; Q3
+            </button>
+            <button type="button" class="chip" data-q="How much did net revenue change from Q2 to Q3 for enterprise customers?">
+              compare · Q2→Q3
+            </button>
+            <button type="button" class="chip" data-q="What was the monthly trend of net revenue in 2026 for enterprise customers?">
+              monthly trend · 2026
+            </button>
+            <button type="button" class="chip" data-q="What is the current MRR for enterprise accounts?" data-dataset="demo-saas">
+              MRR &middot; enterprise &middot; saas
+            </button>
+            <button type="button" class="chip" data-q="What was net revenue in Q3 for completed midmarket customers?" title="The live/Docker demo ships a labelled synthetic ledger control total that disagrees; publication is blocked.">
+              ledger control &middot; Q3 completed midmarket
+            </button>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="run">Run the protocol</button>
+      </form>
+    </main>
+
+    <script type="module" src="/crosscheck/assets/api-base.js"></script>
+    <script type="module" src="/crosscheck/assets/console.js"></script>
+  </body>
+</html>

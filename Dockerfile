@@ -16,6 +16,8 @@ COPY src ./src
 COPY web ./web
 COPY data ./data
 COPY config ./config
+RUN pip install '.[postgres,duckdb,signing]'
+
 COPY deploy/live-data.tar.gz ./live-data.tar.gz
 
 RUN mkdir -p /app/var && tar -xzf live-data.tar.gz -C /app/var && rm live-data.tar.gz

@@ -82,7 +82,7 @@ async function load() {
     if (run.status === "COMPLETED") {
       open.append(" · ");
       const verifyLink = document.createElement("a");
-      verifyLink.href = window.crosscheckApiUrl(`/verify?run=${encodeURIComponent(run.id)}`);
+      verifyLink.href = `verify.html?run=${encodeURIComponent(run.id)}`;
       verifyLink.textContent = "Verify";
       verifyLink.className = "small";
       open.append(verifyLink);

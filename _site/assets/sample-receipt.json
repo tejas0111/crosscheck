@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "run_id": "run_6440d4ff694c",
+  "question": "What was net revenue in Q3 for enterprise customers?",
+  "dataset": "demo",
+  "dataset_sha256": "1c0eb393dea4297e2b0c6938cea8a069f9da72aad93aa2817b9223b1c7bc1a6a",
+  "answer": {
+    "value": 97653.58,
+    "unit": "USD",
+    "display": "$97,653.58",
+    "confidence": "verified",
+    "attempts": 2
+  },
+  "steps": [
+    {
+      "claim": "Net revenue is $97,653.58",
+      "method": "sql",
+      "value": 97653.58,
+      "artifact_sha256": "ecc0d2346fe51f65ecf081cc5ef47a1f7c552e89de4ecc8411e19b94aa5489dc",
+      "detail": {},
+      "inputs": {
+        "sql": "WITH item_totals AS (\n  SELECT order_id, SUM(qty * unit_price) AS items\n  FROM order_items GROUP BY order_id\n),\nrefund_totals AS (\n  SELECT order_id, SUM(amount) AS refunds\n  FROM refunds GROUP BY order_id\n)\nSELECT ROUND(SUM(i.items) - SUM(COALESCE(rf.refunds, 0)), 2) AS net_revenue\nFROM item_totals i\nJOIN orders o ON o.order_id = i.order_id\nLEFT JOIN refund_totals rf ON rf.order_id = i.order_id\nWHERE o.segment = 'enterprise' AND o.created_at >= '2026-07-01' AND o.created_at <= '2026-09-30'\n"
+      }
+    },
+    {
+      "claim": "Independent row-level recompute gives $97,653.58; the analyst's $97,653.58 agrees within 0.01. Evidence: 55 orders, 131 item rows, 20 refund rows; the naive join would have produced 150 rows.",
+      "method": "recompute",
+      "value": 97653.58,
+      "artifact_sha256": "f00557a3dc52d17d87c024846de962f36211cccb2d9e01af9c3480cb14b82825",
+      "detail": {
+        "method": "recompute",
+        "method_detail": "row-level Python aggregation, grouped per order, no joins",
+        "metric": "revenue",
+        "value": 97653.58,
+        "naive_join_value": 115722.63,
+        "items_total": 101426.0,
+        "refunds_total": 3772.42,
+        "net_total": 97653.58,
+        "orders_matched": 55,
+        "item_rows": 131,
+        "refund_rows": 20,
+        "naive_join_rows": 150,
+        "duplicated_rows": 19,
+        "orders_with_multiple_refunds": 8,
+        "refunds_without_items": 0,
+        "naive_join_net_value": 115722.63,
+        "worst_orders": [
+          {
+            "order_id": "O-1137",
+            "item_rows": 4,
+            "refund_rows": 2,
+            "item_total": 6373.0,
+            "refund_total": 307.3,
+            "inflated_by": 6373.0
+          },
+          {
+            "order_id": "O-1530",
+            "item_rows": 2,
+            "refund_rows": 2,
+            "item_total": 5650.0,
+            "refund_total": 444.84,
+            "inflated_by": 5650.0
+          },
+          {
+            "order_id": "O-1320",
+            "item_rows": 1,
+            "refund_rows": 2,
+            "item_total": 3560.0,
+            "refund_total": 329.58,
+            "inflated_by": 3560.0
+          }
+        ]
+      },
+      "inputs": {
+        "metric": "revenue",
+        "segment": "enterprise",
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      }
+    }
+  ],
+  "rejected_steps": [
+    {
+      "claim": "Net revenue is $115,722.63",
+      "method": "sql",
+      "value": 115722.63,
+      "artifact_sha256": "2023805a616978d4bde48cf9e5e814e360c1ade81dd6f8be11c68fdb0f7d3534",
+      "detail": {},
+      "inputs": {
+        "sql": "SELECT ROUND(SUM(oi.qty * oi.unit_price) - SUM(COALESCE(r.amount, 0)), 2) AS net_revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nLEFT JOIN refunds r ON r.order_id = oi.order_id\nWHERE o.segment = 'enterprise' AND o.created_at >= '2026-07-01' AND o.created_at <= '2026-09-30'\n"
+      }
+    },
+    {
+      "claim": "Independent row-level recompute gives $97,653.58 but the analyst claims $115,722.63 (delta $-18,069.05). Evidence: 55 orders, 131 item rows, 20 refund rows; the naive join would have produced 150 rows.",
+      "method": "recompute",
+      "value": 97653.58,
+      "artifact_sha256": "f00557a3dc52d17d87c024846de962f36211cccb2d9e01af9c3480cb14b82825",
+      "detail": {
+        "method": "recompute",
+        "method_detail": "row-level Python aggregation, grouped per order, no joins",
+        "metric": "revenue",
+        "value": 97653.58,
+        "naive_join_value": 115722.63,
+        "items_total": 101426.0,
+        "refunds_total": 3772.42,
+        "net_total": 97653.58,
+        "orders_matched": 55,
+        "item_rows": 131,
+        "refund_rows": 20,
+        "naive_join_rows": 150,
+        "duplicated_rows": 19,
+        "orders_with_multiple_refunds": 8,
+        "refunds_without_items": 0,
+        "naive_join_net_value": 115722.63,
+        "worst_orders": [
+          {
+            "order_id": "O-1137",
+            "item_rows": 4,
+            "refund_rows": 2,
+            "item_total": 6373.0,
+            "refund_total": 307.3,
+            "inflated_by": 6373.0
+          },
+          {
+            "order_id": "O-1530",
+            "item_rows": 2,
+            "refund_rows": 2,
+            "item_total": 5650.0,
+            "refund_total": 444.84,
+            "inflated_by": 5650.0
+          },
+          {
+            "order_id": "O-1320",
+            "item_rows": 1,
+            "refund_rows": 2,
+            "item_total": 3560.0,
+            "refund_total": 329.58,
+            "inflated_by": 3560.0
+          }
+        ]
+      },
+      "inputs": {
+        "metric": "revenue",
+        "segment": "enterprise",
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      }
+    }
+  ],
+  "rulings": [
+    {
+      "culprit": "analyst",
+      "critique": "Your total $115,722.63 matches the naive join value exactly. The join produced 150 rows from 131 item rows across 8 orders with multiple refunds (e.g. O-1137: 4 item rows x 2 refunds). Every refund duplicates every item row of its order, so both the item sum and the refund sum are inflated. Pre-aggregate order_items and refunds to one row per order, then combine.",
+      "actionable": true
+    }
+  ],
+  "events_hash": "286514ea105a1d1d1206ca51d4f513d6bf27478ef0748d321a21f85b826e709a",
+  "metric": "revenue",
+  "filters": {
+    "segment": "enterprise",
+    "start": "2026-07-01",
+    "end": "2026-09-30"
+  },
+  "model_mode": "offline-policy",
+  "definition": "revenue:booked-all-statuses-v1",
+  "oracle_sha256": "",
+  "assurance": "same-snapshot",
+  "external_truth": false,
+  "model_derivation": {},
+  "receipt_hash": "4868a21ddaea5a9b1202c8aee4d50fb4bc2ca0849e5db1090b967d05926b061f",
+  "signature": "JrWzhu4jgbsDg6uQ/FpRKOVCi/oO2mmxBj+wpwSScz56dvcpkDUeEjiKjX/vmeJCay8FDIfselwYyQ23jJWOCw==",
+  "signature_algorithm": "ed25519"
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Runs - Crosscheck</title>
+    <meta name="description" content="Every Crosscheck run on the record: status, question, dataset, and a link to replay it." />
+    <meta name="theme-color" content="#f7f3ec" />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#runs-main">Skip to the runs</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="console.html">Console</a>
+          <a href="/crosscheck/demo/#runs" aria-current="page">Runs</a>
+          <a href="/crosscheck/verify/">Verify receipt</a>
+          <a href="/crosscheck/guide/">Docs</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap console-page" id="runs-main">
+      <div class="section-head" style="margin-bottom: 24px">
+        <div>
+          <p class="eyebrow">History</p>
+          <h1 style="font-size: clamp(2rem, 4vw, 3rem); margin: 0">Every run on the record.</h1>
+        </div>
+        <p>
+          Each row is a real protocol run stored in the event log. Open one to replay its
+          transcript, receipt and rulings exactly as they happened.
+        </p>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Runs</span>
+          <span class="tag" id="count">loading...</span>
+        </div>
+        <div class="panel-body" style="padding: 0; overflow-x: auto; position: relative">
+          <table class="runs" id="runs">
+            <thead>
+              <tr>
+                <th scope="col">Run</th>
+                <th scope="col">Question</th>
+                <th scope="col">Dataset</th>
+                <th scope="col">Status</th>
+                <th scope="col">Answer</th>
+                <th scope="col">Created</th>
+                <th scope="col"><span class="sr-only">Open</span></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/crosscheck/assets/api-base.js"></script>
+    <script type="module" src="/crosscheck/assets/runs.js"></script>
+  </body>
+</html>

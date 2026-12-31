@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crosscheck - the verification layer your analytics agent calls</title>
+    <meta
+      name="description"
+      content="Crosscheck is the verification layer your analytics agent calls: a number is published only after a second method re-derives it, and every answer ships a receipt anyone can re-run - including the wrong attempt it caught."
+    />
+    <meta property="og:title" content="Crosscheck - the verification layer for AI analytics" />
+    <meta
+      property="og:description"
+      content="A number is published only when a second method re-derives it. Every answer ships with a receipt anyone can re-run - including the wrong attempt it caught."
+    />
+    <link rel="canonical" href="https://tejas0111.github.io/crosscheck/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tejas0111.github.io/crosscheck/" />
+    <meta property="og:image" content="https://tejas0111.github.io/crosscheck/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Crosscheck - the verification layer your analytics agent calls" />
+    <meta name="twitter:description" content="Crosscheck is the verification layer your analytics agent calls: a number is published only after a second method re-derives it, and every answer ships a receipt anyone can re-run - including the wrong attempt it caught." />
+    <meta name="theme-color" content="#101c1b" />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="stylesheet" href="/crosscheck/assets/edition.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="edition">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="console.html">Console</a>
+          <a href="/crosscheck/demo/#runs">Runs</a>
+          <a href="/crosscheck/verify/">Verify receipt</a>
+          <a href="/crosscheck/guide/">Docs</a>
+          <a class="hide-sm" href="#how">How it works</a>
+          <a class="hide-sm" href="#benchmarks">Benchmarks</a>
+          <a class="hide-sm" href="#watch">Film</a>
+          <a class="live-link" href="https://tejas0111.github.io/crosscheck/console.html">Open live console <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero wrap" aria-labelledby="promise">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Open source &nbsp;/&nbsp; AI analytics verification</p>
+            <h1 id="promise">A second method,<br /> or <em>no answer.</em></h1>
+            <p class="lede">
+              Crosscheck verifies an agent&rsquo;s SQL by recalculating the answer from raw rows.
+              Every published number comes with a receipt you can re-run.
+            </p>
+            <div class="hero-cta">
+              <a class="btn" href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report">See the March dispute <span aria-hidden="true">↗</span></a>
+              <a class="btn ghost" href="#replay">Try a replay · No API key</a>
+            </div>
+            <p class="small muted">
+              <a href="assets/launch-v2.mp4">Watch the 78s launch film</a> —
+              <em>Captions: <a href="assets/launch-v2.vtt">launch-v2.vtt</a></em>
+            </p>
+            <p class="service-note small muted">
+              Find <strong>Rejected attempt</strong> in the report. If the temporary service is down,
+              <a href="/crosscheck/guide/getting-started/">run an offline dispute locally</a>.
+            </p>
+          </div>
+          <article class="case-file" aria-labelledby="march">
+            <div class="case-ref mono">Recorded run &nbsp;/&nbsp; run_9be9faf8b3f3-p2</div>
+            <h2 id="march">March enterprise net revenue</h2>
+            <p>A live model&rsquo;s inner join counted only orders with refunds. Its SQL missed <strong>$19,201</strong>.</p>
+            <dl class="comparison">
+              <div class="rejected"><dt>First SQL · rejected</dt><dd>$8,782.67</dd></div>
+              <div><dt>Row recompute</dt><dd>$27,983.67</dd></div>
+            </dl>
+            <div class="case-total">
+              <div>Corrected SQL · retry<strong>$27,983.67</strong></div>
+              <span class="stamp verdict">Verified</span>
+            </div>
+            <div class="case-links">
+              <a href="https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2">Replay both attempts</a>
+              <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/events.json">Compare SQL in the log</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" id="replay" aria-labelledby="replay-title">
+        <div class="split">
+          <div>
+            <p class="eyebrow">Recorded replay &middot; No API key</p>
+            <h2 id="replay-title">What if the first query is right?</h2>
+            <p>In this separate Q3 run, SQL and a Python calculation agree to the cent.
+              The verifier groups 131 item rows by order. A naive join would produce 150 rows.</p>
+            <div class="hero-cta">
+              <a class="btn ghost" href="#watch">Watch the 80-second film</a>
+              <a class="btn ghost" href="/crosscheck/verify/">Verify a receipt</a>
+            </div>
+          </div>
+          <div>
+            <div class="mini" data-replay="/crosscheck/assets/demo-run.json" aria-label="A real recorded run, replayed">
+              <div class="mini-head">
+                <span class="tag">Revenue &middot; first pass</span>
+                <span class="tag verdict" data-field="status">live model &middot; verified</span>
+              </div>
+              <div class="mini-q" data-field="question">What was net revenue in Q3 for enterprise customers?</div>
+              <div class="mini-row good" data-step="1"><span>model &middot; sql</span><span class="val" data-field="analyst">$97,653.58</span></div>
+              <div class="mini-row good" data-step="2"><span>verifier &middot; recompute</span><span class="val" data-field="verifier">$97,653.58</span></div>
+              <div class="mini-row" data-step="3"><span>delta</span><span class="val" data-field="delta">$0.00</span></div>
+              <div class="mini-row" data-step="4"><span>rows checked</span><span class="val" data-field="fanout">131 item rows &middot; 150 naive join rows</span></div>
+              <div class="mini-row" data-step="5"><span>model</span><span class="val" data-field="model">online &middot; beam-contributor</span></div>
+              <div class="mini-verdict" data-step="6">
+                <span class="mono small muted">accepted &middot; methods agree</span>
+                <span class="num" data-field="final">$97,653.58</span>
+              </div>
+              <div style="margin-top: 10px; text-align: right" data-step="6">
+                <span class="stamp verdict small">Verified</span>
+              </div>
+            </div>
+            <p class="small muted" style="margin: 10px 4px 0">
+              <a href="https://tejas0111.github.io/crosscheck/console.html?run=run_31960e12fefa&amp;still=1">Inspect the revenue run</a>.
+            </p>
+          </div>
+        </div>
+        <aside class="extraction" aria-labelledby="aov">
+          <h3 id="aov">When Crosscheck picked the wrong column</h3>
+          <p>For Q3 enterprise average order value, the model returned revenue, order count and the correct AOV.
+            Crosscheck extracted revenue ($97,653.58) by mistake. The verifier caught the mismatch.
+            A single-column retry verified <strong>$1,775.52</strong>.</p>
+          <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_f937de1c17e2/report">Read the AOV report</a>
+        </aside>
+        <a class="see-data" href="#benchmarks">See all 25 online outcomes and backend benchmarks ↓</a>
+      </section>
+
+      <!-- ================= PROBLEM ================= -->
+      <section class="section wrap" id="problem">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The problem</p>
+            <h2>A confident number is not an answer.</h2>
+          </div>
+          <p>
+            Running the same query twice can reproduce the same mistake. Crosscheck compares
+            two methods on one snapshot. Agreement alone cannot tell you whether the source
+            data is complete or the business definition is right.
+          </p>
+        </div>
+        <div class="split">
+          <ul class="problem-list">
+            <li><span class="x">&times;</span><span>An agent returns a number with no query, no rows, no way to check it.</span></li>
+            <li><span class="x">&times;</span><span>A second agent &ldquo;confirms&rdquo; by re-running the <em>same</em> query, so the same bug passes twice.</span></li>
+            <li><span class="x">&times;</span><span>A join silently fans out rows and revenue is counted twice - everyone is confident.</span></li>
+            <li><span class="x">&times;</span><span>When agents disagree, a chat loop averages them or picks the louder one.</span></li>
+          </ul>
+          <div>
+            <p class="eyebrow">What Crosscheck does instead</p>
+            <blockquote class="law">
+              &ldquo;High-risk AI systems shall technically allow for the automatic
+              recording of events (logs) over the lifetime of the system.&rdquo;
+              <cite>EU AI Act, Article 12(1)</cite>
+            </blockquote>
+            <p class="small muted" style="margin-top: -8px">
+              Crosscheck receipts are built in that spirit - recorded methods, dataset
+              identity, human escalation. This is not a compliance claim.
+            </p>
+            <ul class="problem-list">
+              <li><span class="y">&check;</span><span>Claims carry executable evidence: SQL text, the rows, a hash.</span></li>
+              <li><span class="y">&check;</span><span>The verifier must use a different method - the protocol rejects a repeat.</span></li>
+              <li><span class="y">&check;</span><span>Disagreement is computed from the artifacts, then adjudicated with the row counts.</span></li>
+              <li><span class="y">&check;</span><span>If it cannot be resolved, the run escalates to a human and publishes nothing.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HOW ================= -->
+      <section class="section wrap" id="how">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">How it works</p>
+            <h2>A protocol, not a chat loop.</h2>
+          </div>
+          <p>
+            Four roles, one explicit state machine, and a rule that cannot be argued
+            with: nothing is accepted until two independent methods agree.
+          </p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="n">01 / propose</span>
+            <h3>The analyst writes and runs one query.</h3>
+            <p>
+              The claim, the SQL and the result are recorded as an artifact with a
+              content hash. A stated number that does not match the artifact is
+              corrected by the protocol, not trusted from the text.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">02 / challenge</span>
+            <h3>The verifier re-derives it differently.</h3>
+            <p>
+              No SQL, no joins: raw rows grouped per order in plain Python. It reports
+              its own number and the evidence - item rows, refund rows, what a naive join
+              would have done.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">03 / adjudicate</span>
+            <h3>The adjudicator rules on the artifacts.</h3>
+            <p>
+              It compares each number with the evidence, names the culprit, and issues a
+              targeted critique. Then the analyst retries - or the run escalates and
+              publishes nothing.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="benchmarks" aria-labelledby="measurements">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Benchmarks &middot; Offline and online</p>
+            <h2 id="measurements">What verification costs</h2>
+          </div>
+          <p>Each offline test used 50,000 orders. Compare runtime and peak Python memory (RSS)
+            within each chart only: machine load varied. Online timings include model calls.</p>
+        </div>
+        <div class="charts">
+          <figure>
+            <figcaption>
+              <h3>Local engines</h3>
+              Both engines returned $7,012,448.57 for Q3 enterprise revenue. Both receipts verified.
+            </figcaption>
+            <table aria-label="Local engines, 50,000 orders">
+              <thead><tr><th scope="col">Engine</th><th scope="col">Runtime</th><th scope="col">Peak RSS</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">DuckDB</th>
+                  <td>3,128 ms<meter aria-hidden="true" value="3128" max="31131"></meter></td>
+                  <td>338 MB<meter aria-hidden="true" value="338" max="457"></meter></td></tr>
+                <tr><th scope="row">SQLite <small>in memory</small></th>
+                  <td>31,131 ms<meter aria-hidden="true" value="31131" max="31131"></meter></td>
+                  <td>457 MB<meter aria-hidden="true" value="457" max="457"></meter></td></tr>
+              </tbody>
+            </table>
+            <a href="https://github.com/tejas0111/crosscheck/blob/e782d300710c145600be12d1ee787ea7d615be00/docs/benchmark-latest.json">Benchmark JSON · rounded values</a>
+          </figure>
+          <figure>
+            <figcaption>
+              <h3>PostgreSQL comparison</h3>
+              One disputed run on 188,656 rows. PostgreSQL used a benchmark-only configuration.
+            </figcaption>
+            <table aria-label="Separate PostgreSQL comparison, 50,000 orders">
+              <thead><tr><th scope="col">Engine</th><th scope="col">Runtime</th><th scope="col">Peak RSS</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">DuckDB</th>
+                  <td>2,175 ms<meter aria-hidden="true" value="2175" max="18400"></meter></td>
+                  <td>304 MB<meter aria-hidden="true" value="304" max="478"></meter></td></tr>
+                <tr><th scope="row">PostgreSQL</th>
+                  <td>17,467 ms<meter aria-hidden="true" value="17467" max="18400"></meter></td>
+                  <td>264 MB<meter aria-hidden="true" value="264" max="478"></meter></td></tr>
+                <tr><th scope="row">SQLite <small>in memory</small></th>
+                  <td>18,400 ms<meter aria-hidden="true" value="18400" max="18400"></meter></td>
+                  <td>478 MB<meter aria-hidden="true" value="478" max="478"></meter></td></tr>
+              </tbody>
+            </table>
+            <a href="https://github.com/tejas0111/crosscheck/blob/e782d300710c145600be12d1ee787ea7d615be00/docs/POSTGRES.md">PostgreSQL settings and method</a>
+          </figure>
+          <figure class="outcomes">
+            <figcaption>
+              <h3>25 top-level online runs</h3>
+              December 26 and 29, 2026 · Each question counts once, including multipart questions.
+            </figcaption>
+            <div class="outcome-key"><span>23 completed</span><span>2 escalated</span></div>
+            <svg class="outcome-bar" viewBox="0 0 25 1" preserveAspectRatio="none" aria-hidden="true">
+              <rect width="23" height="1" />
+            </svg>
+            <p><strong>23/23 receipts</strong> re-verified locally from downloaded bundles.
+              The two escalations produced no receipt.</p>
+            <a href="https://github.com/tejas0111/crosscheck/blob/e782d300710c145600be12d1ee787ea7d615be00/docs/MODEL_EVIDENCE.md">Run selection and verification method</a>
+          </figure>
+          <figure>
+            <figcaption>
+              <h3>Time to the last result</h3>
+              Observed server time including retries and all parts. Provider delays and concurrency varied.
+            </figcaption>
+            <table aria-label="Online wall-clock durations, including all parts">
+              <thead><tr><th scope="col">Outcome</th><th scope="col">Median</th><th scope="col">95th pct.</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Completed <small>23 runs</small></th>
+                  <td>69.518 s<meter aria-hidden="true" value="69.518" max="255.138"></meter></td>
+                  <td>255.138 s<meter aria-hidden="true" value="255.138" max="255.138"></meter></td></tr>
+                <tr><th scope="row">All <small>25 runs</small></th>
+                  <td>56.000 s<meter aria-hidden="true" value="56" max="255.138"></meter></td>
+                  <td>255.138 s<meter aria-hidden="true" value="255.138" max="255.138"></meter></td></tr>
+              </tbody>
+            </table>
+            <p>Range for both groups: 23.520 s to 655.946 s.</p>
+            <a href="https://github.com/tejas0111/crosscheck/blob/e782d300710c145600be12d1ee787ea7d615be00/docs/MODEL_EVIDENCE.md#observed-online-run-duration-recorded-uncontrolled">Timing method and limitations</a>
+          </figure>
+        </div>
+        <p class="small muted quality-note"><a href="https://github.com/tejas0111/crosscheck/tree/master/tests">Test suite</a> · 1,288 tests collected</p>
+      </section>
+
+      <!-- ================= SCENES ================= -->
+      <section class="section wrap" id="scenes">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Three checks you can try</p>
+            <h2>Don&rsquo;t watch a slide. Try to break it.</h2>
+          </div>
+          <p>
+            Run the scripted first scene locally with the offline policy. The next two
+            open in the live review service. The ledger control total in scene two is a labelled
+            synthetic fixture in <code>config/reconciliation.example.json</code>.
+          </p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="n">01 / catch the fan-out (offline policy)</span>
+            <h3>Two methods disagree. The retry fixes the join.</h3>
+            <p>
+              In the offline-policy walkthrough the analyst joins refunds before
+              aggregating and reports $115,722.63; the independent recompute gets
+              $97,653.58, the adjudicator names the join, and the retry lands on the
+              verified answer.
+            </p>
+            <p style="margin-top: 14px">
+              <a class="btn small" href="/crosscheck/guide/getting-started/">Run the offline dispute</a>
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">02 / block agreement</span>
+            <h3>Both methods agree. The ledger says no.</h3>
+            <p>
+              SQL and recompute both land on $93,097.63 for Q3 completed midmarket orders.
+              The labelled control total is $91,500.00, so the run escalates with no
+              receipt. Unanimous agents are not the same as truth.
+            </p>
+            <p style="margin-top: 14px">
+              <a class="btn small ghost" href="https://tejas0111.github.io/crosscheck/console.html?q=What%20was%20net%20revenue%20in%20Q3%20for%20completed%20midmarket%20customers%3F">Open in live console</a>
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">03 / forge the receipt</span>
+            <h3>Change the answer and re-seal it. It still fails.</h3>
+            <p>
+              Edit a real sealed receipt, recompute its checksum, and re-verify. Re-execution
+              against the dataset hash catches the forgery and names the failing check.
+            </p>
+            <p style="margin-top: 14px">
+              <a class="btn small ghost" href="https://tejas0111.github.io/crosscheck/verify.html">Open the tamper lab</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= WATCH ================= -->
+      <section class="section wrap" id="watch">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The demo</p>
+            <h2>Eighty seconds, verified on the record.</h2>
+          </div>
+          <p>
+            Recorded against the running product with a live free model. The numbers are
+            not a mock: they come from the seed warehouse in the repository.
+          </p>
+        </div>
+        <div class="split">
+          <div class="video-frame">
+            <video
+              id="demo-video"
+              controls
+              playsinline
+              preload="metadata"
+              poster="/crosscheck/assets/demo-poster.png"
+              src="/crosscheck/assets/demo.mp4"
+            >
+              <track kind="captions" src="/crosscheck/assets/demo.vtt" srclang="en" label="English" default />
+            </video>
+            <p class="small muted" style="margin: 10px 4px 2px">
+              The 80-second cut &middot; <a href="/crosscheck/assets/walkthrough.mp4">technical walkthrough (2:07)</a>
+              &middot; <a href="https://tejas0111.github.io/crosscheck/console.html">run it yourself</a>
+            </p>
+          </div>
+          <div>
+            <p class="quote">&ldquo;A second method, or no answer.&rdquo;</p>
+            <p>
+              The film opens on a live run of the free model
+              <strong>beam-contributor</strong>: it plans the question and writes the SQL,
+              and the verifier re-derives <strong>$97,653.58</strong> from 131 raw item
+              rows - accepted on the first attempt, delta $0.00. Then a ledger total
+              blocks a separate publication, and a re-sealed forgery fails re-execution.
+            </p>
+            <p class="small muted">
+              Same question, same data, two algorithms. When they agree, the answer is
+              shown. When they do not, nothing is published.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ARCHITECTURE ================= -->
+      <section class="section wrap" id="architecture">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Under the hood</p>
+            <h2>Boring where it matters.</h2>
+          </div>
+          <p>
+            An event-sourced run log, a protocol with invariants, a tool sandbox and a
+            content-addressed artifact store. Model-agnostic by design.
+          </p>
+        </div>
+        <div class="split">
+          <div class="arch">
+            <pre><code>question
+   │
+   ▼
+┌─────────────┐     ┌──────────────────────┐
+│ Planner     │────▶│ Protocol (states)    │
+└─────────────┘     │ PROPOSING            │
+                    │ EXECUTING            │
+┌─────────────┐     │ CHALLENGING          │
+│ Analyst     │────▶│ ACCEPTED / DISPUTED  │
+│ SQL sandbox │     │ ADJUDICATING         │
+└─────────────┘     │ RETRYING / ESCALATED │
+┌─────────────┐     └──────────┬───────────┘
+│ Verifier    │────────────────┘
+│ recompute   │     every event hash-chains
+└─────────────┘     to the one before it
+┌─────────────┐
+│ Adjudicator │────▶ receipt (sealed, re-runnable)
+└─────────────┘</code></pre>
+          </div>
+          <div>
+            <p>
+              <strong>State is the event log.</strong> Run state, claims and the receipt
+              are projections that can be rebuilt - which is what makes replay and
+              resume possible.
+            </p>
+            <p>
+              <strong>The model is a boundary, not the system.</strong> Any
+              OpenAI-compatible endpoint can power the agents. The protocol, the tools
+              and the evidence are the same either way.
+            </p>
+            <p>
+              <strong>Guardrails are structural.</strong> Read-only SQL with row and time
+              limits, schema-validated agent outputs with one repair, per-run budgets and
+              a circuit breaker, and a receipt that fails loudly if the data changed.
+            </p>
+            <a class="btn ghost small" href="/crosscheck/guide/concepts/">Read the concepts</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RECEIPT ================= -->
+      <section class="section wrap">
+        <div class="split">
+          <div>
+            <p class="eyebrow">The receipt</p>
+            <h2>An answer anyone can re-run.</h2>
+            <p>
+              Every accepted run produces a sealed receipt: the question, the dataset
+              hash, both methods, both artifact hashes and the final answer. A verifier
+              re-executes each step against the data and checks the hashes.
+            </p>
+            <p class="small muted" style="margin-bottom: 8px">
+              Offline-policy sample receipt (2 attempts; the rejected join is re-executed
+              too), not the 1-attempt live-model run above.
+            </p>
+            <pre class="receipt-log"><code>$ crosscheck verify receipt.json --dataset data/demo
+[PASS] seal: receipt hash 4868a21ddaea5a9b...
+[PASS] dataset: expected 1c0eb393dea4297e...
+[PASS] step[0].sql.hash: expected ecc0d2346fe51f65...
+[PASS] step[0].sql.value: expected 97,653.58, got 97,653.58
+[PASS] step[1].recompute.hash: expected da5f5acbc2c2f83a...
+[PASS] step[1].recompute.value: expected 97,653.58, got 97,653.58
+[PASS] answer: answer 97,653.58 vs evidence 97,653.58
+
+RECEIPT VERIFIED</code></pre>
+            <p class="small" style="margin-top: 12px">
+              <a href="https://tejas0111.github.io/crosscheck/verify.html">Open the tamper lab</a> - edit this receipt, re-seal it, and
+              watch the signature and re-execution catch the forgery.
+            </p>
+          </div>
+          <div>
+            <div class="mini">
+              <div class="mini-head">
+                <span class="tag">Receipt</span><span class="tag verdict">issued</span>
+              </div>
+              <div class="eyebrow" style="margin-bottom: 4px">Verified answer</div>
+              <div class="mono" style="font-size: 30px; letter-spacing: -0.02em">$97,653.58</div>
+              <div class="small muted" style="margin-bottom: 14px">verified offline-policy sample &middot; 2 attempts</div>
+              <div class="mini-row"><span>method A</span><span class="val">sql sandbox</span></div>
+              <div class="mini-row"><span>method B</span><span class="val">row recompute</span></div>
+              <div class="mini-row"><span>receipt</span><span class="val">4868a21ddaea5a9b...</span></div>
+              <div style="margin-top: 18px; text-align: right">
+                <span class="stamp verdict">Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <section class="section wrap" style="text-align: center; padding-bottom: 96px">
+        <p class="eyebrow">Try the protocol</p>
+        <h2 style="max-width: 22ch; margin-inline: auto">One question. Two methods. A receipt.</h2>
+        <div class="hero-cta" style="justify-content: center">
+          <a class="btn" href="https://tejas0111.github.io/crosscheck/console.html">Open live console</a>
+          <a class="btn ghost" href="https://tejas0111.github.io/crosscheck/verify.html">Try to forge a receipt</a>
+          <a class="btn ghost" href="/crosscheck/guide/getting-started/">Run it locally</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="/crosscheck/" style="font-size: 16px"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
+          <p class="small" style="margin-top: 8px">The verification layer for AI analytics.</p>
+        </div>
+        <div class="small">
+          <a href="/crosscheck/guide/">Documentation</a> &middot; <a href="/crosscheck/guide/architecture/">Architecture</a> &middot;
+          <a href="https://tejas0111.github.io/crosscheck/console.html">Live console</a> &middot; <a href="/crosscheck/demo/">Replay</a> &middot; Apache-2.0
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="/crosscheck/assets/replay.js"></script>
+  </body>
+</html>

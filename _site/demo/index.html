@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo replay - Crosscheck</title>
+    <meta name="description" content="See how a faulty join dropped $19,201 from March revenue. Replay the correction and watch the separate Q3 run in the film." />
+    <meta name="theme-color" content="#101c1b" />
+    <link rel="canonical" href="https://tejas0111.github.io/crosscheck/demo/" />
+    <meta property="og:title" content="Demo replay - Crosscheck" />
+    <meta property="og:description" content="See how a faulty join dropped $19,201 from March revenue. Replay the correction and watch the separate Q3 run in the film." />
+    <meta property="og:url" content="https://tejas0111.github.io/crosscheck/demo/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://tejas0111.github.io/crosscheck/assets/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Demo replay - Crosscheck" />
+    <meta name="twitter:description" content="See how a faulty join dropped $19,201 from March revenue. Replay the correction and watch the separate Q3 run in the film." />
+    <link rel="stylesheet" href="/crosscheck/assets/styles.css" />
+    <link rel="stylesheet" href="/crosscheck/assets/edition.css" />
+    <link rel="icon" href="/crosscheck/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="edition">
+    <a class="skip" href="#main">Skip to the demo</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/crosscheck/"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
+        <nav class="nav" aria-label="Main">
+          <a href="console.html" aria-current="page">Demo</a>
+          <a href="/crosscheck/demo/#runs">Runs</a>
+          <a href="/crosscheck/verify/">Verify receipt</a>
+          <a href="/crosscheck/guide/">Docs</a>
+          <a class="live-link" href="https://tejas0111.github.io/crosscheck/console.html">Open live console <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap console-page" id="main">
+      <section class="section-head case-intro" aria-labelledby="demo-title">
+        <div>
+          <p class="eyebrow">Recorded evidence &middot; March enterprise revenue</p>
+          <h1 id="demo-title">The catch, on the record.</h1>
+          <p>A live model&rsquo;s SQL dropped <strong>$19,201</strong>. Its inner join counted only orders with refunds.
+            Crosscheck independently recomputed revenue and verified the corrected retry.</p>
+        </div>
+        <div>
+          <dl class="comparison">
+            <div class="rejected"><dt>Rejected SQL</dt><dd>$8,782.67</dd></div>
+            <div><dt>Verified retry</dt><dd>$27,983.67</dd></div>
+          </dl>
+          <div class="case-links">
+            <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report">Read the ruling</a>
+            <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/events.json">Compare SQL</a>
+            <a href="https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2">Replay both attempts</a>
+          </div>
+          <p class="small">Review service unavailable? <a href="/crosscheck/guide/getting-started/">Try a separate offline dispute</a>.</p>
+        </div>
+      </section>
+
+      <p class="eyebrow">Q3 &nbsp;/&nbsp; Static replay &middot; No API key</p>
+      <div class="split" style="margin-bottom: 36px">
+        <div class="mini" data-replay="/crosscheck/assets/demo-run.json" aria-label="A real recorded run, replayed">
+          <div class="mini-head">
+            <span class="tag">Separate Q3 run &middot; first pass</span>
+            <span class="tag verdict" data-field="status">live model &middot; verified</span>
+          </div>
+          <div class="mini-q" data-field="question">What was net revenue in Q3 for enterprise customers?</div>
+          <div class="mini-row good" data-step="1"><span>model &middot; sql</span><span class="val" data-field="analyst">$97,653.58</span></div>
+          <div class="mini-row good" data-step="2"><span>verifier &middot; recompute</span><span class="val" data-field="verifier">$97,653.58</span></div>
+          <div class="mini-row" data-step="3"><span>delta</span><span class="val" data-field="delta">$0.00</span></div>
+          <div class="mini-row" data-step="4"><span>rows checked</span><span class="val" data-field="fanout">131 item rows &middot; 150 naive join rows</span></div>
+          <div class="mini-row" data-step="5"><span>model</span><span class="val" data-field="model">online &middot; beam-contributor</span></div>
+          <div class="mini-verdict" data-step="6">
+            <span class="mono small muted">accepted &middot; methods agree</span>
+            <span class="num" data-field="final">$97,653.58</span>
+          </div>
+          <div style="margin-top: 10px; text-align: right" data-step="6">
+            <span class="stamp verdict small">Verified</span>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Ledger check</p>
+          <h2 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin-top: 0">Both methods agree. The ledger says no.</h2>
+          <p>
+            Q3 completed-midmarket revenue is re-derived as <strong>$93,097.63</strong> by
+            both methods. A labelled synthetic control total of <strong>$91,500.00</strong>
+            disagrees, so the run escalates with <strong>no receipt</strong>.
+          </p>
+          <p class="small muted">
+            On the Q3 enterprise receipt, editing the answer by $1 and re-sealing it passes
+            the checksum but fails re-execution (<code>answer 97,654.58 vs evidence
+            97,653.58</code>). The film and the local <code>/verify</code> lab show it; the
+            interactive lab needs the API/Docker service.
+          </p>
+        </div>
+      </div>
+
+      <p class="small muted" style="margin: -8px 0 28px">
+        <a class="btn small" href="https://tejas0111.github.io/crosscheck/console.html">Open live console</a>
+        <a class="btn small ghost" href="https://tejas0111.github.io/crosscheck/verify.html">Try to forge a live receipt</a>
+      </p>
+
+      <section class="section" id="watch" style="padding-top: 0; border-top: 0">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The film</p>
+            <h2>Eighty seconds. One live run, one blocked ledger, one forgery.</h2>
+          </div>
+          <p>
+            The replay is a real live-model run (free model via the OpenAI-compatible
+            gateway, <code>model_mode: online</code>); the film below is labelled honestly
+            wherever an offline policy is shown.
+          </p>
+        </div>
+        <div class="video-frame">
+          <video controls playsinline preload="metadata" poster="/crosscheck/assets/demo-poster.png" src="/crosscheck/assets/demo.mp4">
+            <track kind="captions" src="/crosscheck/assets/demo.vtt" srclang="en" label="English" default />
+          </video>
+          <p class="small muted" style="margin: 10px 4px 2px">
+            The 80.0-second cut &middot; <a href="/crosscheck/assets/walkthrough.mp4">technical walkthrough (2:07)</a>
+            &middot; <a href="/crosscheck/assets/sample-receipt.json">sample receipt JSON</a>
+            &middot; <a href="assets/launch-v2.mp4">Watch the 78s launch film</a>
+          </p>
+        </div>
+        <div class="video-frame" style="margin-top: 22px">
+          <video controls playsinline preload="metadata" src="/crosscheck/assets/walkthrough.mp4">
+            <track kind="captions" src="/crosscheck/assets/walkthrough.vtt" srclang="en" label="English" default />
+          </video>
+          <p class="small muted" style="margin: 10px 4px 2px">
+            The 2:07 technical walkthrough &middot; deterministic offline-policy recording
+            (labelled in the film) &middot; <a href="/crosscheck/assets/walkthrough.vtt">captions</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="runs">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Recorded runs</p>
+            <h2>What anyone can check.</h2>
+          </div>
+          <p>
+            The full history, live console and tamper lab run in the service. This static
+            page keeps the evidence readable without one.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="panel-body" style="overflow-x: auto" tabindex="0" role="region" aria-label="Recorded evidence">
+            <table class="runs" aria-label="Recorded runs and supporting evidence">
+              <thead>
+                <tr><th scope="col">Question</th><th scope="col">Dataset</th><th scope="col">Status</th><th scope="col">Answer</th><th scope="col">Proof</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Question">March enterprise net revenue (monthly trend, part 3)</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$27,983.67</td>
+                  <td data-label="Proof"><span><a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle">Download both attempts</a> &middot; 26/26 checks</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise average order value</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$1,775.52</td>
+                  <td data-label="Proof"><span><a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_f937de1c17e2/report">Extraction error</a>: the model returned revenue, order count and the correct AOV. Crosscheck initially selected the revenue column ($97,653.58). Independent verification caught the mismatch; a single-column retry passed.</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise net revenue</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$97,653.58</td>
+                  <td data-label="Proof"><span>live free model (beam-contributor) &middot; accepted first pass &middot; receipt verified</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 completed midmarket net revenue</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag dispute">ESCALATED</span></td>
+                  <td data-label="Answer">&mdash;</td>
+                  <td data-label="Proof"><span>live free model &middot; both methods $93,097.63; ledger control $91,500.00; no receipt</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise refund rate</td>
+                  <td data-label="Dataset">demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">3.72%</td>
+                  <td data-label="Proof"><span>verified receipt</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Current enterprise MRR</td>
+                  <td data-label="Dataset">demo-saas</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">$44,004.82</td>
+                  <td data-label="Proof"><span>verified receipt</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Question">Q3 enterprise open tickets</td>
+                  <td data-label="Dataset">tickets-demo</td>
+                  <td data-label="Status"><span class="tag verdict">COMPLETED</span></td>
+                  <td data-label="Answer">4 tickets</td>
+                  <td data-label="Proof"><span>verified receipt (declared metrics)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top: 18px">
+          <a class="btn small" href="https://tejas0111.github.io/crosscheck/console.html">Open live console</a>
+          <a class="btn small ghost" href="https://tejas0111.github.io/crosscheck/verify.html">Open live tamper lab</a>
+          <a class="btn small ghost" href="/crosscheck/guide/getting-started/">Run it locally</a>
+          <a class="btn small ghost" href="/crosscheck/guide/">Read the docs</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="/crosscheck/" style="font-size: 16px"><span class="mark" aria-hidden="true">X</span>Crosscheck</a>
+          <p class="small" style="margin-top: 8px">The verification layer for AI analytics.</p>
+        </div>
+        <div class="small">
+          <a href="/crosscheck/guide/">Documentation</a> &middot; <a href="/crosscheck/guide/architecture/">Architecture</a> &middot;
+          <a href="/crosscheck/verify/">Verifier</a> &middot; Apache-2.0
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="/crosscheck/assets/replay.js"></script>
+  </body>
+</html>
