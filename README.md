@@ -7,7 +7,7 @@
 [![1,288 tests collected](https://img.shields.io/badge/tests-1%2C288%20collected-14745B.svg)](#testing-and-quality)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-14745B.svg)](LICENSE)
 
-**[30-second demo](docs/QUICK_DEMO.md)** · [Live console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console) · [Static replay](https://tejas0111.github.io/crosscheck/) · [Run locally](#run-locally-without-a-model-key) · [Documentation](#documentation) · [Judge pack](docs/JUDGE_PACK.md)
+**[30-second demo](docs/QUICK_DEMO.md)** · [Live console](https://tejas0111.github.io/crosscheck/console.html) · [Static replay](https://tejas0111.github.io/crosscheck/) · [Run locally](#run-locally-without-a-model-key) · [Documentation](#documentation) · [Judge pack](docs/JUDGE_PACK.md)
 
 **A model’s SQL missed $19,201 in March enterprise revenue.** An inner join dropped every order without a refund. Crosscheck rejected **$8,782.67** and requested a retry. With a `LEFT JOIN`, the query matched the independent calculation: **$27,983.67**.
 
@@ -23,7 +23,7 @@ Recorded verifier footage and a synthesized voiceover show how Crosscheck caught
 | --- | --- |
 | Did the SQL produce the right number? | The Verifier computes the metric without using the proposed SQL. If a dispute can’t be resolved within budget, the protocol escalates without publishing an answer. |
 | What if the SQL was right? | In the [average order value report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report), **Crosscheck** picked revenue ($97,653.58) from a correct multi-column result. A single-column retry confirmed **$1,775.52** per order (26/26). |
-| Can I change a receipt and recompute its checksum? | In the [tamper lab](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify), wait for the sample’s 26/26, leave **Re-seal after tampering** on, then click **Edit the answer (+$1)**. Replay catches the mismatch. Restore the receipt to pass again. |
+| Can I change a receipt and recompute its checksum? | In the [tamper lab](https://tejas0111.github.io/crosscheck/verify.html), wait for the sample’s 26/26, leave **Re-seal after tampering** on, then click **Edit the answer (+$1)**. Replay catches the mismatch. Restore the receipt to pass again. |
 | What happens on a clean run? | [Replay Q3 in the console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console?run=run_31960e12fefa). The console automatically verifies the receipt on arrival. This live-model example passed on the first attempt (18/18). |
 
 [![Console showing the recorded Q3 model run and its verified result](docs/screenshots/console-live.png)](https://tejas0111.github.io/crosscheck/demo/)
