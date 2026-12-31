@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import subprocess  # noqa: F401
-import sys
-
 import json
+import subprocess  # noqa: F401
 
 from crosscheck import cli
 from crosscheck.config import Settings
@@ -116,7 +114,8 @@ def test_cli_run_question_too_short(tmp_path, capsys):
     )
     assert code == 2, f"expected exit 2, got {code}"
     err = capsys.readouterr().err
-    assert "error: question must be at least 8 characters" in err, f"expected error message in stderr, got: {err!r}"
+    expected_msg = "error: question must be at least 8 characters"
+    assert expected_msg in err, f"expected error message in stderr, got: {err!r}"
 
 
 def test_cli_run_question_at_least_8_chars(tmp_path, capsys):
@@ -136,9 +135,9 @@ def test_cli_export_training_without_out_writes_stdout(tmp_path, capsys):
     """crosscheck export-training without --out should write JSONL to stdout."""
     from crosscheck.cli import main
     from crosscheck.config import Settings
+    from crosscheck.dataset import demo_dataset
     from crosscheck.events import EventStore
     from crosscheck.orchestrator import Orchestrator
-    from crosscheck.dataset import demo_dataset
 
     tmpdir = str(tmp_path / "export_train")
     import os
@@ -155,7 +154,6 @@ def test_cli_export_training_without_out_writes_stdout(tmp_path, capsys):
         Orchestrator(settings, events, runs_store).start(question, ds, pace_ms=0)
 
     # Capture stdout
-    out_caps = capsys.readouterr()
     code = main(["export-training", "--db", db, "--limit", "5"])
     assert code == 0, f"expected exit 0, got {code}"
     stdout = capsys.readouterr().out
@@ -171,9 +169,9 @@ def test_cli_export_training_with_out_writes_file(tmp_path, capsys):
     """crosscheck export-training with --out should write JSONL to the specified file."""
     from crosscheck.cli import main
     from crosscheck.config import Settings
+    from crosscheck.dataset import demo_dataset
     from crosscheck.events import EventStore
     from crosscheck.orchestrator import Orchestrator
-    from crosscheck.dataset import demo_dataset
 
     tmpdir = str(tmp_path / "export_train")
     import os

@@ -15,10 +15,10 @@ import json
 import sys
 from pathlib import Path
 
-from crosscheck.config import Settings, bundled_receipt_public_key
+from crosscheck.config import bundled_receipt_public_key
 from crosscheck.dataset import demo_dataset
-from crosscheck.receipts import verify_receipt
 from crosscheck.models import Receipt
+from crosscheck.receipts import verify_receipt
 
 
 def main() -> int:
@@ -46,7 +46,6 @@ def main() -> int:
         return 1
 
     # Verify using the demo dataset and the bundled signing key
-    settings = Settings()
     key = bundled_receipt_public_key()
 
     print(f"Verifying receipt for run: {receipt.run_id}")

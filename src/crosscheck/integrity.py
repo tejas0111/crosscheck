@@ -31,7 +31,7 @@ def _key(value: object) -> str:
     if value is None:
         return ""
     stripped = str(value).strip()
-    return "" if not stripped else stripped
+    return stripped if stripped else ""
 
 
 def check_integrity(dataset: Dataset) -> tuple[list[str], str]:

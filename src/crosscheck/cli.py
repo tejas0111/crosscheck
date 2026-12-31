@@ -103,7 +103,10 @@ def _run(args: argparse.Namespace) -> int:
         print(f"backend: {_backend_label(settings)}", file=sys.stderr)
     question = args.question
     if len(question) < 8:
-        print(f"error: question must be at least 8 characters (got {len(question)})", file=sys.stderr)
+        print(
+            f"error: question must be at least 8 characters (got {len(question)})",
+            file=sys.stderr,
+        )
         return 2
     outcomes = orchestrator.start_all(question, dataset, pace_ms=args.pace_ms)
     comparison = None
@@ -683,9 +686,12 @@ def _export_training(args: argparse.Namespace) -> int:
         with open(args.out, "w", encoding="utf-8") as fh:
             for record in runs.list_runs(limit=args.limit):
                 run_events = events.read(record["id"])
-                question = next(
-                    (e.payload.get("question", "") for e in run_events if e.type == "run.created"), ""
+                question_func = (
+                    e.payload.get("question", "")
+                    for e in run_events
+                    if e.type == "run.created"
                 )
+                question = next(question_func, "")
                 row = dispute_example(record["id"], question, run_events)
                 if row is not None:
                     fh.write(_json.dumps(row, sort_keys=True) + "\n")
@@ -718,7 +724,7 @@ def _resume(args: argparse.Namespace) -> int:
     events, runs = EventStore(db_path), RunStore(db_path)
     try:
         outcome = Orchestrator(settings, events, runs, warehouse=warehouse).resume(args.run_id)
-    except KeyError as exc:
+    except KeyError:
         print(f"unknown run {args.run_id}", file=sys.stderr)
         return 1
     if outcome.answer is not None:

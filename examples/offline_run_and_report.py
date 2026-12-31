@@ -18,11 +18,11 @@ import tempfile
 from pathlib import Path
 
 from crosscheck.config import Settings
-from crosscheck.orchestrator import Orchestrator
+from crosscheck.dataset import demo_dataset
 from crosscheck.events import EventStore
+from crosscheck.orchestrator import Orchestrator
 from crosscheck.store import RunStore
 from crosscheck.warehouse import Warehouse
-from crosscheck.dataset import demo_dataset
 
 
 def main() -> int:
@@ -64,7 +64,7 @@ def main() -> int:
     # The last outcome has the final result
     outcome = outcomes[-1]
 
-    print(f"dataset: demo")
+    print("dataset: demo")
     print(f"run:     {outcome.run_id}")
     print(f"status:  {outcome.status.value}")
     if outcome.answer is not None:
@@ -78,8 +78,8 @@ def main() -> int:
     # Verify the receipt
     receipt = outcome.receipt
     if receipt is not None:
-        from crosscheck.receipts import verify_receipt
         from crosscheck.config import bundled_receipt_public_key
+        from crosscheck.receipts import verify_receipt
 
         key = settings.receipt_key or bundled_receipt_public_key()
         checks = verify_receipt(receipt, demo_dataset(), key=key)
@@ -101,7 +101,11 @@ def main() -> int:
     from crosscheck.bundle import render_report_html, verification_command
 
     try:
-        report_html = render_report_html(receipt, verification_command(receipt)) if receipt else "No receipt to report"
+        report_html = (
+            render_report_html(receipt, verification_command(receipt))
+            if receipt
+            else "No receipt to report"
+        )
         report_written = Path(report_path).write_text(report_html, encoding="utf-8")
         print(f"report written to: {report_written}")
     except Exception as exc:

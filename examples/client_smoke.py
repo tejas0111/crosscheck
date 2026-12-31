@@ -13,13 +13,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from crosscheck.client import Client
 from crosscheck.config import Settings
-from crosscheck.orchestrator import Orchestrator
+from crosscheck.dataset import demo_dataset
 from crosscheck.events import EventStore
+from crosscheck.orchestrator import Orchestrator
 from crosscheck.store import RunStore
 from crosscheck.warehouse import Warehouse
-from crosscheck.dataset import demo_dataset
 
 
 def main() -> int:
@@ -43,7 +42,7 @@ def main() -> int:
 
     outcome = outcomes[-1]
 
-    print(f"dataset: demo")
+    print("dataset: demo")
     print(f"run:     {outcome.run_id}")
     print(f"status:  {outcome.status.value}")
 
@@ -57,15 +56,14 @@ def main() -> int:
     # Use the in-process event store and run store by pointing the client
     # at a temporary server. We'll use the Client with a localhost URL and
     # a custom event/runs store by extending the approach.
-    from crosscheck.client import Client
 
     # For a pure smoke test without running a uvicorn server, just report
     # what the orchestrator produced and verify the receipt locally.
     receipt = outcome.receipt
     if receipt is not None:
         from crosscheck.config import bundled_receipt_public_key
-        from crosscheck.receipts import verify_receipt
         from crosscheck.dataset import demo_dataset as _demo
+        from crosscheck.receipts import verify_receipt
 
         key = bundled_receipt_public_key()
         checks = verify_receipt(receipt, _demo(), key=key)

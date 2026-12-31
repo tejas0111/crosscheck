@@ -60,7 +60,7 @@ def _resolve_web_dir() -> Path:
     try:
         pkg_web = importlib.resources.files("crosscheck") / "web"
         if pkg_web.is_dir():
-            return Path(pkg_web)
+            return Path(str(pkg_web))
     except (ModuleNotFoundError, ImportError, TypeError):
         # importlib.resources may fail outside of a package; ignore and continue
         pass
