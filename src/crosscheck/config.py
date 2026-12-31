@@ -12,6 +12,8 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
+TokenEntry = tuple[str, str, str, frozenset[str] | None]
+
 
 # Packaged copy of config/receipt-public-key.pem: verification must work from any
 # working directory and from an installed wheel that does not ship ``config/``.
@@ -58,13 +60,7 @@ def _resolve_web_dir() -> Path:
     try:
         pkg_web = importlib.resources.files("crosscheck") / "web"
         if pkg_web.is_dir():
-            # Convert Traversable to Path; os.fspath may not be tracked by mypy
-            # but works at runtime in Python 3.13
-            try:
-                return Path(os.fspath(pkg_web))
-            except TypeError:
-                # Fall back: construct Path from parts
-                return Path(pkg_web.name) if hasattr(pkg_web, 'name') else Path("web")
+            return Path(pkg_web)
     except (ModuleNotFoundError, ImportError, TypeError):
         # importlib.resources may fail outside of a package; ignore and continue
         pass
