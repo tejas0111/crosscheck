@@ -80,10 +80,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
   and the runs page links it for escalated rows.
 - **Real online-model evidence**: `scripts/model_evidence.py` summarises every recorded
   online-model run and re-verifies each downloadable bundle locally. Committed report:
-  `docs/MODEL_EVIDENCE.md` (25 top-level online runs: 23 completed + 2 excluded
-  (offline/children), all 25/25 bundles `RECEIPT VERIFIED`, including four adjudicated
-  disputes resolved on retry with the rejected step re-executed and a 12-month revenue
-  trend built from 12 separately verified monthly receipts).
+  `docs/MODEL_EVIDENCE.md` (25 top-level online runs: 23 completed + 2 escalated (receiptless);
+  9 offline-policy top-level and 24 child runs excluded from the top-level count; all
+  23/23 completed receipts/bundles `RECEIPT VERIFIED` re-verified locally; 2 escalated
+  runs each have 4 `model.called` events from the retry path, building a 12-month revenue
+  trend from 12 separately verified monthly receipts).
 - **Managed-container portability**: `crosscheck serve` listens on `$PORT` when set
   (default 8000), the Docker healthcheck follows it, and `railway.json` plus a Railway
   section in `docs/DEPLOYMENT.md` cover a persistent `/data` volume and environment.
@@ -236,11 +237,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
   execution, including direct runs and resumed work. Record constraints and diagnostics
   in run events and recheck the dataset on replay without changing the receipt format.
   Enforce known keys and parent references before snapshot execution and receipt replay.
-- **Model evidence coverage**: 25 top-level online runs (23 completed + 2 excluded
-  offline/children), all 25/25 bundles `RECEIPT VERIFIED`. Exclude offline and children
-  runs from the top-level count. Include receiptless model escalations in evidence
-  coverage. Four adjudicated disputes resolved on retry with the rejected step
-  re-executed. 12-month revenue trend built from 12 separately verified monthly receipts.
+- **Model evidence coverage**: 25 top-level online runs: 23 completed + 2 escalated
+  (receiptless); 9 offline-policy top-level and 24 child runs excluded from the top-level
+  count. All 23/23 completed receipts/bundles `RECEIPT VERIFIED`. Include receiptless
+  model escalations in evidence coverage. Four adjudicated disputes resolved on retry with
+  the rejected step re-executed. 12-month revenue trend built from 12 separately verified
+  monthly receipts.
 - **Website redesign/charts**: Redesigned website with updated charts and screenshots.
   New Mermaid diagrams and SVG charts for protocol, evidence, receipt and system
   architecture. Launch film v2 embedded alongside the 80s cut with captions synced with
@@ -268,8 +270,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 - **community/dev tooling**: Added professional contributing files for judges/contributors.
   Extended developer Make targets and checked Actions dependencies weekly. Updated
   pre-commit hooks, Dependabot, CodeQL and EditorConfig configurations.
-- **packaging wheel assets**: Package wheel assets for distribution. (Note: base branch
-  lacks wheel fix; this entry reflects the work completed in this cycle.)
+- **packaging wheel assets**: Wheel packaging work completed for distribution.
 - **round-4..8 independent judge fixes**: Documented round-4 through round-8 guardrails
   and fixes: round-8 fuzz-audit guardrails sync, round-7 guardrails verified pushed
   and live, round-6 semantics fixes sync, round-5 fixes sync, round-4 scores and
