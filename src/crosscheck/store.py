@@ -105,6 +105,15 @@ class RunStore:
                 (status.value, utcnow(), run_id),
             )
 
+    def update_run_dataset(self, run_id: str, dataset: str, config: dict[str, Any]) -> None:
+        """Update the dataset and config of an existing run (e.g. after auto-fallback)."""
+        now = utcnow()
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE runs SET dataset = ?, config = ?, updated_at = ? WHERE id = ?",
+                (dataset, json.dumps(config), now, run_id),
+            )
+
     def get_run(self, run_id: str) -> dict[str, Any] | None:
         with self._lock:
             row = self._conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()

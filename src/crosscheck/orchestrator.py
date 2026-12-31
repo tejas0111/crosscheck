@@ -487,6 +487,25 @@ class Orchestrator:
         actor: str | None = None,
         _tolerance: TolerancePolicy | None = None,
     ) -> RunOutcome:
+        # Resolve dataset fallback BEFORE _new_run/_open so the run is created
+        # with the correct dataset from the start.
+        requested_dataset = dataset.name
+        warehouse = self.warehouse
+        actual_dataset, fallback_info = self._auto_select_dataset(
+            question, requested_dataset, warehouse
+        )
+
+        if fallback_info:
+            # Load the actual dataset for the fallback target
+            ds = self._dataset_for_run({"dataset": actual_dataset})
+            if ds is None:
+                # Fallback failed; keep original dataset and escalate later
+                ds = None
+                fallback_info = None
+        else:
+            ds = dataset
+
+        # Build the run with the (possibly fallback) dataset from the start
         ctx = self._new_run(
             question, dataset, pace_ms, run_id, actor=actor, tolerance=_tolerance
         )

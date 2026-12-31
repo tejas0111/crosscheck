@@ -263,7 +263,9 @@ def test_transient_model_error_then_success_retries(monkeypatch):
         if len(call_log) == 1:
             # Raise a retryable HTTP error (500) so retry_call catches it
             raise httpx.HTTPStatusError(
-                "500 error", request=httpx.Request("POST", "http://model.test/v1/"), response=FakeResponse(500, {})
+                "500 error",
+                request=httpx.Request("POST", "http://model.test/v1/"),
+                response=FakeResponse(500, {}),
             )
         # Return a real-looking response on the 2nd attempt
         resp = FakeResponse(200, {
@@ -337,7 +339,10 @@ def test_sse_parse_failure_retries(monkeypatch):
     )
 
     sse_body_no_text = """event: response.completed
-data: {"type":"response.completed","response":{"model":"gpt-6.1-sol","usage":{"input_tokens":8,"output_tokens":6},"output":[]}}
+data: {"type":"response.completed",
+       "response":{"model":"gpt-6.1-sol",
+                   "usage":{"input_tokens":8,"output_tokens":6},
+                   "output":[]}}
 """
 
     class _Resp:
@@ -359,9 +364,13 @@ data: {"type":"response.completed","response":{"model":"gpt-6.1-sol","usage":{"i
     # Should raise ModelError after retries exhausted (3 attempts with backoff)
     try:
         gateway_inst.complete("s", "u")
-        assert False, "Should have raised ModelError"
+        raise AssertionError("Should have raised ModelError")
     except openai_compat.ModelError as e:
         # After retries exhausted, check the cause for "no text"
         cause = e.__cause__
         cause_str = str(cause).lower() if cause else ""
-        assert "no text" in cause_str or "model returned no text" in cause_str or "model error" in cause_str
+        assert (
+            "no text" in cause_str
+            or "model returned no text" in cause_str
+            or "model error" in cause_str
+        )

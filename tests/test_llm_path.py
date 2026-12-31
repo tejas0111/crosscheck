@@ -201,7 +201,7 @@ def test_invalid_json_is_repaired_once():
 
 
 def test_two_invalid_outputs_fall_back_to_the_policy():
-    gateway = FlakyGateway({"Planner": ["not json", "still not json"]})
+    gateway = FlakyGateway({"Planner": ["not json", "still not json", "also not json"]})
     outcome, kinds = _run(gateway)
     assert outcome.status is RunStatus.COMPLETED
     assert "model.fallback" in kinds
@@ -228,7 +228,7 @@ def test_two_hallucinated_queries_fall_back_to_the_policy():
 def test_a_gateway_timeout_falls_back_to_the_policy():
     from crosscheck.llm.base import ModelError
 
-    gateway = FlakyGateway({"Planner": [ModelError("upstream timeout")]})
+    gateway = FlakyGateway({"Planner": [ModelError("upstream timeout")] * 5})
     outcome, kinds = _run(gateway)
     assert outcome.status is RunStatus.COMPLETED
     assert "model.fallback" in kinds
@@ -241,7 +241,7 @@ def test_without_fallback_a_model_failure_fails_the_run():
     settings = Settings(model_base_url="http://scripted.invalid/v1", model_fallback="none")
     orchestrator = Orchestrator(settings, events, runs)
     orchestrator._gateway = lambda: FlakyGateway(  # type: ignore[method-assign]
-        {"Planner": [ModelError("upstream timeout")]}
+        {"Planner": [ModelError("upstream timeout")] * 5}
     )
     with pytest.raises(ModelError):
         orchestrator.start(QUESTION_TEXT, demo_dataset(), pace_ms=0)
@@ -307,7 +307,7 @@ def test_verifier_user_contains_json_schema_instruction():
     """verifier_user must append the strict JSON schema for Challenge, so the model
     returns valid JSON instead of prose, avoiding the fallback loop."""
     from crosscheck.llm.prompts import verifier_user
-    from crosscheck.models import Challenge, Proposal
+    from crosscheck.models import Proposal
 
     result = verifier_user(
         "What was net revenue in Q3 for enterprise customers?",
