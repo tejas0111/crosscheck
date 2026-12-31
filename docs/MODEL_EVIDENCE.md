@@ -55,7 +55,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.request import urlopen
 
-base = 'https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs'
+base = 'https://crosscheck-production-0a59deea.up.railway.app/api/runs'
 ids = set(re.findall(r'^\| `(run_\w+)`', Path('docs/MODEL_EVIDENCE.md').read_text(), re.M))
 rows = {r['id']: r for r in json.load(urlopen(base + '?limit=200'))}
 family = {k: re.sub(r'-p\d+$', '', k) for k in rows}

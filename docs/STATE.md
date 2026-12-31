@@ -37,7 +37,7 @@ cross-examination + portable evidence, not prompt voting or LLM-judge prose.
 - Public repo: <https://github.com/tejas0111/crosscheck> (`master`).
   - **Pushed and verified: `cd91563`** (all 19 wave commits included).
   - Full `bash scripts/verify.sh` **6/6 PASS** on `cd91563`; **1,288 tests collected**.
-- Live console: <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech> (temporary sandbox;
+- Live console: <https://tejas0111.github.io/crosscheck>;
   restarted on latest code PID `4010491`, local/public health 200, `live_qa` 0 failures;
   4 datasets, 3 metrics, 58 runs / 56 completed / 2 escalated).
 - Static replay: <https://tejas0111.github.io/crosscheck/> (Pages deploy triggered for `cd91563`).

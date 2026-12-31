@@ -11,7 +11,7 @@
 
 **A model’s SQL missed $19,201 in March enterprise revenue.** An inner join dropped every order without a refund. Crosscheck rejected **$8,782.67** and requested a retry. With a `LEFT JOIN`, the query matched the independent calculation: **$27,983.67**.
 
-Open [Rejected attempt in the March report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report), compare the [two queries](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json), or [replay both attempts](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2) (26/26 checks). This is a recorded model run on synthetic orders.
+Open [Rejected attempt in the March report](https://tejas0111.github.io/crosscheck/api/runs/run_9be9faf8b3f3-p2/report), compare the [two queries](https://tejas0111.github.io/crosscheck/api/runs/run_9be9faf8b3f3-p2/events.json), or [replay both attempts](https://tejas0111.github.io/crosscheck/verify?run=run_9be9faf8b3f3-p2) (26/26 checks). This is a recorded model run on synthetic orders.
 
 **[Watch the launch film: The missing $19,201](docs/demo/crosscheck-launch-v2.mp4)** (78.25 s, 1080p, captioned) · [Captions (VTT)](docs/demo/crosscheck-launch-v2.vtt) · [Film notes and evidence](docs/demo/NOTES-v2.md)
 
@@ -22,9 +22,9 @@ Recorded verifier footage and a synthesized voiceover show how Crosscheck caught
 | Question | What you can check |
 | --- | --- |
 | Did the SQL produce the right number? | The Verifier computes the metric without using the proposed SQL. If a dispute can’t be resolved within budget, the protocol escalates without publishing an answer. |
-| What if the SQL was right? | In the [average order value report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report), **Crosscheck** picked revenue ($97,653.58) from a correct multi-column result. A single-column retry confirmed **$1,775.52** per order (26/26). |
+| What if the SQL was right? | In the [average order value report](https://tejas0111.github.io/crosscheck/api/runs/run_f937de1c17e2/report), **Crosscheck** picked revenue ($97,653.58) from a correct multi-column result. A single-column retry confirmed **$1,775.52** per order (26/26). |
 | Can I change a receipt and recompute its checksum? | In the [tamper lab](https://tejas0111.github.io/crosscheck/verify.html), wait for the sample’s 26/26, leave **Re-seal after tampering** on, then click **Edit the answer (+$1)**. Replay catches the mismatch. Restore the receipt to pass again. |
-| What happens on a clean run? | [Replay Q3 in the console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console?run=run_31960e12fefa). The console automatically verifies the receipt on arrival. This live-model example passed on the first attempt (18/18). |
+| What happens on a clean run? | [Replay Q3 in the console](https://tejas0111.github.io/crosscheck/console?run=run_31960e12fefa). The console automatically verifies the receipt on arrival. This live-model example passed on the first attempt (18/18). |
 
 [![Console showing the recorded Q3 model run and its verified result](docs/screenshots/console-live.png)](https://tejas0111.github.io/crosscheck/demo/)
 
@@ -75,10 +75,10 @@ Look for **26/26** portable checks on the sample and `RECEIPT VERIFIED` on both 
 
 ### Verify the March bundle offline
 
-After the Python setup, download the [March bundle](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle) once. The verification step needs neither the service nor a model.
+After the Python setup, download the [March bundle](https://tejas0111.github.io/crosscheck/api/runs/run_9be9faf8b3f3-p2/bundle) once. The verification step needs neither the service nor a model.
 
 ```bash
-curl -fsS -o .venv/march.zip 'https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle'
+curl -fsS -o .venv/march.zip 'https://tejas0111.github.io/crosscheck/api/runs/run_9be9faf8b3f3-p2/bundle'
 python -m zipfile -e .venv/march.zip .venv/march
 crosscheck verify .venv/march/receipt.json --dataset .venv/march/data
 ```

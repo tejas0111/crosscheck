@@ -54,15 +54,15 @@ uv pip install --python .venv/bin/python -e ".[dev,signing]"
 .venv/bin/crosscheck verify receipt.json --dataset data/demo</code></pre>
 
         <h2>Verify a hosted receipt in five minutes</h2>
-        <p>Start with the <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report">recorded online dispute</a>. Under <strong>Rejected attempt</strong>, the model&rsquo;s inner join omitted March orders without refunds, returning $8,782.67. The left join retry matched the independent calculation of $27,983.67, restoring $19,201. Compare the <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_31960e12fefa/bundle">first-pass revenue bundle</a> from the film.</p>
+        <p>Start with the <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report">recorded online dispute</a>. Under <strong>Rejected attempt</strong>, the model&rsquo;s inner join omitted March orders without refunds, returning $8,782.67. The left join retry matched the independent calculation of $27,983.67, restoring $19,201. Compare the <a href="https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_31960e12fefa/bundle">first-pass revenue bundle</a> from the film.</p>
         <p><strong>Share bundles only with authorized reviewers.</strong> They contain the full snapshot, including customer IDs. These examples use synthetic data. Run the commands below from the checkout after the Python install.</p>
         <p>Every accepted answer on the review deployment ships with a downloadable verification bundle - the signed receipt, the sealed CSV snapshot, any declared metric contract, and a README with the exact command:</p>
-        <pre><code>curl -fsS -o bundle.zip "https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle"
+        <pre><code>curl -fsS -o bundle.zip "https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle"
 unzip -q bundle.zip -d bundle
 .venv/bin/crosscheck verify bundle/receipt.json --dataset bundle/data
 # RECEIPT VERIFIED (26 passing checks)</code></pre>
         <p>The bundle is self-contained: no network, model key or run database is needed. For a bundle that carries <code>metric_contracts.json</code> (declared metrics such as open tickets or live deals), from the extracted directory with the CLI on PATH run <code>CROSSCHECK_METRIC_CONTRACTS=metric_contracts.json crosscheck verify receipt.json --dataset data</code>, exactly as its <code>README.txt</code> says.</p>
-        <p>Then open <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2">the tamper lab for that run</a>, edit the answer and re-seal it: the signature and re-execution checks fail. Download bundles for more runs (including declared-metric and multi-part runs) from <a href="https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/runs">the runs page</a>.</p>
+        <p>Then open <a href="https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2">the tamper lab for that run</a>, edit the answer and re-seal it: the signature and re-execution checks fail. Download bundles for more runs (including declared-metric and multi-part runs) from <a href="https://tejas0111.github.io/crosscheck/runs.html">the runs page</a>.</p>
 
         <h2>Configuration</h2>
         <table>

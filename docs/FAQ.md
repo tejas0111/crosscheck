@@ -22,13 +22,13 @@ counted only orders with refunds, returning **$8,782.67**. Crosscheck independen
 calculated **$27,983.67**. The adjudicator identified the faulty join, and the retry
 used a `LEFT JOIN` to include orders without refunds. Both methods then agreed.
 
-Open the [March report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report) at **Rejected attempt**,
-compare the SQL in the [event log](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json), or
-[replay both attempts](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2) (26/26 portable checks).
+Open the [March report](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report) at **Rejected attempt**,
+compare the SQL in the [event log](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/events.json), or
+[replay both attempts](https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2) (26/26 portable checks).
 This is part 3 of the recorded 2026 monthly trend. The child run `run_9be9faf8b3f3-p2`
 is excluded from top-level counts.
 
-**[Q3 average order value](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report) was an extraction error.**
+**[Q3 average order value](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_f937de1c17e2/report) was an extraction error.**
 The model's SQL returned revenue, order count and the correct AOV. Crosscheck initially
 selected the revenue column, producing a **$97,653.58** AOV claim. Independent
 verification caught the mismatch; a single-column retry verified **$1,775.52**.

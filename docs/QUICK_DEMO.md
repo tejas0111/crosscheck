@@ -2,13 +2,13 @@
 
 **No setup or model key.** Start with a recorded live-model run on synthetic orders.
 
-1. **0–10s · Find the missing $19,201.** Open [March → Rejected attempt](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report). An inner join dropped orders without refunds. The independent row calculation caught it. In the [events](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json), find the `LEFT JOIN` retry: **$8,782.67 → $27,983.67**. [Replay both attempts](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2) (26/26) or [download the bundle](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle).
-2. **10–20s · Change the answer.** Open the [tamper lab](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify). Wait for the sample's 26/26, leave **Re-seal after tampering** checked and click **Edit the answer (+$1)**. The answer fails against the evidence. **Restore the real receipt** to pass again.
-3. **20–30s · Watch automatic verification.** [Replay Q3 in the console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console?run=run_31960e12fefa). The console checks the receipt when it arrives. This run passed on attempt one (18/18 portable checks). See [API docs](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/docs) for `POST /api/verify`.
+1. **0–10s · Find the missing $19,201.** Open [March → Rejected attempt](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report). An inner join dropped orders without refunds. The independent row calculation caught it. In the [events](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/events.json), find the `LEFT JOIN` retry: **$8,782.67 → $27,983.67**. [Replay both attempts](https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2) (26/26) or [download the bundle](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle).
+2. **10–20s · Change the answer.** Open the [tamper lab](https://tejas0111.github.io/crosscheck/verify). Wait for the sample's 26/26, leave **Re-seal after tampering** checked and click **Edit the answer (+$1)**. The answer fails against the evidence. **Restore the real receipt** to pass again.
+3. **20–30s · Watch automatic verification.** [Replay Q3 in the console](https://tejas0111.github.io/crosscheck/console.html?run=run_31960e12fefa). The console checks the receipt when it arrives. This run passed on attempt one (18/18 portable checks). See [API docs](https://crosscheck-production-0a59deea.up.railway.app/api/docs) for `POST /api/verify`.
 
 **Cold sandbox or HTTP 429?** The host is temporary; fresh model calls can exhaust free-tier quota. [Static Pages](https://tejas0111.github.io/crosscheck/) replays Q3 without a backend. For interactive checks, run locally below.
 
-**Another failure mode:** In [Q3 average order value](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report), the SQL returned the right AOV. Crosscheck extracted revenue ($97,653.58) instead. A single-column retry verified **$1,775.52** (26/26).
+**Another failure mode:** In [Q3 average order value](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_f937de1c17e2/report), the SQL returned the right AOV. Crosscheck extracted revenue ($97,653.58) instead. A single-column retry verified **$1,775.52** (26/26).
 
 ## Run a fresh correction locally
 

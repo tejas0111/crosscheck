@@ -12,9 +12,9 @@ Crosscheck offline policy, March 2026. No model calls, no oracle, same-snapshot 
 - **Model's SQL:** An inner `JOIN` to the `refunds` table before aggregation.
 - **Result:** **$8,782.67** — only orders that had refunds were counted.
 - **Recorded as:** Rejected attempt (first verdict: `DISPUTED`).
-- **Evidence:** [March report](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report) ·
-  [event log](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json) ·
-  [replay both attempts](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2) (26/26 portable checks).
+- **Evidence:** [March report](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report) ·
+  [event log](https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/events.json) ·
+  [replay both attempts](https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2) (26/26 portable checks).
 
 ### Why the inner join was wrong
 
@@ -48,7 +48,7 @@ The adjudicator's ruling (visible in the event log) identified the faulty join p
 ```bash
 # 1. Download the bundle (no API key, no model needed)
 curl -fsS -o march.zip \
-  https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle
+  https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle
 
 # 2. Unzip
 unzip -o march.zip -d march-bundle
@@ -202,15 +202,15 @@ flowchart TB
 
 | Artifact | URL |
 |---|---|
-| March report (rejected attempt) | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/report> |
-| March event log | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/events.json> |
-| March bundle download | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle> |
-| Replay both attempts (verify UI) | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/verify?run=run_9be9faf8b3f3-p2> |
-| Q3 AOV dispute run | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_f937de1c17e2/report> |
-| Monthly trend parent run | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3/report> |
-| Crosscheck docs (offline policy) | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/QUICK_DEMO.md> |
-| Demo CSV orders | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle#data/orders.csv> |
-| Demo CSV refunds | <https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/api/runs/run_9be9faf8b3f3-p2/bundle#data/refunds.csv> |
+| March report (rejected attempt) | <https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/report> |
+| March event log | <https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/events.json> |
+| March bundle download | <https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle> |
+| Replay both attempts (verify UI) | <https://tejas0111.github.io/crosscheck/verify.html?run=run_9be9faf8b3f3-p2> |
+| Q3 AOV dispute run | <https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_f937de1c17e2/report> |
+| Monthly trend parent run | <https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3/report> |
+| Crosscheck docs (offline policy) | <https://tejas0111.github.io/crosscheck/QUICK_DEMO.md> |
+| Demo CSV orders | <https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle#data/orders.csv> |
+| Demo CSV refunds | <https://crosscheck-production-0a59deea.up.railway.app/api/runs/run_9be9faf8b3f3-p2/bundle#data/refunds.csv> |
 
 ---
 

@@ -79,7 +79,7 @@ offline policies and [online runs](MODEL_EVIDENCE.md) clearly distinguished.
 
 **Incomplete entries or missing links, repositories or media after deadline may
 be disqualified.** The [public repo](https://github.com/tejas0111/crosscheck) and
-[temporary console](https://8000-agq3geder2ss5x7dtbcrws2h7y.instabox.tech/console)
+[temporary console](https://tejas0111.github.io/crosscheck/console.html)
 returned HTTP 200. Keep both accessible through judging and test signed out.
 **Open blocker:** [STATE](STATE.md) records upload and submission as pending.
 Upload the [2:07 walkthrough](demo/crosscheck-walkthrough.mp4), paste its share URL
