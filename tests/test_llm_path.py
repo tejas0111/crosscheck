@@ -303,6 +303,27 @@ def test_online_verifier_executes_a_model_proposed_independent_derivation():
     assert gateway.calls > 0
 
 
+def test_verifier_user_contains_json_schema_instruction():
+    """verifier_user must append the strict JSON schema for Challenge, so the model
+    returns valid JSON instead of prose, avoiding the fallback loop."""
+    from crosscheck.llm.prompts import verifier_user
+    from crosscheck.models import Challenge, Proposal
+
+    result = verifier_user(
+        "What was net revenue in Q3 for enterprise customers?",
+        Proposal(claim="test", value=100.0, unit="USD", sql="SELECT 1"),
+        {"revenue": 99.0, "detail": {}},
+    )
+    assert "Challenge" in result, (
+        "verifier_user output must contain 'Challenge' schema reference"
+    )
+    assert "reasoning" in result, (
+        "verifier_user output must contain 'reasoning' schema field"
+    )
+    # Also verify the _schema output is present (contains the full JSON schema)
+    assert '"Challenge"' in result or '"reasoning"' in result
+
+
 def test_a_constant_sql_is_not_accepted_as_a_method():
     """A query that reads no table cannot be the analyst's method, even if it matches."""
     constant = json.dumps(
