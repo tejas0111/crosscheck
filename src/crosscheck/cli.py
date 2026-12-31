@@ -102,6 +102,9 @@ def _run(args: argparse.Namespace) -> int:
     if not args.json:
         print(f"backend: {_backend_label(settings)}", file=sys.stderr)
     question = args.question
+    if len(question) < 8:
+        print(f"error: question must be at least 8 characters (got {len(question)})", file=sys.stderr)
+        return 2
     outcomes = orchestrator.start_all(question, dataset, pace_ms=args.pace_ms)
     comparison = None
     if is_comparison_question(question):
@@ -665,6 +668,7 @@ def _prune(args: argparse.Namespace) -> int:
 
 def _export_training(args: argparse.Namespace) -> int:
     import json as _json
+    import sys
 
     from .training import dispute_example
 
@@ -675,7 +679,18 @@ def _export_training(args: argparse.Namespace) -> int:
     events = EventStore(db_path)
     runs = RunStore(db_path)
     written = 0
-    with open(args.out, "w", encoding="utf-8") as fh:
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            for record in runs.list_runs(limit=args.limit):
+                run_events = events.read(record["id"])
+                question = next(
+                    (e.payload.get("question", "") for e in run_events if e.type == "run.created"), ""
+                )
+                row = dispute_example(record["id"], question, run_events)
+                if row is not None:
+                    fh.write(_json.dumps(row, sort_keys=True) + "\n")
+                    written += 1
+    else:
         for record in runs.list_runs(limit=args.limit):
             run_events = events.read(record["id"])
             question = next(
@@ -683,9 +698,10 @@ def _export_training(args: argparse.Namespace) -> int:
             )
             row = dispute_example(record["id"], question, run_events)
             if row is not None:
-                fh.write(_json.dumps(row, sort_keys=True) + "\n")
+                _json.dump(row, sys.stdout, sort_keys=True)
+                sys.stdout.write("\n")
                 written += 1
-    print(f"wrote {written} example(s) to {args.out}")
+    print(f"wrote {written} example(s)", file=sys.stderr)
     return 0
 
 
@@ -700,7 +716,11 @@ def _resume(args: argparse.Namespace) -> int:
         seed if seed.is_dir() else seed.parent, settings.workspace_data_dir / "datasets"
     )
     events, runs = EventStore(db_path), RunStore(db_path)
-    outcome = Orchestrator(settings, events, runs, warehouse=warehouse).resume(args.run_id)
+    try:
+        outcome = Orchestrator(settings, events, runs, warehouse=warehouse).resume(args.run_id)
+    except KeyError as exc:
+        print(f"unknown run {args.run_id}", file=sys.stderr)
+        return 1
     if outcome.answer is not None:
         print(f"Resumed and verified: {outcome.answer.display}")
         return 0
@@ -859,7 +879,7 @@ def main(argv: list[str] | None = None) -> int:
 
     export = sub.add_parser("export-training", help="export adjudicated disputes as JSONL")
     export.add_argument("--db", default="")
-    export.add_argument("--out", default="training.jsonl")
+    export.add_argument("--out", default=None)
     export.add_argument("--limit", type=int, default=100)
     _add_workspace_flag(export)
     export.set_defaults(func=_export_training)

@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: Se
 
 ## [Unreleased]
 
+### Integrity key whitespace
+- Strip leading/trailing whitespace from integrity key values so that `" O-1001"` and `"O-1001"` match as the same key, while preserving leading zeroes and empty/null semantics.
+
+### CLI resume unknown run
+- Catch `KeyError` when resuming a non-existent run ID, printing `"unknown run <id>"` to stderr and exiting with code 1 (consistent with `show`/`report`), instead of raising a raw traceback.
+
+### CLI question length consistency
+- Add minimum 8-character validation for `crosscheck run <question>`; print clear error to stderr and exit with code 2 if shorter, consistent with API/MCP minimum.
+
+### CLI export-training default
+- Change `--out` default from `training.jsonl` (file in cwd) to stdout, matching the documented behavior. Without `--out`, JSONL is written to stdout; with `--out`, written to the specified file.
+
+### CLI prune --limit
+- Verify `--limit` actually limits the runs considered for pruning; added behavioral test confirming limited consideration set.
+
 ### Snapshot integrity
 
 - Refuse duplicate known IDs and orphan references before execution, including

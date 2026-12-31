@@ -65,6 +65,18 @@ def test_orphan_ticket_event(engine):
     assert_refused(engine, dataset, "ticket_events.ticket_id", "tickets.ticket_id", "T-2")
 
 
+def test_integrity_whitespace_stripping(engine):
+    """Whitespace in key values should be stripped so padded/pre-spaced IDs match."""
+    from crosscheck.integrity import _key
+    # Whitespace around values should be stripped; leading zeroes preserved.
+    assert _key(" O-1001") == "O-1001"
+    assert _key("O-1001") == "O-1001"
+    assert _key("  O-0100 ") == "O-0100"
+    assert _key(None) == ""
+    assert _key("") == ""
+    assert _key("   ") == ""
+
+
 def test_legacy_resume_rechecks_even_when_hash_matches(engine, monkeypatch):
     dataset = demo_dataset()
     dataset.table("refunds").append(dataset.table("refunds")[0].copy())

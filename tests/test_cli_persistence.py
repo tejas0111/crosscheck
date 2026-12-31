@@ -1,6 +1,7 @@
-"""CLI runs persist their event log so receipts and chains are verifiable later."""
-
 from __future__ import annotations
+
+import subprocess  # noqa: F401
+import sys
 
 import json
 
@@ -83,3 +84,117 @@ def test_api_verify_falls_back_to_the_immutable_snapshot(tmp_path):
         body = client.post(f"/api/runs/{outcome.run_id}/verify").json()
     app.state.manager.shutdown()
     assert body["ok"] is True, [c for c in body["checks"] if not c["ok"]]
+
+
+def test_cli_resume_unknown_run(tmp_path, capsys):
+    """crosscheck resume run_nonexistent should exit 1 without a traceback."""
+    db = str(tmp_path / "resume_test.db")
+    code = cli.main(
+        [
+            "resume",
+            "run_nonexistent",
+            "--db",
+            db,
+        ]
+    )
+    assert code == 1, f"expected exit 1, got {code}"
+    # Verify no traceback in stderr
+    err = capsys.readouterr().err
+    assert "unknown run" in err, f"expected 'unknown run' in stderr, got: {err!r}"
+    assert "Traceback" not in err, f"no traceback should appear in stderr, got: {err!r}"
+
+
+def test_cli_run_question_too_short(tmp_path, capsys):
+    """crosscheck run with <8 char question should exit 2 with error."""
+    code = cli.main(
+        [
+            "run",
+            "short",
+            "--dataset",
+            "data/demo",
+        ]
+    )
+    assert code == 2, f"expected exit 2, got {code}"
+    err = capsys.readouterr().err
+    assert "error: question must be at least 8 characters" in err, f"expected error message in stderr, got: {err!r}"
+
+
+def test_cli_run_question_at_least_8_chars(tmp_path, capsys):
+    """crosscheck run with >=8 char question should succeed (exit 0)."""
+    code = cli.main(
+        [
+            "run",
+            "What was net revenue?",
+            "--dataset",
+            "data/demo",
+        ]
+    )
+    assert code == 0, f"expected exit 0, got {code}"
+
+
+def test_cli_export_training_without_out_writes_stdout(tmp_path, capsys):
+    """crosscheck export-training without --out should write JSONL to stdout."""
+    from crosscheck.cli import main
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.orchestrator import Orchestrator
+    from crosscheck.dataset import demo_dataset
+
+    tmpdir = str(tmp_path / "export_train")
+    import os
+    os.makedirs(tmpdir, exist_ok=True)
+    db = str(tmp_path / "exp_train.db")
+
+    settings = Settings(db_path=db, data_dir=f"{tmpdir}/var")
+    ds = demo_dataset()
+    events = EventStore(db)
+    runs_store = __import__("crosscheck.store", fromlist=["RunStore"]).RunStore(db)
+
+    question = "What was net revenue in Q3 for enterprise customers?"
+    for _ in range(2):
+        Orchestrator(settings, events, runs_store).start(question, ds, pace_ms=0)
+
+    # Capture stdout
+    out_caps = capsys.readouterr()
+    code = main(["export-training", "--db", db, "--limit", "5"])
+    assert code == 0, f"expected exit 0, got {code}"
+    stdout = capsys.readouterr().out
+    # Should have written JSONL to stdout
+    assert len(stdout) > 0, "expected JSONL output on stdout"
+    # Should be valid JSONL
+    for line in stdout.strip().split("\n"):
+        row = json.loads(line)
+        assert "question" in row
+
+
+def test_cli_export_training_with_out_writes_file(tmp_path, capsys):
+    """crosscheck export-training with --out should write JSONL to the specified file."""
+    from crosscheck.cli import main
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.orchestrator import Orchestrator
+    from crosscheck.dataset import demo_dataset
+
+    tmpdir = str(tmp_path / "export_train")
+    import os
+    os.makedirs(tmpdir, exist_ok=True)
+    db = str(tmp_path / "exp_train2.db")
+
+    settings = Settings(db_path=db, data_dir=f"{tmpdir}/var")
+    ds = demo_dataset()
+    events = EventStore(db)
+    runs_store = __import__("crosscheck.store", fromlist=["RunStore"]).RunStore(db)
+
+    question = "What was net revenue in Q3 for enterprise customers?"
+    for _ in range(2):
+        Orchestrator(settings, events, runs_store).start(question, ds, pace_ms=0)
+
+    outfile = str(tmp_path / "training.jsonl")
+    code = main(["export-training", "--db", db, "--limit", "5", "--out", outfile])
+    assert code == 0, f"expected exit 0, got {code}"
+    with open(outfile) as f:
+        lines = f.readlines()
+    assert len(lines) > 0, "expected JSONL output in file"
+    for line in lines:
+        row = json.loads(line)
+        assert "question" in row

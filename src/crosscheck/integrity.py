@@ -27,8 +27,11 @@ REFERENCES = {
 
 
 def _key(value: object) -> str:
-    # Match the row walk's string identity, preserving leading zeroes.
-    return "" if value is None or not str(value).strip() else str(value)
+    # Strip whitespace so that " O-1001" and "O-1001" are treated as the same key.
+    if value is None:
+        return ""
+    stripped = str(value).strip()
+    return "" if not stripped else stripped
 
 
 def check_integrity(dataset: Dataset) -> tuple[list[str], str]:
