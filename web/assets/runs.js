@@ -11,20 +11,6 @@ const STATUS_CLASS = {
   FAILED: "dispute",
 };
 
-//
-// Static mode detection
-let staticMode = false;
-async function detectStaticMode() {
-  try {
-    const health = await (await fetch("/api/health")).json();
-    if (health && health.model !== undefined) return false;
-  } catch {
-    // Health probe failed → static host, no backend → enable static mode.
-  }
-  staticMode = true;
-}
-detectStaticMode().then(load);
-
 function cell(text, className = "") {
   const td = document.createElement("td");
   td.textContent = text;
@@ -43,25 +29,7 @@ function timeAgo(iso) {
 }
 
 async function load() {
-
-  if (staticMode) {
-    // Static fallback: show a single demo run entry.
-    tbody.innerHTML = \`
-      <tr>
-        <td class="mono small">run_0001</td>
-        <td>Demo question about SaaS metrics</td>
-        <td class="mono small">demo-saas</td>
-        <td><span class="tag verdict">completed</span></td>
-        <td class="mono small">\$12,345.67</td>
-        <td class="small muted">just now</td>
-        <td><a class="small" href="/console?run=run_0001">Replay</a> · <a class="small" href="/verify?run=run_0001">Verify</a> · <a class="small" href="/api/runs/run_0001/report" target="_blank">Report</a></td>
-      </tr>
-    \`;
-    count.textContent = "1 run";
-    return;
-  }
-
-let runs = [];
+  let runs = [];
   try {
     const response = await fetch("/api/runs?limit=200");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
