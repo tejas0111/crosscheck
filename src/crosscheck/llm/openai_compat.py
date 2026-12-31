@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import re
 import time
 
@@ -20,7 +21,12 @@ import httpx
 
 from .base import ModelError, ModelResponse
 
-RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}
+RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+
+# Configurable retry count for the Responses gateway (POST+SSE parse).
+CROSSCHECK_MODEL_RETRIES = int(
+    os.environ.get("CROSSCHECK_MODEL_RETRIES", "3")
+)
 
 # ── Responses API helpers ────────────────────────────────────────────────
 
@@ -77,7 +83,9 @@ def _parse_sse_stream(response: httpx.Response):
                 for item in (output or []):
                     content = item.get("content", [])
                     for txt in (content or []):
-                        if isinstance(txt, str) and txt or isinstance(txt, dict) and txt.get("text"):
+                        if isinstance(txt, str) and txt or (
+                            isinstance(txt, dict) and txt.get("text")
+                        ):
                             has_text = True
                 if not has_text:
                     raise ModelError("model returned no text output")
@@ -227,22 +235,39 @@ class OpenAICompatGateway:
 
     def _responses_complete(self, system: str, user: str) -> ModelResponse:
         payload = self._responses_payload(system, user)
-        try:
+
+        def _attempt() -> ModelResponse:
             response = retry_call(
-                lambda: self._responses_post(payload), attempts=3, base_delay=0.4
+                lambda: self._responses_post(payload),
+                attempts=CROSSCHECK_MODEL_RETRIES,
+                base_delay=0.4,
             )
-        except httpx.HTTPError as exc:
+            # Parse SSE robustly; parser includes JSON-body fallback if usage is missing.
+            accumulated, usage = _parse_sse_stream(response)
+            return ModelResponse(
+                text=accumulated or "",
+                model=self.model,
+                prompt_tokens=int(usage.get("input_tokens", 0)) if usage else 0,
+                completion_tokens=int(usage.get("output_tokens", 0)) if usage else 0,
+            )
+
+        try:
+            return _attempt()
+        except (httpx.HTTPError, ModelError) as exc:
             raise ModelError(f"model request failed: {type(exc).__name__}") from exc
 
-        # Parse SSE robustly; parser includes JSON-body fallback if usage is missing.
-        accumulated, usage = _parse_sse_stream(response)
-
-        return ModelResponse(
-            text=accumulated or "",
-            model=self.model,
-            prompt_tokens=int(usage.get("input_tokens", 0)) if usage else 0,
-            completion_tokens=int(usage.get("output_tokens", 0)) if usage else 0,
-        )
+    def _extract_upstream_error(self, response: httpx.Response) -> str | None:
+        """Check if a 400 response from Xingchi contains upstream_error."""
+        if response.status_code != 400:
+            return None
+        try:
+            body = response.json()
+        except Exception:
+            return None
+        text = json.dumps(body)
+        if "upstream_error" in text:
+            return "upstream_error"
+        return None
 
     def _responses_post(self, payload: dict[str, object]) -> httpx.Response:
         headers = self._responses_headers()
@@ -253,6 +278,13 @@ class OpenAICompatGateway:
             timeout=self.timeout_s,
             follow_redirects=True,
         )
+        # 400 with upstream_error from Xingchi is retryable
+        if response.status_code == 400:
+            upstream = self._extract_upstream_error(response)
+            if upstream:
+                raise httpx.HTTPStatusError(
+                    "retryable upstream_error", request=response.request, response=response
+                )
         if response.status_code in RETRY_STATUS:
             raise httpx.HTTPStatusError(
                 f"retryable {response.status_code}", request=response.request, response=response

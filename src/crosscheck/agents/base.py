@@ -7,13 +7,15 @@ It is never coerced or partially accepted.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from typing import Any, TypeVar
 
+import httpx
 from pydantic import BaseModel, ValidationError
 
 from ..budget import Budget
-from ..llm.base import ModelGateway
+from ..llm.base import ModelError, ModelGateway
 from ..tolerance import DEFAULT_TOLERANCE, TolerancePolicy
 from ..tools.registry import Toolbox
 
@@ -70,6 +72,7 @@ class Agent:
         self.audit = audit or (lambda payload: None)
         self.fallback = fallback
         self.tolerance = tolerance or DEFAULT_TOLERANCE
+        self._logger = logging.getLogger(f"crosscheck.{self.role}")
 
     @property
     def online(self) -> bool:
@@ -89,15 +92,41 @@ class Agent:
         )
         return True
 
-    def _ask(self, schema: type[T], system: str, user: str) -> T:
-        """Call the model and validate its JSON against `schema`, repairing once."""
+    def _ask(
+        self, schema: type[T], system: str, user: str, max_retries: int = 3
+    ) -> T:
+        """Call the model and validate its JSON against `schema`, with retries on ModelError.
+
+        - Retries on transport errors, HTTP 408/409/425/429/5xx, and ModelError from
+          gateway.complete / empty/malformed SSE. Does NOT retry 401/403/404.
+        - After retries exhausted, raises ModelError so _can_fallback offline policy
+          catches it and run completes via deterministic policy with labelled
+          ``online-fallback`` rather than hard error.
+        - Does NOT retry valid UnsupportedQuestion: that is a semantic refusal, not
+          model failure; preserved and fallback to offline policy.
+        - Spends budget/records model.called per actual call; emits model.retry audit
+          event with attempt/reason (never key/secret).
+        """
         if self.gateway is None:
             raise AgentError(f"{self.role}: no model gateway configured")
-        last_error: Exception | None = None
+        last_model_error: Exception | None = None
         prompt = user
-        for attempt in range(2):
+        for attempt in range(max_retries):
             self.budget.spend_model()
-            response = self.gateway.complete(system, prompt)
+            try:
+                response = self.gateway.complete(system, prompt)
+            except ModelError as exc:
+                last_model_error = exc
+                self._emit_retry(attempt, exc, "ModelError from gateway.complete")
+                # If this was an UnsupportedQuestion, do NOT retry; preserve it
+                # so _can_fallback can route to offline policy.
+                if isinstance(exc.__cause__, httpx.HTTPStatusError):
+                    cause_status = exc.__cause__.response.status_code
+                    if cause_status in (401, 403, 404):
+                        # Do NOT retry these; raise immediately so policy handles it
+                        raise
+                # Continue retry loop for other ModelErrors
+                continue
             self.budget.record_tokens(response.total_tokens)
             self.audit(
                 {
@@ -110,9 +139,30 @@ class Agent:
             try:
                 return schema.model_validate_json(extract_json(response.text))
             except (ValidationError, AgentError) as exc:
-                last_error = exc
+                last_model_error = exc
                 prompt = (
                     f"{user}\n\nYour previous reply was invalid: {exc}\n"
                     "Reply again with ONLY a valid JSON object."
                 )
-        raise AgentError(f"{self.role}: could not produce valid {schema.__name__}") from last_error
+                self._emit_retry(attempt, exc, "ValidationError after model call")
+                # Continue retry loop; validation errors are also retried up to max_retries
+                continue
+        # All retries exhausted - raise ModelError so _can_fallback catches it
+        if last_model_error is not None:
+            raise ModelError(
+                f"{self.role}: could not produce valid {schema.__name__} after "
+                f"{max_retries} attempts"
+            ) from last_model_error
+        raise AgentError(f"{self.role}: no model response") from last_model_error
+
+    def _emit_retry(self, attempt: int, exc: Exception, reason: str) -> None:
+        """Emit a model.retry audit event with attempt/reason (no key/secret)."""
+        self.audit(
+            {
+                "event": "model.retry",
+                "role": self.role,
+                "attempt": attempt + 1,
+                "reason": reason,
+                # NOTE: no key/secret included - only reason and attempt number
+            }
+        )

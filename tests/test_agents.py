@@ -60,10 +60,12 @@ def test_agent_repairs_invalid_output_once():
     assert "invalid" in gateway.last_user.lower()
 
 
-def test_agent_gives_up_after_two_invalid_outputs():
-    gateway = FakeGateway(["nope", "still nope"])
-    with pytest.raises(AgentError):
+def test_agent_gives_up_after_three_invalid_outputs():
+    """Agent gives up after max_retries (3) invalid model outputs, raising ModelError."""
+    gateway = FakeGateway(["nope", "still nope", "still nope"])
+    with pytest.raises(ModelError) as exc_info:
         make_planner(gateway).plan("q")
+    assert "3 attempts" in str(exc_info.value)
 
 
 def test_budget_blocks_before_the_call():
@@ -94,7 +96,8 @@ def test_agent_falls_back_to_policy_and_says_so():
     plan = planner.plan("What was net revenue in Q3 for enterprise customers?")
     assert plan.sub_questions[0].filters["segment"] == "enterprise"
     assert seen and seen[-1]["event"] == "fallback"
-    assert "503" in seen[-1]["reason"]
+    # After 3 retries exhausted, ModelError is raised and _can_fallback routes to offline policy
+    assert seen and "ModelError" in str(seen[-1]["reason"])
 
 
 def test_agent_without_fallback_raises_on_model_failure():

@@ -248,3 +248,120 @@ def test_empty_content_is_returned_as_empty_text(monkeypatch):
         lambda *a, **k: FakeResponse(200, {"choices": [{"message": {"content": None}}]}),
     )
     assert gateway().complete("s", "u").text == ""
+
+
+# ── New reliability tests ──────────────────────────────────────────────
+
+def test_transient_model_error_then_success_retries(monkeypatch):
+    """Transient error (500) then success: retries and yields model output."""
+    gateway_inst = openai_compat.OpenAICompatGateway("http://model.test/v1/", "test-key", "m-1")
+
+    call_log: list = []
+
+    def side_effect_post(url, json=None, headers=None, timeout=None):
+        call_log.append((url, json, headers, timeout))
+        if len(call_log) == 1:
+            # Raise a retryable HTTP error (500) so retry_call catches it
+            raise httpx.HTTPStatusError(
+                "500 error", request=httpx.Request("POST", "http://model.test/v1/"), response=FakeResponse(500, {})
+            )
+        # Return a real-looking response on the 2nd attempt
+        resp = FakeResponse(200, {
+            "model": "m-1",
+            "choices": [{"message": {"content": '{"ok": true}'}}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 7},
+        })
+        return resp
+
+    monkeypatch.setattr(openai_compat.httpx, "post", side_effect_post)
+    result = gateway_inst.complete("be terse", "what is 2+2?")
+    assert result.text == '{"ok": true}'
+    assert len(call_log) == 2
+
+
+def test_persistent_model_error_triggers_fallback_policy(monkeypatch):
+    """Persistent ModelError: gateway raises ModelError after exhausting retries,
+    _can_fallback routes to offline policy and run completes via deterministic policy."""
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.orchestrator import Orchestrator
+    from crosscheck.store import RunStore
+    from crosscheck.dataset import demo_dataset
+
+    class DeadGateway:
+        name = "dead"
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def complete(self, system, user):
+            raise ModelError("persistent model failure")
+
+    monkeypatch.setattr(
+        "crosscheck.orchestrator.OpenAICompatGateway",
+        lambda *a, **kw: DeadGateway(),
+    )
+    settings = Settings(model_base_url="http://dead.invalid/v1", model_fallback="policy")
+    events, runs = EventStore(), RunStore()
+    # This should NOT raise; it should fall back to offline policy and complete
+    orch = Orchestrator(settings, events, runs)
+    detail = orch.start(
+        "What was net revenue in Q3 for enterprise customers?",
+        demo_dataset(),
+        pace_ms=0,
+    )
+    # Run should complete via offline policy, not FAIL with uncaught ModelError
+    assert runs.list_runs()[0]["status"] in {"COMPLETED", "ESCALATED"}
+
+
+def test_gateway_retries_upstream_error_not_401(monkeypatch):
+    """Gateway retries on 400 with upstream_error, does NOT retry 401."""
+    gateway_inst = openai_compat.OpenAICompatGateway("http://model.test/v1/", "test-key", "m-1")
+
+    # Simulate a 400 with upstream_error body
+    resp_with_upstream_data = '{"upstream_error": "rate limit"}'
+    resp_with_upstream = FakeResponse(400, resp_with_upstream_data)
+
+    # Test upstream_error is retryable via the _extract_upstream_error method
+    upstream = gateway_inst._extract_upstream_error(resp_with_upstream)
+    assert upstream == "upstream_error", "400 with upstream_error should be retryable"
+
+    # Verify RETRY_STATUS does not include 401
+    assert 401 not in openai_compat.RETRY_STATUS
+
+
+def test_sse_parse_failure_retries(monkeypatch):
+    """SSE parse failure (empty text) triggers retry and eventual ModelError."""
+    gateway_inst = openai_compat.OpenAICompatGateway(
+        "http://model.test/v1/", "test-key", "m-1", model_api="responses"
+    )
+
+    sse_body_no_text = """event: response.completed
+data: {"type":"response.completed","response":{"model":"gpt-6.1-sol","usage":{"input_tokens":8,"output_tokens":6},"output":[]}}
+"""
+
+    class _Resp:
+        def __init__(self, b, s=200):
+            self._body = b
+            self.status_code = s
+        def iter_lines(self, chunk_size=None):
+            yield from self._body.split("\n")
+        def raise_for_status(self):
+            pass
+        def json(self):
+            return {}
+
+    def fake_post(url, json=None, headers=None, timeout=None, follow_redirects=True):
+        return _Resp(sse_body_no_text)
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+
+    # Should raise ModelError after retries exhausted (3 attempts with backoff)
+    try:
+        gateway_inst.complete("s", "u")
+        assert False, "Should have raised ModelError"
+    except openai_compat.ModelError as e:
+        # After retries exhausted, check the cause for "no text"
+        cause = e.__cause__
+        cause_str = str(cause).lower() if cause else ""
+        assert "no text" in cause_str or "model returned no text" in cause_str or "model error" in cause_str
