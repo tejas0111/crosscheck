@@ -233,6 +233,10 @@ class Settings:
     web_dir: Path = field(default_factory=lambda: _resolve_web_dir())
     tokens: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_TOKENS", ""), repr=False)
     workspace: str = field(default_factory=lambda: os.environ.get("CROSSCHECK_WORKSPACE", ""))
+    # Comma-separated list of allowed CORS origins for GitHub Pages deployment.
+    # When set, CORSMiddleware is added to the FastAPI app. Default empty preserves
+    # current behavior (no CORS headers). Example: "https://tejas0111.github.io,http://localhost:3000"
+    cors_origins: str = os.environ.get("CROSSCHECK_CORS_ORIGINS", "")
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "workspace", validate_workspace(self.workspace))

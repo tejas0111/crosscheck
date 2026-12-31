@@ -689,6 +689,50 @@ def test_rate_limiter_prunes_idle_keys():
     assert list(limiter._hits) == ["c"]
 
 
+def test_cors_with_origins_set(monkeypatch, tmp_path):
+    """When CROSSCHECK_CORS_ORIGINS is set, GET with configured origin includes
+    Access-Control-Allow-Origin for that origin and no wildcard by default."""
+    from fastapi.testclient import TestClient
+
+    from crosscheck.api import create_app
+    from crosscheck.config import Settings
+    from crosscheck.events import EventStore
+    from crosscheck.store import RunStore
+    from crosscheck.warehouse import Warehouse
+
+    # Arrange: create app with CORS origin configured
+    warehouse = Warehouse(Path("data/demo"), tmp_path / "datasets")
+    origins = "https://tejas0111.github.io,http://localhost:3000"
+    app = create_app(
+        Settings(
+            cors_origins=origins,
+            data_dir=str(tmp_path / "var"),
+        ),
+        EventStore(),
+        RunStore(),
+        warehouse,
+    )
+    with TestClient(app) as client:
+        # Act: GET with configured origin - should include exact origin
+        resp = client.get("/api/health", headers={"Origin": "https://tejas0111.github.io"})
+        assert resp.status_code == 200
+        assert resp.headers["access-control-allow-origin"] == "https://tejas0111.github.io"
+
+        # Act: GET with origin not in list - should NOT have wildcard
+        resp = client.get("/api/health", headers={"Origin": "https://evil.com"})
+        origin_header = resp.headers.get("access-control-allow-origin")
+        # When origin is not in the allowed list, middleware may drop the header
+        # or return it without wildcard. We just verify no wildcard.
+        assert origin_header != "*", "Expected no wildcard CORS origin by default"
+
+        # Act: GET with localhost origin
+        resp = client.get("/api/health", headers={"Origin": "http://localhost:3000"})
+        assert resp.status_code == 200
+        assert resp.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+    app.state.manager.shutdown()
+
+
 @pytest.mark.parametrize("trust_proxy", [False, True])
 def test_rate_limiting_can_key_on_forwarded_client_ip(trust_proxy, tmp_path):
     """Behind a trusted proxy, X-Forwarded-For separates client budgets."""

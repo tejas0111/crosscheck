@@ -82,13 +82,13 @@ async function load() {
     if (run.status === "COMPLETED") {
       open.append(" · ");
       const verifyLink = document.createElement("a");
-      verifyLink.href = `/verify?run=${encodeURIComponent(run.id)}`;
+      verifyLink.href = window.crosscheckApiUrl(`/verify?run=${encodeURIComponent(run.id)}`);
       verifyLink.textContent = "Verify";
       verifyLink.className = "small";
       open.append(verifyLink);
       open.append(" · ");
       const reportLink = document.createElement("a");
-      reportLink.href = `/api/runs/${encodeURIComponent(run.id)}/report`;
+      reportLink.href = window.crosscheckApiUrl(`/api/runs/${encodeURIComponent(run.id)}/report`);
       reportLink.target = "_blank";
       reportLink.rel = "noopener";
       reportLink.textContent = "Report";
@@ -97,7 +97,7 @@ async function load() {
     } else if (run.status === "ESCALATED") {
       open.append(" · ");
       const refusalLink = document.createElement("a");
-      refusalLink.href = `/api/runs/${encodeURIComponent(run.id)}/refusal`;
+      refusalLink.href = window.crosscheckApiUrl(`/api/runs/${encodeURIComponent(run.id)}/refusal`);
       refusalLink.textContent = "Refusal record";
       refusalLink.className = "small";
       open.append(refusalLink);

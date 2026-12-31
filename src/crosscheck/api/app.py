@@ -43,6 +43,7 @@ from ..refusals import build_refusal
 from ..store import RunStore, substantive_events
 from ..warehouse import MAX_UPLOAD_BYTES, DatasetError, Warehouse
 from .middleware import GovernanceMiddleware, Metrics, RateLimiter
+from fastapi.middleware.cors import CORSMiddleware
 from .schemas import (
     ControlTotalIn,
     ControlTotalListOut,
@@ -272,6 +273,20 @@ def create_app(
         allow_local_datasets=settings.allow_local_datasets,
         trust_proxy=settings.trust_proxy,
     )
+
+    # Add CORS middleware only when CROSSCHECK_CORS_ORIGINS is set (non-empty).
+    # This allows GitHub Pages deployments to call the Railway backend without
+    # browser CORS errors, while preserving the current same-origin behavior
+    # when the env var is not configured.
+    if settings.cors_origins:
+        allowed_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=allowed_origins,
+            allow_methods=["GET", "POST", "DELETE", "OPTIONS", "HEAD"],
+            allow_headers=["Authorization", "Content-Type"],
+            allow_credentials=False,
+        )
 
     web = Path(settings.web_dir)
 

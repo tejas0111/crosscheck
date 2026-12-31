@@ -495,7 +495,7 @@ function issueReceipt(ev) {
   $("#training").disabled = false;
   const report = $("#report");
   if (report && state.runId) {
-    report.href = `/api/runs/${encodeURIComponent(state.runId)}/report`;
+    report.href = window.crosscheckApiUrl(`/api/runs/${encodeURIComponent(state.runId)}/report`);
     report.hidden = false;
   }
 
@@ -1050,7 +1050,7 @@ $("#training").addEventListener("click", async () => {
 $("#bundle").addEventListener("click", () => {
   if (!state.runId) return;
   const link = document.createElement("a");
-  link.href = `/api/runs/${encodeURIComponent(state.runId)}/bundle`;
+  link.href = window.crosscheckApiUrl(`/api/runs/${encodeURIComponent(state.runId)}/bundle`);
   link.download = `crosscheck-${state.runId}.zip`;
   document.body.append(link);
   link.click();
