@@ -21,7 +21,8 @@ import httpx
 
 from .base import ModelError, ModelResponse
 
-RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 400}  # 400 with upstream_error also retryable
+RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+RETRY_400_UPSTREAM_ERROR = {400}  # 400 with upstream_error also retryable
 
 # Configurable retry count for the Responses gateway (POST+SSE parse).
 CROSSCHECK_MODEL_RETRIES = int(
@@ -324,7 +325,7 @@ def retry_call(fn, attempts: int = 5, base_delay: float = 0.5):
                     wait_s = int(retry_after)
                 # Cap the wait to reasonable range
                 wait_s = max(0.5, min(wait_s, 5))
-            elif status in RETRY_STATUS:
+            elif status in RETRY_STATUS or status in RETRY_400_UPSTREAM_ERROR:
                 # Exponential backoff + jitter: 0.5 * 2^attempt + jitter
                 wait_s = base_delay * (2 ** attempt) + random.random() * 0.1
                 # Cap total wait: after 5 attempts ~0.5*(1+2+4+8+16) = 15.5s max

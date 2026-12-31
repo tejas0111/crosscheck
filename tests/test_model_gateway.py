@@ -283,10 +283,10 @@ def test_persistent_model_error_triggers_fallback_policy(monkeypatch):
     """Persistent ModelError: gateway raises ModelError after exhausting retries,
     _can_fallback routes to offline policy and run completes via deterministic policy."""
     from crosscheck.config import Settings
+    from crosscheck.dataset import demo_dataset
     from crosscheck.events import EventStore
     from crosscheck.orchestrator import Orchestrator
     from crosscheck.store import RunStore
-    from crosscheck.dataset import demo_dataset
 
     class DeadGateway:
         name = "dead"

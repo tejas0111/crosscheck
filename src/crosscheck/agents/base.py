@@ -191,7 +191,9 @@ class Agent:
             ) from last_model_error
         raise AgentError(f"{self.role}: no model response") from last_model_error
 
-    def _emit_retry(self, attempt: int, exc: Exception, reason: str, max_attempts: int | None = None, wait_s: float | None = None) -> None:
+    def _emit_retry(
+        self, attempt: int, exc: Exception, reason: str, max_attempts: int | None = None, wait_s: float | None = None
+    ) -> None:
         """Emit a model.retry audit event with attempt/reason (no key/secret)."""
         payload: dict[str, Any] = {
             "event": "model.retry",

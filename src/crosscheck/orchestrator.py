@@ -91,6 +91,7 @@ class _Ctx:
     reconciliation_reason: str = ""
     oracle_reason: str = ""
     tolerance: TolerancePolicy = field(default_factory=lambda: DEFAULT_TOLERANCE)
+    config: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -431,6 +432,8 @@ class Orchestrator:
         Returns (actual_dataset, fallback_info) where fallback_info is None or
         {from, to, reason}.
         """
+        from crosscheck.metrics import UnsupportedDataset, pack_for
+
         implied = self._detect_metric(question)
         if not implied:
             return requested_dataset, None
@@ -440,20 +443,27 @@ class Orchestrator:
             # No warehouse available; cannot resolve fallback, keep requested dataset
             return requested_dataset, None
         all_datasets = list(warehouse.list())
-        # Build metric -> dataset names map
+        # Build metric -> dataset names map using pack_for (ds.metrics may not exist)
         metric_to_datasets: dict[str, list[str]] = {}
         for ds in all_datasets:
-            metrics = ds.metrics or []
-            for m in metrics:
+            ds_metrics: list[str]
+            try:
+                ds_metrics = list(pack_for(ds.tables).metrics)
+            except UnsupportedDataset:
+                ds_metrics = []
+            for m in ds_metrics:
                 if m not in metric_to_datasets:
                     metric_to_datasets[m] = []
                 metric_to_datasets[m].append(ds.name)
 
         # If requested dataset supports the metric, keep it
-        requested_metrics = []
+        requested_metrics: list[str] = []
         for ds in all_datasets:
             if ds.name == requested_dataset:
-                requested_metrics = ds.metrics or []
+                try:
+                    requested_metrics = list(pack_for(ds.tables).metrics)
+                except UnsupportedDataset:
+                    requested_metrics = []
                 break
 
         if implied in requested_metrics:
