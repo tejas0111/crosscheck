@@ -17,6 +17,7 @@ from crosscheck.llm.base import ModelError
 
 class FakeResponse:
     def __init__(self, status: int, body: str | dict) -> None:
+        self.headers = {}
         self.status_code = status
         if isinstance(body, dict):
             self._body = body
@@ -307,7 +308,7 @@ def test_persistent_model_error_triggers_fallback_policy(monkeypatch):
     events, runs = EventStore(), RunStore()
     # This should NOT raise; it should fall back to offline policy and complete
     orch = Orchestrator(settings, events, runs)
-    detail = orch.start(
+    _ = orch.start(
         "What was net revenue in Q3 for enterprise customers?",
         demo_dataset(),
         pace_ms=0,

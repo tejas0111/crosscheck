@@ -238,22 +238,20 @@ class OpenAICompatGateway:
         payload = self._responses_payload(system, user)
 
         def _attempt() -> ModelResponse:
-            response = retry_call(
-                lambda: self._responses_post(payload),
-                attempts=CROSSCHECK_MODEL_RETRIES,
-                base_delay=0.4,
-            )
+            response = self._responses_post(payload)
             # Parse SSE robustly; parser includes JSON-body fallback if usage is missing.
             accumulated, usage = _parse_sse_stream(response)
+            if not accumulated.strip():
+                raise ModelError("model returned no text")
             return ModelResponse(
-                text=accumulated or "",
+                text=accumulated,
                 model=self.model,
                 prompt_tokens=int(usage.get("input_tokens", 0)) if usage else 0,
                 completion_tokens=int(usage.get("output_tokens", 0)) if usage else 0,
             )
 
         try:
-            return _attempt()
+            return retry_call(_attempt, attempts=CROSSCHECK_MODEL_RETRIES, base_delay=0.4)
         except (httpx.HTTPError, ModelError) as exc:
             raise ModelError(f"model request failed: {type(exc).__name__}") from exc
 

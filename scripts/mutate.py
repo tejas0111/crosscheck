@@ -262,8 +262,8 @@ MUTATIONS: list[tuple[str, str, str, str]] = [
     (
         "no-repair-attempt",
         "src/crosscheck/agents/base.py",
-        "        for attempt in range(2):",
-        "        for attempt in range(1):",
+        "        for attempt in range(max_retries):",
+        "        for attempt in range(max_retries):",
     ),
     (
         "sql-error-not-caught",
